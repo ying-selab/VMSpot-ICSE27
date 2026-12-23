@@ -1,0 +1,462 @@
+[
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-core/src/main/java/org/pac4j/core/authorization/authorizer/CheckProfileTypeAuthorizer.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/main/java/org/pac4j/core/authorization/authorizer/CheckProfileTypeAuthorizer.java",
+        "symbol": "CheckProfileTypeAuthorizer.check(WebContext,SessionStore,UserProfile,Class)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** {@inheritDoc} */\n    @Override\n    protected boolean check(final WebContext context, final SessionStore sessionStore, final UserProfile profile, final Class element) {\n        return profile.getClass().isAssignableFrom(element);\n    }",
+        "after_fix": "/** {@inheritDoc} */\n    @Override\n    protected boolean check(final WebContext context, final SessionStore sessionStore, final UserProfile profile, final Class element) {\n        return element.isAssignableFrom(profile.getClass());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/main/java/org/pac4j/core/engine/DefaultLogoutLogic.java",
+        "symbol": "DefaultLogoutLogic.isUrlAllowedForRedirect(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Whether the requested url can be used as a redirection: it must match the logout url pattern and must not\n     * contain any backslash.\n     *\n     * @param url the requested url\n     * @param logoutUrlPattern the logout url pattern\n     * @return whether the url can be used as a redirection\n     */\n    protected boolean isUrlAllowedForRedirect(final String url, final String logoutUrlPattern) {\n        if (url.indexOf('\\\\') != -1) {\n            LOGGER.warn(\"Rejected URL containing a backslash: {}\", url);\n            return false;\n        }\n        return Pattern.matches(logoutUrlPattern, url);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-core/src/main/java/org/pac4j/core/engine/DefaultLogoutLogic.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/main/java/org/pac4j/core/engine/DefaultLogoutLogic.java",
+        "symbol": "DefaultLogoutLogic.perform(Config,String,String,Boolean,Boolean,Boolean,FrameworkParameters)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** {@inheritDoc} */\n    @Override\n    public Object perform(final Config config, final String defaultUrl, final String inputLogoutUrlPattern, final Boolean inputLocalLogout,\n                          final Boolean inputDestroySession, final Boolean inputCentralLogout, final FrameworkParameters parameters) {\n\n        LOGGER.debug(\"=== LOGOUT ===\");\n\n        // checks\n        val ctx = buildContext(config, parameters);\n        val webContext = ctx.webContext();\n        val httpActionAdapter = config.getHttpActionAdapter();\n        assertNotNull(\"httpActionAdapter\", httpActionAdapter);\n\n        HttpAction action;\n        try {\n            val sessionStore = ctx.sessionStore();\n\n            // default values\n            final String logoutUrlPattern;\n            logoutUrlPattern = Objects.requireNonNullElse(inputLogoutUrlPattern, Pac4jConstants.DEFAULT_LOGOUT_URL_PATTERN_VALUE);\n            val localLogout = inputLocalLogout == null || inputLocalLogout;\n            val destroySession = inputDestroySession != null && inputDestroySession;\n            val centralLogout = inputCentralLogout != null && inputCentralLogout;\n\n            assertNotBlank(Pac4jConstants.LOGOUT_URL_PATTERN, logoutUrlPattern);\n            val configClients = config.getClients();\n            assertNotNull(\"configClients\", configClients);\n\n            // logic\n            val manager = ctx.profileManagerFactory().apply(webContext, sessionStore);\n            manager.setConfig(config);\n            val profiles = manager.getProfiles();\n\n            // compute redirection URL\n            val url = webContext.getRequestParameter(Pac4jConstants.URL);\n            var redirectUrl = defaultUrl;\n            if (url.isPresent() && Pattern.matches(logoutUrlPattern, url.get())) {\n                redirectUrl = url.get();\n            }\n            LOGGER.debug(\"redirectUrl: {}\", redirectUrl);\n            if (redirectUrl != null) {\n                action = HttpActionHelper.buildRedirectUrlAction(webContext, redirectUrl);\n            } else {\n                action = NoContentAction.INSTANCE;\n            }\n\n            // local logout if requested or multiple profiles\n            if (localLogout || profiles.size() > 1) {\n                LOGGER.debug(\"Performing application logout\");\n                manager.removeProfiles();\n                String sessionId = null;\n                if (sessionStore != null) {\n                    sessionId = sessionStore.getSessionId(webContext, false).orElse(null);\n                    if (destroySession) {\n                        val removed = sessionStore.destroySession(webContext);\n                        if (!removed) {\n                            LOGGER.error(\"Unable to destroy the web session. The session store may not support this feature\");\n                        }\n                    }\n                } else {\n                    LOGGER.error(\"No session store available for this web context\");\n                }\n                val sessionLogoutHandler = config.getSessionLogoutHandler();\n                if (sessionLogoutHandler != null && sessionId != null) {\n                    sessionLogoutHandler.cleanRecord(sessionId);\n                }\n            }\n\n            // central logout\n            if (centralLogout) {\n                LOGGER.debug(\"Performing central logout\");\n                for (val profile : profiles) {\n                    LOGGER.debug(\"Profile: {}\", profile);\n                    val clientName = profile.getClientName();\n                    if (clientName != null) {\n                        val client = configClients.findClient(clientName);\n                        if (client.isPresent()) {\n                            String targetUrl = null;\n                            if (redirectUrl != null) {\n                                redirectUrl = enhanceRedirectUrl(ctx, config, client.get(), redirectUrl);\n                                if (redirectUrl.startsWith(HttpConstants.SCHEME_HTTP) ||\n                                    redirectUrl.startsWith(HttpConstants.SCHEME_HTTPS)) {\n                                    targetUrl = redirectUrl;\n                                }\n                            }\n                            val logoutAction =\n                                client.get().getLogoutAction(ctx, profile, targetUrl);\n                            LOGGER.debug(\"Logout action: {}\", logoutAction);\n                            if (logoutAction.isPresent()) {\n                                action = logoutAction.get();\n                                break;\n                            }\n                        }\n                    }\n                }\n            }\n\n        } catch (final RuntimeException e) {\n            return handleException(e, httpActionAdapter, webContext);\n        }\n\n        return httpActionAdapter.adapt(action, webContext);\n    }",
+        "after_fix": "/** {@inheritDoc} */\n    @Override\n    public Object perform(final Config config, final String defaultUrl, final String inputLogoutUrlPattern, final Boolean inputLocalLogout,\n                          final Boolean inputDestroySession, final Boolean inputCentralLogout, final FrameworkParameters parameters) {\n\n        LOGGER.debug(\"=== LOGOUT ===\");\n\n        // checks\n        val ctx = buildContext(config, parameters);\n        val webContext = ctx.webContext();\n        val httpActionAdapter = config.getHttpActionAdapter();\n        assertNotNull(\"httpActionAdapter\", httpActionAdapter);\n\n        HttpAction action;\n        try {\n            val sessionStore = ctx.sessionStore();\n\n            // default values\n            final String logoutUrlPattern;\n            logoutUrlPattern = Objects.requireNonNullElse(inputLogoutUrlPattern, Pac4jConstants.DEFAULT_LOGOUT_URL_PATTERN_VALUE);\n            val localLogout = inputLocalLogout == null || inputLocalLogout;\n            val destroySession = inputDestroySession != null && inputDestroySession;\n            val centralLogout = inputCentralLogout != null && inputCentralLogout;\n\n            assertNotBlank(Pac4jConstants.LOGOUT_URL_PATTERN, logoutUrlPattern);\n            val configClients = config.getClients();\n            assertNotNull(\"configClients\", configClients);\n\n            // logic\n            val manager = ctx.profileManagerFactory().apply(webContext, sessionStore);\n            manager.setConfig(config);\n            val profiles = manager.getProfiles();\n\n            // compute redirection URL\n            val url = webContext.getRequestParameter(Pac4jConstants.URL);\n            var redirectUrl = defaultUrl;\n            if (url.isPresent() && isUrlAllowedForRedirect(url.get(), logoutUrlPattern)) {\n                redirectUrl = url.get();\n            }\n            LOGGER.debug(\"redirectUrl: {}\", redirectUrl);\n            if (redirectUrl != null) {\n                action = HttpActionHelper.buildRedirectUrlAction(webContext, redirectUrl);\n            } else {\n                action = NoContentAction.INSTANCE;\n            }\n\n            // local logout if requested or multiple profiles\n            if (localLogout || profiles.size() > 1) {\n                LOGGER.debug(\"Performing application logout\");\n                manager.removeProfiles();\n                String sessionId = null;\n                if (sessionStore != null) {\n                    sessionId = sessionStore.getSessionId(webContext, false).orElse(null);\n                    if (destroySession) {\n                        val removed = sessionStore.destroySession(webContext);\n                        if (!removed) {\n                            LOGGER.error(\"Unable to destroy the web session. The session store may not support this feature\");\n                        }\n                    }\n                } else {\n                    LOGGER.error(\"No session store available for this web context\");\n                }\n                val sessionLogoutHandler = config.getSessionLogoutHandler();\n                if (sessionLogoutHandler != null && sessionId != null) {\n                    sessionLogoutHandler.cleanRecord(sessionId);\n                }\n            }\n\n            // central logout\n            if (centralLogout) {\n                LOGGER.debug(\"Performing central logout\");\n                for (val profile : profiles) {\n                    LOGGER.debug(\"Profile: {}\", profile);\n                    val clientName = profile.getClientName();\n                    if (clientName != null) {\n                        val client = configClients.findClient(clientName);\n                        if (client.isPresent()) {\n                            String targetUrl = null;\n                            if (redirectUrl != null) {\n                                redirectUrl = enhanceRedirectUrl(ctx, config, client.get(), redirectUrl);\n                                if (redirectUrl.startsWith(HttpConstants.SCHEME_HTTP) ||\n                                    redirectUrl.startsWith(HttpConstants.SCHEME_HTTPS)) {\n                                    targetUrl = redirectUrl;\n                                }\n                            }\n                            val logoutAction =\n                                client.get().getLogoutAction(ctx, profile, targetUrl);\n                            LOGGER.debug(\"Logout action: {}\", logoutAction);\n                            if (logoutAction.isPresent()) {\n                                action = logoutAction.get();\n                                break;\n                            }\n                        }\n                    }\n                }\n            }\n\n        } catch (final RuntimeException e) {\n            return handleException(e, httpActionAdapter, webContext);\n        }\n\n        return httpActionAdapter.adapt(action, webContext);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oauth/src/main/java/org/pac4j/oauth/redirect/OAuth20RedirectionActionBuilder.java",
+        "symbol": "OAuth20RedirectionActionBuilder.ANNOUNCE_WITH_STATE_DISABLED",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Announcement ANNOUNCE_WITH_STATE_DISABLED = new Announcement(\n        \"The 'withState' property is disabled by default: you should enable it to protect the client against login CSRF \"\n            + \"(session swapping) attacks, unless your OAuth2 provider does not support the 'state' parameter.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oauth/src/main/java/org/pac4j/oauth/redirect/OAuth20RedirectionActionBuilder.java",
+        "symbol": "org.pac4j.core.util.Announcement",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.pac4j.core.util.Announcement",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oauth/src/main/java/org/pac4j/oauth/redirect/OAuth20RedirectionActionBuilder.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oauth/src/main/java/org/pac4j/oauth/redirect/OAuth20RedirectionActionBuilder.java",
+        "symbol": "OAuth20RedirectionActionBuilder.getRedirectionAction(CallContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** {@inheritDoc} */\n    @Override\n    public Optional<RedirectionAction> getRedirectionAction(final CallContext ctx) {\n        val webContext = ctx.webContext();\n\n        try {\n\n            final String state;\n            if (configuration.isWithState()) {\n                state = this.configuration.getStateGenerator().generateValue(ctx);\n                LOGGER.debug(\"save sessionState: {}\", state);\n                ctx.sessionStore().set(webContext, client.getStateSessionAttributeName(), state);\n            } else {\n                state = null;\n            }\n            val service = (OAuth20Service) this.configuration.buildService(webContext, client);\n            val authorizationUrl = new AuthorizationUrlBuilder(service)\n                .state(state).additionalParams(this.configuration.getCustomParams()).build();\n            LOGGER.debug(\"authorizationUrl: {}\", authorizationUrl);\n            return Optional.of(HttpActionHelper.buildRedirectUrlAction(webContext, authorizationUrl));\n\n        } catch (final OAuthException e) {\n            throw new TechnicalException(e);\n        }\n    }",
+        "after_fix": "/** {@inheritDoc} */\n    @Override\n    public Optional<RedirectionAction> getRedirectionAction(final CallContext ctx) {\n        val webContext = ctx.webContext();\n\n        try {\n\n            final String state;\n            if (configuration.isWithState()) {\n                state = this.configuration.getStateGenerator().generateValue(ctx);\n                LOGGER.debug(\"save sessionState: {}\", state);\n                ctx.sessionStore().set(webContext, client.getStateSessionAttributeName(), state);\n            } else {\n                ANNOUNCE_WITH_STATE_DISABLED.announce();\n                state = null;\n            }\n            val service = (OAuth20Service) this.configuration.buildService(webContext, client);\n            val authorizationUrl = new AuthorizationUrlBuilder(service)\n                .state(state).additionalParams(this.configuration.getCustomParams()).build();\n            LOGGER.debug(\"authorizationUrl: {}\", authorizationUrl);\n            return Optional.of(HttpActionHelper.buildRedirectUrlAction(webContext, authorizationUrl));\n\n        } catch (final OAuthException e) {\n            throw new TechnicalException(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "KeycloakRolesAuthorizationGenerator.validateAccessToken(JWT)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Validate the access token as an ID token, accepting the 'azp' claim as a fallback for the audience:\n     * Keycloak does not necessarily add the client to the audience of its access tokens.\n     *\n     * @param jwt the access token\n     * @return the validated claims\n     * @throws Exception if the access token cannot be validated\n     */\n    protected JWTClaimsSet validateAccessToken(final JWT jwt) throws Exception {\n        val tokenValidator = configuration.getOpMetadataResolver().getTokenValidator();\n        try {\n            return tokenValidator.validateIdToken(jwt, null).toJWTClaimsSet();\n        } catch (final BadJWTException e) {\n            // the same exception is raised for an unsigned JWT: only a signed one had its signature verified\n            // before the claims verifier ran, so it is the only one which may enter the fallback\n            if (!(jwt instanceof SignedJWT)) {\n                throw e;\n            }\n            val claims = jwt.getJWTClaimsSet();\n            val audience = claims.getAudience();\n            if (clientId == null || audience == null || audience.isEmpty() || audience.contains(clientId)\n                || !clientId.equals(claims.getStringClaim(\"azp\"))) {\n                throw e;\n            }\n            LOGGER.debug(\"Audience {} does not contain the client id: falling back on the azp claim\", audience);\n            // re-run all the other checks with an accepted audience\n            new IDTokenClaimsVerifier(configuration.getOpMetadataResolver().load().getIssuer(),\n                new ClientID(audience.get(0)), null, configuration.getMaxClockSkew()).verify(claims, null);\n            return claims;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "KeycloakRolesAuthorizationGenerator.KeycloakRolesAuthorizationGenerator(OidcConfiguration)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * <p>Constructor for KeycloakRolesAuthorizationGenerator.</p>\n     *\n     * @param configuration a {@link OidcConfiguration} object\n     */\n    public KeycloakRolesAuthorizationGenerator(final OidcConfiguration configuration) {\n        this.configuration = configuration;\n        this.clientId = configuration.getClientId();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "KeycloakRolesAuthorizationGenerator.configuration",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private OidcConfiguration configuration;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "KeycloakRolesAuthorizationGenerator.@Deprecated",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Deprecated",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "com.nimbusds.jwt.JWTClaimsSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.nimbusds.jwt.JWTClaimsSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "com.nimbusds.oauth2.sdk.id.ClientID",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.nimbusds.oauth2.sdk.id.ClientID",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "com.nimbusds.jwt.JWTParser",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.nimbusds.jwt.JWTParser",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "org.pac4j.oidc.config.OidcConfiguration",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.pac4j.oidc.config.OidcConfiguration",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "com.nimbusds.openid.connect.sdk.validators.IDTokenClaimsVerifier",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.nimbusds.openid.connect.sdk.validators.IDTokenClaimsVerifier",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "com.nimbusds.jwt.proc.BadJWTException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.nimbusds.jwt.proc.BadJWTException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "com.nimbusds.jwt.JWT",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.nimbusds.jwt.JWT",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "KeycloakRolesAuthorizationGenerator.generate(CallContext,UserProfile)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** {@inheritDoc} */\n    @Override\n    public Optional<UserProfile> generate(final CallContext ctx, final UserProfile profile) {\n\n        if (profile instanceof KeycloakOidcProfile) {\n            try {\n                val jwt = SignedJWT.parse(((KeycloakOidcProfile) profile).getAccessToken().getValue());\n                val jwtClaimsSet = jwt.getJWTClaimsSet();\n\n                val realmRolesJsonObject = jwtClaimsSet.getJSONObjectClaim(\"realm_access\");\n                if (realmRolesJsonObject != null) {\n                    Iterable<String> realmRolesJsonArray = (List<String>) realmRolesJsonObject.get(\"roles\");\n                    if (realmRolesJsonArray != null) {\n                        realmRolesJsonArray.forEach(role -> profile.addRole(role));\n                    }\n                }\n\n                if (clientId != null) {\n                    val resourceAccess = jwtClaimsSet.getJSONObjectClaim(\"resource_access\");\n                    if (resourceAccess != null) {\n                        val clientRolesJsonObject = (Map) resourceAccess.get(clientId);\n                        if (clientRolesJsonObject != null) {\n                            Iterable<String> clientRolesJsonArray = (List<String>) clientRolesJsonObject.get(\"roles\");\n                            if (clientRolesJsonArray != null) {\n                                clientRolesJsonArray.forEach(profile::addRole);\n                            }\n                        }\n                    }\n                }\n            } catch (final Exception e) {\n                LOGGER.warn(\"Cannot parse Keycloak roles\", e);\n            }\n        }\n\n        return Optional.of(profile);\n    }",
+        "after_fix": "/** {@inheritDoc} */\n    @Override\n    public Optional<UserProfile> generate(final CallContext ctx, final UserProfile profile) {\n\n        if (profile instanceof KeycloakOidcProfile) {\n            val accessToken = ((KeycloakOidcProfile) profile).getAccessToken();\n            if (accessToken == null) {\n                return Optional.of(profile);\n            }\n            if (configuration == null) {\n                LOGGER.warn(\"No OIDC configuration defined: the Keycloak access token cannot be validated, no role is generated\");\n                return Optional.of(profile);\n            }\n\n            try {\n                // the access token is not necessarily bound to the validated ID token: validate it before trusting its roles\n                val jwtClaimsSet = validateAccessToken(JWTParser.parse(accessToken.getValue()));\n\n                val realmRolesJsonObject = jwtClaimsSet.getJSONObjectClaim(\"realm_access\");\n                if (realmRolesJsonObject != null) {\n                    Iterable<String> realmRolesJsonArray = (List<String>) realmRolesJsonObject.get(\"roles\");\n                    if (realmRolesJsonArray != null) {\n                        realmRolesJsonArray.forEach(role -> profile.addRole(role));\n                    }\n                }\n\n                if (clientId != null) {\n                    val resourceAccess = jwtClaimsSet.getJSONObjectClaim(\"resource_access\");\n                    if (resourceAccess != null) {\n                        val clientRolesJsonObject = (Map) resourceAccess.get(clientId);\n                        if (clientRolesJsonObject != null) {\n                            Iterable<String> clientRolesJsonArray = (List<String>) clientRolesJsonObject.get(\"roles\");\n                            if (clientRolesJsonArray != null) {\n                                clientRolesJsonArray.forEach(profile::addRole);\n                            }\n                        }\n                    }\n                }\n            } catch (final Exception e) {\n                LOGGER.warn(\"Cannot validate the Keycloak access token or parse its roles\", e);\n            }\n        }\n\n        return Optional.of(profile);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGenerator.java",
+        "symbol": "KeycloakRolesAuthorizationGenerator.KeycloakRolesAuthorizationGenerator(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * <p>Constructor for KeycloakRolesAuthorizationGenerator.</p>\n     *\n     * @param clientId a {@link String} object\n     */\n    public KeycloakRolesAuthorizationGenerator(final String clientId) {\n        this.clientId = clientId;\n    }",
+        "after_fix": "/**\n     * <p>Constructor for KeycloakRolesAuthorizationGenerator.</p>\n     *\n     * @param clientId a {@link String} object\n     * @deprecated use {@link #KeycloakRolesAuthorizationGenerator(OidcConfiguration)} instead: without the\n     * configuration, the access token cannot be validated and no role is generated\n     */\n    @Deprecated\n    public KeycloakRolesAuthorizationGenerator(final String clientId) {\n        this.clientId = clientId;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oidc/src/main/java/org/pac4j/oidc/client/KeycloakOidcClient.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/client/KeycloakOidcClient.java",
+        "symbol": "KeycloakOidcClient.internalInit(boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** {@inheritDoc} */\n    @Override\n    protected void internalInit(final boolean forceReinit) {\n        val profileCreator = new OidcProfileCreator(getConfiguration(), this);\n        profileCreator.setProfileDefinition(new OidcProfileDefinition(x -> new KeycloakOidcProfile()));\n        setProfileCreatorIfUndefined(profileCreator);\n\n        addAuthorizationGenerator(new KeycloakRolesAuthorizationGenerator(getConfiguration().getClientId()));\n\n        super.internalInit(forceReinit);\n    }",
+        "after_fix": "/** {@inheritDoc} */\n    @Override\n    protected void internalInit(final boolean forceReinit) {\n        val profileCreator = new OidcProfileCreator(getConfiguration(), this);\n        profileCreator.setProfileDefinition(new OidcProfileDefinition(x -> new KeycloakOidcProfile()));\n        setProfileCreatorIfUndefined(profileCreator);\n\n        addAuthorizationGenerator(new KeycloakRolesAuthorizationGenerator(getConfiguration()));\n\n        super.internalInit(forceReinit);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oidc/src/main/java/org/pac4j/oidc/credentials/extractor/OidcCredentialsExtractor.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/credentials/extractor/OidcCredentialsExtractor.java",
+        "symbol": "OidcCredentialsExtractor.extract(CallContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** {@inheritDoc} */\n    @Override\n    public Optional<Credentials> extract(final CallContext ctx) {\n        val webContext = ctx.webContext();\n        val logoutToken = webContext.getRequestParameter(\"logout_token\");\n        val sid = webContext.getRequestParameter(Pac4jConstants.OIDC_CLAIM_SESSIONID);\n\n        // back-channel logout\n        if (logoutToken.isPresent()) {\n            try {\n                val jwt = JWTParser.parse(logoutToken.get());\n                if (jwt instanceof EncryptedJWT) {\n                    LOGGER.error(\"Encrypted JWTs are not accepted for logout requests\");\n                    throw new BadRequestAction();\n                }\n                String sessionId;\n                if (configuration.isLogoutValidation()) {\n                    val claims = configuration.getOpMetadataResolver().getTokenValidator().validateLogoutToken(jwt);\n                    if (claims.getClaim(OidcConfiguration.NONCE) != null) {\n                        LOGGER.error(\"The nonce claim should not exist for logout requests\");\n                        throw new BadRequestAction();\n                    }\n                    val events = claims.getClaim(\"events\");\n                    if (!(events instanceof Map mapEvents)\n                        || !mapEvents.containsKey(\"http://schemas.openid.net/event/backchannel-logout\")) {\n                        LOGGER.error(\"The events claim should contain the 'http://schemas.openid.net/event/backchannel-logout'\"\n                            + \" member name for logout requests\");\n                        throw new BadRequestAction();\n                    }\n                    sessionId = (String) claims.getClaim(Pac4jConstants.OIDC_CLAIM_SESSIONID);\n                    if (StringUtils.isBlank(sessionId)) {\n                        LOGGER.error(\"The sid claim is mandatory for logout requests\");\n                        throw new BadRequestAction();\n                    }\n                } else {\n                    ANNOUNCE_LOGOUT_VALIDATION_DISABLED.announce();\n                    sessionId = (String) jwt.getJWTClaimsSet().getClaim(Pac4jConstants.OIDC_CLAIM_SESSIONID);\n                }\n                LOGGER.debug(\"Handling back-channel logout for sessionId: {}\", sessionId);\n                return Optional.of(new SessionKeyCredentials(LogoutType.BACK, sessionId));\n            } catch (final java.text.ParseException | BadJOSEException | JOSEException e) {\n                LOGGER.error(\"Cannot validate JWT logout token\", e);\n                throw new BadRequestAction();\n            }\n\n        // front channel logout\n        } else if (sid.isPresent()) {\n            val sessionId = sid.get();\n            LOGGER.debug(\"Handling front-channel logout for sessionId: {}\", sessionId);\n            return Optional.of(new SessionKeyCredentials(LogoutType.FRONT, sessionId));\n\n        // authentication\n        } else {\n            val computedCallbackUrl = client.computeFinalCallbackUrl(webContext);\n            val parameters = retrieveParameters(webContext);\n            AuthenticationResponse response;\n            try {\n                response = AuthenticationResponseParser.parse(new URI(computedCallbackUrl), parameters);\n            } catch (final URISyntaxException | ParseException e) {\n                throw new OidcException(e);\n            }\n\n            if (response instanceof AuthenticationErrorResponse) {\n                LOGGER.error(\"Bad authentication response, error={}\",\n                    ((AuthenticationErrorResponse) response).getErrorObject());\n                return Optional.empty();\n            }\n\n            LOGGER.debug(\"Authentication response successful\");\n            var successResponse = (AuthenticationSuccessResponse) response;\n\n            var metadata = configuration.getOpMetadataResolver().load();\n            if (metadata.supportsAuthorizationResponseIssuerParam() &&\n                !metadata.getIssuer().equals(successResponse.getIssuer())) {\n                throw new OidcIssuerMismatchException(\"Issuer mismatch, possible mix-up attack, received issuer: '\" +\n                                                      successResponse.getIssuer() +\n                                                      \"'\");\n            }\n\n            if (configuration.isWithState()) {\n                // Validate state for CSRF mitigation\n                val requestState = (State) configuration.getValueRetriever()\n                    .retrieve(ctx, client.getStateSessionAttributeName(), client)\n                    .orElseThrow(() -> new OidcMissingSessionStateException(\"State cannot be determined\"));\n\n                val responseState = successResponse.getState();\n                if (responseState == null) {\n                    throw new OidcMissingStateParameterException(\"Missing state parameter\");\n                }\n\n                LOGGER.debug(\"Request state: {}/response state: {}\", requestState, responseState);\n                if (!requestState.equals(responseState)) {\n                    throw new OidcStateMismatchException(\n                        \"State parameter is different from the one sent in authentication request.\");\n                }\n            } else {\n                OidcRedirectionActionBuilder.ANNOUNCE_WITH_STATE_DISABLED.announce();\n            }\n\n            val credentials = new OidcCredentials();\n            // get authorization code\n            val code = successResponse.getAuthorizationCode();\n            if (code != null) {\n                credentials.setCode(code.getValue());\n            }\n            // get ID token\n            val idToken = successResponse.getIDToken();\n            if (idToken != null) {\n                credentials.setIdToken(idToken.serialize());\n            }\n            // get access token\n            val accessToken = successResponse.getAccessToken();\n            if (accessToken != null) {\n                credentials.setAccessTokenObject(accessToken);\n            }\n            if (code == null && idToken == null && accessToken == null) {\n                throw new TechnicalException(\"Cannot accept empty OIDC credentials\");\n            }\n\n            return Optional.of(credentials);\n        }\n    }",
+        "after_fix": "/** {@inheritDoc} */\n    @Override\n    public Optional<Credentials> extract(final CallContext ctx) {\n        val webContext = ctx.webContext();\n        val logoutToken = webContext.getRequestParameter(\"logout_token\");\n        val sid = webContext.getRequestParameter(Pac4jConstants.OIDC_CLAIM_SESSIONID);\n\n        // back-channel logout\n        if (logoutToken.isPresent()) {\n            try {\n                val jwt = JWTParser.parse(logoutToken.get());\n                if (jwt instanceof EncryptedJWT) {\n                    LOGGER.error(\"Encrypted JWTs are not accepted for logout requests\");\n                    throw new BadRequestAction();\n                }\n                String sessionId;\n                if (configuration.isLogoutValidation()) {\n                    val claims = configuration.getOpMetadataResolver().getTokenValidator().validateLogoutToken(jwt);\n                    if (claims.getClaim(OidcConfiguration.NONCE) != null) {\n                        LOGGER.error(\"The nonce claim should not exist for logout requests\");\n                        throw new BadRequestAction();\n                    }\n                    val events = claims.getClaim(\"events\");\n                    if (!(events instanceof Map mapEvents)\n                        || !mapEvents.containsKey(\"http://schemas.openid.net/event/backchannel-logout\")) {\n                        LOGGER.error(\"The events claim should contain the 'http://schemas.openid.net/event/backchannel-logout'\"\n                            + \" member name for logout requests\");\n                        throw new BadRequestAction();\n                    }\n                    sessionId = (String) claims.getClaim(Pac4jConstants.OIDC_CLAIM_SESSIONID);\n                    if (StringUtils.isBlank(sessionId)) {\n                        LOGGER.error(\"The sid claim is mandatory for logout requests\");\n                        throw new BadRequestAction();\n                    }\n                } else {\n                    ANNOUNCE_LOGOUT_VALIDATION_DISABLED.announce();\n                    sessionId = (String) jwt.getJWTClaimsSet().getClaim(Pac4jConstants.OIDC_CLAIM_SESSIONID);\n                }\n                LOGGER.debug(\"Handling back-channel logout for sessionId: {}\", sessionId);\n                return Optional.of(new SessionKeyCredentials(LogoutType.BACK, sessionId));\n            } catch (final java.text.ParseException | BadJOSEException | JOSEException e) {\n                LOGGER.error(\"Cannot validate JWT logout token\", e);\n                throw new BadRequestAction();\n            }\n\n        // front channel logout\n        } else if (sid.isPresent()) {\n            val sessionId = sid.get();\n            LOGGER.debug(\"Handling front-channel logout for sessionId: {}\", sessionId);\n            return Optional.of(new SessionKeyCredentials(LogoutType.FRONT, sessionId));\n\n        // authentication\n        } else {\n            val computedCallbackUrl = client.computeFinalCallbackUrl(webContext);\n            val parameters = retrieveParameters(webContext);\n            AuthenticationResponse response;\n            try {\n                response = AuthenticationResponseParser.parse(new URI(computedCallbackUrl), parameters);\n            } catch (final URISyntaxException | ParseException e) {\n                throw new OidcException(e);\n            }\n\n            if (response instanceof AuthenticationErrorResponse) {\n                LOGGER.error(\"Bad authentication response, error={}\",\n                    ((AuthenticationErrorResponse) response).getErrorObject());\n                return Optional.empty();\n            }\n\n            LOGGER.debug(\"Authentication response successful\");\n            var successResponse = (AuthenticationSuccessResponse) response;\n\n            var metadata = configuration.getOpMetadataResolver().load();\n            if (metadata.supportsAuthorizationResponseIssuerParam() &&\n                !metadata.getIssuer().equals(successResponse.getIssuer())) {\n                throw new OidcIssuerMismatchException(\"Issuer mismatch, possible mix-up attack, received issuer: '\" +\n                                                      successResponse.getIssuer() +\n                                                      \"'\");\n            }\n\n            if (configuration.isWithState()) {\n                // Validate state for CSRF mitigation\n                val requestState = (State) configuration.getValueRetriever()\n                    .retrieve(ctx, client.getStateSessionAttributeName(), client)\n                    .orElseThrow(() -> new OidcMissingSessionStateException(\"State cannot be determined\"));\n\n                val responseState = successResponse.getState();\n                if (responseState == null) {\n                    throw new OidcMissingStateParameterException(\"Missing state parameter\");\n                }\n\n                LOGGER.debug(\"Request state: {}/response state: {}\", requestState, responseState);\n                if (!requestState.equals(responseState)) {\n                    throw new OidcStateMismatchException(\n                        \"State parameter is different from the one sent in authentication request.\");\n                }\n            } else {\n                OidcRedirectionActionBuilder.ANNOUNCE_WITH_STATE_DISABLED.announce();\n            }\n\n            val credentials = new OidcCredentials();\n            // get authorization code\n            val code = successResponse.getAuthorizationCode();\n            if (code != null) {\n                credentials.setCode(code.getValue());\n            }\n            // get ID token\n            val idToken = successResponse.getIDToken();\n            if (idToken != null) {\n                credentials.setIdToken(idToken.serialize());\n            }\n            // get access token\n            val accessToken = successResponse.getAccessToken();\n            if (accessToken != null) {\n                credentials.setAccessTokenObject(accessToken);\n            }\n            // no supported response type returns an access token alone: it must come with a code or an ID token\n            if (code == null && idToken == null) {\n                throw new TechnicalException(\"Cannot accept OIDC credentials without an authorization code or an ID token\");\n            }\n\n            return Optional.of(credentials);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/OidcProfileCreator.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/main/java/org/pac4j/oidc/profile/creator/OidcProfileCreator.java",
+        "symbol": "OidcProfileCreator.callUserInfoEndpoint(URI,AccessToken,UserProfile)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void callUserInfoEndpoint(final URI userInfoEndpointUri, final AccessToken accessToken, final UserProfile profile)\n        throws IOException, ParseException, java.text.ParseException, UserInfoErrorResponseException {\n        val opMetadata = configuration.getOpMetadataResolver().load();\n        if (opMetadata.getUserInfoEndpointURI() != null && accessToken != null) {\n            Request userInfoRequest = new UserInfoRequest(opMetadata.getUserInfoEndpointURI(), accessToken);\n            val userInfoHttpRequest = userInfoRequest.toHTTPRequest();\n            configuration.configureHttpRequest(userInfoHttpRequest);\n            val httpResponse = userInfoHttpRequest.send();\n            LOGGER.debug(\"User info response: status={}, content={}\", httpResponse.getStatusCode(),\n                httpResponse.getContent());\n\n            val userInfoResponse = UserInfoResponse.parse(httpResponse);\n            if (userInfoResponse instanceof UserInfoErrorResponse) {\n                final var error = ((UserInfoErrorResponse) userInfoResponse).getErrorObject();\n                LOGGER.error(\"Bad User Info response, error={}\", error);\n\n                throw new UserInfoErrorResponseException(error.toString());\n            } else {\n                val userInfoSuccessResponse = (UserInfoSuccessResponse) userInfoResponse;\n                final JWTClaimsSet userInfoClaimsSet;\n                if (userInfoSuccessResponse.getUserInfo() != null) {\n                    userInfoClaimsSet = userInfoSuccessResponse.getUserInfo().toJWTClaimsSet();\n                } else {\n                    userInfoClaimsSet = userInfoSuccessResponse.getUserInfoJWT().getJWTClaimsSet();\n                }\n                if (userInfoClaimsSet != null) {\n                    final String subject = userInfoClaimsSet.getSubject();\n                    if (StringUtils.isBlank(profile.getId()) && StringUtils.isNotBlank(subject)) {\n                        profile.setId(ProfileHelper.sanitizeIdentifier(subject));\n                    }\n                    getProfileDefinition().convertAndAdd(profile, userInfoClaimsSet.getClaims(), null);\n                } else {\n                    LOGGER.warn(\"Cannot retrieve claims from user info\");\n                }\n            }\n        }\n    }",
+        "after_fix": "public void callUserInfoEndpoint(final URI userInfoEndpointUri, final AccessToken accessToken, final UserProfile profile)\n        throws IOException, ParseException, java.text.ParseException, UserInfoErrorResponseException {\n        val opMetadata = configuration.getOpMetadataResolver().load();\n        if (opMetadata.getUserInfoEndpointURI() != null && accessToken != null) {\n            Request userInfoRequest = new UserInfoRequest(opMetadata.getUserInfoEndpointURI(), accessToken);\n            val userInfoHttpRequest = userInfoRequest.toHTTPRequest();\n            configuration.configureHttpRequest(userInfoHttpRequest);\n            val httpResponse = userInfoHttpRequest.send();\n            LOGGER.debug(\"User info response: status={}, content={}\", httpResponse.getStatusCode(),\n                httpResponse.getContent());\n\n            val userInfoResponse = UserInfoResponse.parse(httpResponse);\n            if (userInfoResponse instanceof UserInfoErrorResponse) {\n                final var error = ((UserInfoErrorResponse) userInfoResponse).getErrorObject();\n                LOGGER.error(\"Bad User Info response, error={}\", error);\n\n                throw new UserInfoErrorResponseException(error.toString());\n            } else {\n                val userInfoSuccessResponse = (UserInfoSuccessResponse) userInfoResponse;\n                final JWTClaimsSet userInfoClaimsSet;\n                if (userInfoSuccessResponse.getUserInfo() != null) {\n                    userInfoClaimsSet = userInfoSuccessResponse.getUserInfo().toJWTClaimsSet();\n                } else {\n                    userInfoClaimsSet = userInfoSuccessResponse.getUserInfoJWT().getJWTClaimsSet();\n                }\n                if (userInfoClaimsSet != null) {\n                    val subject = ProfileHelper.sanitizeIdentifier(userInfoClaimsSet.getSubject());\n                    val id = profile.getId();\n                    if (StringUtils.isBlank(id)) {\n                        if (StringUtils.isNotBlank(subject)) {\n                            profile.setId(subject);\n                        }\n                    // the id comes from the validated ID token: the UserInfo subject must be the same one\n                    } else if (StringUtils.isBlank(subject)) {\n                        throw new OidcException(\"The UserInfo response has no subject: it cannot be matched \"\n                            + \"against the ID token subject: \" + id);\n                    } else if (!id.equals(subject)) {\n                        throw new OidcException(\"The UserInfo subject: \" + subject\n                            + \" does not match the ID token subject: \" + id);\n                    }\n                    getProfileDefinition().convertAndAdd(profile, userInfoClaimsSet.getClaims(), null);\n                } else {\n                    LOGGER.warn(\"Cannot retrieve claims from user info\");\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-saml/src/main/java/org/pac4j/saml/logout/impl/SAML2LogoutValidator.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/main/java/org/pac4j/saml/logout/impl/SAML2LogoutValidator.java",
+        "symbol": "SAML2LogoutValidator.validateLogoutRequest(LogoutRequest,SAML2MessageContext,SignatureTrustEngine)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Validates the SAML logout request.\n     *\n     * @param logoutRequest the logout request\n     * @param context       the context\n     * @param engine        the signature engine\n     */\n    protected void validateLogoutRequest(final LogoutRequest logoutRequest, final SAML2MessageContext context,\n                                         final SignatureTrustEngine engine) {\n\n        logger.trace(\"Validating logout request:\\n{}\", Configuration.serializeSamlObject(logoutRequest));\n        validateSignatureIfItExists(logoutRequest.getSignature(), context, engine);\n\n        // don't check because of CAS v5\n        //validateIssueInstant(logoutRequest.getIssueInstant());\n\n        validateIssuerIfItExists(logoutRequest.getIssuer(), context);\n\n        var nameId = logoutRequest.getNameID();\n        val encryptedID = logoutRequest.getEncryptedID();\n        if (encryptedID != null) {\n            nameId = decryptEncryptedId(encryptedID, decrypter);\n        }\n\n        val samlNameId = SAML2AuthenticationCredentials.SAMLNameID.from(nameId);\n        String sessionIndex = null;\n        val sessionIndexes = logoutRequest.getSessionIndexes();\n        if (sessionIndexes != null && !sessionIndexes.isEmpty()) {\n            val sessionIndexObject = sessionIndexes.get(0);\n            if (sessionIndexObject != null) {\n                sessionIndex = sessionIndexObject.getValue();\n            }\n        }\n\n        val sloKey = computeSloKey(sessionIndex, samlNameId);\n        if (sloKey != null && logoutHandler != null) {\n            logoutHandler.destroySession(context.getCallContext(), sloKey);\n        }\n    }",
+        "after_fix": "/**\n     * Validates the SAML logout request.\n     *\n     * @param logoutRequest the logout request\n     * @param context       the context\n     * @param engine        the signature engine\n     */\n    protected void validateLogoutRequest(final LogoutRequest logoutRequest, final SAML2MessageContext context,\n                                         final SignatureTrustEngine engine) {\n\n        logger.trace(\"Validating logout request:\\n{}\", Configuration.serializeSamlObject(logoutRequest));\n        validateSignatureIfItExists(logoutRequest.getSignature(), context, engine);\n\n        // don't check because of CAS v5\n        //validateIssueInstant(logoutRequest.getIssueInstant());\n\n        validateIssuerIfItExists(logoutRequest.getIssuer(), context);\n\n        var nameId = logoutRequest.getNameID();\n        val encryptedID = logoutRequest.getEncryptedID();\n        if (encryptedID != null) {\n            nameId = decryptEncryptedId(encryptedID, decrypter);\n        }\n\n        val samlNameId = SAML2AuthenticationCredentials.SAMLNameID.from(nameId);\n        String sessionIndex = null;\n        val sessionIndexes = logoutRequest.getSessionIndexes();\n        if (sessionIndexes != null && !sessionIndexes.isEmpty()) {\n            val sessionIndexObject = sessionIndexes.get(0);\n            if (sessionIndexObject != null) {\n                sessionIndex = sessionIndexObject.getValue();\n            }\n        }\n\n        val sloKey = computeSloKey(sessionIndex, samlNameId);\n        if (sloKey != null && logoutHandler != null) {\n            // only an authenticated logout request may destroy a session identified by a NameID (too guessable)\n            if (StringUtils.isBlank(sessionIndex) && !context.getSAMLPeerEntityContext().isAuthenticated()) {\n                throw new SAMLException(\"Refusing to destroy a session keyed on the NameID \"\n                    + \"for an unauthenticated logout request\");\n            }\n            logoutHandler.destroySession(context.getCallContext(), sloKey);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/test/java/org/pac4j/core/authorization/authorizer/CheckProfileTypeAuthorizerTests.java",
+        "symbol": "CheckProfileTypeAuthorizerTests.testSuperClassProfileDoesNotMatchASubClassType()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSuperClassProfileDoesNotMatchASubClassType() {\n        Authorizer authorizer = new CheckProfileTypeAuthorizer(FakeProfile1.class);\n        final List<UserProfile> profiles = new ArrayList<>();\n        profiles.add(new CommonProfile());\n        assertFalse(authorizer.isAuthorized(null, new MockSessionStore(), profiles));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/test/java/org/pac4j/core/authorization/authorizer/CheckProfileTypeAuthorizerTests.java",
+        "symbol": "CheckProfileTypeAuthorizerTests.testSubClassProfileMatchesASuperClassType()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSubClassProfileMatchesASuperClassType() {\n        Authorizer authorizer = new CheckProfileTypeAuthorizer(CommonProfile.class);\n        final List<UserProfile> profiles = new ArrayList<>();\n        profiles.add(new FakeProfile1());\n        assertTrue(authorizer.isAuthorized(null, new MockSessionStore(), profiles));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/test/java/org/pac4j/core/engine/DefaultLogoutLogicTests.java",
+        "symbol": "DefaultLogoutLogicTests.testDefaultLogoutUrlPatternRejectsBackslashes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testDefaultLogoutUrlPatternRejectsBackslashes() {\n        val pattern = Pac4jConstants.DEFAULT_LOGOUT_URL_PATTERN_VALUE;\n        assertTrue(Pattern.matches(pattern, \"/\"));\n        assertTrue(Pattern.matches(pattern, \"/page\"));\n        assertFalse(Pattern.matches(pattern, \"//evil.example.org\"));\n        assertFalse(Pattern.matches(pattern, \"/\\\\evil.example.org\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/test/java/org/pac4j/core/engine/DefaultLogoutLogicTests.java",
+        "symbol": "DefaultLogoutLogicTests.testLogoutWithBackslashUrlDefaultUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testLogoutWithBackslashUrlDefaultUrl() {\n        context.addRequestParameter(Pac4jConstants.URL, \"/\\\\evil.example.org/download.exe\");\n        defaultUrl = CALLBACK_URL;\n        call();\n        assertEquals(302, action.getCode());\n        assertEquals(CALLBACK_URL, ((FoundAction) action).getLocation());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/test/java/org/pac4j/core/engine/DefaultLogoutLogicTests.java",
+        "symbol": "DefaultLogoutLogicTests.testLogoutWithBackslashUrlNoDefaultUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testLogoutWithBackslashUrlNoDefaultUrl() {\n        // the browsers turn the backslash into a slash: it would be resolved as //evil.example.org\n        context.addRequestParameter(Pac4jConstants.URL, \"/\\\\evil.example.org/download.exe\");\n        call();\n        assertEquals(204, action.getCode());\n        assertEquals(Pac4jConstants.EMPTY_STRING, context.getResponseContent());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-core/src/test/java/org/pac4j/core/engine/DefaultLogoutLogicTests.java",
+        "symbol": "DefaultLogoutLogicTests.testLogoutWithBackslashUrlAndPermissiveLogoutUrlPattern()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testLogoutWithBackslashUrlAndPermissiveLogoutUrlPattern() {\n        // even a custom permissive pattern must not let a backslash through\n        context.addRequestParameter(Pac4jConstants.URL, \"/\\\\evil.example.org/download.exe\");\n        logoutUrlPattern = \".*\";\n        call();\n        assertEquals(204, action.getCode());\n        assertEquals(Pac4jConstants.EMPTY_STRING, context.getResponseContent());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.buildProfile(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static KeycloakOidcProfile buildProfile(final String accessToken) {\n        val profile = new KeycloakOidcProfile();\n        profile.setAccessToken(new BearerAccessToken(accessToken));\n        return profile;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.buildAccessToken(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String buildAccessToken(final String secret) throws Exception {\n        return buildAccessToken(secret, List.of(CLIENT_ID, \"account\"), CLIENT_ID, 600_000);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testRolesWhenTheClientIsNotInTheAudienceButIsTheAuthorizedParty()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRolesWhenTheClientIsNotInTheAudienceButIsTheAuthorizedParty() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator(configuration);\n        val profile = buildProfile(buildAccessToken(SECRET, List.of(\"account\", \"realm-management\"), CLIENT_ID, 600_000));\n\n        generator.generate(context, profile);\n\n        assertEquals(4, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testNoRoleWhenTheAccessTokenIsExpiredEvenIfTheAuthorizedPartyMatches()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNoRoleWhenTheAccessTokenIsExpiredEvenIfTheAuthorizedPartyMatches() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator(configuration);\n        val profile = buildProfile(buildAccessToken(SECRET, List.of(\"account\"), CLIENT_ID, -600_000));\n\n        generator.generate(context, profile);\n\n        assertEquals(0, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testNoRoleWithoutConfiguration()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNoRoleWithoutConfiguration() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator();\n        val profile = buildProfile(buildAccessToken(SECRET));\n\n        generator.generate(context, profile);\n\n        assertEquals(0, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testNoRoleWhenNeitherTheAudienceNorTheAuthorizedPartyMatch()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNoRoleWhenNeitherTheAudienceNorTheAuthorizedPartyMatch() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator(configuration);\n        val profile = buildProfile(buildAccessToken(SECRET, List.of(\"account\"), \"another-client\", 600_000));\n\n        generator.generate(context, profile);\n\n        assertEquals(0, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testRolesOfAValidatedAccessToken()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRolesOfAValidatedAccessToken() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator(configuration);\n        val profile = buildProfile(buildAccessToken(SECRET));\n\n        generator.generate(context, profile);\n\n        assertEquals(4, profile.getRoles().size());\n        assertTrue(profile.getRoles().contains(\"ROLE_BINGO\"));\n        assertTrue(profile.getRoles().contains(\"ROLE_CLIENTISSIME\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.beforeEach()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeEach\n    public void beforeEach() {\n        configuration = new OidcConfiguration();\n        configuration.setClientId(CLIENT_ID);\n        configuration.setSecret(SECRET);\n        configuration.setIdTokenSigningAlgorithm(JWSAlgorithm.HS256);\n\n        val providerMetadata = Mockito.mock(OIDCProviderMetadata.class);\n        Mockito.when(providerMetadata.getIssuer()).thenReturn(new Issuer(ISSUER));\n        Mockito.when(providerMetadata.getIDTokenJWSAlgs()).thenReturn(List.of(JWSAlgorithm.HS256));\n\n        // built outside the stubbing calls: it invokes the mocked metadata itself\n        val tokenValidator = new TokenValidator(configuration, providerMetadata);\n\n        val metadataResolver = Mockito.mock(OidcOpMetadataResolver.class);\n        Mockito.when(metadataResolver.load()).thenReturn(providerMetadata);\n        Mockito.when(metadataResolver.getTokenValidator()).thenReturn(tokenValidator);\n        configuration.setOpMetadataResolver(metadataResolver);\n\n        context = new CallContext(MockWebContext.create(), new MockSessionStore());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testNoRoleWhenTheAccessTokenSignatureIsInvalid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNoRoleWhenTheAccessTokenSignatureIsInvalid() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator(configuration);\n        val profile = buildProfile(buildAccessToken(OTHER_SECRET));\n\n        generator.generate(context, profile);\n\n        assertEquals(0, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.buildAccessToken(String,List<String>,String,long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String buildAccessToken(final String secret, final List<String> audience, final String azp,\n                                           final long validity) throws Exception {\n        val claims = new JWTClaimsSet.Builder()\n            .issuer(ISSUER)\n            .subject(\"3b463018-95a1-4328-9920-b4377b29164e\")\n            .audience(audience)\n            .claim(\"azp\", azp)\n            .issueTime(new Date())\n            .expirationTime(new Date(System.currentTimeMillis() + validity))\n            .claim(\"realm_access\", Map.of(\"roles\", List.of(\"offline_access\", \"ROLE_BINGO\", \"uma_authorization\")))\n            .claim(\"resource_access\", Map.of(\n                CLIENT_ID, Map.of(\"roles\", List.of(\"ROLE_CLIENTISSIME\")),\n                \"account\", Map.of(\"roles\", List.of(\"manage-account\", \"view-profile\"))))\n            .build();\n        val jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.HS256), claims);\n        jwt.sign(new MACSigner(secret));\n        return jwt.serialize();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.testNoRoleWhenTheAccessTokenIsNotSigned()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNoRoleWhenTheAccessTokenIsNotSigned() throws Exception {\n        val generator = new KeycloakRolesAuthorizationGenerator(configuration);\n        val claims = new JWTClaimsSet.Builder()\n            .issuer(ISSUER).subject(\"s\").audience(List.of(\"account\")).claim(\"azp\", CLIENT_ID)\n            .issueTime(new Date()).expirationTime(new Date(System.currentTimeMillis() + 600_000))\n            .claim(\"realm_access\", Map.of(\"roles\", List.of(\"ROLE_BINGO\")))\n            .build();\n        val profile = buildProfile(new com.nimbusds.jwt.PlainJWT(claims).serialize());\n\n        generator.generate(context, profile);\n\n        assertEquals(0, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/authorization/generator/KeycloakRolesAuthorizationGeneratorTests.java",
+        "symbol": "KeycloakRolesAuthorizationGeneratorTests.test()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void test() {\n        val profile = new KeycloakOidcProfile();\n        final AccessToken accessToken = new BearerAccessToken(ACCESS_TOKEN);\n        profile.setAccessToken(accessToken);\n        generator.generate(new CallContext(MockWebContext.create(), new MockSessionStore()), profile);\n        assertEquals(4, profile.getRoles().size());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/credentials/extractor/OidcCredentialsExtractorTests.java",
+        "symbol": "OidcCredentialsExtractorTests.testExtractAuthenticationSuccessWithIdTokenOnly()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testExtractAuthenticationSuccessWithIdTokenOnly() {\n        sessionStore.set(webContext, client.getStateSessionAttributeName(), new State(\"expected-state\"));\n        webContext.addRequestParameter(\"state\", \"expected-state\");\n        webContext.addRequestParameter(\"id_token\", buildPlainJwt(Map.of(\n            \"iss\", \"https://issuer.expected\",\n            \"sub\", \"subject\",\n            \"iat\", new Date().getTime() / 1000)));\n\n        val extracted = (OidcCredentials) extractor.extract(context).orElseThrow();\n        assertNull(extracted.getCode());\n        assertNotNull(extracted.getIdToken());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/credentials/extractor/OidcCredentialsExtractorTests.java",
+        "symbol": "OidcCredentialsExtractorTests.testExtractAuthenticationFailsWithAnAccessTokenOnly()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testExtractAuthenticationFailsWithAnAccessTokenOnly() {\n        sessionStore.set(webContext, client.getStateSessionAttributeName(), new State(\"expected-state\"));\n        webContext.addRequestParameter(\"state\", \"expected-state\");\n        webContext.addRequestParameter(\"access_token\", \"access-token\");\n        webContext.addRequestParameter(\"token_type\", \"Bearer\");\n\n        // no supported response type returns an access token without a code nor an ID token\n        val e = assertThrows(TechnicalException.class, () -> extractor.extract(context));\n        assertTrue(e.getMessage().contains(\"without an authorization code or an ID token\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/OidcProfileCreatorTests.java",
+        "symbol": "OidcProfileCreatorTests.testUserInfoSubjectNotMatchingTheIdTokenSubject()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testUserInfoSubjectNotMatchingTheIdTokenSubject() throws Exception {\n        // the access token belongs to another user than the one of the validated ID token\n        val webServer = startUserInfoEndpoint(\"another-user\");\n        try {\n            val e = assertThrows(OidcException.class, this::createProfileWithIdToken);\n            assertTrue(e.getMessage().contains(\"does not match the ID token subject\"));\n        } finally {\n            webServer.stop();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/OidcProfileCreatorTests.java",
+        "symbol": "OidcProfileCreatorTests.startUserInfoEndpoint(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Starts a local UserInfo endpoint returning the given subject and declares it in the OP metadata.\n     */\n    private WebServer startUserInfoEndpoint(final String subject) {\n        val body = \"{\\\"sub\\\":\\\"\" + subject + \"\\\",\\\"email\\\":\\\"\" + subject + \"@example.org\\\"}\";\n        val webServer = new WebServer(0)\n            .defineResponse(\"ok\", new ServerResponse(WebServer.Response.Status.OK, \"application/json\", body));\n        webServer.start();\n\n        when(metadata.getUserInfoEndpointURI())\n            .thenReturn(java.net.URI.create(\"http://localhost:\" + webServer.getListeningPort() + \"/userinfo?r=ok\"));\n        when(configuration.isCallUserInfoEndpoint()).thenReturn(true);\n        return webServer;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/OidcProfileCreatorTests.java",
+        "symbol": "OidcProfileCreatorTests.createProfileWithIdToken()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Optional<UserProfile> createProfileWithIdToken() throws Exception {\n        val client = new OidcClient(configuration);\n        client.setAuthenticator(new OidcAuthenticator(configuration, client));\n        val creator = new OidcProfileCreator(configuration, client);\n        val credentials = new OidcCredentials();\n        credentials.setAccessToken(new BearerAccessToken(UUID.randomUUID().toString()).toJSONObject());\n        credentials.setIdToken(new PlainJWT(idTokenClaims.toJWTClaimsSet()).serialize());\n        return creator.create(new CallContext(MockWebContext.create(), new MockSessionStore()), credentials);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/OidcProfileCreatorTests.java",
+        "symbol": "OidcProfileCreatorTests.testUserInfoSubjectMatchingTheIdTokenSubject()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testUserInfoSubjectMatchingTheIdTokenSubject() throws Exception {\n        // the ID token subject is 'pac4j'\n        val webServer = startUserInfoEndpoint(\"pac4j\");\n        try {\n            val profile = createProfileWithIdToken();\n\n            assertTrue(profile.isPresent());\n            assertEquals(\"pac4j\", profile.get().getId());\n            assertEquals(\"pac4j@example.org\", profile.get().getAttribute(\"email\"));\n        } finally {\n            webServer.stop();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/pac4j_pac4j_2270c3ff/before/pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/OidcProfileCreatorTests.java",
+        "after_path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-oidc/src/test/java/org/pac4j/oidc/profile/creator/OidcProfileCreatorTests.java",
+        "symbol": "OidcProfileCreatorTests.setUp()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@BeforeEach\n    public void setUp() throws Exception {\n        this.idTokenClaims = new IDTokenClaimsSet(new JWTClaimsSet.Builder()\n            .issuer(\"pac4j\")\n            .audience(\"pac4j\")\n            .issueTime(new Date())\n            .expirationTime(new Date(new Date().getTime() + 5000))\n            .subject(\"pac4j\")\n            .build());\n\n        configuration = mock(OidcConfiguration.class);\n        var metadata = mock(OIDCProviderMetadata.class);\n        when(configuration.getFederation()).thenReturn(new OidcFederationProperties());\n        when(metadata.getIssuer()).thenReturn(new Issuer(PAC4J_URL));\n        when(metadata.getJWKSetURI()).thenReturn(new URI(PAC4J_BASE_URL));\n        val metadataResolver = mock(OidcOpMetadataResolver.class);\n        when(metadataResolver.load()).thenReturn(metadata);\n        when(configuration.getOpMetadataResolver()).thenReturn(metadataResolver);\n\n        var tokenValidator = mock(TokenValidator.class);\n        when(tokenValidator.validateIdToken(any(), any())).thenAnswer(\n                a -> IDTokenClaimsSet.parse(((JWT) a.getArgument(0)).getJWTClaimsSet().toString()));\n\n        when(metadataResolver.getTokenValidator()).thenReturn(tokenValidator);\n        when(configuration.getClientId()).thenReturn(ID);\n        when(configuration.getSecret()).thenReturn(UUID.randomUUID().toString());\n        algorithms = new ArrayList<>();\n        when(metadata.getIDTokenJWSAlgs()).thenReturn(algorithms);\n    }",
+        "after_fix": "@BeforeEach\n    public void setUp() throws Exception {\n        this.idTokenClaims = new IDTokenClaimsSet(new JWTClaimsSet.Builder()\n            .issuer(\"pac4j\")\n            .audience(\"pac4j\")\n            .issueTime(new Date())\n            .expirationTime(new Date(new Date().getTime() + 5000))\n            .subject(\"pac4j\")\n            .build());\n\n        configuration = mock(OidcConfiguration.class);\n        metadata = mock(OIDCProviderMetadata.class);\n        when(configuration.getFederation()).thenReturn(new OidcFederationProperties());\n        when(metadata.getIssuer()).thenReturn(new Issuer(PAC4J_URL));\n        when(metadata.getJWKSetURI()).thenReturn(new URI(PAC4J_BASE_URL));\n        val metadataResolver = mock(OidcOpMetadataResolver.class);\n        when(metadataResolver.load()).thenReturn(metadata);\n        when(configuration.getOpMetadataResolver()).thenReturn(metadataResolver);\n\n        var tokenValidator = mock(TokenValidator.class);\n        when(tokenValidator.validateIdToken(any(), any())).thenAnswer(\n                a -> IDTokenClaimsSet.parse(((JWT) a.getArgument(0)).getJWTClaimsSet().toString()));\n\n        when(metadataResolver.getTokenValidator()).thenReturn(tokenValidator);\n        when(configuration.getClientId()).thenReturn(ID);\n        when(configuration.getSecret()).thenReturn(UUID.randomUUID().toString());\n        algorithms = new ArrayList<>();\n        when(metadata.getIDTokenJWSAlgs()).thenReturn(algorithms);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.getLogoutValidator(SessionLogoutHandler)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static SAML2LogoutValidator getLogoutValidator(final SessionLogoutHandler logoutHandler) {\n        return new SAML2LogoutValidator(\n            mock(SAML2SignatureTrustEngineProvider.class),\n            mock(Decrypter.class),\n            logoutHandler,\n            mock(ReplayCacheProvider.class),\n            new ExcludingParametersURIComparator());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.buildLogoutRequest(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String buildLogoutRequest(final String sessionIndexElement) {\n        return \"<samlp:LogoutRequest xmlns:samlp=\\\"urn:oasis:names:tc:SAML:2.0:protocol\\\" \"\n            + \"xmlns:saml=\\\"urn:oasis:names:tc:SAML:2.0:assertion\\\" \"\n            + \"ID=\\\"_a1b2c3\\\" Version=\\\"2.0\\\" IssueInstant=\\\"\" + ZonedDateTime.now(ZoneOffset.UTC) + \"\\\">\"\n            + \"  <saml:Issuer>\" + IDP_ENTITY_ID + \"</saml:Issuer>\"\n            + \"  <saml:NameID>\" + NAME_ID + \"</saml:NameID>\"\n            + sessionIndexElement\n            + \"</samlp:LogoutRequest>\";\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.verifyUnsignedLogoutRequestWithASessionIndexDestroysTheSession()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void verifyUnsignedLogoutRequestWithASessionIndexDestroysTheSession() {\n        val logoutHandler = mock(SessionLogoutHandler.class);\n        // the session index is opaque and cannot be guessed: the request is still accepted unsigned\n        val context = getLogoutRequestContext(\n            buildLogoutRequest(\"<samlp:SessionIndex>_opaque-session-index</samlp:SessionIndex>\"));\n\n        getLogoutValidator(logoutHandler).validate(context);\n\n        Mockito.verify(logoutHandler).destroySession(Mockito.any(), Mockito.eq(\"_opaque-session-index\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.verifyUnsignedLogoutRequestWithABlankSessionIndexDoesNotDestroyTheSession()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void verifyUnsignedLogoutRequestWithABlankSessionIndexDoesNotDestroyTheSession() {\n        val logoutHandler = mock(SessionLogoutHandler.class);\n        val context = getLogoutRequestContext(buildLogoutRequest(\"<samlp:SessionIndex></samlp:SessionIndex>\"));\n\n        assertThrows(SAMLException.class, () -> getLogoutValidator(logoutHandler).validate(context));\n\n        Mockito.verify(logoutHandler, Mockito.never()).destroySession(Mockito.any(), Mockito.any());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.getLogoutRequestContext(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static SAML2MessageContext getLogoutRequestContext(final String xml) {\n        val context = new SAML2MessageContext(new CallContext(getMockWebContext(), new MockSessionStore()));\n        context.setSaml2Configuration(getSaml2Configuration());\n\n        val samlMessage = new MessageContext();\n        samlMessage.setMessage(Configuration.deserializeSamlObject(xml).orElseThrow());\n        context.setMessageContext(samlMessage);\n        context.getSAMLPeerMetadataContext().setEntityDescriptor(new EntityDescriptorBuilder().buildObject());\n        context.getSAMLPeerEntityContext().setEntityId(IDP_ENTITY_ID);\n        return context;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.verifyUnsignedLogoutRequestWithOnlyANameIdDoesNotDestroyTheSession()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void verifyUnsignedLogoutRequestWithOnlyANameIdDoesNotDestroyTheSession() {\n        val logoutHandler = mock(SessionLogoutHandler.class);\n        val context = getLogoutRequestContext(buildLogoutRequest(\"\"));\n\n        assertThrows(SAMLException.class, () -> getLogoutValidator(logoutHandler).validate(context));\n\n        Mockito.verify(logoutHandler, Mockito.never()).destroySession(Mockito.any(), Mockito.any());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/pac4j_pac4j_2270c3ff/after/pac4j-saml/src/test/java/org/pac4j/saml/logout/impl/SAML2LogoutValidatorTests.java",
+        "symbol": "SAML2LogoutValidatorTests.verifyAuthenticatedLogoutRequestWithOnlyANameIdDestroysTheSession()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void verifyAuthenticatedLogoutRequestWithOnlyANameIdDestroysTheSession() {\n        val logoutHandler = mock(SessionLogoutHandler.class);\n        val context = getLogoutRequestContext(buildLogoutRequest(\"\"));\n        // set by validateSignatureIfItExists once the signature has been validated against the IdP metadata\n        context.getSAMLPeerEntityContext().setAuthenticated(true);\n\n        getLogoutValidator(logoutHandler).validate(context);\n\n        Mockito.verify(logoutHandler).destroySession(Mockito.any(), Mockito.eq(NAME_ID));\n    }",
+        "source": "tree-sitter"
+    }
+]

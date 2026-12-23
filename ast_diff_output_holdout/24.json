@@ -1,0 +1,82 @@
+[
+    {
+        "before_path": "file_dataset/micrometer-metrics_micrometer_21095149/before/implementations/micrometer-registry-statsd/src/main/java/io/micrometer/statsd/internal/DatadogStatsdLineBuilder.java",
+        "after_path": "file_dataset/micrometer-metrics_micrometer_21095149/after/implementations/micrometer-registry-statsd/src/main/java/io/micrometer/statsd/internal/DatadogStatsdLineBuilder.java",
+        "symbol": "DatadogStatsdLineBuilder.sanitizeTagValue(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String sanitizeTagValue(String value) {\n        return (value.charAt(value.length() - 1) == ':') ? value.substring(0, value.length() - 1) + '_' : value;\n    }",
+        "after_fix": "private String sanitizeTagValue(String value) {\n        String sanitized = value.replace('\\r', '_').replace('\\n', '_');\n        return (sanitized.charAt(sanitized.length() - 1) == ':') ? sanitized.substring(0, sanitized.length() - 1) + '_'\n                : sanitized;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_micrometer_21095149/before/implementations/micrometer-registry-statsd/src/main/java/io/micrometer/statsd/internal/DatadogStatsdLineBuilder.java",
+        "after_path": "file_dataset/micrometer-metrics_micrometer_21095149/after/implementations/micrometer-registry-statsd/src/main/java/io/micrometer/statsd/internal/DatadogStatsdLineBuilder.java",
+        "symbol": "DatadogStatsdLineBuilder.sanitizeName(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String sanitizeName(String value) {\n        if (!Character.isLetter(value.charAt(0))) {\n            value = \"m.\" + value;\n        }\n        return value.replace(':', '_');\n    }",
+        "after_fix": "private String sanitizeName(String value) {\n        if (!Character.isLetter(value.charAt(0))) {\n            value = \"m.\" + value;\n        }\n        return value.replace('\\r', '_').replace('\\n', '_').replace(':', '_');\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_micrometer_21095149/before/implementations/micrometer-registry-statsd/src/main/java/io/micrometer/statsd/internal/EtsyStatsdLineBuilder.java",
+        "after_path": "file_dataset/micrometer-metrics_micrometer_21095149/after/implementations/micrometer-registry-statsd/src/main/java/io/micrometer/statsd/internal/EtsyStatsdLineBuilder.java",
+        "symbol": "EtsyStatsdLineBuilder.etsyName(Statistic)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String etsyName(@Nullable Statistic stat) {\n        return nameMapper.toHierarchicalName(stat != null ? id.withTag(stat) : id, config.namingConvention())\n            .replace(':', '_');\n    }",
+        "after_fix": "private String etsyName(@Nullable Statistic stat) {\n        String name = nameMapper.toHierarchicalName(stat != null ? id.withTag(stat) : id, config.namingConvention());\n        return name.replace('\\r', '_').replace('\\n', '_').replace(':', '_');\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_micrometer_21095149/after/micrometer-core/src/main/java/io/micrometer/core/instrument/logging/LoggingMeterRegistry.java",
+        "symbol": "LoggingMeterRegistry.sanitize(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String sanitize(String value) {\n        return value.replace('\\r', '_').replace('\\n', '_');\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_micrometer_21095149/before/micrometer-core/src/main/java/io/micrometer/core/instrument/logging/LoggingMeterRegistry.java",
+        "after_path": "file_dataset/micrometer-metrics_micrometer_21095149/after/micrometer-core/src/main/java/io/micrometer/core/instrument/logging/LoggingMeterRegistry.java",
+        "symbol": "LoggingMeterRegistry$Printer.id()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "String id() {\n            return meterIdPrinter.apply(meter);\n        }",
+        "after_fix": "String id() {\n            return sanitize(meterIdPrinter.apply(meter));\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_micrometer_21095149/after/implementations/micrometer-registry-statsd/src/test/java/io/micrometer/statsd/internal/DatadogStatsdLineBuilderTest.java",
+        "symbol": "DatadogStatsdLineBuilderTest.sanitizeNewlines()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void sanitizeNewlines() {\n        Counter c = registry.counter(\"my\\ncounter\", \"my\\ntag\\r\", \"my\\rvalue\\n\");\n        DatadogStatsdLineBuilder lb = new DatadogStatsdLineBuilder(c.getId(), registry.config());\n\n        registry.config().namingConvention(NamingConvention.dot);\n        assertThat(lb.line(\"1\", Statistic.COUNT, \"c\")).isEqualTo(\"my_counter:1|c|#statistic:count,my_tag_:my_value_\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_micrometer_21095149/after/implementations/micrometer-registry-statsd/src/test/java/io/micrometer/statsd/internal/EtsyStatsdLineBuilderTest.java",
+        "symbol": "EtsyStatsdLineBuilderTest.sanitizeNewlines()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void sanitizeNewlines() {\n        Counter c = registry.counter(\"my\\ncounter\", \"my\\ntag\\r\", \"my\\rvalue\\n\");\n        EtsyStatsdLineBuilder lb = new EtsyStatsdLineBuilder(c.getId(), registry.config(),\n                HierarchicalNameMapper.DEFAULT);\n\n        registry.config().namingConvention(NamingConvention.dot);\n        assertThat(lb.line(\"1\", Statistic.COUNT, \"c\")).isEqualTo(\"my_counter.my_tag_.my_value_.statistic.count:1|c\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_micrometer_21095149/after/micrometer-core/src/test/java/io/micrometer/core/instrument/logging/LoggingMeterRegistryTest.java",
+        "symbol": "LoggingMeterRegistryTest.sanitizeNewlinesWithDefaultMeterIdPrinter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void sanitizeNewlinesWithDefaultMeterIdPrinter() {\n        LoggingMeterRegistry registry = LoggingMeterRegistry.builder(LoggingRegistryConfig.DEFAULT).build();\n        Counter counter = registry.counter(\"my\\ngauage\", \"tag\\r1\", \"tag\\n2\");\n        LoggingMeterRegistry.Printer printer = registry.new Printer(counter);\n\n        assertThat(printer.id()).isEqualTo(\"my_gauage{tag_1=tag_2}\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_micrometer_21095149/after/micrometer-core/src/test/java/io/micrometer/core/instrument/logging/LoggingMeterRegistryTest.java",
+        "symbol": "LoggingMeterRegistryTest.sanitizeNewlinesWithCustomMeterIdPrinter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void sanitizeNewlinesWithCustomMeterIdPrinter() {\n        LoggingMeterRegistry registry = LoggingMeterRegistry.builder(LoggingRegistryConfig.DEFAULT)\n            .meterIdPrinter(meter -> meter.getId().getName() + \"\\ncustom\\r\")\n            .build();\n        Counter counter = registry.counter(\"my\\ngauage\");\n        LoggingMeterRegistry.Printer printer = registry.new Printer(counter);\n\n        assertThat(printer.id()).isEqualTo(\"my_gauage_custom_\");\n    }",
+        "source": "tree-sitter"
+    }
+]

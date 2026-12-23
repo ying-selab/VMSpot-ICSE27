@@ -1,0 +1,70 @@
+[
+    {
+        "path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java",
+        "symbol": "TCompactProtocol.MAX_VARINT32_BYTES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Maximum wire bytes for a varint-encoded integer: ceil(32/7)=5, ceil(64/7)=10.\n  private static final int MAX_VARINT32_BYTES = 5;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java",
+        "symbol": "TCompactProtocol.MAX_VARINT64_BYTES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int MAX_VARINT64_BYTES = 10;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_thrift_d5152211/before/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java",
+        "after_path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java",
+        "symbol": "TCompactProtocol.readVarint32()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "//\n  // Internal reading methods\n  //\n\n  /**\n   * Read an i32 from the wire as a varint. The MSB of each byte is set if there is another byte to\n   * follow. This can read up to 5 bytes.\n   */\n  private int readVarint32() throws TException {\n    int result = 0;\n    int shift = 0;\n    if (trans_.getBytesRemainingInBuffer() >= 5) {\n      byte[] buf = trans_.getBuffer();\n      int pos = trans_.getBufferPosition();\n      int off = 0;\n      while (true) {\n        byte b = buf[pos + off];\n        result |= (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) break;\n        shift += 7;\n        off++;\n      }\n      trans_.consumeBuffer(off + 1);\n    } else {\n      while (true) {\n        byte b = readByte();\n        result |= (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) break;\n        shift += 7;\n      }\n    }\n    return result;\n  }",
+        "after_fix": "//\n  // Internal reading methods\n  //\n\n  /**\n   * Read an i32 from the wire as a varint. The MSB of each byte is set if there is another byte to\n   * follow. This can read up to 5 bytes.\n   */\n  private int readVarint32() throws TException {\n    int result = 0;\n    int shift = 0;\n    if (trans_.getBytesRemainingInBuffer() >= MAX_VARINT32_BYTES) {\n      byte[] buf = trans_.getBuffer();\n      int pos = trans_.getBufferPosition();\n      int off = 0;\n      while (true) {\n        byte b = buf[pos + off];\n        result |= (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) break;\n        shift += 7;\n        off++;\n        if (off >= MAX_VARINT32_BYTES) {\n          throw new TProtocolException(\n              TProtocolException.INVALID_DATA, \"Variable-length int over 5 bytes.\");\n        }\n      }\n      trans_.consumeBuffer(off + 1);\n    } else {\n      for (int rsize = 0; rsize < MAX_VARINT32_BYTES; rsize++) {\n        byte b = readByte();\n        result |= (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) return result;\n        shift += 7;\n      }\n      throw new TProtocolException(\n          TProtocolException.INVALID_DATA, \"Variable-length int over 5 bytes.\");\n    }\n    return result;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_thrift_d5152211/before/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java",
+        "after_path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/main/java/org/apache/thrift/protocol/TCompactProtocol.java",
+        "symbol": "TCompactProtocol.readVarint64()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Read an i64 from the wire as a proper varint. The MSB of each byte is set if there is another\n   * byte to follow. This can read up to 10 bytes.\n   */\n  private long readVarint64() throws TException {\n    int shift = 0;\n    long result = 0;\n    if (trans_.getBytesRemainingInBuffer() >= 10) {\n      byte[] buf = trans_.getBuffer();\n      int pos = trans_.getBufferPosition();\n      int off = 0;\n      while (true) {\n        byte b = buf[pos + off];\n        result |= (long) (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) break;\n        shift += 7;\n        off++;\n      }\n      trans_.consumeBuffer(off + 1);\n    } else {\n      while (true) {\n        byte b = readByte();\n        result |= (long) (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) break;\n        shift += 7;\n      }\n    }\n    return result;\n  }",
+        "after_fix": "/**\n   * Read an i64 from the wire as a proper varint. The MSB of each byte is set if there is another\n   * byte to follow. This can read up to 10 bytes.\n   */\n  private long readVarint64() throws TException {\n    int shift = 0;\n    long result = 0;\n    if (trans_.getBytesRemainingInBuffer() >= MAX_VARINT64_BYTES) {\n      byte[] buf = trans_.getBuffer();\n      int pos = trans_.getBufferPosition();\n      int off = 0;\n      while (true) {\n        byte b = buf[pos + off];\n        result |= (long) (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) break;\n        shift += 7;\n        off++;\n        if (off >= MAX_VARINT64_BYTES) {\n          throw new TProtocolException(\n              TProtocolException.INVALID_DATA, \"Variable-length int over 10 bytes.\");\n        }\n      }\n      trans_.consumeBuffer(off + 1);\n    } else {\n      for (int rsize = 0; rsize < MAX_VARINT64_BYTES; rsize++) {\n        byte b = readByte();\n        result |= (long) (b & 0x7f) << shift;\n        if ((b & 0x80) != 0x80) return result;\n        shift += 7;\n      }\n      throw new TProtocolException(\n          TProtocolException.INVALID_DATA, \"Variable-length int over 10 bytes.\");\n    }\n    return result;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/test/java/org/apache/thrift/protocol/TestTCompactProtocol.java",
+        "symbol": "TestTCompactProtocol.testReadVarint64FastPathRejectsOverlong()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testReadVarint64FastPathRejectsOverlong() throws Exception {\n    byte[] buf = new byte[11];\n    Arrays.fill(buf, (byte) 0x80); // 11 continuation bytes, no terminator\n    TCompactProtocol proto = new TCompactProtocol(new TMemoryInputTransport(buf));\n    TProtocolException ex = assertThrows(TProtocolException.class, proto::readI64);\n    assertEquals(TProtocolException.INVALID_DATA, ex.getType());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/test/java/org/apache/thrift/protocol/TestTCompactProtocol.java",
+        "symbol": "TestTCompactProtocol.testReadVarint32FastPathRejectsOverlong()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testReadVarint32FastPathRejectsOverlong() throws Exception {\n    byte[] buf = new byte[6];\n    Arrays.fill(buf, (byte) 0x80); // 6 continuation bytes, no terminator\n    TCompactProtocol proto = new TCompactProtocol(new TMemoryInputTransport(buf));\n    TProtocolException ex = assertThrows(TProtocolException.class, proto::readI32);\n    assertEquals(TProtocolException.INVALID_DATA, ex.getType());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/test/java/org/apache/thrift/protocol/TestTCompactProtocol.java",
+        "symbol": "TestTCompactProtocol.testReadVarint32FastPathAcceptsValid5Byte()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testReadVarint32FastPathAcceptsValid5Byte() throws Exception {\n    byte[] buf = new byte[5];\n    Arrays.fill(buf, (byte) 0x80);\n    buf[4] = 0x01; // terminating byte\n    TCompactProtocol proto = new TCompactProtocol(new TMemoryInputTransport(buf));\n    assertDoesNotThrow(proto::readI32);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_thrift_d5152211/after/lib/java/src/test/java/org/apache/thrift/protocol/TestTCompactProtocol.java",
+        "symbol": "TestTCompactProtocol.testReadVarint64FastPathAcceptsValid10Byte()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testReadVarint64FastPathAcceptsValid10Byte() throws Exception {\n    byte[] buf = new byte[10];\n    Arrays.fill(buf, (byte) 0x80);\n    buf[9] = 0x01; // terminating byte\n    TCompactProtocol proto = new TCompactProtocol(new TMemoryInputTransport(buf));\n    assertDoesNotThrow(proto::readI64);\n  }",
+        "source": "tree-sitter"
+    }
+]

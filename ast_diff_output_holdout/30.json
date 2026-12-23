@@ -1,0 +1,92 @@
+[
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/main/java/org/opennms/core/utils/jexl/OnmsJexlUberspect.java",
+        "symbol": "OnmsJexlUberspect.isJavaLangClassMethod(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Returns true if {@code java.lang.Class} exposes a public method with the given name.\n     * Such a call on a Class receiver invokes a {@code java.lang.Class} member (not a static\n     * method of the represented class) and must be authorized against java.lang.Class itself.\n     */\n    private static boolean isJavaLangClassMethod(final String method) {\n        for (final Method m : Class.class.getMethods()) {\n            if (m.getName().equals(method)) {\n                return true;\n            }\n        }\n        return false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/main/java/org/opennms/core/utils/jexl/OnmsJexlUberspect.java",
+        "symbol": "java.lang.reflect.Method",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.lang.reflect.Method",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/OpenNMS_opennms_76360805/before/opennms-util/src/main/java/org/opennms/core/utils/jexl/OnmsJexlUberspect.java",
+        "after_path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/main/java/org/opennms/core/utils/jexl/OnmsJexlUberspect.java",
+        "symbol": "OnmsJexlUberspect.getMethod(Object,String,Object[],JexlInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public JexlMethod getMethod(final Object obj, final String method, final Object[] args, final JexlInfo info) {\n        if (obj != null && method != null) {\n            final String className;\n            if (obj instanceof Class) {\n                Class<?> clazz = (Class) obj;\n                className = clazz.getName();\n            } else {\n                className = obj.getClass().getName();\n            }\n            String actual = this.sandbox.execute(className, method);\n            if (actual != null) {\n                return this.getMethodExecutor(obj, actual, args);\n            }\n        }\n\n        return null;\n    }",
+        "after_fix": "public JexlMethod getMethod(final Object obj, final String method, final Object[] args, final JexlInfo info) {\n        if (obj != null && method != null) {\n            final String className;\n            if (obj instanceof Class && !isJavaLangClassMethod(method)) {\n                // A static method invoked on a whitelisted class object, e.g. the\n                // math:/strictmath: namespace functions. Authorize against the class the\n                // object represents.\n                className = ((Class<?>) obj).getName();\n            } else if (obj instanceof Class) {\n                // A method that java.lang.Class itself exposes (getName, forName,\n                // getClassLoader, ...). The receiver's real type is java.lang.Class, which\n                // is not whitelisted, so authorizing against it denies reflective escapes\n                // through the Class object of an otherwise-whitelisted type.\n                className = Class.class.getName();\n            } else {\n                className = obj.getClass().getName();\n            }\n            String actual = this.sandbox.execute(className, method);\n            if (actual != null) {\n                return this.getMethodExecutor(obj, actual, args);\n            }\n        }\n\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.forNameOnClassIsBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * THE FIX. Class.forName(String) is a java.lang.Class method, so it can no longer be\n     * reached through a whitelisted type's Class object -- arbitrary class-loading is denied.\n     */\n    @Test(expected = JexlException.class)\n    public void forNameOnClassIsBlocked() {\n        engine()\n                .createExpression(\"table.getClass().forName('java.lang.Runtime')\")\n                .evaluate(context());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.engine()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private OnmsJexlEngine engine() {\n        final OnmsJexlEngine engine = new OnmsJexlEngine();\n        engine.white(Math.class.getName());\n        engine.white(StrictMath.class.getName());\n        engine.white(TreeBasedTable.class.getName());\n        return engine;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.reflectionChainIsBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * A longer reflection chain stays blocked. With the fix it fails at the first\n     * java.lang.Class method (forName), so nothing downstream is ever reached.\n     */\n    @Test(expected = JexlException.class)\n    public void reflectionChainIsBlocked() {\n        engine()\n                .createExpression(\"table.getClass().forName('java.lang.Runtime').getMethods()\")\n                .evaluate(context());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.context()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private JexlContext context() {\n        final JexlContext ctx = new MapContext();\n        ctx.set(\"table\", TreeBasedTable.create());\n        return ctx;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.namespaceFunctionsStillWork()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * REGRESSION GUARD for the fix. Static methods invoked through the math:/strictmath:\n     * namespace functions (registered as Class objects) must still work -- these are the\n     * legitimate reason getMethod() special-cases a Class receiver.\n     */\n    @Test\n    public void namespaceFunctionsStillWork() {\n        final OnmsJexlEngine engine = engine();\n        final Map<String, Object> functions = new HashMap<>();\n        functions.put(\"math\", Math.class);\n        functions.put(\"strictmath\", StrictMath.class);\n        engine.setFunctions(functions);\n\n        final JexlContext ctx = context();\n        ctx.set(\"a\", 2.0);\n        ctx.set(\"b\", 5.0);\n        assertEquals(2.0, engine.createExpression(\"math:min(a,b)\").evaluate(ctx));\n        assertEquals(5.0, engine.createExpression(\"strictmath:max(a,b)\").evaluate(ctx));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.methodPathToClassIsBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * THE FIX. The *method* path reaches the same Class object as the property path, and is\n     * now blocked too: getName() is a java.lang.Class method, so it is authorized against\n     * java.lang.Class (not whitelisted) rather than the represented TreeBasedTable.\n     */\n    @Test(expected = JexlException.class)\n    public void methodPathToClassIsBlocked() {\n        engine().createExpression(\"table.getClass().getName()\").evaluate(context());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.reflectiveExecChainIsBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * The classic RCE recipe forName -> getMethod -> invoke -> exec stays blocked, again at\n     * the forName() call.\n     */\n    @Test(expected = JexlException.class)\n    public void reflectiveExecChainIsBlocked() {\n        engine()\n                .createExpression(\"table.getClass().forName('java.lang.Runtime').getMethod('getRuntime')\")\n                .evaluate(context());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/OpenNMS_opennms_76360805/after/opennms-util/src/test/java/org/opennms/core/utils/jexl/OnmsJexlSandboxBypassTest.java",
+        "symbol": "OnmsJexlSandboxBypassTest.propertyPathToClassIsBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * BASELINE / INTENDED GUARD. Reaching the Class object through the *property* path\n     * is correctly blocked: getPropertyGet() checks obj.getClass().getName(), which for\n     * a Class object is \"java.lang.Class\" -- not whitelisted -> JexlException.\n     * (This is the same assertion the existing OnmsJexlEngineTest#testClassAccess makes.)\n     */\n    @Test(expected = JexlException.class)\n    public void propertyPathToClassIsBlocked() {\n        engine().createExpression(\"table.class.name\").evaluate(context());\n    }",
+        "source": "tree-sitter"
+    }
+]

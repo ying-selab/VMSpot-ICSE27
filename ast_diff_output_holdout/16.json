@@ -1,0 +1,562 @@
+[
+    {
+        "before_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/configuration/AadOAuth2ClientConfiguration.java",
+        "after_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/configuration/AadOAuth2ClientConfiguration.java",
+        "symbol": "AadOAuth2ClientConfiguration.azureAdJwtDecoderFactory(AadAuthenticationProperties)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Bean\n    @ConditionalOnMissingBean\n    JwtDecoderFactory<ClientRegistration> azureAdJwtDecoderFactory(AadAuthenticationProperties properties) {\n        AadProfileProperties profile = properties.getProfile();\n        AadAuthorizationServerEndpoints endpoints = new AadAuthorizationServerEndpoints(\n                profile.getEnvironment().getActiveDirectoryEndpoint(), profile.getTenantId());\n        return new AadOidcIdTokenDecoderFactory(endpoints.getJwkSetEndpoint(), createRestTemplate(restTemplateBuilder));\n    }",
+        "after_fix": "@Bean\n    @ConditionalOnMissingBean\n    JwtDecoderFactory<ClientRegistration> azureAdJwtDecoderFactory(AadAuthenticationProperties properties) {\n        AadProfileProperties profile = properties.getProfile();\n        AadAuthorizationServerEndpoints endpoints = new AadAuthorizationServerEndpoints(\n                profile.getEnvironment().getActiveDirectoryEndpoint(), profile.getTenantId());\n        return new AadOidcIdTokenDecoderFactory(endpoints.getJwkSetEndpoint(),\n                createRestTemplate(restTemplateBuilder), properties);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory$AadMultiTenantIssuerValidator.validate(Jwt)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public OAuth2TokenValidatorResult validate(Jwt token) {\n            Assert.notNull(token, \"token cannot be null\");\n            OAuth2Error error = new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN,\n                    \"The iss claim is not valid.\",\n                    \"https://learn.microsoft.com/azure/active-directory/develop/id-tokens\");\n            String issuer = token.getClaimAsString(AadJwtClaimNames.ISS);\n            String tenantId = token.getClaimAsString(AadJwtClaimNames.TID);\n            if (!StringUtils.hasText(issuer) || !StringUtils.hasText(tenantId)) {\n                return OAuth2TokenValidatorResult.failure(error);\n            }\n            if (new AadTrustedIssuerRepository(tenantId).isTrusted(issuer)) {\n                return OAuth2TokenValidatorResult.success();\n            }\n            return OAuth2TokenValidatorResult.failure(error);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.getTrimmedTenantId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String getTrimmedTenantId() {\n        String tenantId = properties.getProfile().getTenantId();\n        return tenantId != null ? tenantId.trim().toLowerCase(Locale.ROOT) : null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.createIssuerValidator()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private OAuth2TokenValidator<Jwt> createIssuerValidator() {\n        String tenantId = getTrimmedTenantId();\n        if (isMultiTenant(tenantId)) {\n            return new AadMultiTenantIssuerValidator();\n        }\n        return new AadJwtIssuerValidator(new AadTrustedIssuerRepository(tenantId));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.isMultiTenant(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isMultiTenant(String tenantId) {\n        return !StringUtils.hasText(tenantId)\n                || \"common\".equalsIgnoreCase(tenantId)\n                || \"organizations\".equalsIgnoreCase(tenantId)\n                || \"consumers\".equalsIgnoreCase(tenantId);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.createJwtValidator(ClientRegistration)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private OAuth2TokenValidator<Jwt> createJwtValidator(ClientRegistration context) {\n        List<OAuth2TokenValidator<Jwt>> validators = new ArrayList<>();\n        // Validates the standard OIDC ID token claims: audience (must contain the client id), expiry, issued-at,\n        // subject and authorized party.\n        validators.add(new OidcIdTokenValidator(context));\n        // Validates the issuer to restrict which tenant(s) are allowed to sign in.\n        validators.add(createIssuerValidator());\n        return new DelegatingOAuth2TokenValidator<>(validators);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.AadOidcIdTokenDecoderFactory(String,RestOperations,AadAuthenticationProperties)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     *\n     * @param jwkSetUri The uri of the jwk set. For example:\n     *                 <a href=\"https://login.microsoftonline.com/common/discovery/v2.0/keys\">\n     *                     https://login.microsoftonline.com/common/discovery/v2.0/keys</a>\n     * @param restOperations The RestOperations used to retrieve jwk from jwkSetUri.\n     * @param properties The AAD authentication properties used to build the ID token validators.\n     */\n    public AadOidcIdTokenDecoderFactory(String jwkSetUri, RestOperations restOperations,\n                                        AadAuthenticationProperties properties) {\n        Assert.notNull(jwkSetUri, \"jwkSetUri cannot be null\");\n        Assert.notNull(restOperations, \"restOperations cannot be null\");\n        Assert.notNull(properties, \"properties cannot be null\");\n        this.jwkSetUri = jwkSetUri;\n        this.restOperations = restOperations;\n        this.properties = properties;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.AadOidcIdTokenDecoderFactory(String,RestOperations)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     *\n     * @param jwkSetUri The uri of the jwk set. For example:\n     *                 <a href=\"https://login.microsoftonline.com/common/discovery/v2.0/keys\">\n     *                     https://login.microsoftonline.com/common/discovery/v2.0/keys</a>\n     * @param restOperations The RestOperations used to retrieve jwk from jwkSetUri.\n     */\n    public AadOidcIdTokenDecoderFactory(String jwkSetUri, RestOperations restOperations) {\n        this.jwtDecoder = NimbusJwtDecoder\n                .withJwkSetUri(jwkSetUri)\n                .jwsAlgorithm(SignatureAlgorithm.RS256)\n                .restOperations(restOperations)\n                .build();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.jwkSetUri",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final String jwkSetUri;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.restOperations",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final RestOperations restOperations;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.properties",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final AadAuthenticationProperties properties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.jwtDecoders",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Map<String, JwtDecoder> jwtDecoders = new ConcurrentHashMap<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.jwtDecoder",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final JwtDecoder jwtDecoder;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory$AadMultiTenantIssuerValidator.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.OAuth2Error",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.OAuth2Error",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aad.configuration.properties.AadAuthenticationProperties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.OAuth2TokenValidatorResult",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.OAuth2ErrorCodes",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.OAuth2ErrorCodes",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.OAuth2TokenValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.OAuth2TokenValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.concurrent.ConcurrentHashMap",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.concurrent.ConcurrentHashMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.util.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.util.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.jwt.Jwt",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.jwt.Jwt",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.Locale",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Locale",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadTrustedIssuerRepository",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aad.security.constants.AadJwtClaimNames",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.util.Assert",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.util.Assert",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "after_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.createDecoder(ClientRegistration)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public JwtDecoder createDecoder(ClientRegistration context) {\n        return jwtDecoder;\n    }",
+        "after_fix": "@Override\n    public JwtDecoder createDecoder(ClientRegistration context) {\n        Assert.notNull(context, \"context cannot be null\");\n        return this.jwtDecoders.computeIfAbsent(context.getRegistrationId(), key -> {\n            NimbusJwtDecoder jwtDecoder = NimbusJwtDecoder\n                    .withJwkSetUri(jwkSetUri)\n                    .jwsAlgorithm(SignatureAlgorithm.RS256)\n                    .restOperations(restOperations)\n                    .build();\n            jwtDecoder.setJwtValidator(createJwtValidator(context));\n            return jwtDecoder;\n        });\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "after_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactory.java",
+        "symbol": "AadOidcIdTokenDecoderFactory.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/configuration/AadB2cAutoConfiguration.java",
+        "symbol": "AadB2cAutoConfiguration.azureAdJwtDecoderFactory(AadB2cProperties)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Bean\n    @ConditionalOnMissingBean\n    JwtDecoderFactory<ClientRegistration> azureAdJwtDecoderFactory(AadB2cProperties properties) {\n        return new AadB2cOidcIdTokenDecoderFactory(createRestTemplate(restTemplateBuilder), properties);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/configuration/AadB2cAutoConfiguration.java",
+        "symbol": "AadB2cAutoConfiguration.azureAdJwtDecoderFactory()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Bean\n    @ConditionalOnMissingBean\n    JwtDecoderFactory<ClientRegistration> azureAdJwtDecoderFactory() {\n        return new AadB2cOidcIdTokenDecoderFactory(createRestTemplate(restTemplateBuilder));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactory.AadB2cOidcIdTokenDecoderFactory(RestOperations,AadB2cProperties)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     *\n     * @param restOperations The RestOperations used to retrieve jwk from jwkSetUri.\n     * @param properties The AAD B2C properties used to build the ID token validators.\n     */\n    public AadB2cOidcIdTokenDecoderFactory(RestOperations restOperations, AadB2cProperties properties) {\n        Assert.notNull(restOperations, \"restOperations cannot be null\");\n        Assert.notNull(properties, \"properties cannot be null\");\n        this.restOperations = restOperations;\n        this.properties = properties;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactory.createJwtValidator(ClientRegistration)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private OAuth2TokenValidator<Jwt> createJwtValidator(ClientRegistration clientRegistration) {\n        List<OAuth2TokenValidator<Jwt>> validators = new ArrayList<>();\n        // Validates the standard OIDC ID token claims: audience (must contain the client id), expiry, issued-at,\n        // subject and authorized party.\n        validators.add(new OidcIdTokenValidator(clientRegistration));\n        // Validates the issuer against the trusted Azure AD B2C issuers (tenant and user flows).\n        validators.add(new AadJwtIssuerValidator(new AadB2cTrustedIssuerRepository(properties)));\n        return new DelegatingOAuth2TokenValidator<>(validators);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactory.AadB2cOidcIdTokenDecoderFactory(RestOperations)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     *\n     * @param restOperations The RestOperations used to retrieve jwk from jwkSetUri.\n     */\n    public AadB2cOidcIdTokenDecoderFactory(RestOperations restOperations) {\n        this.restOperations = restOperations;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactory.properties",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final AadB2cProperties properties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.configuration.properties.AadB2cProperties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.jwt.AadB2cTrustedIssuerRepository",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aadb2c.security.jwt.AadB2cTrustedIssuerRepository",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.azure.spring.cloud.autoconfigure.implementation.aad.security.jwt.AadJwtIssuerValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.core.OAuth2TokenValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.core.OAuth2TokenValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.client.oidc.authentication.OidcIdTokenValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.security.oauth2.jwt.Jwt",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.security.oauth2.jwt.Jwt",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "org.springframework.util.Assert",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.util.Assert",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/before/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "after_path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/main/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactory.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactory.createDecoder(ClientRegistration)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public JwtDecoder createDecoder(ClientRegistration clientRegistration) {\n        String jwkSetUri = clientRegistration.getProviderDetails().getJwkSetUri();\n        if (!StringUtils.hasText(jwkSetUri)) {\n            OAuth2Error oauth2Error = new OAuth2Error(\"missing_signature_verifier\",\n                    \"Failed to find a Signature Verifier for Client Registration: '\"\n                            + clientRegistration.getRegistrationId()\n                            + \"'. Check to ensure you have configured the JwkSet URI.\",\n                    null);\n            throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString());\n        }\n        return NimbusJwtDecoder\n                .withJwkSetUri(jwkSetUri)\n                .jwsAlgorithm(SignatureAlgorithm.RS256)\n                .restOperations(restOperations)\n                .build();\n    }",
+        "after_fix": "@Override\n    public JwtDecoder createDecoder(ClientRegistration clientRegistration) {\n        String jwkSetUri = clientRegistration.getProviderDetails().getJwkSetUri();\n        if (!StringUtils.hasText(jwkSetUri)) {\n            OAuth2Error oauth2Error = new OAuth2Error(\"missing_signature_verifier\",\n                    \"Failed to find a Signature Verifier for Client Registration: '\"\n                            + clientRegistration.getRegistrationId()\n                            + \"'. Check to ensure you have configured the JwkSet URI.\",\n                    null);\n            throw new OAuth2AuthenticationException(oauth2Error, oauth2Error.toString());\n        }\n        NimbusJwtDecoder decoder = NimbusJwtDecoder\n                .withJwkSetUri(jwkSetUri)\n                .jwsAlgorithm(SignatureAlgorithm.RS256)\n                .restOperations(restOperations)\n                .build();\n        decoder.setJwtValidator(createJwtValidator(clientRegistration));\n        return decoder;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.multiTenantRejectsIssuerInconsistentWithTid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void multiTenantRejectsIssuerInconsistentWithTid() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(\"common\"));\n        // The issuer claims one tenant while the tid claims another: cross-tenant inconsistency must be rejected.\n        Jwt jwt = idToken(\"https://login.microsoftonline.com/\" + TENANT_ID + \"/v2.0\", ATTACKER_TENANT_ID);\n        assertThat(validator.validate(jwt).getErrors()).isNotEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.clientRegistration()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static ClientRegistration clientRegistration() {\n        return ClientRegistration\n                .withRegistrationId(\"azure\")\n                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)\n                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)\n                .redirectUri(\"{baseUrl}/{action}/oauth2/code/{registrationId}\")\n                .scope(\"openid\")\n                .authorizationUri(\"https://login.microsoftonline.com/common/oauth2/v2.0/authorize\")\n                .tokenUri(\"https://login.microsoftonline.com/common/oauth2/v2.0/token\")\n                .jwkSetUri(JWK_SET_URI)\n                .clientName(\"azure\")\n                .clientId(CLIENT_ID)\n                .clientSecret(\"client-secret\")\n                .build();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.idToken(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Jwt idToken(String issuer, String tenantId) {\n        return Jwt.withTokenValue(\"token\")\n                .header(\"alg\", \"RS256\")\n                .claim(AadJwtClaimNames.ISS, issuer)\n                .claim(AadJwtClaimNames.TID, tenantId)\n                .subject(\"subject\")\n                .audience(List.of(CLIENT_ID))\n                .issuedAt(Instant.now().minusSeconds(60))\n                .expiresAt(Instant.now().plusSeconds(600))\n                .build();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.createDecoderRejectsNullContext()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void createDecoderRejectsNullContext() {\n        AadOidcIdTokenDecoderFactory factory = createFactory(TENANT_ID);\n        assertThrows(IllegalArgumentException.class, () -> factory.createDecoder(null));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.multiTenantAcceptsIssuerConsistentWithTid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void multiTenantAcceptsIssuerConsistentWithTid() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(\"common\"));\n        Jwt jwt = idToken(\"https://login.microsoftonline.com/\" + TENANT_ID + \"/v2.0\", TENANT_ID);\n        assertThat(validator.validate(jwt).getErrors()).isEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.singleTenantAcceptsTrustedIssuer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void singleTenantAcceptsTrustedIssuer() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(TENANT_ID));\n        Jwt jwt = idToken(\"https://login.microsoftonline.com/\" + TENANT_ID + \"/v2.0\", TENANT_ID);\n        assertThat(validator.validate(jwt).getErrors()).isEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.singleTenantRejectsUntrustedIssuer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void singleTenantRejectsUntrustedIssuer() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(TENANT_ID));\n        Jwt jwt = idToken(\"https://sts.windows.net/\" + ATTACKER_TENANT_ID + \"/v2.0\", ATTACKER_TENANT_ID);\n        assertThat(validator.validate(jwt).getErrors()).isNotEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.createFactory(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static AadOidcIdTokenDecoderFactory createFactory(String tenantId) {\n        AadAuthenticationProperties properties = new AadAuthenticationProperties();\n        properties.getProfile().setTenantId(tenantId);\n        properties.getCredential().setClientId(CLIENT_ID);\n        return new AadOidcIdTokenDecoderFactory(JWK_SET_URI, new RestTemplate(), properties);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.extractValidator(AadOidcIdTokenDecoderFactory)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"unchecked\")\n    private static OAuth2TokenValidator<Jwt> extractValidator(AadOidcIdTokenDecoderFactory factory) {\n        JwtDecoder decoder = factory.createDecoder(clientRegistration());\n        return (OAuth2TokenValidator<Jwt>) getField(NimbusJwtDecoder.class, \"jwtValidator\", decoder);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aad/security/AadOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadOidcIdTokenDecoderFactoryTests.rejectsWrongAudience()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void rejectsWrongAudience() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory(TENANT_ID));\n        Jwt jwt = Jwt.withTokenValue(\"token\")\n                .header(\"alg\", \"RS256\")\n                .claim(AadJwtClaimNames.ISS, \"https://login.microsoftonline.com/\" + TENANT_ID + \"/v2.0\")\n                .claim(AadJwtClaimNames.TID, TENANT_ID)\n                .subject(\"subject\")\n                .audience(List.of(\"some-other-client-id\"))\n                .issuedAt(Instant.now().minusSeconds(60))\n                .expiresAt(Instant.now().plusSeconds(600))\n                .build();\n        assertThat(validator.validate(jwt).getErrors()).isNotEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.createFactory()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static AadB2cOidcIdTokenDecoderFactory createFactory() {\n        AadB2cProperties properties = new AadB2cProperties();\n        properties.setBaseUri(BASE_URI);\n        properties.getProfile().setTenantId(TENANT_ID);\n        properties.getCredential().setClientId(CLIENT_ID);\n        properties.getUserFlows().put(AadB2cProperties.DEFAULT_KEY_SIGN_UP_OR_SIGN_IN, USER_FLOW_SIGN_UP_OR_IN);\n        return new AadB2cOidcIdTokenDecoderFactory(new RestTemplate(), properties);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.rejectsUntrustedIssuer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void rejectsUntrustedIssuer() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory());\n        Jwt jwt = idToken(\"https://attacker.b2clogin.com/attacker-tenant-id/v2.0/\", List.of(CLIENT_ID));\n        assertThat(validator.validate(jwt).getErrors()).isNotEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.createDecoderRejectsMissingJwkSetUri()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void createDecoderRejectsMissingJwkSetUri() {\n        AadB2cOidcIdTokenDecoderFactory factory = createFactory();\n        ClientRegistration clientRegistration = clientRegistration(null);\n        assertThrows(OAuth2AuthenticationException.class, () -> factory.createDecoder(clientRegistration));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.idToken(String,List<String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Jwt idToken(String issuer, List<String> audience) {\n        return Jwt.withTokenValue(\"token\")\n                .header(\"alg\", \"RS256\")\n                .claim(AadJwtClaimNames.ISS, issuer)\n                .subject(\"subject\")\n                .audience(audience)\n                .issuedAt(Instant.now().minusSeconds(60))\n                .expiresAt(Instant.now().plusSeconds(600))\n                .build();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.rejectsWrongAudience()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void rejectsWrongAudience() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory());\n        Jwt jwt = idToken(TRUSTED_ISSUER, List.of(\"some-other-client-id\"));\n        assertThat(validator.validate(jwt).getErrors()).isNotEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.clientRegistration(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static ClientRegistration clientRegistration(String jwkSetUri) {\n        ClientRegistration.Builder builder = ClientRegistration\n                .withRegistrationId(\"b2c\")\n                .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)\n                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)\n                .redirectUri(\"{baseUrl}/{action}/oauth2/code/{registrationId}\")\n                .scope(\"openid\")\n                .authorizationUri(\"https://faketenant.b2clogin.com/oauth2/v2.0/authorize\")\n                .tokenUri(\"https://faketenant.b2clogin.com/oauth2/v2.0/token\")\n                .clientName(\"b2c\")\n                .clientId(CLIENT_ID)\n                .clientSecret(\"client-secret\");\n        if (jwkSetUri != null) {\n            builder.jwkSetUri(jwkSetUri);\n        }\n        return builder.build();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.acceptsTrustedIssuer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void acceptsTrustedIssuer() {\n        OAuth2TokenValidator<Jwt> validator = extractValidator(createFactory());\n        Jwt jwt = idToken(TRUSTED_ISSUER, List.of(CLIENT_ID));\n        assertThat(validator.validate(jwt).getErrors()).isEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/Azure_azure-sdk-for-java_4b547c9b/after/sdk/spring/spring-cloud-azure-autoconfigure/src/test/java/com/azure/spring/cloud/autoconfigure/implementation/aadb2c/security/AadB2cOidcIdTokenDecoderFactoryTests.java",
+        "symbol": "AadB2cOidcIdTokenDecoderFactoryTests.extractValidator(AadB2cOidcIdTokenDecoderFactory)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"unchecked\")\n    private static OAuth2TokenValidator<Jwt> extractValidator(AadB2cOidcIdTokenDecoderFactory factory) {\n        JwtDecoder decoder = factory.createDecoder(clientRegistration(JWK_SET_URI));\n        return (OAuth2TokenValidator<Jwt>) getField(NimbusJwtDecoder.class, \"jwtValidator\", decoder);\n    }",
+        "source": "tree-sitter"
+    }
+]

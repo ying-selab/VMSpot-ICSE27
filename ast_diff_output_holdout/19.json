@@ -1,0 +1,318 @@
+[
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.ParseBudgetContext(int,int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ParseBudgetContext(int maxDepth, int maxElements, int maxAttributes) {\n            this.maxDepth = maxDepth;\n            this.maxElements = maxElements;\n            this.maxAttributes = maxAttributes;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.checkDepth(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void checkDepth(int depth) {\n            if (depth > maxDepth) {\n                throw new RuntimeException(\n                    \"Policy parsing exceeded the maximum policy nesting depth (\"\n                    + maxDepth + \").\");\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getAllOperator(Object,ParseBudgetContext,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private All getAllOperator(Object element, ParseBudgetContext context, int depth) {\n        context.checkDepth(depth);\n        context.incrementElementCount();\n        return (All) processOperationElement(element, new All(), context, depth);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getExactlyOneOperator(Object,ParseBudgetContext,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private ExactlyOne getExactlyOneOperator(Object element, ParseBudgetContext context, int depth) {\n        context.checkDepth(depth);\n        context.incrementElementCount();\n        return (ExactlyOne) processOperationElement(element, new ExactlyOne(), context, depth);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicyReference(Object,ParseBudgetContext,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private PolicyReference getPolicyReference(Object element, ParseBudgetContext context, int depth) {\n        context.checkDepth(depth);\n        context.incrementElementCount();\n\n        QName qn = factory.getConverterRegistry().findQName(element);\n\n        if (!Constants.isPolicyRef(qn)) {\n            throw new RuntimeException(\n                    \"Specified element is not a <wsp:PolicyReference .. />  element\");\n        }\n\n        PolicyReference reference = new PolicyReference(this);\n\n        Map<QName, String> attributes = factory.getConverterRegistry().getAttributes(element);\n        context.incrementAttributeCount(attributes.size());\n\n        // setting the URI value\n        reference.setURI(attributes.get(new QName(\"URI\")));\n        return reference;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicyOperator(Object,ParseBudgetContext,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Policy getPolicyOperator(Object element, ParseBudgetContext context, int depth) {\n        context.checkDepth(depth);\n        context.incrementElementCount();\n\n        QName qn = factory.getConverterRegistry().findQName(element);\n        \n        if (Constants.isPolicyElement(qn)) {\n            String ns = qn.getNamespaceURI();\n            return (Policy) processOperationElement(element, new Policy(defaultPolicyRegistry, ns), context, depth);\n        }\n        throw new IllegalArgumentException(qn + \" is not a <wsp:Policy> element.\"); \n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.processOperationElement(Object,PolicyOperator,ParseBudgetContext,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private PolicyOperator processOperationElement(Object operationElement,\n                                                   PolicyOperator operator,\n                                                   ParseBudgetContext context,\n                                                   int depth) {\n\n        if (Constants.TYPE_POLICY == operator.getType()) {\n            Policy policyOperator = (Policy) operator;\n\n            Map<QName, String> attributes = factory.getConverterRegistry().getAttributes(operationElement);\n            context.incrementAttributeCount(attributes.size());\n            \n            for (Map.Entry<QName, String> ent : attributes.entrySet()) {\n                policyOperator.addAttribute(ent.getKey(), ent.getValue());\n            }\n        }\n\n        for (Iterator<?> iterator = factory.getConverterRegistry().getChildElements(operationElement); \n            iterator.hasNext();) {\n            \n            Object childElement = iterator.next();\n            QName qn = factory.getConverterRegistry().findQName(childElement);\n            \n            if (childElement == null || qn == null \n                || qn.getNamespaceURI() == null) {\n                \n                notifyUnknownPolicyElement(childElement);\n                \n            } else if (Constants.isInPolicyNS(qn)) {\n                if (Constants.ELEM_POLICY.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getPolicyOperator(childElement, context, depth + 1));\n                } else if (Constants.ELEM_EXACTLYONE.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getExactlyOneOperator(childElement, context, depth + 1));\n                } else if (Constants.ELEM_ALL.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getAllOperator(childElement, context, depth + 1));\n                } else if (Constants.ELEM_POLICY_REF.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getPolicyReference(childElement, context, depth + 1));\n                } else {\n                    operator.addPolicyComponent(factory.build(childElement));\n                }\n            } else {\n                operator.addPolicyComponent(factory.build(childElement));\n            }\n        }\n        return operator;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.readConfiguredLimit(String,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static int readConfiguredLimit(String key, int defaultValue) {\n        String value = System.getProperty(key);\n        if (value == null || value.trim().length() == 0) {\n            return defaultValue;\n        }\n        try {\n            int parsed = Integer.parseInt(value.trim());\n            return parsed > 0 ? parsed : defaultValue;\n        } catch (NumberFormatException ex) {\n            return defaultValue;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.incrementElementCount()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void incrementElementCount() {\n            elementCount++;\n            if (elementCount > maxElements) {\n                throw new RuntimeException(\n                    \"Policy parsing exceeded the maximum number of elements (\"\n                    + maxElements + \").\");\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.incrementAttributeCount(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void incrementAttributeCount(int delta) {\n            if (delta <= 0) {\n                return;\n            }\n            attributeCount += delta;\n            if (attributeCount > maxAttributes) {\n                throw new RuntimeException(\n                    \"Policy parsing exceeded the maximum number of attributes (\"\n                    + maxAttributes + \").\");\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicyOperator(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private Policy getPolicyOperator(Object element) {\n        QName qn = factory.getConverterRegistry().findQName(element);\n        \n        if (Constants.isPolicyElement(qn)) {\n            String ns = qn.getNamespaceURI();\n            return (Policy) processOperationElement(element, new Policy(defaultPolicyRegistry, ns));\n        }\n        throw new IllegalArgumentException(qn + \" is not a <wsp:Policy> element.\"); \n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.processOperationElement(Object,PolicyOperator)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private PolicyOperator processOperationElement(Object operationElement,\n                                                   PolicyOperator operator) {\n\n        if (Constants.TYPE_POLICY == operator.getType()) {\n            Policy policyOperator = (Policy) operator;\n\n            Map<QName, String> attributes = factory.getConverterRegistry().getAttributes(operationElement);\n            \n            for (Map.Entry<QName, String> ent : attributes.entrySet()) {\n                policyOperator.addAttribute(ent.getKey(), ent.getValue());\n            }\n        }\n\n        for (Iterator<?> iterator = factory.getConverterRegistry().getChildElements(operationElement); \n            iterator.hasNext();) {\n            \n            Object childElement = iterator.next();\n            QName qn = factory.getConverterRegistry().findQName(childElement);\n            \n            if (childElement == null || qn == null \n                || qn.getNamespaceURI() == null) {\n                \n                notifyUnknownPolicyElement(childElement);\n                \n            } else if (Constants.isInPolicyNS(qn)) {\n                if (Constants.ELEM_POLICY.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getPolicyOperator(childElement));\n                } else if (Constants.ELEM_EXACTLYONE.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getExactlyOneOperator(childElement));\n                } else if (Constants.ELEM_ALL.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getAllOperator(childElement));\n                } else if (Constants.ELEM_POLICY_REF.equals(qn.getLocalPart())) {\n                    operator.addPolicyComponent(getPolicyReference(childElement));\n                } else {\n                    operator.addPolicyComponent(factory.build(childElement));\n                }\n            } else {\n                operator.addPolicyComponent(factory.build(childElement));\n            }\n        }\n        return operator;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getAllOperator(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private All getAllOperator(Object element) {\n        return (All) processOperationElement(element, new All());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getExactlyOneOperator(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private ExactlyOne getExactlyOneOperator(Object element) {\n        return (ExactlyOne) processOperationElement(element, new ExactlyOne());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.DEFAULT_MAX_ELEMENTS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int DEFAULT_MAX_ELEMENTS = 100000;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.maxElements",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxElements;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.maxDepth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxDepth;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.maxDepth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxDepth;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.maxAttributes",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxAttributes;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.attributeCount",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int attributeCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.MAX_ELEMENTS_PROPERTY",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String MAX_ELEMENTS_PROPERTY = \"org.apache.neethi.parser.maxElements\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.DEFAULT_MAX_ATTRIBUTES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int DEFAULT_MAX_ATTRIBUTES = 10000;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.MAX_DEPTH_PROPERTY",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String MAX_DEPTH_PROPERTY = \"org.apache.neethi.parser.maxDepth\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.maxElements",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxElements;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.elementCount",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int elementCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.MAX_ATTRIBUTES_PROPERTY",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String MAX_ATTRIBUTES_PROPERTY = \"org.apache.neethi.parser.maxAttributes\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.DEFAULT_MAX_DEPTH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int DEFAULT_MAX_DEPTH = 256;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder$ParseBudgetContext.maxAttributes",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxAttributes;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "after_path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.PolicyBuilder(AssertionBuilderFactory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public PolicyBuilder(AssertionBuilderFactory factory) {\n        this.factory = factory;\n    }",
+        "after_fix": "public PolicyBuilder(AssertionBuilderFactory factory) {\n        this.factory = factory;\n        maxDepth = readConfiguredLimit(MAX_DEPTH_PROPERTY, DEFAULT_MAX_DEPTH);\n        maxElements = readConfiguredLimit(MAX_ELEMENTS_PROPERTY, DEFAULT_MAX_ELEMENTS);\n        maxAttributes = readConfiguredLimit(MAX_ATTRIBUTES_PROPERTY, DEFAULT_MAX_ATTRIBUTES);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "after_path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.PolicyBuilder()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public PolicyBuilder() {\n        factory = new AssertionBuilderFactoryImpl(this);\n    }",
+        "after_fix": "public PolicyBuilder() {\n        factory = new AssertionBuilderFactoryImpl(this);\n        maxDepth = readConfiguredLimit(MAX_DEPTH_PROPERTY, DEFAULT_MAX_DEPTH);\n        maxElements = readConfiguredLimit(MAX_ELEMENTS_PROPERTY, DEFAULT_MAX_ELEMENTS);\n        maxAttributes = readConfiguredLimit(MAX_ATTRIBUTES_PROPERTY, DEFAULT_MAX_ATTRIBUTES);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "after_path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicyReference(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Creates a PolicyReference object from an element.\n     * \n     * @param element\n     *            the PolicyReference element\n     * @return a PolicyReference object of the PolicyReference element\n     */\n    public PolicyReference getPolicyReference(Object element) {\n        QName qn = factory.getConverterRegistry().findQName(element);\n\n        if (!Constants.isPolicyRef(qn)) {\n            throw new RuntimeException(\n                    \"Specified element is not a <wsp:PolicyReference .. />  element\");\n        }\n\n        PolicyReference reference = new PolicyReference(this);\n\n        Map<QName, String> attributes = factory.getConverterRegistry().getAttributes(element);\n\n        // setting the URI value\n        reference.setURI(attributes.get(new QName(\"URI\")));\n        return reference;\n    }",
+        "after_fix": "/**\n     * Creates a PolicyReference object from an element.\n     * \n     * @param element\n     *            the PolicyReference element\n     * @return a PolicyReference object of the PolicyReference element\n     */\n    public PolicyReference getPolicyReference(Object element) {\n        ParseBudgetContext context = new ParseBudgetContext(maxDepth, maxElements, maxAttributes);\n        return getPolicyReference(element, context, 1);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "after_path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicy(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Creates a Policy object from an element.\n     * \n     * @param element\n     *            the Policy element\n     * @return a Policy object of the Policy element\n     */\n    public Policy getPolicy(Object element) {\n        return getPolicyOperator(element);\n    }",
+        "after_fix": "/**\n     * Creates a Policy object from an element.\n     * \n     * @param element\n     *            the Policy element\n     * @return a Policy object of the Policy element\n     */\n    public Policy getPolicy(Object element) {\n        ParseBudgetContext context = new ParseBudgetContext(maxDepth, maxElements, maxAttributes);\n        return getPolicyOperator(element, context, 1);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "after_path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicy(Element)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Policy getPolicy(Element el) {\n        return getPolicyOperator(el);\n    }",
+        "after_fix": "public Policy getPolicy(Element el) {\n        ParseBudgetContext context = new ParseBudgetContext(maxDepth, maxElements, maxAttributes);\n        return getPolicyOperator(el, context, 1);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_ws-neethi_a6091462/before/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "after_path": "file_dataset/apache_ws-neethi_a6091462/after/src/main/java/org/apache/neethi/PolicyBuilder.java",
+        "symbol": "PolicyBuilder.getPolicy(XMLStreamReader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Policy getPolicy(XMLStreamReader reader) {\n        return getPolicyOperator(reader);\n    }",
+        "after_fix": "public Policy getPolicy(XMLStreamReader reader) {\n        ParseBudgetContext context = new ParseBudgetContext(maxDepth, maxElements, maxAttributes);\n        return getPolicyOperator(reader, context, 1);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/test/java/org/apache/neethi/PolicyBuilderDoSTest.java",
+        "symbol": "PolicyBuilderDoSTest.xmlStream(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static InputStream xmlStream(String xml) {\n        return new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/test/java/org/apache/neethi/PolicyBuilderDoSTest.java",
+        "symbol": "PolicyBuilderDoSTest.testNestedPolicyWithinDepthBudgetParses()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNestedPolicyWithinDepthBudgetParses() {\n        PolicyBuilder builder = new PolicyBuilder();\n        InputStream stream = xmlStream(buildNestedAllPolicyXml(DEPTH_WITHIN_DEFAULT_BUDGET));\n        Policy policy = builder.getPolicy(stream);\n\n        assertNotNull(policy);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/test/java/org/apache/neethi/PolicyBuilderDoSTest.java",
+        "symbol": "PolicyBuilderDoSTest.buildNestedAllPolicyXml(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String buildNestedAllPolicyXml(int depth) {\n        StringBuilder xml = new StringBuilder(128 + (depth * 20));\n        xml.append(\"<wsp:Policy xmlns:wsp=\\\"http://www.w3.org/ns/ws-policy\\\">\");\n\n        for (int i = 0; i < depth; i++) {\n            xml.append(\"<wsp:All>\");\n        }\n\n        xml.append(\"<wsp:All/>\");\n\n        for (int i = 0; i < depth; i++) {\n            xml.append(\"</wsp:All>\");\n        }\n\n        xml.append(\"</wsp:Policy>\");\n        return xml.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_ws-neethi_a6091462/after/src/test/java/org/apache/neethi/PolicyBuilderDoSTest.java",
+        "symbol": "PolicyBuilderDoSTest.testDeeplyNestedPolicyIsRejectedByDepthBudget()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testDeeplyNestedPolicyIsRejectedByDepthBudget() {\n        PolicyBuilder builder = new PolicyBuilder();\n        InputStream stream = xmlStream(buildNestedAllPolicyXml(DEPTH_ABOVE_DEFAULT_BUDGET));\n\n        try {\n            builder.getPolicy(stream);\n            fail(\"Expected RuntimeException due to policy depth budget\");\n        } catch (RuntimeException ex) {\n            assertTrue(ex.getMessage().contains(\"maximum policy nesting depth\"));\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

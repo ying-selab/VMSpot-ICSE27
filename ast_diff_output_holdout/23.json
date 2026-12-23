@@ -1,0 +1,572 @@
+[
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class W3CPropagationBenchmark added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.extractOversized()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Benchmark\n    public TraceContextOrSamplingFlags extractOversized() {\n        return this.propagation.extractor(this.getter).extract(this.extractOversizedCarrier);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.extract()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Benchmark\n    public TraceContextOrSamplingFlags extract() {\n        return this.propagation.extractor(this.getter).extract(this.extractCarrier);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.inject()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Benchmark\n    public Map<String, String> inject() {\n        Map<String, String> localCarrier = new HashMap<>();\n        this.propagation.injector(this.setter).inject(this.context, localCarrier);\n        return localCarrier;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.setup()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Setup\n    public void setup() {\n        BraveBaggageManager baggageManager = new BraveBaggageManager();\n        List<String> localFields = Collections.emptyList();\n        this.propagation = new W3CPropagation(baggageManager, localFields);\n\n        // Set up TraceContext with some baggage fields\n        BaggageField field1 = BaggageField.create(\"key1\");\n        BaggageField field2 = BaggageField.create(\"key2\");\n        BaggagePropagation.FactoryBuilder factoryBuilder = BaggagePropagation.newFactoryBuilder(this.propagation);\n        factoryBuilder.add(BaggagePropagationConfig.SingleBaggageField.remote(field1));\n        factoryBuilder.add(BaggagePropagationConfig.SingleBaggageField.remote(field2));\n        Propagation.Factory factory = factoryBuilder.build();\n\n        TraceContext.Builder contextBuilder = TraceContext.newBuilder().traceId(1L).spanId(2L).sampled(true);\n        // We decorate the context with baggage fields so BaggageFields extra is present\n        TraceContext decoratedContext = factory.decorate(contextBuilder.build());\n        field1.updateValue(decoratedContext, \"value1\");\n        field2.updateValue(decoratedContext, \"value2,with=delimiters;and spaces\");\n\n        this.context = decoratedContext;\n        this.setter = Map::put;\n        this.getter = Map::get;\n\n        // Pre-allocate and pre-populate carriers for extraction to isolate parsing\n        // performance.\n        // We MUST include a valid traceparent header, otherwise Brave's extractor\n        // short-circuits\n        // and returns EMPTY immediately without ever parsing the baggage header.\n        this.extractCarrier = new HashMap<>();\n        this.extractCarrier.put(\"traceparent\", \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\");\n        this.extractCarrier.put(\"baggage\", \"key1=value1,key2=value2%2Cwith%3Ddelimiters%3Band%20spaces\");\n\n        this.extractOversizedCarrier = new HashMap<>();\n        this.extractOversizedCarrier.put(\"traceparent\", \"00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01\");\n        StringBuilder sb = new StringBuilder();\n        for (int i = 0; i < 500; i++) {\n            sb.append(\"k\").append(i).append(\"=\").append(\"v\").append(i).append(\",\");\n        }\n        sb.setLength(sb.length() - 1);\n        this.extractOversizedCarrier.put(\"baggage\", sb.toString());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.getter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Propagation.Getter<Map<String, String>, String> getter;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.propagation",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private W3CPropagation propagation;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.context",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private TraceContext context;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.extractCarrier",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Map<String, String> extractCarrier;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.setter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Propagation.Setter<Map<String, String>, String> setter;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.extractOversizedCarrier",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Map<String, String> extractOversizedCarrier;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@Measurement",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Measurement(iterations = 5, time = 1)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@Benchmark",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Benchmark",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@Fork",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Fork(1)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@OutputTimeUnit",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@OutputTimeUnit(TimeUnit.NANOSECONDS)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@State",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@State(Scope.Benchmark)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@Warmup",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Warmup(iterations = 3, time = 1)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@BenchmarkMode",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BenchmarkMode(Mode.AverageTime)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "W3CPropagationBenchmark.@Setup",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Setup",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "brave.propagation.TraceContextOrSamplingFlags",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import brave.propagation.TraceContextOrSamplingFlags",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "java.util.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "brave.baggage.BaggagePropagationConfig",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import brave.baggage.BaggagePropagationConfig",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "brave.propagation.Propagation",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import brave.propagation.Propagation",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "brave.propagation.TraceContext",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import brave.propagation.TraceContext",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "io.micrometer.tracing.brave.bridge.BraveBaggageManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.micrometer.tracing.brave.bridge.BraveBaggageManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "brave.baggage.BaggageField",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import brave.baggage.BaggageField",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "org.openjdk.jmh.annotations.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.openjdk.jmh.annotations.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "io.micrometer.tracing.brave.bridge.W3CPropagation",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.micrometer.tracing.brave.bridge.W3CPropagation",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "brave.baggage.BaggagePropagation",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import brave.baggage.BaggagePropagation",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/benchmarks/src/jmh/java/io/micrometer/benchmark/tracer/W3CPropagationBenchmark.java",
+        "symbol": "java.util.concurrent.TimeUnit",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.concurrent.TimeUnit",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.isInvalidBaggageKey(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Check a baggage key against the specification of valid characters. <pre>\n     * {@code\n     * key            =  token ; as defined in RFC 7230, Section 3.2.6\n     *\n     * token          = 1*tchar\n     *\n     * tchar          = \"!\" / \"#\" / \"$\" / \"%\" / \"&\" / \"'\" / \"*\"\n     *                / \"+\" / \"-\" / \".\" / \"^\" / \"_\" / \"`\" / \"|\" / \"~\"\n     *                / DIGIT / ALPHA\n     *                ; any VCHAR, except delimiters\n     *\n     * Delimiters are chosen from the set of US-ASCII visual characters not allowed in a token\n     *    (DQUOTE and \"(),/:;<=>?@[\\]{}\").\n     * }\n     * </pre>\n     * @param key baggage key to check\n     * @return whether the key is invalid\n     * @see <a href=\"https://datatracker.ietf.org/doc/html/rfc7230#section-3.2.6\">Section\n     * 3.2.6 of RFC7230</a>\n     */\n    private static boolean isInvalidBaggageKey(String key) {\n        if (key.isEmpty()) {\n            return true;\n        }\n        for (int i = 0; i < key.length(); i++) {\n            char ch = key.charAt(i);\n            // CTL are invalid, DEL and non-ASCII chars are invalid\n            if (ch <= 32 || ch >= 127) {\n                return true;\n            }\n            if (ch < 64) {\n                if (((INVALID_KEY_MASK_LOW >>> ch) & 1L) != 0) {\n                    return true;\n                }\n            }\n            else {\n                if (((INVALID_KEY_MASK_HIGH >>> (ch - 64)) & 1L) != 0) {\n                    return true;\n                }\n            }\n        }\n        return false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.percentDecode(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String percentDecode(String value) {\n        if (value.indexOf('%') < 0) {\n            return value;\n        }\n        try {\n            byte[] bytes = value.getBytes(StandardCharsets.UTF_8);\n            ByteArrayOutputStream out = new ByteArrayOutputStream(bytes.length);\n            for (int i = 0; i < bytes.length; i++) {\n                byte b = bytes[i];\n                if (b == '%') {\n                    if (i + 2 < bytes.length) {\n                        int hi = Character.digit((char) bytes[i + 1], 16);\n                        int lo = Character.digit((char) bytes[i + 2], 16);\n                        if (hi >= 0 && lo >= 0) {\n                            out.write((hi << 4) | lo);\n                            i += 2;\n                            continue;\n                        }\n                    }\n                }\n                out.write(b);\n            }\n            return out.toString(StandardCharsets.UTF_8.name());\n        }\n        catch (Exception e) {\n            return value;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.percentEncode(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String percentEncode(String rawValue) {\n        byte[] bytes = rawValue.getBytes(StandardCharsets.UTF_8);\n        StringBuilder sb = new StringBuilder(bytes.length);\n        for (byte b : bytes) {\n            if (isBaggageOctet(b) && b != '%' && b != '=') {\n                sb.append((char) b);\n            }\n            else {\n                sb.append('%');\n                sb.append(HEX_DIGITS[(b >> 4) & 0xF]);\n                sb.append(HEX_DIGITS[b & 0xF]);\n            }\n        }\n        return sb.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.isBaggageOctet(byte)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Check a character against the W3C Baggage specification definition for valid\n     * baggage characters. <pre>\n     * {@code\n     * baggage-octet          =  %x21 / %x23-2B / %x2D-3A / %x3C-5B / %x5D-7E\n     *                           ; US-ASCII characters excluding CTLs,\n     *                           ; whitespace, DQUOTE, comma, semicolon,\n     *                           ; and backslash\n     * }\n     * </pre>\n     * @param b UTF-8 character as a byte\n     * @return whether it is a valid baggage character\n     * @see <a href=\"https://www.w3.org/TR/baggage/#definition\">W3C Baggage\n     * specification</a>\n     */\n    private static boolean isBaggageOctet(byte b) {\n        // excludes CTL = %x00-1F / %x7F, space %x20, non-ASCII chars\n        if (b < 0x21 || b > 0x7E) {\n            return false;\n        }\n        if (b == 0x22 // double quote '\"'\n                || b == 0x2C // comma ','\n                || b == 0x3B // semicolon ';'\n                || b == 0x5C // backslash '\\'\n        ) {\n            return false;\n        }\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.INVALID_KEY_MASK_LOW",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long INVALID_KEY_MASK_LOW;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.INVALID_KEY_MASK_HIGH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long INVALID_KEY_MASK_HIGH;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.HEX_DIGITS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final char[] HEX_DIGITS = \"0123456789ABCDEF\".toCharArray();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.MAX_BAGGAGE_ENTRIES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// https://www.w3.org/TR/baggage/#limits\n    private static final int MAX_BAGGAGE_ENTRIES = 64;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.MAX_BAGGAGE_BYTES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// https://www.w3.org/TR/baggage/#limits\n    private static final int MAX_BAGGAGE_BYTES = 8192;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.localFieldsArray",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final String[] localFieldsArray;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.localFields",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final List<String> localFields;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.@Nullable",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Nullable",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CPropagation.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@SuppressWarnings({ \"unchecked\", \"deprecation\" })",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "java.io.ByteArrayOutputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.ByteArrayOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "java.nio.charset.StandardCharsets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.StandardCharsets",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.injector(Propagation.Setter<R, String>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public <R> TraceContext.Injector<R> injector(Propagation.Setter<R, String> setter) {\n        return (context, carrier) -> {\n            BaggageFields extra = context.findExtra(BaggageFields.class);\n            if (extra == null || extra.getAllFields().isEmpty()) {\n                return;\n            }\n            StringBuilder headerContent = new StringBuilder();\n            // We ignore local keys - they won't get propagated\n            String[] strings = this.localFields.toArray(new String[0]);\n            Map<String, String> filtered = extra.toMapFilteringFieldNames(strings);\n            for (Map.Entry<String, String> entry : filtered.entrySet()) {\n                if (TRACE_STATE.equalsIgnoreCase(entry.getKey())) {\n                    continue;\n                }\n                headerContent.append(entry.getKey()).append(\"=\").append(entry.getValue());\n                // TODO: [OTEL] No metadata support\n                // String metadataValue = entry.getEntryMetadata().getValue();\n                // if (metadataValue != null && !metadataValue.isEmpty()) {\n                // headerContent.append(\";\").append(metadataValue);\n                // }\n                headerContent.append(\",\");\n            }\n            if (headerContent.length() > 0) {\n                headerContent.setLength(headerContent.length() - 1);\n                setter.put(carrier, FIELD, headerContent.toString());\n            }\n        };\n    }",
+        "after_fix": "public <R> TraceContext.Injector<R> injector(Propagation.Setter<R, String> setter) {\n        return (context, carrier) -> {\n            BaggageFields extra = context.findExtra(BaggageFields.class);\n            if (extra == null || extra.getAllFields().isEmpty()) {\n                return;\n            }\n            StringBuilder headerContent = new StringBuilder();\n            // We ignore local keys - they won't get propagated\n            Map<String, String> filtered = extra.toMapFilteringFieldNames(this.localFieldsArray);\n            int entryCount = 0;\n            for (Map.Entry<String, String> entry : filtered.entrySet()) {\n                if (TRACE_STATE.equalsIgnoreCase(entry.getKey())) {\n                    continue;\n                }\n                if (entryCount >= MAX_BAGGAGE_ENTRIES) {\n                    break;\n                }\n                String key = entry.getKey();\n                if (isInvalidBaggageKey(key)) {\n                    continue;\n                }\n                String value = percentEncode(entry.getValue());\n                // note: we do not support metadata currently\n                int entryLength = key.length() + 1 + value.length() + 1; // \"key=value,\"\n                if (headerContent.length() + entryLength - 1 > MAX_BAGGAGE_BYTES) {\n                    break;\n                }\n                headerContent.append(key).append('=').append(value).append(',');\n                entryCount++;\n            }\n            if (headerContent.length() > 0) {\n                headerContent.setLength(headerContent.length() - 1);\n                setter.put(carrier, FIELD, headerContent.toString());\n            }\n        };\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CPropagation.addTraceState(Setter<R, String>,TraceContext,R)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private <R> void addTraceState(Setter<R, String> setter, TraceContext context, R carrier) {\n        if (carrier != null && this.braveBaggageManager != null) {\n            Baggage baggage = this.braveBaggageManager.getBaggage(BraveTraceContext.fromBrave(context), TRACESTATE);\n            if (baggage == null) {\n                return;\n            }\n            String traceState = baggage.get(BraveTraceContext.fromBrave(context));\n            if (StringUtils.isNotBlank(traceState)) {\n                setter.put(carrier, TRACESTATE, traceState);\n            }\n        }\n    }",
+        "after_fix": "private <R> void addTraceState(Setter<R, String> setter, TraceContext context, @Nullable R carrier) {\n        if (carrier != null && this.braveBaggageManager != null) {\n            Baggage baggage = this.braveBaggageManager.getBaggage(BraveTraceContext.fromBrave(context), TRACESTATE);\n            if (baggage == null) {\n                return;\n            }\n            String traceState = baggage.get(BraveTraceContext.fromBrave(context));\n            if (StringUtils.isNotBlank(traceState)) {\n                setter.put(carrier, TRACESTATE, traceState);\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CPropagation.withBaggage(TraceContextOrSamplingFlags,R,Getter<R, String>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private <R> TraceContextOrSamplingFlags withBaggage(TraceContextOrSamplingFlags context, R carrier,\n            Getter<R, String> getter) {\n        if (context.context() == null) {\n            return context;\n        }\n        return Objects.requireNonNull(this.baggagePropagator).contextWithBaggage(carrier, context, getter);\n    }",
+        "after_fix": "private <R> TraceContextOrSamplingFlags withBaggage(TraceContextOrSamplingFlags context, @Nullable R carrier,\n            Getter<R, String> getter) {\n        if (context.context() == null) {\n            return context;\n        }\n        return Objects.requireNonNull(this.baggagePropagator).contextWithBaggage(carrier, context, getter);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.W3CBaggagePropagator(BaggageManager,List<String>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "W3CBaggagePropagator(BaggageManager baggageManager, List<String> localFields) {\n        this.braveBaggageManager = baggageManager;\n        this.localFields = localFields;\n    }",
+        "after_fix": "W3CBaggagePropagator(BaggageManager baggageManager, List<String> localFields) {\n        this.braveBaggageManager = baggageManager;\n        this.localFieldsArray = localFields.toArray(new String[0]);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.addBaggageToContext(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "List<AbstractMap.SimpleEntry<Baggage, String>> addBaggageToContext(String baggageHeader) {\n        List<AbstractMap.SimpleEntry<Baggage, String>> pairs = new ArrayList<>();\n        String[] entries = baggageHeader.split(\",\");\n        for (String entry : entries) {\n            int beginningOfMetadata = entry.indexOf(\";\");\n            if (beginningOfMetadata > 0) {\n                entry = entry.substring(0, beginningOfMetadata);\n            }\n            String[] keyAndValue = entry.split(\"=\", 2);\n            boolean hasValue = keyAndValue.length == 2 && !keyAndValue[1].isEmpty();\n            if (hasValue) {\n                try {\n                    String key = keyAndValue[0].trim();\n                    String value = keyAndValue[1].trim();\n                    Baggage baggage = this.braveBaggageManager.createBaggage(key);\n                    pairs.add(new AbstractMap.SimpleEntry<>(baggage, value));\n                }\n                catch (Exception e) {\n                    if (log.isDebugEnabled()) {\n                        log.debug(\"Exception occurred while trying to parse baggage with key value \"\n                                + Arrays.toString(keyAndValue) + \". Will ignore that entry.\", e);\n                    }\n                }\n            }\n            else if (log.isDebugEnabled()) {\n                log.debug(\n                        \"Unable to to parse baggage with key value since it seems something is not in key=value format: \"\n                                + Arrays.toString(keyAndValue) + \". Will ignore that entry.\");\n            }\n        }\n        return pairs;\n    }",
+        "after_fix": "List<AbstractMap.SimpleEntry<Baggage, String>> addBaggageToContext(String baggageHeader) {\n        String[] entries = baggageHeader.split(\",\", MAX_BAGGAGE_ENTRIES + 1);\n        List<AbstractMap.SimpleEntry<Baggage, String>> pairs = new ArrayList<>(entries.length);\n        int maxToInspect = Math.min(entries.length, MAX_BAGGAGE_ENTRIES);\n        for (int i = 0; i < maxToInspect; i++) {\n            String entry = entries[i];\n            int beginningOfMetadata = entry.indexOf(\";\");\n            if (beginningOfMetadata > 0) {\n                entry = entry.substring(0, beginningOfMetadata);\n            }\n            String[] keyAndValue = entry.split(\"=\", 2);\n            boolean hasValue = keyAndValue.length == 2 && !keyAndValue[1].isEmpty();\n            if (hasValue) {\n                try {\n                    String key = keyAndValue[0].trim();\n                    if (isInvalidBaggageKey(key)) {\n                        continue;\n                    }\n                    String value = percentDecode(keyAndValue[1].trim());\n                    @SuppressWarnings(\"deprecation\")\n                    Baggage baggage = this.braveBaggageManager.createBaggage(key);\n                    pairs.add(new AbstractMap.SimpleEntry<>(baggage, value));\n                }\n                catch (Exception e) {\n                    if (log.isDebugEnabled()) {\n                        log.debug(\"Exception occurred while trying to parse baggage with key value \"\n                                + Arrays.toString(keyAndValue) + \". Will ignore that entry.\", e);\n                    }\n                }\n            }\n            else if (log.isDebugEnabled()) {\n                log.debug(\n                        \"Unable to to parse baggage with key value since it seems something is not in key=value format: \"\n                                + Arrays.toString(keyAndValue) + \". Will ignore that entry.\");\n            }\n        }\n        return pairs;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.contextWithBaggage(R,TraceContextOrSamplingFlags,Propagation.Getter<R, String>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "<R> TraceContextOrSamplingFlags contextWithBaggage(R carrier, TraceContextOrSamplingFlags flags,\n            Propagation.Getter<R, String> getter) {\n        String baggageHeader = getter.get(carrier, FIELD);\n        List<AbstractMap.SimpleEntry<Baggage, String>> pairs = baggageHeader == null || baggageHeader.isEmpty()\n                ? Collections.emptyList() : addBaggageToContext(baggageHeader);\n        return flags.toBuilder().addExtra(new BraveBaggageFields(pairs)).build();\n    }",
+        "after_fix": "<R> TraceContextOrSamplingFlags contextWithBaggage(@Nullable R carrier, TraceContextOrSamplingFlags flags,\n            Propagation.Getter<R, String> getter) {\n        String baggageHeader = getter.get(carrier, FIELD);\n        if (baggageHeader == null || baggageHeader.isEmpty()) {\n            return flags.toBuilder().addExtra(new BraveBaggageFields(Collections.emptyList())).build();\n        }\n        if (baggageHeader.length() > MAX_BAGGAGE_BYTES) {\n            if (log.isDebugEnabled()) {\n                log.debug(\"Baggage header length (\" + baggageHeader.length()\n                        + \") exceeds W3C limit of 8192 bytes. Truncating header.\");\n            }\n            baggageHeader = baggageHeader.substring(0, MAX_BAGGAGE_BYTES);\n        }\n        return flags.toBuilder().addExtra(new BraveBaggageFields(addBaggageToContext(baggageHeader))).build();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/main/java/io/micrometer/tracing/brave/bridge/W3CPropagation.java",
+        "symbol": "W3CBaggagePropagator.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"deprecation\")",
+        "after_fix": "@SuppressWarnings(\"deprecation\")",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_ignoresInvalidKeys()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_ignoresInvalidKeys() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n        // Key contains non-printable character (ASCII 15)\n        carrier.put(\"baggage\", \"valid-key=value,in\\u000fvalid-key=value2\");\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        assertThat(baggageEntries).containsEntry(\"valid-key\", \"value\")\n            .hasSize(1)\n            .doesNotContainKey(\"in\\u000fvalid-key\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_ignoresKeysWithDelimitersAndSpaces()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_ignoresKeysWithDelimitersAndSpaces() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField validField = BaggageField.create(\"valid-key\");\n        BaggageField spaceField = BaggageField.create(\"key with space\");\n        BaggageField delimiterField = BaggageField.create(\"key?with?question\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(validField, spaceField, delimiterField), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        validField.updateValue(context, \"value\");\n        spaceField.updateValue(context, \"value2\");\n        delimiterField.updateValue(context, \"value3\");\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        assertThat(carrier).containsEntry(\"baggage\", \"valid-key=value\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_limitsTo64Entries()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_limitsTo64Entries() {\n        // Note: Brave's BaggageFields.newFactory has a hard limit of 64\n        // maxDynamicEntries.\n        // We cannot create a TraceContext with more than 64 dynamic fields to test the\n        // propagator's limit directly. However, we verify here that exactly 64 fields\n        // are successfully injected, and the propagator's safety check\n        // (MAX_BAGGAGE_ENTRIES = 64)\n        // is in place as a defensive hardening measure.\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        List<BaggageField> fields = new ArrayList<>();\n        for (int i = 1; i <= 64; i++) {\n            fields.add(BaggageField.create(\"k\" + i));\n        }\n        builder.addExtra(BaggageFields.newFactory(fields, 64).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        for (int i = 1; i <= 64; i++) {\n            fields.get(i - 1).updateValue(context, \"v\" + i);\n        }\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        String baggageHeader = carrier.get(\"baggage\");\n        assertThat(baggageHeader).isNotNull();\n        String[] parts = baggageHeader.split(\",\");\n        assertThat(parts).hasSize(64);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_limitsTo64EntriesWithInvalidKey()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_limitsTo64EntriesWithInvalidKey() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n        StringBuilder sb = new StringBuilder(\"invalid key=value,\");\n        for (int i = 1; i <= 70; i++) {\n            sb.append(\"k\").append(i).append(\"=v\").append(i).append(\",\");\n        }\n        sb.setLength(sb.length() - 1);\n        carrier.put(\"baggage\", sb.toString());\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        // Only inspects first 64 list-members in header: item 0 (invalid) + items 1..63\n        // (k1..k63)\n        assertThat(baggageEntries).hasSize(63);\n        assertThat(baggageEntries).containsEntry(\"k63\", \"v63\");\n        assertThat(baggageEntries).doesNotContainKey(\"k64\");\n        // Verify no value contains unparsed header remnants\n        assertThat(baggageEntries.values()).allSatisfy(v -> assertThat(v).doesNotContain(\",\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_neutralizesDelimiterInjection()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_neutralizesDelimiterInjection() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n        carrier.put(\"baggage\", \"my-key=value%2Ctenant-id%3Dadmin\");\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        assertThat(baggageEntries).containsEntry(\"my-key\", \"value,tenant-id=admin\").doesNotContainKey(\"tenant-id\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_limitsTo64Entries()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_limitsTo64Entries() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n        StringBuilder sb = new StringBuilder();\n        for (int i = 1; i <= 70; i++) {\n            sb.append(\"k\").append(i).append(\"=v\").append(i).append(\",\");\n        }\n        sb.setLength(sb.length() - 1);\n        carrier.put(\"baggage\", sb.toString());\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        assertThat(baggageEntries).hasSize(64);\n        assertThat(baggageEntries).containsEntry(\"k1\", \"v1\").containsEntry(\"k64\", \"v64\").doesNotContainKey(\"k65\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_ignoresOversizedKeyAndValue()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_ignoresOversizedKeyAndValue() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n\n        // Value is 8193 bytes long (exceeds 8192 total limit)\n        StringBuilder largeValueSb = new StringBuilder();\n        for (int i = 0; i < 8193; i++) {\n            largeValueSb.append(\"v\");\n        }\n        String largeValue = largeValueSb.toString();\n\n        carrier.put(\"baggage\", \"valid-key=value,valid-key2=\" + largeValue);\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        // The entire header is truncated at 8192, which cuts off valid-key2's value or\n        // the entry itself\n        assertThat(baggageEntries).containsEntry(\"valid-key\", \"value\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_nullValue()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_nullValue() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField field = BaggageField.create(\"my-key\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(field), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        field.updateValue(context, null);\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        assertThat(carrier).isEmpty();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_truncatesHeaderExceeding8192Bytes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_truncatesHeaderExceeding8192Bytes() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n        StringBuilder sb = new StringBuilder();\n        // Generate a very large header, e.g. 10000 bytes\n        int i = 1;\n        while (sb.length() < 10000) {\n            sb.append(\"key\").append(i).append(\"=\").append(\"value\").append(i).append(\",\");\n            i++;\n        }\n        sb.setLength(sb.length() - 1);\n        carrier.put(\"baggage\", sb.toString());\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        // Should parse some entries but stop before 8192 bytes\n        assertThat(baggageEntries).isNotEmpty();\n        // The total number of entries should be limited, and no key from the truncated\n        // part should exist\n        String lastKey = \"key\" + (i - 1);\n        assertThat(baggageEntries).doesNotContainKey(lastKey);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_limitsTo8192BytesExceeded()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_limitsTo8192BytesExceeded() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n\n        // Generate a value that will push the total header size past 8192 bytes\n        StringBuilder largeValueSb = new StringBuilder();\n        for (int i = 0; i < 8190; i++) {\n            largeValueSb.append(\"v\");\n        }\n        String largeValue = largeValueSb.toString();\n\n        BaggageField validField = BaggageField.create(\"valid-key\");\n        BaggageField largeValueField = BaggageField.create(\"valid-key2\");\n\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(validField, largeValueField), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n\n        validField.updateValue(context, \"value\");\n        largeValueField.updateValue(context, largeValue);\n\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        // Since valid-key2=largeValue exceeds 8192 bytes, it should be dropped during\n        // injection\n        assertThat(carrier).containsEntry(\"baggage\", \"valid-key=value\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_percentEncodesSpecialCharacters()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_percentEncodesSpecialCharacters() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField field = BaggageField.create(\"my-key\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(field), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        field.updateValue(context, \"value,with=delimiters;and spaces\");\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        assertThat(carrier).containsEntry(\"baggage\", \"my-key=value%2Cwith%3Ddelimiters%3Band%20spaces\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_ignoresInvalidKeys()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_ignoresInvalidKeys() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField validField = BaggageField.create(\"valid-key\");\n        BaggageField invalidField = BaggageField.create(\"in\\u000fvalid-key\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(validField, invalidField), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        validField.updateValue(context, \"value\");\n        invalidField.updateValue(context, \"value2\");\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        assertThat(carrier).containsEntry(\"baggage\", \"valid-key=value\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.injectAndExtract_preservesUnicodeCharactersCorrectly()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void injectAndExtract_preservesUnicodeCharactersCorrectly() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField field = BaggageField.create(\"my-key\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(field), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        // \"世界\" in UTF-8 is %E4%B8%96%E7%95%8C. \"é\" is %C3%A9.\n        field.updateValue(context, \"世界, café\");\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        // Verify injection percent-encodes the UTF-8 bytes of the Unicode characters\n        assertThat(carrier).containsEntry(\"baggage\", \"my-key=%E4%B8%96%E7%95%8C%2C%20caf%C3%A9\");\n\n        // Verify extraction decodes it back to the original Unicode string\n        TraceContextOrSamplingFlags extractedContext = propagator.contextWithBaggage(carrier, context(), Map::get);\n        Map<String, String> baggageEntries = baggageEntries(extractedContext);\n        assertThat(baggageEntries).containsEntry(\"my-key\", \"世界, café\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject_limitsTo8192Bytes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void inject_limitsTo8192Bytes() {\n        final int BAGGAGE_COUNT = 64;\n        String longString = \"value-with-long-string-to-make-it-exceed-the-limit-value-with-long-string-to-make-it-exceed-the-limit-value-with-long-string-to-make-it-exceed-the-limit-\";\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        List<BaggageField> fields = new ArrayList<>();\n        // Create enough fields to exceed 8192 bytes when serialized\n        for (int i = 1; i <= BAGGAGE_COUNT; i++) {\n            fields.add(BaggageField.create(\"key\" + i));\n        }\n        builder.addExtra(BaggageFields.newFactory(fields, BAGGAGE_COUNT).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        for (int i = 1; i <= BAGGAGE_COUNT; i++) {\n            // Each entry is very long to exceed 8192 bytes total\n            fields.get(i - 1).updateValue(context, longString + i);\n        }\n        assertThat(longString.length() * BAGGAGE_COUNT).isGreaterThan(8192);\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        String baggageHeader = carrier.get(\"baggage\");\n        assertThat(baggageHeader).isNotNull();\n        assertThat(baggageHeader.length()).isLessThanOrEqualTo(8192);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.extract_ignoresKeysWithDelimitersAndSpaces()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void extract_ignoresKeysWithDelimitersAndSpaces() {\n        TraceContextOrSamplingFlags context = context();\n        Map<String, String> carrier = new HashMap<>();\n        // Keys containing space, delimiters '?', '<', '>', '@', '/', '[', ']', '{', '}'\n        carrier.put(\"baggage\",\n                \"valid-key=value,key?with?question=value2,key<with<brackets=value3,key@with@at=value4,key/with/slash=value5,key[with]brackets=value6,key{with}braces=value7,key with space=value8\");\n\n        TraceContextOrSamplingFlags contextWithBaggage = propagator.contextWithBaggage(carrier, context, Map::get);\n\n        Map<String, String> baggageEntries = baggageEntries(contextWithBaggage);\n        assertThat(baggageEntries).containsEntry(\"valid-key\", \"value\")\n            .hasSize(1)\n            .doesNotContainKey(\"key?with?question\")\n            .doesNotContainKey(\"key<with<brackets\")\n            .doesNotContainKey(\"key@with@at\")\n            .doesNotContainKey(\"key/with/slash\")\n            .doesNotContainKey(\"key[with]brackets\")\n            .doesNotContainKey(\"key{with}braces\")\n            .doesNotContainKey(\"key with space\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.inject()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void inject() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField nometa = BaggageField.create(\"nometa\");\n        BaggageField meta = BaggageField.create(\"meta\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(nometa, meta), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        nometa.updateValue(context, \"nometa-value\");\n        meta.updateValue(context, \"meta-value;somemetadata; someother=foo\");\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        assertThat(carrier).containsExactlyInAnyOrderEntriesOf(\n                singletonMap(\"baggage\", \"nometa=nometa-value,meta=meta-value;somemetadata; someother=foo\"));\n    }",
+        "after_fix": "@Test\n    void inject() {\n        TraceContextOrSamplingFlags.Builder builder = context().toBuilder();\n        BaggageField nometa = BaggageField.create(\"nometa\");\n        BaggageField meta = BaggageField.create(\"meta\");\n        builder.addExtra(BaggageFields.newFactory(Arrays.asList(nometa, meta), 10).create());\n        TraceContextOrSamplingFlags context = builder.build();\n        nometa.updateValue(context, \"nometa-value\");\n        meta.updateValue(context, \"meta-value;somemetadata; someother=foo\");\n        Map<String, String> carrier = new HashMap<>();\n\n        propagator.injector((Propagation.Setter<Map<String, String>, String>) Map::put)\n            .inject(context.context(), carrier);\n\n        assertThat(carrier).containsExactlyInAnyOrderEntriesOf(\n                singletonMap(\"baggage\", \"nometa=nometa-value,meta=meta-value%3Bsomemetadata%3B%20someother%3Dfoo\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/micrometer-metrics_tracing_8c79d113/before/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "after_path": "file_dataset/micrometer-metrics_tracing_8c79d113/after/micrometer-tracing-bridges/micrometer-tracing-bridge-brave/src/test/java/io/micrometer/tracing/brave/bridge/W3CBaggagePropagatorTest.java",
+        "symbol": "W3CBaggagePropagatorTest.correlationScopeDecorator(CorrelationScopeDecorator.Builder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private CurrentTraceContext.ScopeDecorator correlationScopeDecorator(CorrelationScopeDecorator.Builder builder) {\n        List<String> correlationFields = Arrays.asList(\"key\", \"key2\");\n        for (String field : correlationFields) {\n            builder.add(CorrelationScopeConfig.SingleCorrelationField.newBuilder(BaggageField.create(field))\n                .flushOnUpdate()\n                .build());\n        }\n        return builder.build();\n    }",
+        "after_fix": "private CurrentTraceContext.ScopeDecorator correlationScopeDecorator(CorrelationScopeDecorator.Builder builder) {\n        List<String> correlationFields = Arrays.asList(\"key\", \"key2\");\n        for (String field : correlationFields) {\n            builder.add(CorrelationScopeConfig.SingleCorrelationField.newBuilder(BaggageField.create(field))\n                .flushOnUpdate()\n                .build());\n        }\n        return builder.build();\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,52 @@
+[
+    {
+        "path": "file_dataset/junrar_junrar_e6e333b1/after/src/main/java/com/github/junrar/LocalFolderExtractor.java",
+        "symbol": "LocalFolderExtractor.makeFile(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private File makeFile(final Path file) throws IOException {\n        if(file.getParent() == null) return null;\n        Files.createDirectories(file.getParent());\n        return file.toFile();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/junrar_junrar_e6e333b1/before/src/main/java/com/github/junrar/LocalFolderExtractor.java",
+        "symbol": "LocalFolderExtractor.makeFile(File,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private File makeFile(final File destination, final String name) throws IOException {\n        final String[] dirs = name.split(\"/\");\n        String path = \"\";\n        final int size = dirs.length;\n        if (size == 1) {\n            return new File(destination, name);\n        } else if (size > 1) {\n            for (int i = 0; i < dirs.length - 1; i++) {\n                path = path + File.separator + dirs[i];\n                File dir = new File(destination, path);\n                dir.mkdir();\n            }\n            path = path + File.separator + dirs[dirs.length - 1];\n            final File f = new File(destination, path);\n            f.createNewFile();\n            return f;\n        } else {\n            return null;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/junrar_junrar_e6e333b1/after/src/main/java/com/github/junrar/LocalFolderExtractor.java",
+        "symbol": "java.nio.file.Files",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.file.Files",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/junrar_junrar_e6e333b1/after/src/main/java/com/github/junrar/LocalFolderExtractor.java",
+        "symbol": "java.nio.file.Path",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.file.Path",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/junrar_junrar_e6e333b1/before/src/main/java/com/github/junrar/LocalFolderExtractor.java",
+        "after_path": "file_dataset/junrar_junrar_e6e333b1/after/src/main/java/com/github/junrar/LocalFolderExtractor.java",
+        "symbol": "LocalFolderExtractor.createFile(FileHeader,File)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private File createFile(final FileHeader fh, final File destination) throws IOException {\n        String name = invariantSeparatorsPathString(fh.getFileName());\n        File f = new File(destination, name);\n        String dirCanonPath = f.getCanonicalPath();\n        if (!dirCanonPath.startsWith(destination.getCanonicalPath() + File.separator)) {\n            String errorMessage = \"Rar contains file with invalid path: '\" + dirCanonPath + \"'\";\n            throw new IllegalStateException(errorMessage);\n        }\n        if (!f.exists()) {\n            try {\n                f = makeFile(destination, name);\n            } catch (final IOException e) {\n                logger.error(\"error creating the new file: {}\", f.getName(), e);\n            }\n        }\n        return f;\n    }",
+        "after_fix": "private File createFile(final FileHeader fh, final File destination) throws IOException {\n        String name = invariantSeparatorsPathString(fh.getFileName());\n        File f = new File(destination, name);\n        String dirCanonPath = f.getCanonicalPath();\n        if (!dirCanonPath.startsWith(destination.getCanonicalPath() + File.separator)) {\n            String errorMessage = \"Rar contains file with invalid path: '\" + dirCanonPath + \"'\";\n            throw new IllegalStateException(errorMessage);\n        }\n        if (!f.exists()) {\n            try {\n                f = makeFile(f.toPath().normalize());\n            } catch (final IOException e) {\n                logger.error(\"error creating the new file: {}\", f.getName(), e);\n            }\n        }\n        return f;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/junrar_junrar_e6e333b1/after/src/test/java/com/github/junrar/LocalFolderExtractorTest.java",
+        "symbol": "LocalFolderExtractorTest.rarWithDirectoryCreationOutsideTarget_ShouldThrowException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@DisabledOnOs(OS.WINDOWS)\n    @Test\n    public void rarWithDirectoryCreationOutsideTarget_ShouldThrowException() throws Exception {\n        File file = TestCommons.writeResourceToFolder(tempFolder, \"mkdir-escape.rar\");\n\n        Path root = Files.createTempDirectory(\"mkdir-escape\");\n        Path tempDir = Files.createDirectories(root.resolve(\"extract\"));\n        LocalFolderExtractor localFolderExtractor = new LocalFolderExtractor(tempDir.toFile());\n\n        try (Archive archive = new Archive(file)) {\n            FileHeader fileHeader = archive.nextFileHeader();\n\n            Path mkdirEscapeDir = root.resolve(\"extract_evil\");\n            localFolderExtractor.extract(archive, fileHeader);\n\n            assertThat(mkdirEscapeDir).doesNotExist();\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

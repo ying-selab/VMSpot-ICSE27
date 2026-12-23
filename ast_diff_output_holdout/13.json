@@ -1,0 +1,32 @@
+[
+    {
+        "before_path": "file_dataset/geotools_geotools_d821c4d3/before/modules/plugin/jdbc/jdbc-postgis/src/main/java/org/geotools/data/postgis/FilterToSqlHelper.java",
+        "after_path": "file_dataset/geotools_geotools_d821c4d3/after/modules/plugin/jdbc/jdbc-postgis/src/main/java/org/geotools/data/postgis/FilterToSqlHelper.java",
+        "symbol": "FilterToSqlHelper.constructEquality(String[],Expression)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String constructEquality(String[] jsonPath, Expression expected) {\n        int lastIndex = jsonPath.length - 1;\n        Object value = ((LiteralExpressionImpl) expected).getValue();\n        // Doing the explicit cast for each type because without it compiler will complain that\n        // Object can not be used for %d or %f in formatter\n        if (value instanceof Integer integer) {\n            return \"(@.%s == %d)\".formatted(jsonPath[lastIndex], integer);\n        } else if (value instanceof Float float1) {\n            return \"(@.%s == %f)\".formatted(jsonPath[lastIndex], float1);\n        } else if (value instanceof Double double1) {\n            return \"(@.%s == %f)\".formatted(jsonPath[lastIndex], double1);\n        }\n        return \"(@.%s == \\\"%s\\\")\".formatted(jsonPath[lastIndex], value);\n    }",
+        "after_fix": "private String constructEquality(String[] jsonPath, Expression expected) {\n        int lastIndex = jsonPath.length - 1;\n        Object value = ((LiteralExpressionImpl) expected).getValue();\n        // Doing the explicit cast for each type because without it compiler will complain that\n        // Object can not be used for %d or %f in formatter\n        if (value instanceof Integer integer) {\n            return \"(@.%s == %d)\".formatted(jsonPath[lastIndex], integer);\n        } else if (value instanceof Float float1) {\n            return \"(@.%s == %f)\".formatted(jsonPath[lastIndex], float1);\n        } else if (value instanceof Double double1) {\n            return \"(@.%s == %f)\".formatted(jsonPath[lastIndex], double1);\n        }\n        String literal = escapeJsonLiteral(String.valueOf(value));\n        return \"(@.%s == \\\"%s\\\")\".formatted(jsonPath[lastIndex], literal);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/geotools_geotools_d821c4d3/before/modules/plugin/jdbc/jdbc-postgis/src/test/java/org/geotools/data/postgis/PostgisJsonPathExistsTest.java",
+        "after_path": "file_dataset/geotools_geotools_d821c4d3/after/modules/plugin/jdbc/jdbc-postgis/src/test/java/org/geotools/data/postgis/PostgisJsonPathExistsTest.java",
+        "symbol": "PostgisJsonPathExistsTest.testFunctionJsonArrayContainsEscapingExpectedJsonPathExists()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testFunctionJsonArrayContainsEscapingExpectedJsonPathExists() throws Exception {\n        filterToSql.setFeatureType(testSchema);\n        Function pointer = ff.function(\n                \"jsonArrayContains\", ff.property(\"OPERATIONS\"), ff.literal(\"/operations\"), ff.literal(\"\\\"'FOO\"));\n        filterToSql.encode(pointer);\n        String sql = writer.toString().trim();\n        assertEquals(\"jsonb_path_exists(OPERATIONS::jsonb, '$ ? (@.operations == \\\"\\\"'FOO\\\")')\", sql);\n    }",
+        "after_fix": "@Test\n    public void testFunctionJsonArrayContainsEscapingExpectedJsonPathExists() throws Exception {\n        filterToSql.setFeatureType(testSchema);\n        Function pointer = ff.function(\n                \"jsonArrayContains\", ff.property(\"OPERATIONS\"), ff.literal(\"/operations\"), ff.literal(\"\\\"'FOO\"));\n        filterToSql.encode(pointer);\n        String sql = writer.toString().trim();\n        assertEquals(\"jsonb_path_exists(OPERATIONS::jsonb, '$ ? (@.operations == \\\"\\\\\\\"''FOO\\\")')\", sql);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/geotools_geotools_d821c4d3/before/modules/plugin/jdbc/jdbc-postgis/src/test/java/org/geotools/data/postgis/PostgisJsonPathExistsTest.java",
+        "after_path": "file_dataset/geotools_geotools_d821c4d3/after/modules/plugin/jdbc/jdbc-postgis/src/test/java/org/geotools/data/postgis/PostgisJsonPathExistsTest.java",
+        "symbol": "PostgisJsonPathExistsTest.testFunctionJsonArrayContainsJsonPathExists()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testFunctionJsonArrayContainsJsonPathExists() throws Exception {\n        filterToSql.setFeatureType(testSchema);\n        Function pointer = ff.function(\n                \"jsonArrayContains\", ff.property(\"OPERATIONS\"), ff.literal(\"/operations\"), ff.literal(\"OP1\"));\n        filterToSql.encode(pointer);\n        String sql = writer.toString().trim();\n        assertEquals(\"jsonb_path_exists(OPERATIONS::jsonb, '$ ? (@.operations == \\\"OP1\\\")')\", sql);\n    }",
+        "after_fix": "@Test\n    public void testFunctionJsonArrayContainsJsonPathExists() throws Exception {\n        filterToSql.setFeatureType(testSchema);\n        Function pointer = ff.function(\n                \"jsonArrayContains\", ff.property(\"OPERATIONS\"), ff.literal(\"/operations\"), ff.literal(\"OP1\"));\n        filterToSql.encode(pointer);\n        String sql = writer.toString().trim();\n        assertEquals(\"jsonb_path_exists(OPERATIONS::jsonb, '$ ? (@.operations == \\\"OP1\\\")')\", sql);\n\n        writer = new StringWriter();\n        filterToSql.setWriter(writer);\n\n        pointer = ff.function(\"jsonArrayContains\", ff.property(\"WON'T\"), ff.literal(\"/won't\"), ff.literal(\"can't\"));\n        filterToSql.encode(pointer);\n        sql = writer.toString().trim();\n        assertEquals(\"jsonb_path_exists(WON'T::jsonb, '$ ? (@.won''t == \\\"can''t\\\")')\", sql);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

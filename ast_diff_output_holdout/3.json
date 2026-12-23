@@ -1,0 +1,210 @@
+[
+    {
+        "before_path": "file_dataset/jenkinsci_script-security-plugin_06869826/before/src/main/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptor.java",
+        "after_path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/main/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptor.java",
+        "symbol": "SandboxInterceptor.onSetAttribute(Invoker,Object,String,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override public Object onSetAttribute(Invoker invoker, Object receiver, String attribute, Object value) throws Throwable {\n        Rejector rejector = null;\n        Field field = GroovyCallSiteSelector.field(receiver, attribute);\n        if (field != null) {\n            if (permitsFieldSet(whitelist, field, receiver, value)) {\n                Checker.preCheckedCast(field.getType(), value, false, false, false);\n                return super.onSetAttribute(invoker, receiver, attribute, value);\n            } else {\n                rejector = () -> rejectField(field);\n            }\n        }\n        if (receiver instanceof Class) {\n            Field staticField = GroovyCallSiteSelector.staticField((Class<?>)receiver, attribute);\n            if (staticField != null) {\n                if (whitelist.permitsStaticFieldSet(staticField, value)) {\n                    Checker.preCheckedCast(staticField.getType(), value, false, false, false);\n                    return super.onSetAttribute(invoker, receiver, attribute, value);\n                } else {\n                    rejector = () -> StaticWhitelist.rejectStaticField(staticField);\n                }\n            }\n        }\n        throw rejector != null ? rejector.reject() : unclassifiedField(receiver, attribute);\n    }",
+        "after_fix": "@Override public Object onSetAttribute(Invoker invoker, Object receiver, String attribute, Object value) throws Throwable {\n        Rejector rejector = null;\n        Field field = GroovyCallSiteSelector.field(receiver, attribute);\n        if (field != null) {\n            if (permitsFieldSet(whitelist, field, receiver, value)) {\n                Object snapshotValue = Checker.preCheckedCast(field.getType(), value, false, false, false).call();\n                return super.onSetAttribute(invoker, receiver, attribute, snapshotValue);\n            } else {\n                rejector = () -> rejectField(field);\n            }\n        }\n        if (receiver instanceof Class) {\n            Field staticField = GroovyCallSiteSelector.staticField((Class<?>)receiver, attribute);\n            if (staticField != null) {\n                if (whitelist.permitsStaticFieldSet(staticField, value)) {\n                    Object snapshotValue = Checker.preCheckedCast(staticField.getType(), value, false, false, false).call();\n                    return super.onSetAttribute(invoker, receiver, attribute, snapshotValue);\n                } else {\n                    rejector = () -> StaticWhitelist.rejectStaticField(staticField);\n                }\n            }\n        }\n        throw rejector != null ? rejector.reject() : unclassifiedField(receiver, attribute);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/jenkinsci_script-security-plugin_06869826/before/src/main/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptor.java",
+        "after_path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/main/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptor.java",
+        "symbol": "SandboxInterceptor.onSetProperty(GroovyInterceptor.Invoker,Object,String,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override public Object onSetProperty(GroovyInterceptor.Invoker invoker, final Object receiver, final String property, Object value) throws Throwable {\n        if (receiver instanceof Script && !property.equals(\"binding\") && !property.equals(\"metaClass\")) {\n            return super.onSetProperty(invoker, receiver, property, value);\n        }\n        if (receiver == null) {\n            throw new NullPointerException(\"Cannot set property '\" + property + \"' on null object\");\n        }\n        Rejector rejector = null; // avoid creating exception objects unless and until thrown\n        // https://github.com/kohsuke/groovy-sandbox/issues/7 need to explicitly check for getters and setters:\n        Object[] valueArg = new Object[] {value};\n        String setter = \"set\" + MetaClassHelper.capitalize(property);\n        List<Method> setterMethods = GroovyCallSiteSelector.methods(receiver, setter, m -> m.getParameterCount() == 1);\n        final Method setterMethod = setterMethods.size() == 1\n                ? setterMethods.get(0) // If there is only a single setter, the argument will be cast to match the declared parameter type.\n                : GroovyCallSiteSelector.method(receiver, setter, valueArg); // If there are multiple setters, MultipleSetterProperty just calls invokeMethod.\n        if (setterMethod != null) {\n            if (permitsMethod(whitelist, setterMethod, receiver, valueArg)) {\n                preCheckArgumentCasts(setterMethod, valueArg);\n                return super.onSetProperty(invoker, receiver, property, value);\n            } else if (rejector == null) {\n                rejector = () -> rejectMethod(setterMethod);\n            }\n        }\n        Object[] propertyValueArgs = new Object[] {property, value};\n        final Method setPropertyMethod = GroovyCallSiteSelector.method(receiver, \"setProperty\", propertyValueArgs);\n        if (setPropertyMethod != null && !isSyntheticMethod(receiver, setPropertyMethod)) {\n            if (whitelist.permitsMethod(setPropertyMethod, receiver, propertyValueArgs)) {\n                preCheckArgumentCasts(setPropertyMethod, propertyValueArgs);\n                return super.onSetProperty(invoker, receiver, property, value);\n            } else if (rejector == null) {\n                rejector = () -> StaticWhitelist.rejectMethod(setPropertyMethod, receiverClass(receiver).getName() + \".\" + property);\n            }\n        }\n        final Field field = GroovyCallSiteSelector.field(receiver, property);\n        if (field != null) {\n            if (permitsFieldSet(whitelist, field, receiver, value)) {\n                Checker.preCheckedCast(field.getType(), value, false, false, false);\n                return super.onSetProperty(invoker, receiver, property, value);\n            } else if (rejector == null) {\n                rejector = () -> rejectField(field);\n            }\n        }\n        if (receiver instanceof Class) {\n            List<Method> staticSetterMethods = GroovyCallSiteSelector.staticMethods((Class) receiver, setter, m -> m.getParameterCount() == 1);\n            final Method staticSetterMethod = staticSetterMethods.size() == 1\n                ? staticSetterMethods.get(0) // If there is only a single setter, the value will be cast to match the declared parameter type.\n                : GroovyCallSiteSelector.staticMethod((Class) receiver, setter, valueArg); // If there are multiple setters, MultipleSetterProperty just calls invokeMethod.\n            if (staticSetterMethod != null) {\n                if (whitelist.permitsStaticMethod(staticSetterMethod, valueArg)) {\n                    preCheckArgumentCasts(staticSetterMethod, valueArg);\n                    return super.onSetProperty(invoker, receiver, property, value);\n                } else if (rejector == null) {\n                    rejector = () -> StaticWhitelist.rejectStaticMethod(staticSetterMethod);\n                }\n            }\n            final Field staticField = GroovyCallSiteSelector.staticField((Class) receiver, property);\n            if (staticField != null) {\n                if (whitelist.permitsStaticFieldSet(staticField, value)) {\n                    Checker.preCheckedCast(staticField.getType(), value, false, false, false);\n                    return super.onSetProperty(invoker, receiver, property, value);\n                } else if (rejector == null) {\n                    rejector = () -> StaticWhitelist.rejectStaticField(staticField);\n                }\n            }\n        }\n        throw rejector != null ? rejector.reject() : unclassifiedField(receiver, property);\n    }",
+        "after_fix": "@Override public Object onSetProperty(GroovyInterceptor.Invoker invoker, final Object receiver, final String property, Object value) throws Throwable {\n        if (receiver instanceof Script && !property.equals(\"binding\") && !property.equals(\"metaClass\")) {\n            return super.onSetProperty(invoker, receiver, property, value);\n        }\n        if (receiver == null) {\n            throw new NullPointerException(\"Cannot set property '\" + property + \"' on null object\");\n        }\n        Rejector rejector = null; // avoid creating exception objects unless and until thrown\n        // https://github.com/kohsuke/groovy-sandbox/issues/7 need to explicitly check for getters and setters:\n        Object[] valueArg = new Object[] {value};\n        String setter = \"set\" + MetaClassHelper.capitalize(property);\n        List<Method> setterMethods = GroovyCallSiteSelector.methods(receiver, setter, m -> m.getParameterCount() == 1);\n        final Method setterMethod = setterMethods.size() == 1\n                ? setterMethods.get(0) // If there is only a single setter, the argument will be cast to match the declared parameter type.\n                : GroovyCallSiteSelector.method(receiver, setter, valueArg); // If there are multiple setters, MultipleSetterProperty just calls invokeMethod.\n        if (setterMethod != null) {\n            if (permitsMethod(whitelist, setterMethod, receiver, valueArg)) {\n                preCheckArgumentCasts(setterMethod, valueArg);\n                return super.onSetProperty(invoker, receiver, property, valueArg[0]);\n            } else if (rejector == null) {\n                rejector = () -> rejectMethod(setterMethod);\n            }\n        }\n        Object[] propertyValueArgs = new Object[] {property, value};\n        final Method setPropertyMethod = GroovyCallSiteSelector.method(receiver, \"setProperty\", propertyValueArgs);\n        if (setPropertyMethod != null && !isSyntheticMethod(receiver, setPropertyMethod)) {\n            if (whitelist.permitsMethod(setPropertyMethod, receiver, propertyValueArgs)) {\n                preCheckArgumentCasts(setPropertyMethod, propertyValueArgs);\n                return super.onSetProperty(invoker, receiver, property, propertyValueArgs[1]);\n            } else if (rejector == null) {\n                rejector = () -> StaticWhitelist.rejectMethod(setPropertyMethod, receiverClass(receiver).getName() + \".\" + property);\n            }\n        }\n        final Field field = GroovyCallSiteSelector.field(receiver, property);\n        if (field != null) {\n            if (permitsFieldSet(whitelist, field, receiver, value)) {\n                Object snapshotValue = Checker.preCheckedCast(field.getType(), value, false, false, false).call();\n                return super.onSetProperty(invoker, receiver, property, snapshotValue);\n            } else if (rejector == null) {\n                rejector = () -> rejectField(field);\n            }\n        }\n        if (receiver instanceof Class) {\n            List<Method> staticSetterMethods = GroovyCallSiteSelector.staticMethods((Class) receiver, setter, m -> m.getParameterCount() == 1);\n            final Method staticSetterMethod = staticSetterMethods.size() == 1\n                ? staticSetterMethods.get(0) // If there is only a single setter, the value will be cast to match the declared parameter type.\n                : GroovyCallSiteSelector.staticMethod((Class) receiver, setter, valueArg); // If there are multiple setters, MultipleSetterProperty just calls invokeMethod.\n            if (staticSetterMethod != null) {\n                if (whitelist.permitsStaticMethod(staticSetterMethod, valueArg)) {\n                    preCheckArgumentCasts(staticSetterMethod, valueArg);\n                    return super.onSetProperty(invoker, receiver, property, valueArg[0]);\n                } else if (rejector == null) {\n                    rejector = () -> StaticWhitelist.rejectStaticMethod(staticSetterMethod);\n                }\n            }\n            final Field staticField = GroovyCallSiteSelector.staticField((Class) receiver, property);\n            if (staticField != null) {\n                if (whitelist.permitsStaticFieldSet(staticField, value)) {\n                    Object snapshotValue = Checker.preCheckedCast(staticField.getType(), value, false, false, false).call();\n                    return super.onSetProperty(invoker, receiver, property, snapshotValue);\n                } else if (rejector == null) {\n                    rejector = () -> StaticWhitelist.rejectStaticField(staticField);\n                }\n            }\n        }\n        throw rejector != null ? rejector.reject() : unclassifiedField(receiver, property);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/jenkinsci_script-security-plugin_06869826/before/src/main/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptor.java",
+        "after_path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/main/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptor.java",
+        "symbol": "SandboxInterceptor.preCheckArgumentCasts(Method,Object[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void preCheckArgumentCasts(Method method, Object[] args) throws Throwable {\n        Parameter[] parameters = method.getParameters();\n        for (int i = 0; i < parameters.length; i++) {\n            Parameter parameter = parameters[i];\n            if (i == parameters.length - 1 && parameter.isVarArgs()) {\n                Class<?> componentType = parameter.getType().getComponentType();\n                for (int j = i; j < args.length; j++) {\n                    Object arg = args[j];\n                    Checker.preCheckedCast(componentType, arg, false, false, false);\n                }\n            } else {\n                Object arg = args[i];\n                Checker.preCheckedCast(parameter.getType(), arg, false, false, false);\n            }\n        }\n    }",
+        "after_fix": "private static void preCheckArgumentCasts(Method method, Object[] args) throws Throwable {\n        Parameter[] parameters = method.getParameters();\n        for (int i = 0; i < parameters.length; i++) {\n            Parameter parameter = parameters[i];\n            if (i == parameters.length - 1 && parameter.isVarArgs()) {\n                Class<?> componentType = parameter.getType().getComponentType();\n                for (int j = i; j < args.length; j++) {\n                    args[j] = Checker.preCheckedCast(componentType, args[j], false, false, false).call();\n                }\n            } else {\n                args[i] = Checker.preCheckedCast(parameter.getType(), args[i], false, false, false).call();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest.setterArrayTypeReceivesSnapshot()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3923\")\n    @Test\n    public void setterArrayTypeReceivesSnapshot() throws Exception {\n        // A TOCTOU-capable collection assigned to a File[] setter must be coerced from the snapshot,\n        // not from the original collection. Without the fix the setter receives \"dangerous.key\".\n        // The unsandboxed path still returns \"dangerous.key\", proving the sandbox intercepts correctly.\n        String maskedClass = MaskedFileList.class.getName();\n        String fileHolderClass = FileArrayHolder.class.getName();\n        Object actual = evaluate(\n                new StaticWhitelist(\n                        \"new java.io.File java.lang.String\",\n                        \"method java.io.File getName\",\n                        \"new \" + fileHolderClass,\n                        \"method \" + fileHolderClass + \" setSink java.io.File[]\",\n                        \"method \" + fileHolderClass + \" getSink\",\n                        \"staticMethod java.util.Collections unmodifiableCollection java.util.Collection\",\n                        \"staticMethod \" + maskedClass + \" create java.lang.String java.lang.String\"),\n                \"\"\"\n                def masked = Collections.unmodifiableCollection(%s.create('safe.txt', 'dangerous.key'))\n                def h = new %s()\n                h.sink = masked\n                h.sink[0].getName()\n                \"\"\".formatted(maskedClass, fileHolderClass));\n        // Snapshot propagated: toArray() decoy reached the setter, not iterator() real value.\n        errors.checkThat(actual, is(\"safe.txt\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedStringList.create(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public static MaskedStringList create(String decoy, String real) { return new MaskedStringList(decoy, real); }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$StringHolder.StringHolder(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public StringHolder(String value) { this.value = value; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest.setterConcreteTypeCoercionUsesSnapshot()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3923\")\n    @Test\n    public void setterConcreteTypeCoercionUsesSnapshot() throws Exception {\n        // Concrete-type setter: snapshot value reaches the constructor, not the attacker-controlled iterator.\n        // If this ever returns \"dangerous\", the snapshot is no longer being propagated for this path.\n        String holderClass = StringHolder.class.getName();\n        String maskedClass = MaskedStringList.class.getName();\n        String concreteHolderClass = ConcreteHolder.class.getName();\n        assertEvaluate(\n                new StaticWhitelist(\n                        \"new \" + holderClass + \" java.lang.String\",\n                        \"method \" + holderClass + \" getValue\",\n                        \"new \" + concreteHolderClass,\n                        \"method \" + concreteHolderClass + \" setPath \" + holderClass,\n                        \"method \" + concreteHolderClass + \" getPath\",\n                        \"staticMethod java.util.Collections unmodifiableCollection java.util.Collection\",\n                        \"staticMethod \" + maskedClass + \" create java.lang.String java.lang.String\"),\n                \"safe\",\n                \"\"\"\n                def masked = Collections.unmodifiableCollection(%s.create('safe', 'dangerous'))\n                def h = new %s()\n                h.path = masked\n                h.path.getValue()\n                \"\"\".formatted(maskedClass, concreteHolderClass));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$FileArrayHolder.getSink()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public File[] getSink() { return sink; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedFileList.create(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public static MaskedFileList create(String decoy, String real) { return new MaskedFileList(decoy, real); }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedFileList.MaskedFileList(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private MaskedFileList(String decoy, String real) {\n            super(Collections.singletonList(new File(decoy)));\n            this.decoy = new File(decoy);\n            this.real = new File(real);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest.attributeArrayTypeReceivesSnapshot()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3923\")\n    @Test\n    public void attributeArrayTypeReceivesSnapshot() throws Exception {\n        // Same user-visible guarantee as setterArrayTypeReceivesSnapshot but via field assignment (h.@sink = masked).\n        // Without the fix the field receives \"dangerous.key\".\n        String maskedClass = MaskedFileList.class.getName();\n        String fileHolderClass = FileArrayHolder.class.getName();\n        Object actual = evaluate(\n                new StaticWhitelist(\n                        \"new java.io.File java.lang.String\",\n                        \"method java.io.File getName\",\n                        \"new \" + fileHolderClass,\n                        \"field \" + fileHolderClass + \" sink\",\n                        \"staticMethod java.util.Collections unmodifiableCollection java.util.Collection\",\n                        \"staticMethod \" + maskedClass + \" create java.lang.String java.lang.String\"),\n                \"\"\"\n                def masked = Collections.unmodifiableCollection(%s.create('safe.txt', 'dangerous.key'))\n                def h = new %s()\n                h.@sink = masked\n                h.@sink[0].getName()\n                \"\"\".formatted(maskedClass, fileHolderClass));\n        errors.checkThat(actual, is(\"safe.txt\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$ConcreteHolder.setPath(StringHolder)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public void setPath(StringHolder p) { this.path = p; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$ConcreteHolder.getPath()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public StringHolder getPath() { return path; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedStringList.MaskedStringList(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private MaskedStringList(String decoy, String real) {\n            super(Collections.singletonList(decoy));\n            this.decoy = decoy;\n            this.real = real;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedStringList.iterator()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public Iterator<String> iterator() { return Collections.singletonList(real).iterator(); }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedStringList.size()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public int size() { return 1; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedFileList.iterator()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public Iterator<File> iterator() { return Collections.singletonList(real).iterator(); }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedFileList.toArray()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public Object[] toArray() { return new Object[]{decoy}; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$FileArrayHolder.setSink(File[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public void setSink(File[] s) { this.sink = s; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$StringHolder.getValue()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Whitelisted public String getValue() { return value; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedFileList.size()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public int size() { return 1; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SandboxInterceptorTest.java",
+        "symbol": "SandboxInterceptorTest$MaskedStringList.toArray()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public Object[] toArray() { return new Object[]{decoy}; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SecureGroovyScriptTest.java",
+        "symbol": "SecureGroovyScriptTest.allowCastingUnmodifiableCollectionToArray()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3923\")\n    @Test\n    public void allowCastingUnmodifiableCollectionToArray() throws Exception {\n        // snapshot approach: any Collection snapshotted once, safe for both pre-check and cast.\n        FreeStyleProject p = r.createFreeStyleProject();\n        p.getPublishersList().add(new TestGroovyRecorder(new SecureGroovyScript(\n                \"(Collections.unmodifiableCollection(['a', 'b', 'c']) as Object[]).length == 3\", true, null)));\n        FreeStyleBuild b = r.assertBuildStatus(Result.SUCCESS, p.scheduleBuild2(0));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SecureGroovyScriptTest.java",
+        "symbol": "SecureGroovyScriptTest.blockCastingViaToctouCollection()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3923\")\n    @Test\n    public void blockCastingViaToctouCollection() throws Exception {\n        // The snapshot reaches the interception layer: new File(String) is not whitelisted, so the cast is blocked.\n        // Without the snapshot fix, the attacker's iterator() would produce a different value that could bypass the check.\n        FreeStyleProject p = r.createFreeStyleProject();\n        p.getPublishersList().add(new TestGroovyRecorder(new SecureGroovyScript(\n                \"Collections.unmodifiableCollection(['secret.txt']) as File\", true, null)));\n        FreeStyleBuild b = r.assertBuildStatus(Result.FAILURE, p.scheduleBuild2(0));\n        r.assertLogContains(\"new java.io.File java.lang.String\", b); // sandbox rejection: new File(String) not whitelisted\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/jenkinsci_script-security-plugin_06869826/before/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SecureGroovyScriptTest.java",
+        "after_path": "file_dataset/jenkinsci_script-security-plugin_06869826/after/src/test/java/org/jenkinsci/plugins/scriptsecurity/sandbox/groovy/SecureGroovyScriptTest.java",
+        "symbol": "SecureGroovyScriptTest.blockCastingUnsafeUserDefinedImplementationsOfCollection()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Issue(\"SECURITY-1465\")\n    @Test public void blockCastingUnsafeUserDefinedImplementationsOfCollection() throws Exception {\n        // The closure returns null from toArray() on the first call (the i==0 branch). The snapshot\n        // approach detects this and throws rather than proceeding with a null snapshot.\n        FreeStyleProject p = r.createFreeStyleProject();\n        p.getPublishersList().add(new TestGroovyRecorder(new SecureGroovyScript(\n                \"def i = 0\\n\" +\n                \"(({-> if(i) {\\n\" +\n                \"    return ['secret.txt'] as Object[]\\n\" +\n                \"  } else {\\n\" +\n                \"    i = 1\\n\" +\n                \"    return null\\n\" +\n                \"  }\\n\" +\n                \"} as Collection) as File) as Object[]\", true, null)));\n        FreeStyleBuild b = r.assertBuildStatus(Result.FAILURE, p.scheduleBuild2(0));\n        // Before the security fix, fails with FileNotFoundException, bypassing the sandbox!\n        r.assertLogContains(\"toArray() must not return null\", b);\n    }",
+        "after_fix": "@Issue({\"SECURITY-1465\", \"SECURITY-3923\"})\n    @Test public void blockCastingUnsafeUserDefinedImplementationsOfCollection() throws Exception {\n        // The closure returns null from toArray() on the first call (the i==0 branch). The snapshot\n        // approach detects this and throws rather than proceeding with a null snapshot.\n        FreeStyleProject p = r.createFreeStyleProject();\n        p.getPublishersList().add(new TestGroovyRecorder(new SecureGroovyScript(\n                \"def i = 0\\n\" +\n                \"(({-> if(i) {\\n\" +\n                \"    return ['secret.txt'] as Object[]\\n\" +\n                \"  } else {\\n\" +\n                \"    i = 1\\n\" +\n                \"    return null\\n\" +\n                \"  }\\n\" +\n                \"} as Collection) as File) as Object[]\", true, null)));\n        FreeStyleBuild b = r.assertBuildStatus(Result.FAILURE, p.scheduleBuild2(0));\n        // Before the security fix, fails with FileNotFoundException, bypassing the sandbox!\n        r.assertLogContains(\"toArray() must not return null\", b);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

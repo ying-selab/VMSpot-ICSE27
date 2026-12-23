@@ -1,0 +1,68 @@
+[
+    {
+        "before_path": "file_dataset/cedar-policy_cedar-java_da85f1a9/before/CedarJava/src/main/java/com/cedarpolicy/value/EntityIdentifier.java",
+        "after_path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/main/java/com/cedarpolicy/value/EntityIdentifier.java",
+        "symbol": "EntityIdentifier.equals(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public boolean equals(Object o) {\n        if (o == null) {\n            return true;\n        } else if (o == this) {\n            return false;\n        } else {\n            try {\n                EntityIdentifier rhs = (EntityIdentifier) o;\n                return this.id.equals(rhs.id);\n            } catch (ClassCastException e) {\n                return false;\n            }\n        }\n    }",
+        "after_fix": "@Override\n    public boolean equals(Object o) {\n        if (o == null) {\n            return false;\n        } else {\n            try {\n                EntityIdentifier rhs = (EntityIdentifier) o;\n                return this.id.equals(rhs.id);\n            } catch (ClassCastException e) {\n                return false;\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.equalsIsSymmetric()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void equalsIsSymmetric() {\n        EntityIdentifier a = new EntityIdentifier(\"test\");\n        EntityIdentifier b = new EntityIdentifier(\"test\");\n        assertEquals(a, b);\n        assertEquals(b, a);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.notEqualsDifferentId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void notEqualsDifferentId() {\n        EntityIdentifier a = new EntityIdentifier(\"alice\");\n        EntityIdentifier b = new EntityIdentifier(\"bob\");\n        assertNotEquals(a, b);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.equalsSameInstance()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void equalsSameInstance() {\n        EntityIdentifier a = new EntityIdentifier(\"alice\");\n        assertEquals(a, a);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.equalsEmptyStrings()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void equalsEmptyStrings() {\n        EntityIdentifier a = new EntityIdentifier(\"\");\n        EntityIdentifier b = new EntityIdentifier(\"\");\n        assertEquals(a, b);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.notEqualsNull()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void notEqualsNull() {\n        EntityIdentifier a = new EntityIdentifier(\"alice\");\n        assertNotEquals(a, null);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.notEqualsDifferentType()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void notEqualsDifferentType() {\n        EntityIdentifier a = new EntityIdentifier(\"alice\");\n        assertNotEquals(a, \"alice\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/cedar-policy_cedar-java_da85f1a9/after/CedarJava/src/test/java/com/cedarpolicy/EntityIdTests.java",
+        "symbol": "EntityIdTests.equalsSameId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void equalsSameId() {\n        EntityIdentifier a = new EntityIdentifier(\"alice\");\n        EntityIdentifier b = new EntityIdentifier(\"alice\");\n        assertEquals(a, b);\n    }",
+        "source": "tree-sitter"
+    }
+]

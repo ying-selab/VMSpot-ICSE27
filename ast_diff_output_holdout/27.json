@@ -1,0 +1,460 @@
+[
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/EscapeFilter.java",
+        "symbol": "EscapeFilter",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class EscapeFilter added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/EscapeFilter.java",
+        "symbol": "EscapeFilter.applyFilter(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public Object applyFilter(Object variable) {\n        if (variable instanceof String) {\n            return ((String) variable)\n                    .replace(\"&\", \"&amp;\")\n                    .replace(\"<\", \"&lt;\")\n                    .replace(\">\", \"&gt;\")\n                    .replace(\"'\", \"&#x27;\")\n                    .replace(\"\\\"\", \"&quot;\");\n        }\n\n        return variable;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/EscapeFilter.java",
+        "symbol": "EscapeFilter.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/IfStatement.java",
+        "symbol": "IfStatement.render(StringBuilder,Map<String, Object>,Map<String, VariableFilter>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void render(StringBuilder buf, Map<String, Object> vars, Map<String, VariableFilter> filters) {\n        var value = getValue(identifier, vars);\n        if (isTruthy(value)) {\n            buf.append(ifBody.render(vars, filters));\n            return;\n        }\n        for (var entry : elifConditions.entrySet()) {\n            value = getValue(entry.getKey(), vars);\n            if (isTruthy(value)) {\n                buf.append(entry.getValue().render(vars, filters));\n                return;\n            }\n        }\n        if (elseBody != null) {\n            buf.append(elseBody.render(vars, filters));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/IfStatement.java",
+        "symbol": "IfStatement.render(StringBuilder,Map<String, Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void render(StringBuilder buf, Map<String, Object> vars) {\n        var value = getValue(identifier, vars);\n        if (isTruthy(value)) {\n            buf.append(ifBody.render(vars));\n            return;\n        }\n        for (var entry : elifConditions.entrySet()) {\n            value = getValue(entry.getKey(), vars);\n            if (isTruthy(value)) {\n                buf.append(entry.getValue().render(vars));\n                return;\n            }\n        }\n        if (elseBody != null) {\n            buf.append(elseBody.render(vars));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/Statement.java",
+        "symbol": "Statement.render(StringBuilder,Map<String, Object>,Map<String, VariableFilter>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void render(StringBuilder buf, Map<String, Object> vars, Map<String, VariableFilter> filters);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/Statement.java",
+        "symbol": "Statement.render(StringBuilder,Map<String, Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "void render(StringBuilder buf, Map<String, Object> vars);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateBody.java",
+        "symbol": "TemplateBody.render(Map<String, Object>,Map<String, VariableFilter>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String render(Map<String, Object> vars, Map<String, VariableFilter> filters) {\n        var buf = new StringBuilder();\n        for (var statement : statements) {\n            statement.render(buf, vars, filters);\n        }\n        return buf.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateBody.java",
+        "symbol": "TemplateBody.render(Map<String, Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public String render(Map<String, Object> vars) {\n        var buf = new StringBuilder();\n        for (var statement : statements) {\n            statement.render(buf, vars);\n        }\n        return buf.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.TemplateParser(java.io.Reader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Constructor. */\n  public TemplateParser(java.io.Reader stream) {\n    jj_input_stream = new SimpleCharStream(stream, 1, 1);\n    token_source = new TemplateParserTokenManager(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 3; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "after_fix": "/** Constructor. */\n  public TemplateParser(java.io.Reader stream) {\n    jj_input_stream = new SimpleCharStream(stream, 1, 1);\n    token_source = new TemplateParserTokenManager(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 4; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.TemplateParser(java.io.InputStream,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Constructor with InputStream and supplied encoding */\n  public TemplateParser(java.io.InputStream stream, String encoding) {\n    try { jj_input_stream = new SimpleCharStream(stream, encoding, 1, 1); } catch(java.io.UnsupportedEncodingException e) { throw new RuntimeException(e); }\n    token_source = new TemplateParserTokenManager(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 3; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "after_fix": "/** Constructor with InputStream and supplied encoding */\n  public TemplateParser(java.io.InputStream stream, String encoding) {\n    try { jj_input_stream = new SimpleCharStream(stream, encoding, 1, 1); } catch(java.io.UnsupportedEncodingException e) { throw new RuntimeException(e); }\n    token_source = new TemplateParserTokenManager(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 4; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.ifStatement()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "final public IfStatement ifStatement() throws ParseException {\nString condition;\nTemplateBody ifBody;\nString elifCondition = null;\nTemplateBody elifBody = null;\nLinkedHashMap<String, TemplateBody> elifConditions = new LinkedHashMap<String, TemplateBody>();\nTemplateBody elseBody = null;\n    jj_consume_token(OPEN_IF_TAG);\n    condition = identifier();\n    jj_consume_token(CLOSE_IF_ELIF_TAG);\n    ifBody = body();\n    label_2:\n    while (true) {\n      switch ((jj_ntk==-1)?jj_ntk():jj_ntk) {\n      case OPEN_ELIF_TAG:\n        ;\n        break;\n      default:\n        jj_la1[2] = jj_gen;\n        break label_2;\n      }\n      jj_consume_token(OPEN_ELIF_TAG);\n      elifCondition = identifier();\n      jj_consume_token(CLOSE_IF_ELIF_TAG);\n      elifBody = body();\n            elifConditions.put(elifCondition, elifBody);\n    }\n    if (jj_2_1(2)) {\n      jj_consume_token(OPEN_TAG);\n      jj_consume_token(ELSE);\n      jj_consume_token(CLOSE_TAG);\n      elseBody = body();\n    } else {\n      ;\n    }\n    jj_consume_token(OPEN_TAG);\n    jj_consume_token(ENDIF);\n    jj_consume_token(CLOSE_TAG);\n        {if (true) return new IfStatement(condition, ifBody, elifConditions, elseBody);}\n    throw new Error(\"Missing return statement in function\");\n  }",
+        "after_fix": "final public IfStatement ifStatement() throws ParseException {\nString condition;\nTemplateBody ifBody;\nString elifCondition = null;\nTemplateBody elifBody = null;\nLinkedHashMap<String, TemplateBody> elifConditions = new LinkedHashMap<String, TemplateBody>();\nTemplateBody elseBody = null;\n    jj_consume_token(OPEN_IF_TAG);\n    condition = identifier();\n    jj_consume_token(CLOSE_IF_ELIF_TAG);\n    ifBody = body();\n    label_3:\n    while (true) {\n      switch ((jj_ntk==-1)?jj_ntk():jj_ntk) {\n      case OPEN_ELIF_TAG:\n        ;\n        break;\n      default:\n        jj_la1[3] = jj_gen;\n        break label_3;\n      }\n      jj_consume_token(OPEN_ELIF_TAG);\n      elifCondition = identifier();\n      jj_consume_token(CLOSE_IF_ELIF_TAG);\n      elifBody = body();\n            elifConditions.put(elifCondition, elifBody);\n    }\n    if (jj_2_1(2)) {\n      jj_consume_token(OPEN_TAG);\n      jj_consume_token(ELSE);\n      jj_consume_token(CLOSE_TAG);\n      elseBody = body();\n    } else {\n      ;\n    }\n    jj_consume_token(OPEN_TAG);\n    jj_consume_token(ENDIF);\n    jj_consume_token(CLOSE_TAG);\n        {if (true) return new IfStatement(condition, ifBody, elifConditions, elseBody);}\n    throw new Error(\"Missing return statement in function\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.TemplateParser(TemplateParserTokenManager)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Constructor with generated Token Manager. */\n  public TemplateParser(TemplateParserTokenManager tm) {\n    token_source = tm;\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 3; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "after_fix": "/** Constructor with generated Token Manager. */\n  public TemplateParser(TemplateParserTokenManager tm) {\n    token_source = tm;\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 4; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.varStatement()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "final public VarStatement varStatement() throws ParseException {\nString id;\n    jj_consume_token(OPEN_VAR);\n    id = identifier();\n    jj_consume_token(CLOSE_VAR);\n        {if (true) return new VarStatement(id);}\n    throw new Error(\"Missing return statement in function\");\n  }",
+        "after_fix": "final public VarStatement varStatement() throws ParseException {\nString id;\nString filter;\nList filters = new ArrayList();\n    jj_consume_token(OPEN_VAR);\n    id = identifier();\n    label_2:\n    while (true) {\n      switch ((jj_ntk==-1)?jj_ntk():jj_ntk) {\n      case PIPE:\n        ;\n        break;\n      default:\n        jj_la1[2] = jj_gen;\n        break label_2;\n      }\n      jj_consume_token(PIPE);\n      filter = identifier();\n                                                              filters.add(filter);\n    }\n    jj_consume_token(CLOSE_VAR);\n        {if (true) return new VarStatement(id, filters);}\n    throw new Error(\"Missing return statement in function\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.ReInit(java.io.InputStream,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Reinitialise. */\n  public void ReInit(java.io.InputStream stream, String encoding) {\n    try { jj_input_stream.ReInit(stream, encoding, 1, 1); } catch(java.io.UnsupportedEncodingException e) { throw new RuntimeException(e); }\n    token_source.ReInit(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 3; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "after_fix": "/** Reinitialise. */\n  public void ReInit(java.io.InputStream stream, String encoding) {\n    try { jj_input_stream.ReInit(stream, encoding, 1, 1); } catch(java.io.UnsupportedEncodingException e) { throw new RuntimeException(e); }\n    token_source.ReInit(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 4; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.jj_la1_init_0()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void jj_la1_init_0() {\n      jj_la1_0 = new int[] {0x580,0x580,0x200,};\n   }",
+        "after_fix": "private static void jj_la1_init_0() {\n      jj_la1_0 = new int[] {0x580,0x580,0x8000,0x200,};\n   }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.ReInit(TemplateParserTokenManager)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Reinitialise. */\n  public void ReInit(TemplateParserTokenManager tm) {\n    token_source = tm;\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 3; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "after_fix": "/** Reinitialise. */\n  public void ReInit(TemplateParserTokenManager tm) {\n    token_source = tm;\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 4; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.ReInit(java.io.Reader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Reinitialise. */\n  public void ReInit(java.io.Reader stream) {\n    jj_input_stream.ReInit(stream, 1, 1);\n    token_source.ReInit(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 3; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "after_fix": "/** Reinitialise. */\n  public void ReInit(java.io.Reader stream) {\n    jj_input_stream.ReInit(stream, 1, 1);\n    token_source.ReInit(jj_input_stream);\n    token = new Token();\n    jj_ntk = -1;\n    jj_gen = 0;\n    for (int i = 0; i < 4; i++) jj_la1[i] = -1;\n    for (int i = 0; i < jj_2_rtns.length; i++) jj_2_rtns[i] = new JJCalls();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.generateParseException()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Generate ParseException. */\n  public ParseException generateParseException() {\n    jj_expentries.clear();\n    boolean[] la1tokens = new boolean[16];\n    if (jj_kind >= 0) {\n      la1tokens[jj_kind] = true;\n      jj_kind = -1;\n    }\n    for (int i = 0; i < 3; i++) {\n      if (jj_la1[i] == jj_gen) {\n        for (int j = 0; j < 32; j++) {\n          if ((jj_la1_0[i] & (1<<j)) != 0) {\n            la1tokens[j] = true;\n          }\n        }\n      }\n    }\n    for (int i = 0; i < 16; i++) {\n      if (la1tokens[i]) {\n        jj_expentry = new int[1];\n        jj_expentry[0] = i;\n        jj_expentries.add(jj_expentry);\n      }\n    }\n    jj_endpos = 0;\n    jj_rescan_token();\n    jj_add_error_token(0, 0);\n    int[][] exptokseq = new int[jj_expentries.size()][];\n    for (int i = 0; i < jj_expentries.size(); i++) {\n      exptokseq[i] = jj_expentries.get(i);\n    }\n    return new ParseException(token, exptokseq, tokenImage);\n  }",
+        "after_fix": "/** Generate ParseException. */\n  public ParseException generateParseException() {\n    jj_expentries.clear();\n    boolean[] la1tokens = new boolean[18];\n    if (jj_kind >= 0) {\n      la1tokens[jj_kind] = true;\n      jj_kind = -1;\n    }\n    for (int i = 0; i < 4; i++) {\n      if (jj_la1[i] == jj_gen) {\n        for (int j = 0; j < 32; j++) {\n          if ((jj_la1_0[i] & (1<<j)) != 0) {\n            la1tokens[j] = true;\n          }\n        }\n      }\n    }\n    for (int i = 0; i < 18; i++) {\n      if (la1tokens[i]) {\n        jj_expentry = new int[1];\n        jj_expentry[0] = i;\n        jj_expentries.add(jj_expentry);\n      }\n    }\n    jj_endpos = 0;\n    jj_rescan_token();\n    jj_add_error_token(0, 0);\n    int[][] exptokseq = new int[jj_expentries.size()][];\n    for (int i = 0; i < jj_expentries.size(); i++) {\n      exptokseq[i] = jj_expentries.get(i);\n    }\n    return new ParseException(token, exptokseq, tokenImage);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParser.java",
+        "symbol": "TemplateParser.jj_la1",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "final private int[] jj_la1 = new int[3];",
+        "after_fix": "final private int[] jj_la1 = new int[4];",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjStopStringLiteralDfa_2(int,long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private final int jjStopStringLiteralDfa_2(int pos, long active0)\n{\n   switch (pos)\n   {\n      default :\n         return -1;\n   }\n}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjStartNfa_2(int,long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private final int jjStartNfa_2(int pos, long active0)\n{\n   return jjMoveNfa_2(jjStopStringLiteralDfa_2(pos, active0), pos + 1);\n}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjMoveStringLiteralDfa1_2(long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private int jjMoveStringLiteralDfa1_2(long active0)\n{\n   try { curChar = input_stream.readChar(); }\n   catch(java.io.IOException e) {\n      jjStopStringLiteralDfa_2(0, active0);\n      return 1;\n   }\n   switch(curChar)\n   {\n      case 125:\n         if ((active0 & 0x10000L) != 0L)\n            return jjStopAtPos(1, 16);\n         break;\n      default :\n         break;\n   }\n   return jjStartNfa_2(0, active0);\n}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjMoveStringLiteralDfa0_2()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private int jjMoveStringLiteralDfa0_2()\n{\n   return jjMoveNfa_2(1, 0);\n}",
+        "after_fix": "private int jjMoveStringLiteralDfa0_2()\n{\n   switch(curChar)\n   {\n      case 124:\n         return jjStopAtPos(0, 15);\n      case 125:\n         return jjMoveStringLiteralDfa1_2(0x10000L);\n      default :\n         return jjMoveNfa_2(0, 0);\n   }\n}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjMoveNfa_3(int,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private int jjMoveNfa_3(int startState, int curPos)\n{\n   int startsAt = 0;\n   jjnewStateCnt = 4;\n   int i = 1;\n   jjstateSet[0] = startState;\n   int kind = 0x7fffffff;\n   for (;;)\n   {\n      if (++jjround == 0x7fffffff)\n         ReInitRounds();\n      if (curChar < 64)\n      {\n         long l = 1L << curChar;\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 1:\n                  if ((0x3ff400000000000L & l) != 0L)\n                  {\n                     if (kind > 13)\n                        kind = 13;\n                     jjCheckNAdd(0);\n                  }\n                  else if (curChar == 37)\n                     jjstateSet[jjnewStateCnt++] = 2;\n                  else if (curChar == 32)\n                     jjstateSet[jjnewStateCnt++] = 3;\n                  break;\n               case 0:\n                  if ((0x3ff400000000000L & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjCheckNAdd(0);\n                  break;\n               case 3:\n                  if (curChar == 37)\n                     jjstateSet[jjnewStateCnt++] = 2;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else if (curChar < 128)\n      {\n         long l = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 1:\n               case 0:\n                  if ((0x7fffffe87fffffeL & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjCheckNAdd(0);\n                  break;\n               case 2:\n                  if (curChar == 125)\n                     kind = 15;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else\n      {\n         int i2 = (curChar & 0xff) >> 6;\n         long l2 = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      if (kind != 0x7fffffff)\n      {\n         jjmatchedKind = kind;\n         jjmatchedPos = curPos;\n         kind = 0x7fffffff;\n      }\n      ++curPos;\n      if ((i = jjnewStateCnt) == (startsAt = 4 - (jjnewStateCnt = startsAt)))\n         return curPos;\n      try { curChar = input_stream.readChar(); }\n      catch(java.io.IOException e) { return curPos; }\n   }\n}",
+        "after_fix": "private int jjMoveNfa_3(int startState, int curPos)\n{\n   int startsAt = 0;\n   jjnewStateCnt = 4;\n   int i = 1;\n   jjstateSet[0] = startState;\n   int kind = 0x7fffffff;\n   for (;;)\n   {\n      if (++jjround == 0x7fffffff)\n         ReInitRounds();\n      if (curChar < 64)\n      {\n         long l = 1L << curChar;\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 1:\n                  if ((0x3ff400000000000L & l) != 0L)\n                  {\n                     if (kind > 13)\n                        kind = 13;\n                     jjCheckNAdd(0);\n                  }\n                  else if (curChar == 37)\n                     jjstateSet[jjnewStateCnt++] = 2;\n                  else if (curChar == 32)\n                     jjstateSet[jjnewStateCnt++] = 3;\n                  break;\n               case 0:\n                  if ((0x3ff400000000000L & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjCheckNAdd(0);\n                  break;\n               case 3:\n                  if (curChar == 37)\n                     jjstateSet[jjnewStateCnt++] = 2;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else if (curChar < 128)\n      {\n         long l = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 1:\n               case 0:\n                  if ((0x7fffffe87fffffeL & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjCheckNAdd(0);\n                  break;\n               case 2:\n                  if (curChar == 125)\n                     kind = 17;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else\n      {\n         int i2 = (curChar & 0xff) >> 6;\n         long l2 = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      if (kind != 0x7fffffff)\n      {\n         jjmatchedKind = kind;\n         jjmatchedPos = curPos;\n         kind = 0x7fffffff;\n      }\n      ++curPos;\n      if ((i = jjnewStateCnt) == (startsAt = 4 - (jjnewStateCnt = startsAt)))\n         return curPos;\n      try { curChar = input_stream.readChar(); }\n      catch(java.io.IOException e) { return curPos; }\n   }\n}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjMoveNfa_2(int,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private int jjMoveNfa_2(int startState, int curPos)\n{\n   int startsAt = 0;\n   jjnewStateCnt = 4;\n   int i = 1;\n   jjstateSet[0] = startState;\n   int kind = 0x7fffffff;\n   for (;;)\n   {\n      if (++jjround == 0x7fffffff)\n         ReInitRounds();\n      if (curChar < 64)\n      {\n         long l = 1L << curChar;\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 1:\n                  if ((0x3ff400000000000L & l) != 0L)\n                  {\n                     if (kind > 13)\n                        kind = 13;\n                     jjCheckNAdd(0);\n                  }\n                  else if (curChar == 32)\n                     jjstateSet[jjnewStateCnt++] = 3;\n                  break;\n               case 0:\n                  if ((0x3ff400000000000L & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjCheckNAdd(0);\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else if (curChar < 128)\n      {\n         long l = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 1:\n                  if ((0x7fffffe87fffffeL & l) != 0L)\n                  {\n                     if (kind > 13)\n                        kind = 13;\n                     jjCheckNAdd(0);\n                  }\n                  else if (curChar == 125)\n                     jjstateSet[jjnewStateCnt++] = 2;\n                  break;\n               case 0:\n                  if ((0x7fffffe87fffffeL & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjCheckNAdd(0);\n                  break;\n               case 2:\n                  if (curChar == 125 && kind > 14)\n                     kind = 14;\n                  break;\n               case 3:\n                  if (curChar == 125)\n                     jjstateSet[jjnewStateCnt++] = 2;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else\n      {\n         int i2 = (curChar & 0xff) >> 6;\n         long l2 = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      if (kind != 0x7fffffff)\n      {\n         jjmatchedKind = kind;\n         jjmatchedPos = curPos;\n         kind = 0x7fffffff;\n      }\n      ++curPos;\n      if ((i = jjnewStateCnt) == (startsAt = 4 - (jjnewStateCnt = startsAt)))\n         return curPos;\n      try { curChar = input_stream.readChar(); }\n      catch(java.io.IOException e) { return curPos; }\n   }\n}",
+        "after_fix": "private int jjMoveNfa_2(int startState, int curPos)\n{\n   int startsAt = 0;\n   jjnewStateCnt = 1;\n   int i = 1;\n   jjstateSet[0] = startState;\n   int kind = 0x7fffffff;\n   for (;;)\n   {\n      if (++jjround == 0x7fffffff)\n         ReInitRounds();\n      if (curChar < 64)\n      {\n         long l = 1L << curChar;\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 0:\n                  if ((0x3ff400000000000L & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjstateSet[jjnewStateCnt++] = 0;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else if (curChar < 128)\n      {\n         long l = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               case 0:\n                  if ((0x7fffffe87fffffeL & l) == 0L)\n                     break;\n                  kind = 13;\n                  jjstateSet[jjnewStateCnt++] = 0;\n                  break;\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      else\n      {\n         int i2 = (curChar & 0xff) >> 6;\n         long l2 = 1L << (curChar & 077);\n         do\n         {\n            switch(jjstateSet[--i])\n            {\n               default : break;\n            }\n         } while(i != startsAt);\n      }\n      if (kind != 0x7fffffff)\n      {\n         jjmatchedKind = kind;\n         jjmatchedPos = curPos;\n         kind = 0x7fffffff;\n      }\n      ++curPos;\n      if ((i = jjnewStateCnt) == (startsAt = 1 - (jjnewStateCnt = startsAt)))\n         return curPos;\n      try { curChar = input_stream.readChar(); }\n      catch(java.io.IOException e) { return curPos; }\n   }\n}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.getNextToken()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Get the next Token. */\npublic Token getNextToken() \n{\n  Token matchedToken;\n  int curPos = 0;\n\n  EOFLoop :\n  for (;;)\n  {\n   try\n   {\n      curChar = input_stream.BeginToken();\n   }\n   catch(java.io.IOException e)\n   {\n      jjmatchedKind = 0;\n      matchedToken = jjFillToken();\n      return matchedToken;\n   }\n\n   for (;;)\n   {\n     switch(curLexState)\n     {\n       case 0:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_0();\n         if (jjmatchedPos == 0 && jjmatchedKind > 10)\n         {\n            jjmatchedKind = 10;\n         }\n         break;\n       case 1:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_1();\n         if (jjmatchedPos == 0 && jjmatchedKind > 12)\n         {\n            jjmatchedKind = 12;\n         }\n         break;\n       case 2:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_2();\n         break;\n       case 3:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_3();\n         break;\n     }\n     if (jjmatchedKind != 0x7fffffff)\n     {\n        if (jjmatchedPos + 1 < curPos)\n           input_stream.backup(curPos - jjmatchedPos - 1);\n        if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 077))) != 0L)\n        {\n           matchedToken = jjFillToken();\n       if (jjnewLexState[jjmatchedKind] != -1)\n         curLexState = jjnewLexState[jjmatchedKind];\n           return matchedToken;\n        }\n        else if ((jjtoSkip[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 077))) != 0L)\n        {\n         if (jjnewLexState[jjmatchedKind] != -1)\n           curLexState = jjnewLexState[jjmatchedKind];\n           continue EOFLoop;\n        }\n      if (jjnewLexState[jjmatchedKind] != -1)\n        curLexState = jjnewLexState[jjmatchedKind];\n        curPos = 0;\n        jjmatchedKind = 0x7fffffff;\n        try {\n           curChar = input_stream.readChar();\n           continue;\n        }\n        catch (java.io.IOException e1) { }\n     }\n     int error_line = input_stream.getEndLine();\n     int error_column = input_stream.getEndColumn();\n     String error_after = null;\n     boolean EOFSeen = false;\n     try { input_stream.readChar(); input_stream.backup(1); }\n     catch (java.io.IOException e1) {\n        EOFSeen = true;\n        error_after = curPos <= 1 ? \"\" : input_stream.GetImage();\n        if (curChar == '\\n' || curChar == '\\r') {\n           error_line++;\n           error_column = 0;\n        }\n        else\n           error_column++;\n     }\n     if (!EOFSeen) {\n        input_stream.backup(1);\n        error_after = curPos <= 1 ? \"\" : input_stream.GetImage();\n     }\n     throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);\n   }\n  }\n}",
+        "after_fix": "/** Get the next Token. */\npublic Token getNextToken() \n{\n  Token matchedToken;\n  int curPos = 0;\n\n  EOFLoop :\n  for (;;)\n  {\n   try\n   {\n      curChar = input_stream.BeginToken();\n   }\n   catch(java.io.IOException e)\n   {\n      jjmatchedKind = 0;\n      matchedToken = jjFillToken();\n      return matchedToken;\n   }\n\n   for (;;)\n   {\n     switch(curLexState)\n     {\n       case 0:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_0();\n         if (jjmatchedPos == 0 && jjmatchedKind > 10)\n         {\n            jjmatchedKind = 10;\n         }\n         break;\n       case 1:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_1();\n         if (jjmatchedPos == 0 && jjmatchedKind > 12)\n         {\n            jjmatchedKind = 12;\n         }\n         break;\n       case 2:\n         try { input_stream.backup(0);\n            while (curChar <= 32 && (0x100000000L & (1L << curChar)) != 0L)\n               curChar = input_stream.BeginToken();\n         }\n         catch (java.io.IOException e1) { continue EOFLoop; }\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_2();\n         break;\n       case 3:\n         jjmatchedKind = 0x7fffffff;\n         jjmatchedPos = 0;\n         curPos = jjMoveStringLiteralDfa0_3();\n         break;\n     }\n     if (jjmatchedKind != 0x7fffffff)\n     {\n        if (jjmatchedPos + 1 < curPos)\n           input_stream.backup(curPos - jjmatchedPos - 1);\n        if ((jjtoToken[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 077))) != 0L)\n        {\n           matchedToken = jjFillToken();\n       if (jjnewLexState[jjmatchedKind] != -1)\n         curLexState = jjnewLexState[jjmatchedKind];\n           return matchedToken;\n        }\n        else if ((jjtoSkip[jjmatchedKind >> 6] & (1L << (jjmatchedKind & 077))) != 0L)\n        {\n         if (jjnewLexState[jjmatchedKind] != -1)\n           curLexState = jjnewLexState[jjmatchedKind];\n           continue EOFLoop;\n        }\n      if (jjnewLexState[jjmatchedKind] != -1)\n        curLexState = jjnewLexState[jjmatchedKind];\n        curPos = 0;\n        jjmatchedKind = 0x7fffffff;\n        try {\n           curChar = input_stream.readChar();\n           continue;\n        }\n        catch (java.io.IOException e1) { }\n     }\n     int error_line = input_stream.getEndLine();\n     int error_column = input_stream.getEndColumn();\n     String error_after = null;\n     boolean EOFSeen = false;\n     try { input_stream.readChar(); input_stream.backup(1); }\n     catch (java.io.IOException e1) {\n        EOFSeen = true;\n        error_after = curPos <= 1 ? \"\" : input_stream.GetImage();\n        if (curChar == '\\n' || curChar == '\\r') {\n           error_line++;\n           error_column = 0;\n        }\n        else\n           error_column++;\n     }\n     if (!EOFSeen) {\n        input_stream.backup(1);\n        error_after = curPos <= 1 ? \"\" : input_stream.GetImage();\n     }\n     throw new TokenMgrError(EOFSeen, curLexState, error_line, error_column, error_after, curChar, TokenMgrError.LEXICAL_ERROR);\n   }\n  }\n}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjstrLiteralImages",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "/** Token literal values. */\npublic static final String[] jjstrLiteralImages = {\n\"\", null, null, null, \"\\145\\154\\151\\146\", \"\\145\\156\\144\\151\\146\", \n\"\\145\\154\\163\\145\", null, \"\\173\\45\\40\\151\\146\\40\", \"\\173\\45\\40\\145\\154\\151\\146\\40\", null, null, \nnull, null, null, null, };",
+        "after_fix": "/** Token literal values. */\npublic static final String[] jjstrLiteralImages = {\n\"\", null, null, null, \"\\145\\154\\151\\146\", \"\\145\\156\\144\\151\\146\", \n\"\\145\\154\\163\\145\", null, \"\\173\\45\\40\\151\\146\\40\", \"\\173\\45\\40\\145\\154\\151\\146\\40\", null, null, \nnull, null, null, \"\\174\", \"\\175\\175\", null, };",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjnewLexState",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "/** Lex State array. */\npublic static final int[] jjnewLexState = {\n   -1, 1, -1, -1, -1, -1, -1, 2, 3, 3, -1, 0, -1, -1, 0, 0, \n};",
+        "after_fix": "/** Lex State array. */\npublic static final int[] jjnewLexState = {\n   -1, 1, -1, -1, -1, -1, -1, 2, 3, 3, -1, 0, -1, -1, -1, -1, 0, 0, \n};",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjtoToken",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "static final long[] jjtoToken = {\n   0xe7fdL, \n};",
+        "after_fix": "static final long[] jjtoToken = {\n   0x3a7fdL, \n};",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateParserTokenManager.java",
+        "symbol": "TemplateParserTokenManager.jjtoSkip",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "static final long[] jjtoSkip = {\n   0x802L, \n};",
+        "after_fix": "static final long[] jjtoSkip = {\n   0x4802L, \n};",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "symbol": "TemplateProcessor.addFilter(String,VariableFilter)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void addFilter(String name, VariableFilter filter) {\n        filters.put(name, filter);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "symbol": "TemplateProcessor.filters",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Map<String, VariableFilter> filters = new HashMap<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "symbol": "java.util.HashMap",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashMap",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "symbol": "TemplateProcessor.process(Map<String, Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String process(Map<String, Object> args) {\n        return compiledTemplate.render(args);\n    }",
+        "after_fix": "public String process(Map<String, Object> args) {\n        return compiledTemplate.render(args, filters);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "after_path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TemplateProcessor.java",
+        "symbol": "TemplateProcessor.TemplateProcessor(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public TemplateProcessor(String template) throws ParseException {\n        try (var reader = new StringReader(template)) {\n            var parser = new TemplateParser(new StringReader(template));\n            compiledTemplate = parser.parse();\n        }\n    }",
+        "after_fix": "public TemplateProcessor(String template) throws ParseException {\n        try (var reader = new StringReader(template)) {\n            var parser = new TemplateParser(new StringReader(template));\n            compiledTemplate = parser.parse();\n        }\n\n        addFilter(\"escape\", new EscapeFilter());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/TextStatement.java",
+        "symbol": "TextStatement.render(StringBuilder,Map<String, Object>,Map<String, VariableFilter>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void render(StringBuilder buf, Map<String, Object> vars, Map<String, VariableFilter> filters) {\n        buf.append(text);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/TextStatement.java",
+        "symbol": "TextStatement.render(StringBuilder,Map<String, Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void render(StringBuilder buf, Map<String, Object> vars) {\n        buf.append(text);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/VarStatement.java",
+        "symbol": "VarStatement.render(StringBuilder,Map<String, Object>,Map<String, VariableFilter>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void render(StringBuilder buf, Map<String, Object> vars, Map<String, VariableFilter> filters) {\n        var value = getValue(identifier, vars);\n        for (var filterIdentifier : filterIdentifiers) {\n            var filter = filters.get(filterIdentifier);\n            if (filter == null) {\n                throw new IllegalArgumentException(String.format(\"Unknown filter '%s'\", filterIdentifier));\n            }\n            value = filter.applyFilter(value);\n        }\n        if (value == null) {\n            throw new IllegalArgumentException(String.format(\"Variable '%s' is not set\", identifier));\n        }\n        buf.append(value);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/VarStatement.java",
+        "symbol": "VarStatement.VarStatement(String,List<String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public VarStatement(String identifier, List<String> filterIdentifiers) {\n        this.identifier = identifier;\n        this.filterIdentifiers = filterIdentifiers;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/VarStatement.java",
+        "symbol": "VarStatement.VarStatement(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public VarStatement(String identifier) {\n        this.identifier = identifier;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/before/yamcs-core/src/main/java/org/yamcs/templating/VarStatement.java",
+        "symbol": "VarStatement.render(StringBuilder,Map<String, Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void render(StringBuilder buf, Map<String, Object> vars) {\n        var value = getValue(identifier, vars);\n        if (value == null) {\n            throw new IllegalArgumentException(String.format(\"Variable '%s' is not set\", identifier));\n        }\n        buf.append(value);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/VarStatement.java",
+        "symbol": "VarStatement.filterIdentifiers",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private List<String> filterIdentifiers;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/VarStatement.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/VariableFilter.java",
+        "symbol": "VariableFilter",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class VariableFilter added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/main/java/org/yamcs/templating/VariableFilter.java",
+        "symbol": "VariableFilter.applyFilter(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Object applyFilter(Object variable);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/test/java/org/yamcs/templating/TemplateProcessorTest.java",
+        "symbol": "TemplateProcessorTest.testEscapeFilter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeFilter() throws ParseException {\n        String template = \"Hello {{ a|escape }} and {{b | escape}}!\";\n        Map<String, Object> args = ImmutableMap.of(\"a\", \"XX\", \"b\", \"YY\");\n        assertEquals(\"Hello XX and YY!\", TemplateProcessor.process(template, args));\n\n        args = ImmutableMap.of(\"a\", \"X<strong>X</strong>\", \"b\", \"Y&Y\");\n        assertEquals(\"Hello X&lt;strong&gt;X&lt;/strong&gt; and Y&amp;Y!\",\n                TemplateProcessor.process(template, args));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/yamcs_yamcs_4d47d5cd/after/yamcs-core/src/test/java/org/yamcs/templating/TemplateProcessorTest.java",
+        "symbol": "TemplateProcessorTest.testUnknownFilter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testUnknownFilter() throws ParseException {\n        String template = \"Hello {{ a|foo }}!\";\n        Map<String, Object> args = ImmutableMap.of(\"a\", \"XX\");\n        assertThrows(IllegalArgumentException.class, () -> {\n            TemplateProcessor.process(template, args);\n        });\n    }",
+        "source": "tree-sitter"
+    }
+]

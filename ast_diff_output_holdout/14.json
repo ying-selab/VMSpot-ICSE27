@@ -1,0 +1,700 @@
+[
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.getJSONUtil()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected JSONUtil getJSONUtil() {\n        return container.getInstance(JSONUtil.class);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.applyLimitsToReader(JSONUtil)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void applyLimitsToReader(JSONUtil jsonUtil) {\n        JSONReader reader = jsonUtil.getReader();\n        reader.setMaxElements(maxElements);\n        reader.setMaxDepth(maxDepth);\n        reader.setMaxStringLength(maxStringLength);\n        reader.setMaxKeyLength(maxKeyLength);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.setContainer(Container)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Inject\n    public void setContainer(Container container) {\n        this.container = container;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.setJsonUtil(JSONUtil)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Inject\n    public void setJsonUtil(JSONUtil jsonUtil) {\n        this.jsonUtil = jsonUtil;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.applyLimitsToReader()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void applyLimitsToReader() {\n        JSONReader reader = jsonUtil.getReader();\n        reader.setMaxElements(maxElements);\n        reader.setMaxDepth(maxDepth);\n        reader.setMaxStringLength(maxStringLength);\n        reader.setMaxKeyLength(maxKeyLength);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.container",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Container container;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.jsonUtil",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private JSONUtil jsonUtil;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "org.apache.struts2.inject.Container",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.struts2.inject.Container",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/JSONInterceptor.java",
+        "symbol": "JSONInterceptor.intercept(ActionInvocation)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public String intercept(ActionInvocation invocation) throws Exception {\n        HttpServletRequest request = ServletActionContext.getRequest();\n        HttpServletResponse response = ServletActionContext.getResponse();\n\n        String requestContentType = readContentType(request);\n        String requestContentTypeEncoding = readContentTypeEncoding(request);\n\n        Object rootObject = null;\n        final ValueStack stack = invocation.getStack();\n        if (this.root != null) {\n            rootObject = stack.findValue(this.root);\n\n            if (rootObject == null) {\n                throw new RuntimeException(\"Invalid root expression: '\" + this.root + \"'.\");\n            }\n        }\n\n        if (jsonContentType.equalsIgnoreCase(requestContentType)) {\n            // load JSON object\n            applyLimitsToReader();\n            Object obj = jsonUtil.deserializeInput(request.getReader(), maxLength);\n\n            // JSON array (this.root cannot be null in this case)\n            if(obj instanceof List && this.root != null) {\n                String mapKey = this.root;\n                rootObject = null;\n\n                if(this.root.indexOf('.') != -1) {\n                    mapKey = this.root.substring(this.root.lastIndexOf('.') + 1);\n\n                    rootObject = stack.findValue(this.root.substring(0, this.root.lastIndexOf('.')));\n                    if (rootObject == null) {\n                        throw new RuntimeException(\"JSON array: Invalid root expression: '\" + this.root + \"'.\");\n                    }\n                }\n\n                // create a map with a list inside\n                Map m = new HashMap();\n                m.put(mapKey, new ArrayList((List) obj));\n                obj = m;\n            }\n\n            if (obj instanceof Map) {\n                Map json = (Map) obj;\n\n                // clean up the values\n                if (dataCleaner != null)\n                    dataCleaner.clean(\"\", json);\n\n                if (rootObject == null) // model overrides action\n                    rootObject = invocation.getStack().peek();\n\n                // enforce name/value acceptability (patterns, length, *Aware) and @StrutsParameter authorization on JSON body keys\n                filterUnacceptableKeys(json, rootObject, invocation.getAction());\n\n                // populate fields\n                populator.populateObject(rootObject, json);\n            } else {\n                LOG.error(\"Unable to deserialize JSON object from request\");\n                throw new JSONException(\"Unable to deserialize JSON object from request\");\n            }\n        } else if (jsonRpcContentType.equalsIgnoreCase(requestContentType)) {\n            Object result;\n            if (this.enableSMD) {\n                // load JSON object\n                applyLimitsToReader();\n                Object obj = jsonUtil.deserializeInput(request.getReader(), maxLength);\n\n                if (obj instanceof Map) {\n                    Map smd = (Map) obj;\n\n                    if (rootObject == null) { // model makes no sense when using RPC\n                        rootObject = invocation.getAction();\n                    }\n\n                    // invoke method\n                    try {\n                        result = this.invoke(rootObject, smd);\n                    } catch (Exception e) {\n                        RPCResponse rpcResponse = new RPCResponse();\n                        rpcResponse.setId(smd.get(\"id\").toString());\n                        rpcResponse.setError(new RPCError(e, RPCErrorCode.EXCEPTION, getDebug()));\n\n                        result = rpcResponse;\n                    }\n                } else {\n                    String message = \"SMD request was not in the right format. See http://json-rpc.org\";\n\n                    RPCResponse rpcResponse = new RPCResponse();\n                    rpcResponse.setError(new RPCError(message, RPCErrorCode.INVALID_PROCEDURE_CALL));\n                    result = rpcResponse;\n                }\n            } else {\n                String message = \"Request with content type of 'application/json-rpc' was received but SMD is \"\n                        + \"not enabled for this interceptor. Set 'enableSMD' to true to enable it\";\n\n                RPCResponse rpcResponse = new RPCResponse();\n                rpcResponse.setError(new RPCError(message, RPCErrorCode.SMD_DISABLED));\n                result = rpcResponse;\n            }\n\n            String json = jsonUtil.serialize(result, excludeProperties, getIncludeProperties(),\n                    ignoreHierarchy, excludeNullProperties);\n            json = addCallbackIfApplicable(request, json);\n            boolean writeGzip = enableGZIP && JSONUtil.isGzipInRequest(request);\n            JSONUtil.writeJSONToResponse(new SerializationParams(response, requestContentTypeEncoding,\n                    this.wrapWithComments, json, true, writeGzip, noCache, -1, -1, prefix, \"application/json\"));\n\n            return Action.NONE;\n        } else {\n            LOG.debug(\"Accept header parameter must be '{}' or '{}'. Ignoring request with Content Type '{}'\", jsonContentType, jsonRpcContentType, requestContentType);\n        }\n\n        return invocation.invoke();\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public String intercept(ActionInvocation invocation) throws Exception {\n        HttpServletRequest request = ServletActionContext.getRequest();\n        HttpServletResponse response = ServletActionContext.getResponse();\n\n        String requestContentType = readContentType(request);\n        String requestContentTypeEncoding = readContentTypeEncoding(request);\n\n        Object rootObject = null;\n        final ValueStack stack = invocation.getStack();\n        if (this.root != null) {\n            rootObject = stack.findValue(this.root);\n\n            if (rootObject == null) {\n                throw new RuntimeException(\"Invalid root expression: '\" + this.root + \"'.\");\n            }\n        }\n\n        if (jsonContentType.equalsIgnoreCase(requestContentType)) {\n            // load JSON object\n            JSONUtil jsonUtil = getJSONUtil();\n            applyLimitsToReader(jsonUtil);\n            Object obj = jsonUtil.deserializeInput(request.getReader(), maxLength);\n\n            // JSON array (this.root cannot be null in this case)\n            if(obj instanceof List && this.root != null) {\n                String mapKey = this.root;\n                rootObject = null;\n\n                if(this.root.indexOf('.') != -1) {\n                    mapKey = this.root.substring(this.root.lastIndexOf('.') + 1);\n\n                    rootObject = stack.findValue(this.root.substring(0, this.root.lastIndexOf('.')));\n                    if (rootObject == null) {\n                        throw new RuntimeException(\"JSON array: Invalid root expression: '\" + this.root + \"'.\");\n                    }\n                }\n\n                // create a map with a list inside\n                Map m = new HashMap();\n                m.put(mapKey, new ArrayList((List) obj));\n                obj = m;\n            }\n\n            if (obj instanceof Map) {\n                Map json = (Map) obj;\n\n                // clean up the values\n                if (dataCleaner != null)\n                    dataCleaner.clean(\"\", json);\n\n                if (rootObject == null) // model overrides action\n                    rootObject = invocation.getStack().peek();\n\n                // enforce name/value acceptability (patterns, length, *Aware) and @StrutsParameter authorization on JSON body keys\n                filterUnacceptableKeys(json, rootObject, invocation.getAction());\n\n                // populate fields\n                populator.populateObject(rootObject, json);\n            } else {\n                LOG.error(\"Unable to deserialize JSON object from request\");\n                throw new JSONException(\"Unable to deserialize JSON object from request\");\n            }\n        } else if (jsonRpcContentType.equalsIgnoreCase(requestContentType)) {\n            JSONUtil jsonUtil = getJSONUtil();\n            Object result;\n            if (this.enableSMD) {\n                // load JSON object\n                applyLimitsToReader(jsonUtil);\n                Object obj = jsonUtil.deserializeInput(request.getReader(), maxLength);\n\n                if (obj instanceof Map) {\n                    Map smd = (Map) obj;\n\n                    if (rootObject == null) { // model makes no sense when using RPC\n                        rootObject = invocation.getAction();\n                    }\n\n                    // invoke method\n                    try {\n                        result = this.invoke(rootObject, smd);\n                    } catch (Exception e) {\n                        RPCResponse rpcResponse = new RPCResponse();\n                        rpcResponse.setId(smd.get(\"id\").toString());\n                        rpcResponse.setError(new RPCError(e, RPCErrorCode.EXCEPTION, getDebug()));\n\n                        result = rpcResponse;\n                    }\n                } else {\n                    String message = \"SMD request was not in the right format. See http://json-rpc.org\";\n\n                    RPCResponse rpcResponse = new RPCResponse();\n                    rpcResponse.setError(new RPCError(message, RPCErrorCode.INVALID_PROCEDURE_CALL));\n                    result = rpcResponse;\n                }\n            } else {\n                String message = \"Request with content type of 'application/json-rpc' was received but SMD is \"\n                        + \"not enabled for this interceptor. Set 'enableSMD' to true to enable it\";\n\n                RPCResponse rpcResponse = new RPCResponse();\n                rpcResponse.setError(new RPCError(message, RPCErrorCode.SMD_DISABLED));\n                result = rpcResponse;\n            }\n\n            String json = jsonUtil.serialize(result, excludeProperties, getIncludeProperties(),\n                    ignoreHierarchy, excludeNullProperties);\n            json = addCallbackIfApplicable(request, json);\n            boolean writeGzip = enableGZIP && JSONUtil.isGzipInRequest(request);\n            JSONUtil.writeJSONToResponse(new SerializationParams(response, requestContentTypeEncoding,\n                    this.wrapWithComments, json, true, writeGzip, noCache, -1, -1, prefix, \"application/json\"));\n\n            return Action.NONE;\n        } else {\n            LOG.debug(\"Accept header parameter must be '{}' or '{}'. Ignoring request with Content Type '{}'\", jsonContentType, jsonRpcContentType, requestContentType);\n        }\n\n        return invocation.invoke();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.buf",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final StringBuilder buf = new StringBuilder();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.it",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private CharacterIterator it;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.token",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Object token;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.depth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int depth;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.c",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private char c;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader$ParseState.depth",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private int depth;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader$ParseState.token",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private Object token;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader$ParseState.buf",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final StringBuilder buf = new StringBuilder();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader$ParseState.it",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private CharacterIterator it;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.PARSE_STATE",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final ThreadLocal<ParseState> PARSE_STATE = new ThreadLocal<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader$ParseState.c",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private char c;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.addDigits()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void addDigits() {\n        while (Character.isDigit(PARSE_STATE.get().c)) {\n            this.add();\n        }\n    }",
+        "after_fix": "protected void addDigits() {\n        while (Character.isDigit(this.c)) {\n            this.add();\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.add()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void add() {\n        this.add(PARSE_STATE.get().c);\n    }",
+        "after_fix": "protected void add() {\n        this.add(this.c);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.skipWhiteSpace()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void skipWhiteSpace() {\n        while (Character.isWhitespace(PARSE_STATE.get().c)) {\n            this.next();\n        }\n    }",
+        "after_fix": "protected void skipWhiteSpace() {\n        while (Character.isWhitespace(this.c)) {\n            this.next();\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.number()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected Object number() throws JSONException {\n        ParseState state = PARSE_STATE.get();\n        state.buf.setLength(0);\n        boolean toDouble = false;\n\n        if (state.c == '-') {\n            this.add();\n        }\n\n        this.addDigits();\n\n        if (state.c == '.') {\n            toDouble = true;\n            this.add();\n            this.addDigits();\n        }\n\n        if ((state.c == 'e') || (state.c == 'E')) {\n            toDouble = true;\n            this.add();\n\n            if ((state.c == '+') || (state.c == '-')) {\n                this.add();\n            }\n\n            this.addDigits();\n        }\n\n        if (toDouble) {\n            try {\n                return Double.parseDouble(state.buf.toString());\n            } catch (NumberFormatException e) {\n                throw buildInvalidInputException();\n            }\n        } else {\n            try {\n                return Long.parseLong(state.buf.toString());\n            } catch (NumberFormatException e) {\n                throw buildInvalidInputException();\n            }\n        }\n    }",
+        "after_fix": "protected Object number() throws JSONException {\n        this.buf.setLength(0);\n        boolean toDouble = false;\n\n        if (this.c == '-') {\n            this.add();\n        }\n\n        this.addDigits();\n\n        if (this.c == '.') {\n            toDouble = true;\n            this.add();\n            this.addDigits();\n        }\n\n        if ((this.c == 'e') || (this.c == 'E')) {\n            toDouble = true;\n            this.add();\n\n            if ((this.c == '+') || (this.c == '-')) {\n                this.add();\n            }\n\n            this.addDigits();\n        }\n\n        if (toDouble) {\n            try {\n                return Double.parseDouble(this.buf.toString());\n            } catch (NumberFormatException e) {\n                throw buildInvalidInputException();\n            }\n        } else {\n            try {\n                return Long.parseLong(this.buf.toString());\n            } catch (NumberFormatException e) {\n                throw buildInvalidInputException();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.buildInvalidInputException()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected JSONException buildInvalidInputException() {\n        return new JSONException(\"Input string is not well formed JSON (invalid char \" + PARSE_STATE.get().c + \")\");\n    }",
+        "after_fix": "protected JSONException buildInvalidInputException() {\n        return new JSONException(\"Input string is not well formed JSON (invalid char \" + this.c + \")\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.read(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public Object read(String string) throws JSONException {\n        ParseState state = new ParseState();\n        state.it = new StringCharacterIterator(string);\n        state.c = state.it.first();\n        PARSE_STATE.set(state);\n        try {\n            return this.read();\n        } finally {\n            PARSE_STATE.remove();\n        }\n    }",
+        "after_fix": "@Override\n    public Object read(String string) throws JSONException {\n        this.it = new StringCharacterIterator(string);\n        this.c = this.it.first();\n        this.depth = 0;\n\n        return this.read();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.next()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected char next() {\n        ParseState state = PARSE_STATE.get();\n        state.c = state.it.next();\n\n        return state.c;\n    }",
+        "after_fix": "protected char next() {\n        this.c = this.it.next();\n\n        return this.c;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.unicode()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected char unicode() {\n        ParseState state = PARSE_STATE.get();\n        int value = 0;\n\n        for (int i = 0; i < 4; ++i) {\n            value = switch (this.next()) {\n                case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' -> (value << 4) + (state.c - '0');\n                case 'a', 'b', 'c', 'd', 'e', 'f' -> (value << 4) + (state.c - 'W');\n                case 'A', 'B', 'C', 'D', 'E', 'F' -> (value << 4) + (state.c - '7');\n                default -> value;\n            };\n        }\n\n        return (char) value;\n    }",
+        "after_fix": "protected char unicode() {\n        int value = 0;\n\n        for (int i = 0; i < 4; ++i) {\n            value = switch (this.next()) {\n                case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' -> (value << 4) + (this.c - '0');\n                case 'a', 'b', 'c', 'd', 'e', 'f' -> (value << 4) + (this.c - 'W');\n                case 'A', 'B', 'C', 'D', 'E', 'F' -> (value << 4) + (this.c - '7');\n                default -> value;\n            };\n        }\n\n        return (char) value;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.array()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected List<Object> array() throws JSONException {\n        ParseState state = PARSE_STATE.get();\n        if (state.depth >= this.maxDepth) {\n            throw new JSONException(\"JSON array nesting exceeds maximum allowed depth (\"\n                    + this.maxDepth + \"). Use \" + JSONConstants.JSON_MAX_DEPTH + \" to increase the limit.\");\n        }\n        state.depth++;\n        try {\n            List<Object> ret = new ArrayList<>();\n            Object value = this.read();\n\n            while (state.token != ARRAY_END) {\n                if (ret.size() >= this.maxElements) {\n                    throw new JSONException(\"JSON array exceeds maximum allowed elements (\"\n                            + this.maxElements + \"). Use \" + JSONConstants.JSON_MAX_ELEMENTS + \" to increase the limit.\");\n                }\n                ret.add(value);\n\n                Object read = this.read();\n                if (read == COMMA) {\n                    value = this.read();\n                } else if (read != ARRAY_END) {\n                    throw buildInvalidInputException();\n                }\n            }\n\n            return ret;\n        } finally {\n            state.depth--;\n        }\n    }",
+        "after_fix": "protected List<Object> array() throws JSONException {\n        if (this.depth >= this.maxDepth) {\n            throw new JSONException(\"JSON array nesting exceeds maximum allowed depth (\"\n                    + this.maxDepth + \"). Use \" + JSONConstants.JSON_MAX_DEPTH + \" to increase the limit.\");\n        }\n        this.depth++;\n        try {\n            List<Object> ret = new ArrayList<>();\n            Object value = this.read();\n\n            while (this.token != ARRAY_END) {\n                if (ret.size() >= this.maxElements) {\n                    throw new JSONException(\"JSON array exceeds maximum allowed elements (\"\n                            + this.maxElements + \"). Use \" + JSONConstants.JSON_MAX_ELEMENTS + \" to increase the limit.\");\n                }\n                ret.add(value);\n\n                Object read = this.read();\n                if (read == COMMA) {\n                    value = this.read();\n                } else if (read != ARRAY_END) {\n                    throw buildInvalidInputException();\n                }\n            }\n\n            return ret;\n        } finally {\n            this.depth--;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.object()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected Map<String, Object> object() throws JSONException {\n        ParseState state = PARSE_STATE.get();\n        if (state.depth >= this.maxDepth) {\n            throw new JSONException(\"JSON object nesting exceeds maximum allowed depth (\"\n                    + this.maxDepth + \"). Use \" + JSONConstants.JSON_MAX_DEPTH + \" to increase the limit.\");\n        }\n        state.depth++;\n        try {\n            Map<String, Object> ret = new HashMap<>();\n            Object next = this.read();\n            if (next != OBJECT_END) {\n                String key = (String) next;\n                validateKeyLength(key);\n                while (state.token != OBJECT_END) {\n                    this.read(); // should be a colon\n\n                    if (state.token != OBJECT_END) {\n                        if (ret.size() >= this.maxElements) {\n                            throw new JSONException(\"JSON object exceeds maximum allowed elements (\"\n                                    + this.maxElements + \"). Use \" + JSONConstants.JSON_MAX_ELEMENTS + \" to increase the limit.\");\n                        }\n                        ret.put(key, this.read());\n\n                        if (this.read() == COMMA) {\n                            Object name = this.read();\n\n                            if (name instanceof String nextKey) {\n                                key = nextKey;\n                                validateKeyLength(key);\n                            } else {\n                                throw buildInvalidInputException();\n                            }\n                        }\n                    }\n                }\n            }\n\n            return ret;\n        } finally {\n            state.depth--;\n        }\n    }",
+        "after_fix": "protected Map<String, Object> object() throws JSONException {\n        if (this.depth >= this.maxDepth) {\n            throw new JSONException(\"JSON object nesting exceeds maximum allowed depth (\"\n                    + this.maxDepth + \"). Use \" + JSONConstants.JSON_MAX_DEPTH + \" to increase the limit.\");\n        }\n        this.depth++;\n        try {\n            Map<String, Object> ret = new HashMap<>();\n            Object next = this.read();\n            if (next != OBJECT_END) {\n                String key = (String) next;\n                validateKeyLength(key);\n                while (this.token != OBJECT_END) {\n                    this.read(); // should be a colon\n\n                    if (this.token != OBJECT_END) {\n                        if (ret.size() >= this.maxElements) {\n                            throw new JSONException(\"JSON object exceeds maximum allowed elements (\"\n                                    + this.maxElements + \"). Use \" + JSONConstants.JSON_MAX_ELEMENTS + \" to increase the limit.\");\n                        }\n                        ret.put(key, this.read());\n\n                        if (this.read() == COMMA) {\n                            Object name = this.read();\n\n                            if (name instanceof String nextKey) {\n                                key = nextKey;\n                                validateKeyLength(key);\n                            } else {\n                                throw buildInvalidInputException();\n                            }\n                        }\n                    }\n                }\n            }\n\n            return ret;\n        } finally {\n            this.depth--;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.read()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected Object read() throws JSONException {\n        ParseState state = PARSE_STATE.get();\n        Object ret;\n\n        this.skipWhiteSpace();\n\n        if (state.c == '\"') {\n            this.next();\n            ret = this.string('\"');\n        } else if (state.c == '\\'') {\n            this.next();\n            ret = this.string('\\'');\n        } else if (state.c == '[') {\n            this.next();\n            ret = this.array();\n        } else if (state.c == ']') {\n            ret = ARRAY_END;\n            this.next();\n        } else if (state.c == ',') {\n            ret = COMMA;\n            this.next();\n        } else if (state.c == '{') {\n            this.next();\n            ret = this.object();\n        } else if (state.c == '}') {\n            ret = OBJECT_END;\n            this.next();\n        } else if (state.c == ':') {\n            ret = COLON;\n            this.next();\n        } else if ((state.c == 't') && (this.next() == 'r') && (this.next() == 'u') && (this.next() == 'e')) {\n            ret = Boolean.TRUE;\n            this.next();\n        } else if ((state.c == 'f') && (this.next() == 'a') && (this.next() == 'l') && (this.next() == 's')\n                && (this.next() == 'e')) {\n            ret = Boolean.FALSE;\n            this.next();\n        } else if ((state.c == 'n') && (this.next() == 'u') && (this.next() == 'l') && (this.next() == 'l')) {\n            ret = null;\n            this.next();\n        } else if (Character.isDigit(state.c) || (state.c == '-')) {\n            ret = this.number();\n        } else {\n            throw buildInvalidInputException();\n        }\n\n        state.token = ret;\n\n        return ret;\n    }",
+        "after_fix": "protected Object read() throws JSONException {\n        Object ret;\n\n        this.skipWhiteSpace();\n\n        if (this.c == '\"') {\n            this.next();\n            ret = this.string('\"');\n        } else if (this.c == '\\'') {\n            this.next();\n            ret = this.string('\\'');\n        } else if (this.c == '[') {\n            this.next();\n            ret = this.array();\n        } else if (this.c == ']') {\n            ret = ARRAY_END;\n            this.next();\n        } else if (this.c == ',') {\n            ret = COMMA;\n            this.next();\n        } else if (this.c == '{') {\n            this.next();\n            ret = this.object();\n        } else if (this.c == '}') {\n            ret = OBJECT_END;\n            this.next();\n        } else if (this.c == ':') {\n            ret = COLON;\n            this.next();\n        } else if ((this.c == 't') && (this.next() == 'r') && (this.next() == 'u') && (this.next() == 'e')) {\n            ret = Boolean.TRUE;\n            this.next();\n        } else if ((this.c == 'f') && (this.next() == 'a') && (this.next() == 'l') && (this.next() == 's')\n                && (this.next() == 'e')) {\n            ret = Boolean.FALSE;\n            this.next();\n        } else if ((this.c == 'n') && (this.next() == 'u') && (this.next() == 'l') && (this.next() == 'l')) {\n            ret = null;\n            this.next();\n        } else if (Character.isDigit(this.c) || (this.c == '-')) {\n            ret = this.number();\n        } else {\n            throw buildInvalidInputException();\n        }\n\n        this.token = ret;\n\n        return ret;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.add(char)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void add(char cc) {\n        PARSE_STATE.get().buf.append(cc);\n        this.next();\n    }",
+        "after_fix": "protected void add(char cc) {\n        this.buf.append(cc);\n        this.next();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONReader.java",
+        "symbol": "StrutsJSONReader.string(char)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected Object string(char quote) throws JSONException {\n        ParseState state = PARSE_STATE.get();\n        state.buf.setLength(0);\n\n        while ((state.c != quote) && (state.c != CharacterIterator.DONE)) {\n            if (state.c == '\\\\') {\n                this.next();\n\n                if (state.c == 'u') {\n                    this.add(this.unicode());\n                } else {\n                    Character value = escapes.get(state.c);\n\n                    if (value != null) {\n                        this.add(value);\n                    }\n                }\n            } else {\n                this.add();\n            }\n            if (state.buf.length() > this.maxStringLength) {\n                throw new JSONException(\"JSON string exceeds maximum allowed length (\"\n                        + this.maxStringLength + \"). Use \" + JSONConstants.JSON_MAX_STRING_LENGTH + \" to increase the limit.\");\n            }\n        }\n\n        this.next();\n\n        return state.buf.toString();\n    }",
+        "after_fix": "protected Object string(char quote) throws JSONException {\n        this.buf.setLength(0);\n\n        while ((this.c != quote) && (this.c != CharacterIterator.DONE)) {\n            if (this.c == '\\\\') {\n                this.next();\n\n                if (this.c == 'u') {\n                    this.add(this.unicode());\n                } else {\n                    Character value = escapes.get(this.c);\n\n                    if (value != null) {\n                        this.add(value);\n                    }\n                }\n            } else {\n                this.add();\n            }\n            if (this.buf.length() > this.maxStringLength) {\n                throw new JSONException(\"JSON string exceeds maximum allowed length (\"\n                        + this.maxStringLength + \"). Use \" + JSONConstants.JSON_MAX_STRING_LENGTH + \" to increase the limit.\");\n            }\n        }\n\n        this.next();\n\n        return this.buf.toString();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.buf",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final StringBuilder buf = new StringBuilder();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.root",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Object root;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.excludeProperties",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Collection<Pattern> excludeProperties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.includeProperties",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Collection<Pattern> includeProperties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.exprStack",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String exprStack = \"\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.buildExpr",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean buildExpr = true;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.stack",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Deque<Object> stack = new ArrayDeque<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.excludeNullProperties",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean excludeNullProperties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.excludeProperties",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private Collection<Pattern> excludeProperties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.stack",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final Deque<Object> stack = new ArrayDeque<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.root",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private Object root;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.includeProperties",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private Collection<Pattern> includeProperties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.excludeNullProperties",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private boolean excludeNullProperties;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.buf",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final StringBuilder buf = new StringBuilder();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.buildExpr",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private boolean buildExpr = true;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.WRITE_STATE",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final ThreadLocal<WriteState> WRITE_STATE = new ThreadLocal<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter$WriteState.exprStack",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private String exprStack = \"\";",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.add(char)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n     * Add char to buffer\n     */\n    protected void add(char c) {\n        WRITE_STATE.get().buf.append(c);\n    }",
+        "after_fix": "/*\n     * Add char to buffer\n     */\n    protected void add(char c) {\n        this.buf.append(c);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.write(Object,Collection<Pattern>,Collection<Pattern>,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * @param object                Object to be serialized into JSON\n     * @param excludeProperties     Patterns matching properties to ignore\n     * @param includeProperties     Patterns matching properties to include\n     * @param excludeNullProperties enable/disable excluding of null properties\n     * @return JSON string for object\n     * @throws JSONException in case of error during serialize\n     */\n    @Override\n    public String write(Object object, Collection<Pattern> excludeProperties,\n                        Collection<Pattern> includeProperties, boolean excludeNullProperties) throws JSONException {\n        WriteState state = new WriteState();\n        state.excludeNullProperties = excludeNullProperties;\n        state.root = object;\n        state.buildExpr = ((excludeProperties != null) && !excludeProperties.isEmpty())\n                || ((includeProperties != null) && !includeProperties.isEmpty());\n        state.excludeProperties = excludeProperties;\n        state.includeProperties = includeProperties;\n        WRITE_STATE.set(state);\n        try {\n            this.value(object, null);\n            return state.buf.toString();\n        } finally {\n            WRITE_STATE.remove();\n        }\n    }",
+        "after_fix": "/**\n     * @param object                Object to be serialized into JSON\n     * @param excludeProperties     Patterns matching properties to ignore\n     * @param includeProperties     Patterns matching properties to include\n     * @param excludeNullProperties enable/disable excluding of null properties\n     * @return JSON string for object\n     * @throws JSONException in case of error during serialize\n     */\n    @Override\n    public String write(Object object, Collection<Pattern> excludeProperties,\n                        Collection<Pattern> includeProperties, boolean excludeNullProperties) throws JSONException {\n        this.excludeNullProperties = excludeNullProperties;\n        this.buf.setLength(0);\n        this.stack.clear();\n        this.root = object;\n        this.exprStack = \"\";\n        this.buildExpr = ((excludeProperties != null) && !excludeProperties.isEmpty())\n                || ((includeProperties != null) && !includeProperties.isEmpty());\n        this.excludeProperties = excludeProperties;\n        this.includeProperties = includeProperties;\n        this.value(object, null);\n\n        return this.buf.toString();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.bean(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Instrospect bean and serialize its properties\n     *\n     * @param object object\n     * @throws JSONException in case of error during serialize\n     */\n    protected void bean(Object object) throws JSONException {\n        this.add(\"{\");\n\n        WriteState state = WRITE_STATE.get();\n        BeanInfo info;\n\n        try {\n            Class<?> clazz = excludeProxyProperties ? proxyService.ultimateTargetClass(object) : object.getClass();\n\n            info = ((object == state.root) && this.ignoreHierarchy)\n                    ? getBeanInfoIgnoreHierarchy(clazz)\n                    : getBeanInfo(clazz);\n\n            PropertyDescriptor[] props = info.getPropertyDescriptors();\n\n            boolean hasData = false;\n            for (PropertyDescriptor prop : props) {\n                String name = prop.getName();\n                Method accessor = prop.getReadMethod();\n                Method baseAccessor = findBaseAccessor(clazz, accessor);\n\n                if (baseAccessor != null) {\n                    if (baseAccessor.isAnnotationPresent(JSON.class)) {\n                        JSONAnnotationFinder jsonFinder = new JSONAnnotationFinder(baseAccessor).invoke();\n\n                        if (!jsonFinder.shouldSerialize()) continue;\n                        if (jsonFinder.getName() != null) {\n                            name = jsonFinder.getName();\n                        }\n                    }\n                    // ignore \"class\" and others\n                    if (this.shouldExcludeProperty(prop)) {\n                        continue;\n                    }\n                    String expr = null;\n                    if (state.buildExpr) {\n                        expr = this.expandExpr(name);\n                        if (this.shouldExcludeProperty(expr)) {\n                            continue;\n                        }\n                        expr = this.setExprStack(expr);\n                    }\n\n                    Object value = accessor.invoke(object);\n                    if (baseAccessor.isAnnotationPresent(JSONFieldBridge.class)) {\n                        value = getBridgedValue(baseAccessor, value);\n                    }\n\n                    boolean propertyPrinted = this.add(name, value, accessor, hasData);\n                    hasData = hasData || propertyPrinted;\n                    if (state.buildExpr) {\n                        this.setExprStack(expr);\n                    }\n                }\n            }\n\n            // special-case handling for an Enumeration - include the name() as\n            // a property */\n            if (object instanceof Enum) {\n                Object value = ((Enum<?>) object).name();\n                this.add(\"_name\", value, object.getClass().getMethod(\"name\"), hasData);\n            }\n        } catch (Exception e) {\n            throw new JSONException(e);\n        }\n\n        this.add(\"}\");\n    }",
+        "after_fix": "/**\n     * Instrospect bean and serialize its properties\n     *\n     * @param object object\n     * @throws JSONException in case of error during serialize\n     */\n    protected void bean(Object object) throws JSONException {\n        this.add(\"{\");\n\n        BeanInfo info;\n\n        try {\n            Class<?> clazz = excludeProxyProperties ? proxyService.ultimateTargetClass(object) : object.getClass();\n\n            info = ((object == this.root) && this.ignoreHierarchy)\n                    ? getBeanInfoIgnoreHierarchy(clazz)\n                    : getBeanInfo(clazz);\n\n            PropertyDescriptor[] props = info.getPropertyDescriptors();\n\n            boolean hasData = false;\n            for (PropertyDescriptor prop : props) {\n                String name = prop.getName();\n                Method accessor = prop.getReadMethod();\n                Method baseAccessor = findBaseAccessor(clazz, accessor);\n\n                if (baseAccessor != null) {\n                    if (baseAccessor.isAnnotationPresent(JSON.class)) {\n                        JSONAnnotationFinder jsonFinder = new JSONAnnotationFinder(baseAccessor).invoke();\n\n                        if (!jsonFinder.shouldSerialize()) continue;\n                        if (jsonFinder.getName() != null) {\n                            name = jsonFinder.getName();\n                        }\n                    }\n                    // ignore \"class\" and others\n                    if (this.shouldExcludeProperty(prop)) {\n                        continue;\n                    }\n                    String expr = null;\n                    if (this.buildExpr) {\n                        expr = this.expandExpr(name);\n                        if (this.shouldExcludeProperty(expr)) {\n                            continue;\n                        }\n                        expr = this.setExprStack(expr);\n                    }\n\n                    Object value = accessor.invoke(object);\n                    if (baseAccessor.isAnnotationPresent(JSONFieldBridge.class)) {\n                        value = getBridgedValue(baseAccessor, value);\n                    }\n\n                    boolean propertyPrinted = this.add(name, value, accessor, hasData);\n                    hasData = hasData || propertyPrinted;\n                    if (this.buildExpr) {\n                        this.setExprStack(expr);\n                    }\n                }\n            }\n\n            // special-case handling for an Enumeration - include the name() as\n            // a property */\n            if (object instanceof Enum) {\n                Object value = ((Enum<?>) object).name();\n                this.add(\"_name\", value, object.getClass().getMethod(\"name\"), hasData);\n            }\n        } catch (Exception e) {\n            throw new JSONException(e);\n        }\n\n        this.add(\"}\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.array(Object,Method)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n     * Add array to buffer\n     */\n    protected void array(Object object, Method method) throws JSONException {\n        this.add(\"[\");\n\n        WriteState state = WRITE_STATE.get();\n        int length = Array.getLength(object);\n\n        boolean hasData = false;\n        for (int i = 0; i < length; ++i) {\n            String expr = null;\n            if (state.buildExpr) {\n                expr = this.expandExpr(i);\n                if (this.shouldExcludeProperty(expr)) {\n                    continue;\n                }\n                expr = this.setExprStack(expr);\n            }\n            if (hasData) {\n                this.add(',');\n            }\n            hasData = true;\n            this.value(Array.get(object, i), method);\n            if (state.buildExpr) {\n                this.setExprStack(expr);\n            }\n        }\n\n        this.add(\"]\");\n    }",
+        "after_fix": "/*\n     * Add array to buffer\n     */\n    protected void array(Object object, Method method) throws JSONException {\n        this.add(\"[\");\n\n        int length = Array.getLength(object);\n\n        boolean hasData = false;\n        for (int i = 0; i < length; ++i) {\n            String expr = null;\n            if (this.buildExpr) {\n                expr = this.expandExpr(i);\n                if (this.shouldExcludeProperty(expr)) {\n                    continue;\n                }\n                expr = this.setExprStack(expr);\n            }\n            if (hasData) {\n                this.add(',');\n            }\n            hasData = true;\n            this.value(Array.get(object, i), method);\n            if (this.buildExpr) {\n                this.setExprStack(expr);\n            }\n        }\n\n        this.add(\"]\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.add(String,Object,Method,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n     * Add name/value pair to buffer\n     */\n    protected boolean add(String name, Object value, Method method, boolean hasData) throws JSONException {\n        if (WRITE_STATE.get().excludeNullProperties && value == null) {\n            return false;\n        }\n        if (hasData) {\n            this.add(',');\n        }\n        this.add('\"');\n        this.add(name);\n        this.add(\"\\\":\");\n        this.value(value, method);\n        return true;\n    }",
+        "after_fix": "/*\n     * Add name/value pair to buffer\n     */\n    protected boolean add(String name, Object value, Method method, boolean hasData) throws JSONException {\n        if (excludeNullProperties && value == null) {\n            return false;\n        }\n        if (hasData) {\n            this.add(',');\n        }\n        this.add('\"');\n        this.add(name);\n        this.add(\"\\\":\");\n        this.value(value, method);\n        return true;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.expandExpr(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected String expandExpr(String property) {\n        String exprStack = WRITE_STATE.get().exprStack;\n        if (exprStack.isEmpty()) {\n            return property;\n        }\n        return exprStack + \".\" + property;\n    }",
+        "after_fix": "protected String expandExpr(String property) {\n        if (this.exprStack.isEmpty()) {\n            return property;\n        }\n        return this.exprStack + \".\" + property;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.process(Object,Method)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Serialize object into json\n     *\n     * @param object Object to be serialized into JSON\n     * @param method method\n     * @throws JSONException in case of error during serialize\n     */\n    protected void process(Object object, Method method) throws JSONException {\n        WriteState state = WRITE_STATE.get();\n        state.stack.push(object);\n\n        if (object instanceof Class) {\n            this.string(object);\n        } else if (object instanceof Boolean) {\n            this.bool((Boolean) object);\n        } else if (object instanceof Number) {\n            this.add(object);\n        } else if (object instanceof String) {\n            this.string(object);\n        } else if (object instanceof Character) {\n            this.string(object);\n        } else if (object instanceof Map<?, ?> map) {\n            this.map(map, method);\n        } else if (object.getClass().isArray()) {\n            this.array(object, method);\n        } else if (object instanceof Iterable<?> iterable) {\n            this.array(iterable.iterator(), method);\n        } else if (object instanceof Date) {\n            this.date((Date) object, method);\n        } else if (object instanceof Calendar) {\n            this.date(((Calendar) object).getTime(), method);\n        } else if (object instanceof TemporalAccessor temporalAccessor) {\n            this.temporal(temporalAccessor, method);\n        } else if (object instanceof Locale) {\n            this.string(object);\n        } else if (object instanceof Enum<?> enumValue) {\n            this.enumeration(enumValue);\n        } else {\n            processCustom(object, method);\n        }\n\n        state.stack.pop();\n    }",
+        "after_fix": "/**\n     * Serialize object into json\n     *\n     * @param object Object to be serialized into JSON\n     * @param method method\n     * @throws JSONException in case of error during serialize\n     */\n    protected void process(Object object, Method method) throws JSONException {\n        this.stack.push(object);\n\n        if (object instanceof Class) {\n            this.string(object);\n        } else if (object instanceof Boolean) {\n            this.bool((Boolean) object);\n        } else if (object instanceof Number) {\n            this.add(object);\n        } else if (object instanceof String) {\n            this.string(object);\n        } else if (object instanceof Character) {\n            this.string(object);\n        } else if (object instanceof Map<?, ?> map) {\n            this.map(map, method);\n        } else if (object.getClass().isArray()) {\n            this.array(object, method);\n        } else if (object instanceof Iterable<?> iterable) {\n            this.array(iterable.iterator(), method);\n        } else if (object instanceof Date) {\n            this.date((Date) object, method);\n        } else if (object instanceof Calendar) {\n            this.date(((Calendar) object).getTime(), method);\n        } else if (object instanceof TemporalAccessor temporalAccessor) {\n            this.temporal(temporalAccessor, method);\n        } else if (object instanceof Locale) {\n            this.string(object);\n        } else if (object instanceof Enum<?> enumValue) {\n            this.enumeration(enumValue);\n        } else {\n            processCustom(object, method);\n        }\n\n        this.stack.pop();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.map(Map<?, ?>,Method)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n     * Add map to buffer\n     */\n    protected void map(Map<?, ?> map, Method method) throws JSONException {\n        this.add(\"{\");\n\n        WriteState state = WRITE_STATE.get();\n        Iterator<?> it = map.entrySet().iterator();\n\n        boolean warnedNonString = false; // one report per map\n        boolean hasData = false;\n        while (it.hasNext()) {\n            Map.Entry<?, ?> entry = (Map.Entry<?, ?>) it.next();\n            if (state.excludeNullProperties && entry.getValue() == null) {\n                continue;\n            }\n\n            Object key = entry.getKey();\n            if (key == null) {\n                LOG.error(\"Cannot build expression for null key in {}\", state.exprStack);\n                continue;\n            }\n\n            String expr = null;\n            if (state.buildExpr) {\n                expr = this.expandExpr(key.toString());\n                if (this.shouldExcludeProperty(expr)) {\n                    continue;\n                }\n                expr = this.setExprStack(expr);\n            }\n            if (hasData) {\n                this.add(',');\n            }\n            hasData = true;\n            if (!warnedNonString && !(key instanceof String)) {\n                if (LOG.isWarnEnabled()) {\n                    LOG.warn(\"JavaScript doesn't support non-String keys, using toString() on {}\", key.getClass().getName());\n                }\n                warnedNonString = true;\n            }\n            this.value(key.toString(), method);\n            this.add(\":\");\n            this.value(entry.getValue(), method);\n            if (state.buildExpr) {\n                this.setExprStack(expr);\n            }\n        }\n\n        this.add(\"}\");\n    }",
+        "after_fix": "/*\n     * Add map to buffer\n     */\n    protected void map(Map<?, ?> map, Method method) throws JSONException {\n        this.add(\"{\");\n\n        Iterator<?> it = map.entrySet().iterator();\n\n        boolean warnedNonString = false; // one report per map\n        boolean hasData = false;\n        while (it.hasNext()) {\n            Map.Entry<?, ?> entry = (Map.Entry<?, ?>) it.next();\n            if (excludeNullProperties && entry.getValue() == null) {\n                continue;\n            }\n\n            Object key = entry.getKey();\n            if (key == null) {\n                LOG.error(\"Cannot build expression for null key in {}\", exprStack);\n                continue;\n            }\n\n            String expr = null;\n            if (this.buildExpr) {\n                expr = this.expandExpr(key.toString());\n                if (this.shouldExcludeProperty(expr)) {\n                    continue;\n                }\n                expr = this.setExprStack(expr);\n            }\n            if (hasData) {\n                this.add(',');\n            }\n            hasData = true;\n            if (!warnedNonString && !(key instanceof String)) {\n                if (LOG.isWarnEnabled()) {\n                    LOG.warn(\"JavaScript doesn't support non-String keys, using toString() on {}\", key.getClass().getName());\n                }\n                warnedNonString = true;\n            }\n            this.value(key.toString(), method);\n            this.add(\":\");\n            this.value(entry.getValue(), method);\n            if (this.buildExpr) {\n                this.setExprStack(expr);\n            }\n        }\n\n        this.add(\"}\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.add(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n     * Add object to buffer\n     */\n    protected void add(Object obj) {\n        WRITE_STATE.get().buf.append(obj);\n    }",
+        "after_fix": "/*\n     * Add object to buffer\n     */\n    protected void add(Object obj) {\n        this.buf.append(obj);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.expandExpr(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected String expandExpr(int i) {\n        return WRITE_STATE.get().exprStack + \"[\" + i + \"]\";\n    }",
+        "after_fix": "protected String expandExpr(int i) {\n        return this.exprStack + \"[\" + i + \"]\";\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.value(Object,Method)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Detect cyclic references\n     *\n     * @param object Object to be serialized into JSON\n     * @param method method\n     * @throws JSONException in case of error during serialize\n     */\n    protected void value(Object object, Method method) throws JSONException {\n        if (object == null) {\n            this.add(\"null\");\n            return;\n        }\n\n        if (WRITE_STATE.get().stack.contains(object)) {\n            Class<?> clazz = object.getClass();\n\n            // cyclic reference\n            if (clazz.isPrimitive() || clazz.equals(String.class)) {\n                this.process(object, method);\n            } else {\n                LOG.debug(\"Cyclic reference detected on {}\", object);\n                this.add(\"null\");\n            }\n\n            return;\n        }\n\n        this.process(object, method);\n    }",
+        "after_fix": "/**\n     * Detect cyclic references\n     *\n     * @param object Object to be serialized into JSON\n     * @param method method\n     * @throws JSONException in case of error during serialize\n     */\n    protected void value(Object object, Method method) throws JSONException {\n        if (object == null) {\n            this.add(\"null\");\n            return;\n        }\n\n        if (this.stack.contains(object)) {\n            Class<?> clazz = object.getClass();\n\n            // cyclic reference\n            if (clazz.isPrimitive() || clazz.equals(String.class)) {\n                this.process(object, method);\n            } else {\n                LOG.debug(\"Cyclic reference detected on {}\", object);\n                this.add(\"null\");\n            }\n\n            return;\n        }\n\n        this.process(object, method);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.setExprStack(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected String setExprStack(String expr) {\n        WriteState state = WRITE_STATE.get();\n        String s = state.exprStack;\n        state.exprStack = expr;\n        return s;\n    }",
+        "after_fix": "protected String setExprStack(String expr) {\n        String s = this.exprStack;\n        this.exprStack = expr;\n        return s;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.array(Iterator<?>,Method)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n     * Add array to buffer\n     */\n    protected void array(Iterator<?> it, Method method) throws JSONException {\n        this.add(\"[\");\n\n        WriteState state = WRITE_STATE.get();\n        boolean hasData = false;\n        for (int i = 0; it.hasNext(); i++) {\n            String expr = null;\n            if (state.buildExpr) {\n                expr = this.expandExpr(i);\n                if (this.shouldExcludeProperty(expr)) {\n                    it.next();\n                    continue;\n                }\n                expr = this.setExprStack(expr);\n            }\n            if (hasData) {\n                this.add(',');\n            }\n            hasData = true;\n            this.value(it.next(), method);\n            if (state.buildExpr) {\n                this.setExprStack(expr);\n            }\n        }\n\n        this.add(\"]\");\n    }",
+        "after_fix": "/*\n     * Add array to buffer\n     */\n    protected void array(Iterator<?> it, Method method) throws JSONException {\n        this.add(\"[\");\n\n        boolean hasData = false;\n        for (int i = 0; it.hasNext(); i++) {\n            String expr = null;\n            if (this.buildExpr) {\n                expr = this.expandExpr(i);\n                if (this.shouldExcludeProperty(expr)) {\n                    it.next();\n                    continue;\n                }\n                expr = this.setExprStack(expr);\n            }\n            if (hasData) {\n                this.add(',');\n            }\n            hasData = true;\n            this.value(it.next(), method);\n            if (this.buildExpr) {\n                this.setExprStack(expr);\n            }\n        }\n\n        this.add(\"]\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/main/java/org/apache/struts2/json/StrutsJSONWriter.java",
+        "symbol": "StrutsJSONWriter.shouldExcludeProperty(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected boolean shouldExcludeProperty(String expr) {\n        WriteState state = WRITE_STATE.get();\n        if (state.excludeProperties != null) {\n            for (Pattern pattern : state.excludeProperties) {\n                if (pattern.matcher(expr).matches()) {\n                    if (LOG.isDebugEnabled()) {\n                        LOG.debug(\"Ignoring property because of exclude rule: \" + expr);\n                    }\n                    return true;\n                }\n            }\n        }\n\n        if (state.includeProperties != null) {\n            for (Pattern pattern : state.includeProperties) {\n                if (pattern.matcher(expr).matches()) {\n                    return false;\n                }\n            }\n            if (LOG.isDebugEnabled()) {\n                LOG.debug(\"Ignoring property because of include rule:  \" + expr);\n            }\n            return true;\n        }\n        return false;\n    }",
+        "after_fix": "protected boolean shouldExcludeProperty(String expr) {\n        if (this.excludeProperties != null) {\n            for (Pattern pattern : this.excludeProperties) {\n                if (pattern.matcher(expr).matches()) {\n                    if (LOG.isDebugEnabled()) {\n                        LOG.debug(\"Ignoring property because of exclude rule: \" + expr);\n                    }\n                    return true;\n                }\n            }\n        }\n\n        if (this.includeProperties != null) {\n            for (Pattern pattern : this.includeProperties) {\n                if (pattern.matcher(expr).matches()) {\n                    return false;\n                }\n            }\n            if (LOG.isDebugEnabled()) {\n                LOG.debug(\"Ignoring property because of include rule:  \" + expr);\n            }\n            return true;\n        }\n        return false;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.testObtainsFreshWriterPerAcquisition()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * StrutsJSONWriter keeps per-serialization state in plain instance fields and is not\n     * thread-safe, so the response-side protection from WW-5644 now relies entirely on the writer\n     * bean being prototype-scoped (a fresh writer per request/result). Guard that scope directly:\n     * if it were ever switched to singleton, cross-request response state would leak again.\n     */\n    public void testObtainsFreshWriterPerAcquisition() {\n        JSONWriter first = container.getInstance(JSONWriter.class);\n        JSONWriter second = container.getInstance(JSONWriter.class);\n\n        assertNotSame(\"JSONWriter bean must be prototype-scoped so serialize state is never shared across responses\",\n                first, second);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.testObtainsFreshJSONUtilAndReaderPerInvocation()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void testObtainsFreshJSONUtilAndReaderPerInvocation() {\n        JSONInterceptor interceptor = new JSONInterceptor();\n        interceptor.setContainer(container); // StrutsTestCase-provided container\n\n        JSONUtil first = interceptor.getJSONUtil();\n        JSONUtil second = interceptor.getJSONUtil();\n\n        assertNotSame(\"interceptor must obtain a fresh JSONUtil per request\", first, second);\n        assertNotSame(\"each fresh JSONUtil must carry its own reader (no shared parse state)\",\n                first.getReader(), second.getReader());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.testNonStringKeysAreSkippedByAuthorizationFilter()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testNonStringKeysAreSkippedByAuthorizationFilter() throws Exception {\n        // Simulate a custom JSON reader producing a Map with a non-String key.\n        // The authorizer should skip the entry rather than throw ClassCastException.\n        JSONInterceptor interceptor = new JSONInterceptor();\n        JSONUtil jsonUtil = new JSONUtil();\n        jsonUtil.setReader(new StrutsJSONReader());\n        jsonUtil.setWriter(new StrutsJSONWriter());\n        interceptor.setJsonUtil(jsonUtil);\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> true);\n\n        java.util.Map<Object, Object> mixedKeyMap = new java.util.LinkedHashMap<>();\n        mixedKeyMap.put(\"validKey\", \"ok\");\n        mixedKeyMap.put(42, \"shouldBeSkipped\"); // Integer key, not String\n\n        java.lang.reflect.Method method = JSONInterceptor.class.getDeclaredMethod(\n                \"filterUnacceptableKeys\", java.util.Map.class, Object.class, Object.class);\n        method.setAccessible(true);\n\n        // Should not throw ClassCastException\n        method.invoke(interceptor, mixedKeyMap, new TestAction(), new TestAction());\n\n        // The non-String key entry should still be present (skipped, not removed)\n        assertTrue(\"non-String-key entry should remain (skipped, not removed)\", mixedKeyMap.containsKey(42));\n        assertTrue(\"String-key entry should remain\", mixedKeyMap.containsKey(\"validKey\"));\n    }",
+        "after_fix": "public void testNonStringKeysAreSkippedByAuthorizationFilter() throws Exception {\n        // Simulate a custom JSON reader producing a Map with a non-String key.\n        // The authorizer should skip the entry rather than throw ClassCastException.\n        JSONInterceptor interceptor = new JSONInterceptor();\n        interceptor.setContainer(container);\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> true);\n\n        java.util.Map<Object, Object> mixedKeyMap = new java.util.LinkedHashMap<>();\n        mixedKeyMap.put(\"validKey\", \"ok\");\n        mixedKeyMap.put(42, \"shouldBeSkipped\"); // Integer key, not String\n\n        java.lang.reflect.Method method = JSONInterceptor.class.getDeclaredMethod(\n                \"filterUnacceptableKeys\", java.util.Map.class, Object.class, Object.class);\n        method.setAccessible(true);\n\n        // Should not throw ClassCastException\n        method.invoke(interceptor, mixedKeyMap, new TestAction(), new TestAction());\n\n        // The non-String key entry should still be present (skipped, not removed)\n        assertTrue(\"non-String-key entry should remain (skipped, not removed)\", mixedKeyMap.containsKey(42));\n        assertTrue(\"String-key entry should remain\", mixedKeyMap.containsKey(\"validKey\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.testParameterAuthorizerRejectsUnauthorizedKeys()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testParameterAuthorizerRejectsUnauthorizedKeys() throws Exception {\n        // JSON body with \"foo\" and \"bar\" keys, but authorizer only allows \"foo\"\n        this.request.setContent(\"{\\\"foo\\\":\\\"allowed\\\", \\\"bar\\\":\\\"blocked\\\"}\".getBytes());\n        this.request.addHeader(\"Content-Type\", \"application/json\");\n\n        JSONInterceptor interceptor = new JSONInterceptor();\n        JSONUtil jsonUtil = new JSONUtil();\n        jsonUtil.setReader(new StrutsJSONReader());\n        jsonUtil.setWriter(new StrutsJSONWriter());\n        interceptor.setJsonUtil(jsonUtil);\n        // Only authorize \"foo\", reject \"bar\"\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> \"foo\".equals(parameterName));\n        TestAction action = new TestAction();\n\n        this.invocation.setAction(action);\n        this.invocation.getStack().push(action);\n\n        interceptor.intercept(this.invocation);\n\n        // \"foo\" should be set, \"bar\" should NOT be set\n        assertEquals(\"allowed\", action.getFoo());\n        assertNull(action.getBar());\n    }",
+        "after_fix": "public void testParameterAuthorizerRejectsUnauthorizedKeys() throws Exception {\n        // JSON body with \"foo\" and \"bar\" keys, but authorizer only allows \"foo\"\n        this.request.setContent(\"{\\\"foo\\\":\\\"allowed\\\", \\\"bar\\\":\\\"blocked\\\"}\".getBytes());\n        this.request.addHeader(\"Content-Type\", \"application/json\");\n\n        JSONInterceptor interceptor = new JSONInterceptor();\n        interceptor.setContainer(container);\n        // Only authorize \"foo\", reject \"bar\"\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> \"foo\".equals(parameterName));\n        TestAction action = new TestAction();\n\n        this.invocation.setAction(action);\n        this.invocation.getStack().push(action);\n\n        interceptor.intercept(this.invocation);\n\n        // \"foo\" should be set, \"bar\" should NOT be set\n        assertEquals(\"allowed\", action.getFoo());\n        assertNull(action.getBar());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.testNestedJsonKeysRecursivelyFiltered()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Tests that nested JSON keys are recursively checked by the parameter authorizer.\n     * Regression test for lukaszlenart's review: nested @StrutsParameter(depth=N) enforcement.\n     */\n    public void testNestedJsonKeysRecursivelyFiltered() throws Exception {\n        // JSON body with nested object: {\"bean\": {\"stringField\": \"test\", \"intField\": 42}}\n        this.request.setContent(\"{\\\"bean\\\": {\\\"stringField\\\": \\\"test\\\", \\\"intField\\\": 42}}\".getBytes());\n        this.request.addHeader(\"Content-Type\", \"application/json\");\n\n        JSONInterceptor interceptor = new JSONInterceptor();\n        JSONUtil jsonUtil = new JSONUtil();\n        jsonUtil.setReader(new StrutsJSONReader());\n        jsonUtil.setWriter(new StrutsJSONWriter());\n        interceptor.setJsonUtil(jsonUtil);\n        // Authorize \"bean\" (top-level) and \"bean.stringField\" (nested) but reject \"bean.intField\"\n        interceptor.setParameterAuthorizer((parameterName, target, action) ->\n                \"bean\".equals(parameterName) || \"bean.stringField\".equals(parameterName));\n        TestAction action = new TestAction();\n\n        this.invocation.setAction(action);\n        this.invocation.getStack().push(action);\n\n        interceptor.intercept(this.invocation);\n\n        // bean should exist with stringField set, but intField should be default (0)\n        assertNotNull(action.getBean());\n        assertEquals(\"test\", action.getBean().getStringField());\n        assertEquals(0, action.getBean().getIntField());\n    }",
+        "after_fix": "/**\n     * Tests that nested JSON keys are recursively checked by the parameter authorizer.\n     * Regression test for lukaszlenart's review: nested @StrutsParameter(depth=N) enforcement.\n     */\n    public void testNestedJsonKeysRecursivelyFiltered() throws Exception {\n        // JSON body with nested object: {\"bean\": {\"stringField\": \"test\", \"intField\": 42}}\n        this.request.setContent(\"{\\\"bean\\\": {\\\"stringField\\\": \\\"test\\\", \\\"intField\\\": 42}}\".getBytes());\n        this.request.addHeader(\"Content-Type\", \"application/json\");\n\n        JSONInterceptor interceptor = new JSONInterceptor();\n        interceptor.setContainer(container);\n        // Authorize \"bean\" (top-level) and \"bean.stringField\" (nested) but reject \"bean.intField\"\n        interceptor.setParameterAuthorizer((parameterName, target, action) ->\n                \"bean\".equals(parameterName) || \"bean.stringField\".equals(parameterName));\n        TestAction action = new TestAction();\n\n        this.invocation.setAction(action);\n        this.invocation.getStack().push(action);\n\n        interceptor.intercept(this.invocation);\n\n        // bean should exist with stringField set, but intField should be default (0)\n        assertNotNull(action.getBean());\n        assertEquals(\"test\", action.getBean().getStringField());\n        assertEquals(0, action.getBean().getIntField());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.testNonActionRootObjectStillChecked()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Tests that when root resolves to a non-action object (not ModelDriven),\n     * annotation checks are still enforced.\n     * Regression test for lukaszlenart's review: non-action root bypass.\n     */\n    public void testNonActionRootObjectStillChecked() throws Exception {\n        this.request.setContent(\"{\\\"stringField\\\":\\\"injected\\\", \\\"intField\\\":99}\".getBytes());\n        this.request.addHeader(\"Content-Type\", \"application/json\");\n\n        JSONInterceptor interceptor = new JSONInterceptor();\n        JSONUtil jsonUtil = new JSONUtil();\n        jsonUtil.setReader(new StrutsJSONReader());\n        jsonUtil.setWriter(new StrutsJSONWriter());\n        interceptor.setJsonUtil(jsonUtil);\n        interceptor.setRoot(\"bean\");\n        // Reject all parameters — simulates strict requireAnnotations\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> false);\n        TestAction4 action = new TestAction4();\n\n        this.invocation.setAction(action);\n        this.invocation.getStack().push(action);\n\n        interceptor.intercept(this.invocation);\n\n        // Both fields should remain at defaults since authorizer rejected everything\n        Bean bean = action.getBean();\n        assertNotNull(bean);\n        assertNull(bean.getStringField());\n        assertEquals(0, bean.getIntField());\n    }",
+        "after_fix": "/**\n     * Tests that when root resolves to a non-action object (not ModelDriven),\n     * annotation checks are still enforced.\n     * Regression test for lukaszlenart's review: non-action root bypass.\n     */\n    public void testNonActionRootObjectStillChecked() throws Exception {\n        this.request.setContent(\"{\\\"stringField\\\":\\\"injected\\\", \\\"intField\\\":99}\".getBytes());\n        this.request.addHeader(\"Content-Type\", \"application/json\");\n\n        JSONInterceptor interceptor = new JSONInterceptor();\n        interceptor.setContainer(container);\n        interceptor.setRoot(\"bean\");\n        // Reject all parameters — simulates strict requireAnnotations\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> false);\n        TestAction4 action = new TestAction4();\n\n        this.invocation.setAction(action);\n        this.invocation.getStack().push(action);\n\n        interceptor.intercept(this.invocation);\n\n        // Both fields should remain at defaults since authorizer rejected everything\n        Bean bean = action.getBean();\n        assertNotNull(bean);\n        assertNull(bean.getStringField());\n        assertEquals(0, bean.getIntField());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_struts_cc00343f/before/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "after_path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/JSONInterceptorTest.java",
+        "symbol": "JSONInterceptorTest.createInterceptor()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private JSONInterceptor createInterceptor() {\n        JSONInterceptor interceptor = new JSONInterceptor();\n        JSONUtil jsonUtil = new JSONUtil();\n        jsonUtil.setReader(new StrutsJSONReader());\n        jsonUtil.setWriter(new StrutsJSONWriter());\n        interceptor.setJsonUtil(jsonUtil);\n        // Default: allow all parameters (simulates requireAnnotations=false)\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> true);\n        interceptor.setExcludedPatterns(new org.apache.struts2.security.DefaultExcludedPatternsChecker());\n        interceptor.setAcceptedPatterns(new org.apache.struts2.security.DefaultAcceptedPatternsChecker());\n        return interceptor;\n    }",
+        "after_fix": "private JSONInterceptor createInterceptor() {\n        JSONInterceptor interceptor = new JSONInterceptor();\n        interceptor.setContainer(container);\n        // Default: allow all parameters (simulates requireAnnotations=false)\n        interceptor.setParameterAuthorizer((parameterName, target, action) -> true);\n        interceptor.setExcludedPatterns(new org.apache.struts2.security.DefaultExcludedPatternsChecker());\n        interceptor.setAcceptedPatterns(new org.apache.struts2.security.DefaultAcceptedPatternsChecker());\n        return interceptor;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONReaderTest.java",
+        "symbol": "StrutsJSONReaderTest.nestedObject(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static String nestedObject(int depth) {\n        StringBuilder sb = new StringBuilder();\n        sb.append(\"{\\\"a\\\":\".repeat(depth)).append(\"1\").append(\"}\".repeat(depth));\n        return sb.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONReaderTest.java",
+        "symbol": "StrutsJSONReaderTest.testConcurrentReuseDoesNotBypassMaxDepthOrLeakDataAcrossParses()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * A single StrutsJSONReader instance is injected once into JSONUtil/JSONInterceptor and reused\n     * across every concurrent request handled by that interceptor, so read() must be safe to call\n     * concurrently from multiple threads on the same instance without one call's parse state\n     * (cursor, token buffer, depth counter) leaking into another's -- both as a maxDepth bypass and\n     * as one request's data appearing inside a different, concurrently-parsed request's result.\n     *\n     * <p>Uses a higher thread count than the minimum needed to demonstrate the bug: with only two\n     * threads on a machine with many cores, the OS scheduler has no need to preempt either thread\n     * mid-call, so the race window is rarely hit and the test can pass even against the unpatched\n     * code. Sixteen threads contending for the same instance reproduces both symptoms reliably.</p>\n     */\n    @Test\n    public void testConcurrentReuseDoesNotBypassMaxDepthOrLeakDataAcrossParses() throws Exception {\n        int maxDepth = 5;\n        var reader = new StrutsJSONReader();\n        reader.setMaxDepth(maxDepth);\n\n        String overDepthPayload = nestedObject(maxDepth + 1);\n        int threadCount = 16;\n        int iterations = 10_000;\n        AtomicInteger overDepthAccepted = new AtomicInteger();\n        AtomicInteger crossThreadLeaks = new AtomicInteger();\n        CountDownLatch start = new CountDownLatch(1);\n        ExecutorService pool = Executors.newFixedThreadPool(threadCount);\n\n        for (int t = 0; t < threadCount; t++) {\n            String marker = \"MARKER_\" + t + \"_9f8e7d6c5b4a3210\";\n            String ownPayload = \"{\\\"account\\\":\\\"user\" + t + \"\\\",\\\"secret\\\":\\\"\" + marker + \"\\\"}\";\n            pool.submit(() -> {\n                await(start);\n                for (int i = 0; i < iterations; i++) {\n                    try {\n                        Object result = reader.read(ownPayload);\n                        if (!(result instanceof Map) || !marker.equals(((Map<?, ?>) result).get(\"secret\"))) {\n                            // this thread's own parse doesn't even contain its own data: the shared\n                            // cursor/buffer was corrupted or overwritten by another thread\n                            crossThreadLeaks.incrementAndGet();\n                        }\n                    } catch (JSONException ignored) {\n                        // a failed parse under contention is not itself the thing measured here\n                    }\n                    try {\n                        reader.read(overDepthPayload);\n                        overDepthAccepted.incrementAndGet();\n                    } catch (JSONException expected) {\n                        // must always be rejected: depth is one more than maxDepth\n                    }\n                }\n            });\n        }\n\n        start.countDown();\n        pool.shutdown();\n        assertTrue(pool.awaitTermination(120, TimeUnit.SECONDS));\n\n        assertEquals(\"an over-depth payload must never be accepted, even when the reader instance \" +\n                \"is shared with concurrent unrelated parses\", 0, overDepthAccepted.get());\n        assertEquals(\"a concurrently-parsed request's data must never appear in place of this \" +\n                \"thread's own parsed result\", 0, crossThreadLeaks.get());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONReaderTest.java",
+        "symbol": "StrutsJSONReaderTest.await(CountDownLatch)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void await(CountDownLatch latch) {\n        try {\n            latch.await();\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONWriterTest.java",
+        "symbol": "StrutsJSONWriterTest$NamedBean.getSecret()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public String getSecret() { return secret; }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONWriterTest.java",
+        "symbol": "StrutsJSONWriterTest.testConcurrentReuseDoesNotSwapResponsesAcrossWrites()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * A single StrutsJSONWriter instance is injected once into JSONUtil/JSONResult and reused\n     * across every concurrent response handled by that result, so write() must be safe to call\n     * concurrently from multiple threads on the same instance without one call's output buffer\n     * leaking into -- or being overwritten by -- another call's output.\n     *\n     * <p>Uses a higher thread count than the minimum needed to demonstrate the bug: with only two\n     * threads on a machine with many cores, the OS scheduler has no need to preempt either thread\n     * mid-call, so the race window is rarely hit and the test can pass even against the unpatched\n     * code. Sixteen threads contending for the same instance reproduces the corruption reliably.</p>\n     */\n    @Test\n    public void testConcurrentReuseDoesNotSwapResponsesAcrossWrites() throws Exception {\n        JSONWriter sharedWriter = new StrutsJSONWriter();\n        int threadCount = 16;\n        int iterations = 20_000;\n        AtomicInteger corrupted = new AtomicInteger();\n        CountDownLatch start = new CountDownLatch(1);\n        ExecutorService pool = Executors.newFixedThreadPool(threadCount);\n\n        for (int t = 0; t < threadCount; t++) {\n            String secret = \"SECRET_\" + t + \"_9f8e7d6c5b4a3210\";\n            NamedBean own = new NamedBean(\"user\" + t, secret);\n            pool.submit(() -> {\n                await(start);\n                for (int i = 0; i < iterations; i++) {\n                    try {\n                        String response = sharedWriter.write(own);\n                        if (!response.contains(secret)) {\n                            // this thread's own response doesn't even contain its own data:\n                            // the shared buffer was corrupted or overwritten by another thread\n                            corrupted.incrementAndGet();\n                        }\n                    } catch (JSONException ignored) {\n                        // a failed serialize under contention is not itself the thing measured here\n                    }\n                }\n            });\n        }\n\n        start.countDown();\n        pool.shutdown();\n        assertTrue(pool.awaitTermination(120, TimeUnit.SECONDS));\n\n        assertEquals(\"a concurrently-written response must never overwrite or corrupt this \" +\n                \"thread's own response\", 0, corrupted.get());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONWriterTest.java",
+        "symbol": "StrutsJSONWriterTest$NamedBean.NamedBean(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public NamedBean(String owner, String secret) {\n            this.owner = owner;\n            this.secret = secret;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONWriterTest.java",
+        "symbol": "StrutsJSONWriterTest.await(CountDownLatch)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void await(CountDownLatch latch) {\n        try {\n            latch.await();\n        } catch (InterruptedException e) {\n            Thread.currentThread().interrupt();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_struts_cc00343f/after/plugins/json/src/test/java/org/apache/struts2/json/StrutsJSONWriterTest.java",
+        "symbol": "StrutsJSONWriterTest$NamedBean.getOwner()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public String getOwner() { return owner; }",
+        "source": "tree-sitter"
+    }
+]

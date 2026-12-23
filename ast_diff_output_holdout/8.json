@@ -1,0 +1,154 @@
+[
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/ClassTemplateLoader.java",
+        "symbol": "java.io.UncheckedIOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.UncheckedIOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/ClassTemplateLoader.java",
+        "symbol": "freemarker.template.MalformedTemplateNameException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import freemarker.template.MalformedTemplateNameException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_freemarker_a8925084/before/freemarker-core/src/main/java/freemarker/cache/ClassTemplateLoader.java",
+        "after_path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/ClassTemplateLoader.java",
+        "symbol": "ClassTemplateLoader.getURL(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected URL getURL(String name) {\n        String fullPath = basePackagePath + name;\n\n        // Block java.net.URLClassLoader exploits:\n        if (basePackageIsRoot && !isSchemeless(fullPath)) {\n            return null;\n        }\n\n        return resourceLoaderClass != null\n                ? resourceLoaderClass.getResource(fullPath)\n                : classLoader.getResource(fullPath);\n    }",
+        "after_fix": "@Override\n    protected URL getURL(String name) {\n        // Some doesn't use TemplateCache, which does path normalization/checking, so better check this here too,\n        // just like TemplateFileLoader always did.\n        if (!_TemplatePathUtils.isInsideBaseDir(name)) {\n            throw new UncheckedIOException(new MalformedTemplateNameException(\n                    name,\n                    _TemplatePathUtils.BACKING_OUT_FROM_ROOT_NOT_ALLOWED_MESSAGE));\n        }\n\n        String fullPath = basePackagePath + name;\n\n        // Block java.net.URLClassLoader exploits:\n        if (basePackageIsRoot && !isSchemeless(fullPath)) {\n            return null;\n        }\n\n        return resourceLoaderClass != null\n                ? resourceLoaderClass.getResource(fullPath)\n                : classLoader.getResource(fullPath);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/TemplateLoader.java",
+        "symbol": "freemarker.template.Template",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import freemarker.template.Template",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_freemarker_a8925084/before/freemarker-core/src/main/java/freemarker/cache/TemplateNameFormat.java",
+        "after_path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/TemplateNameFormat.java",
+        "symbol": "TemplateNameFormat.newRootLeavingException(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static MalformedTemplateNameException newRootLeavingException(final String name) {\n        return new MalformedTemplateNameException(name, \"Backing out from the root directory is not allowed\");\n    }",
+        "after_fix": "private static MalformedTemplateNameException newRootLeavingException(final String name) {\n        return new MalformedTemplateNameException(name, _TemplatePathUtils.BACKING_OUT_FROM_ROOT_NOT_ALLOWED_MESSAGE);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/URLTemplateLoader.java",
+        "symbol": "java.io.UncheckedIOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.UncheckedIOException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_freemarker_a8925084/before/freemarker-core/src/main/java/freemarker/cache/URLTemplateLoader.java",
+        "after_path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/URLTemplateLoader.java",
+        "symbol": "URLTemplateLoader.findTemplateSource(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public Object findTemplateSource(String name)\n            throws IOException {\n        URL url = getURL(name);\n        return url == null ? null : new URLTemplateSource(url, getURLConnectionUsesCaches());\n    }",
+        "after_fix": "@Override\n    public Object findTemplateSource(String name)\n            throws IOException {\n        URL url;\n        try {\n            url = getURL(name);\n        } catch (UncheckedIOException e) {\n            throw e.getCause();\n        }\n        return url == null ? null : new URLTemplateSource(url, getURLConnectionUsesCaches());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/_TemplatePathUtils.java",
+        "symbol": "_TemplatePathUtils",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class _TemplatePathUtils added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/_TemplatePathUtils.java",
+        "symbol": "_TemplatePathUtils.isPossiblyNameEnd(char)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isPossiblyNameEnd(char c) {\n        return c == '\\\\' || c == '/';\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/_TemplatePathUtils.java",
+        "symbol": "_TemplatePathUtils.isInsideBaseDir(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Checks if the path doesn't back out from the directory it starts from. We recognize {@code \".\"} and {@code \"..\"}\n     * as the reserved navigating names. Both {@code '/'} and {@code '\\'} are assumed to be name separators. The path is\n     * allowed to be both absolute or relative. If it's absolute, we will still block backing out from the root (like\n     * {@code \"/..\"}). The repeated occurence of the name separator counts as a single name separator, following the\n     * logic of most shells (i.e. {@code \"foo/bar\"} is the same as {@code \"foo///bar\"})\n     *\n     * @param name\n     *         The relative template path to check. Maybe empty, but can't be {@code null}.\n     */\n    public static boolean isInsideBaseDir(String name) {\n        int len = name.length();\n        // Trim WS from the end, as some system has bugs where it's lost by the time the OS interprets the path:\n        while (len > 0 && Character.isWhitespace(name.charAt(len - 1))) {\n            len--;\n        }\n\n        int level = 0;\n        int lastNameStart = 0;\n        for (int pos = 0; pos < len + 1; pos++) {\n            if (pos == len || isPossiblyNameEnd(name.charAt(pos))) {\n                int nameLength = pos - lastNameStart;\n                if (nameLength == 2\n                        && name.charAt(lastNameStart) == '.' && name.charAt(lastNameStart + 1) == '.') {\n                    level--;\n                    if (level < 0) {\n                        return false;\n                    }\n                } else if (!(nameLength == 0 || nameLength == 1 && name.charAt(lastNameStart) == '.')) {\n                    level++;\n                }\n                lastNameStart = pos + 1;\n            }\n        }\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/main/java/freemarker/cache/_TemplatePathUtils.java",
+        "symbol": "_TemplatePathUtils.BACKING_OUT_FROM_ROOT_NOT_ALLOWED_MESSAGE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String BACKING_OUT_FROM_ROOT_NOT_ALLOWED_MESSAGE =\n            \"Backing out from the template root directory is not allowed\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-javax-servlet/src/main/java/freemarker/cache/WebappTemplateLoader.java",
+        "symbol": "freemarker.template.MalformedTemplateNameException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import freemarker.template.MalformedTemplateNameException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_freemarker_a8925084/before/freemarker-javax-servlet/src/main/java/freemarker/cache/WebappTemplateLoader.java",
+        "after_path": "file_dataset/apache_freemarker_a8925084/after/freemarker-javax-servlet/src/main/java/freemarker/cache/WebappTemplateLoader.java",
+        "symbol": "WebappTemplateLoader.findTemplateSource(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public Object findTemplateSource(String name) throws IOException {\n        String fullPath = subdirPath + name;\n\n        if (attemptFileAccess) {\n            // First try to open as plain file (to bypass servlet container resource caches).\n            try {\n                String realPath = servletContext.getRealPath(fullPath);\n                if (realPath != null) {\n                    File file = new File(realPath);\n                    if (file.canRead() && file.isFile()) {\n                        return file;\n                    }\n                }\n            } catch (SecurityException e) {\n                ;// ignore\n            }\n        }\n\n        // If it fails, try to open it with servletContext.getResource.\n        URL url = null;\n        try {\n            url = servletContext.getResource(fullPath);\n        } catch (MalformedURLException e) {\n            LOG.warn(\"Could not retrieve resource \" + StringUtil.jQuoteNoXSS(fullPath),\n                    e);\n            return null;\n        }\n        return url == null ? null : new URLTemplateSource(url, getURLConnectionUsesCaches());\n    }",
+        "after_fix": "@Override\n    public Object findTemplateSource(String name) throws IOException {\n        // Some doesn't use TemplateCache, which does path normalization/checking, so better check this here too,\n        // just like TemplateFileLoader always did.\n        if (!_TemplatePathUtils.isInsideBaseDir(name)) {\n            throw new MalformedTemplateNameException(\n                    name,\n                    _TemplatePathUtils.BACKING_OUT_FROM_ROOT_NOT_ALLOWED_MESSAGE);\n        }\n\n        String fullPath = subdirPath + name;\n\n        if (attemptFileAccess) {\n            // First try to open as plain file (to bypass servlet container resource caches).\n            try {\n                String realPath = servletContext.getRealPath(fullPath);\n                if (realPath != null) {\n                    File file = new File(realPath);\n                    if (file.canRead() && file.isFile()) {\n                        return file;\n                    }\n                }\n            } catch (SecurityException e) {\n                ;// ignore\n            }\n        }\n\n        // If it fails, try to open it with servletContext.getResource.\n        URL url = null;\n        try {\n            url = servletContext.getResource(fullPath);\n        } catch (MalformedURLException e) {\n            LOG.warn(\"Could not retrieve resource \" + StringUtil.jQuoteNoXSS(fullPath),\n                    e);\n            return null;\n        }\n        return url == null ? null : new URLTemplateSource(url, getURLConnectionUsesCaches());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/test/java/freemarker/cache/ClassTemplateLoaderTest.java",
+        "symbol": "ClassTemplateLoaderTest.testThrowsMalformedWhenLeavesRoot()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testThrowsMalformedWhenLeavesRoot() {\n        List.of(\"..\", \"sub/../../1.ftl\")\n                .forEach(name -> forMultipleNameVariants(name,\n                        nameVariant -> {\n                            try {\n                                tl.findTemplateSource(nameVariant);\n                                fail(\"Expected exception thrown for \" + StringUtil.jQuote(nameVariant));\n                            } catch (MalformedTemplateNameException e) {\n                                // Expected outcome\n                                assertThat(e.getTemplateName(), is(nameVariant));\n                            } catch (IOException e) {\n                                fail(\"Unexpected exception when getting \" + StringUtil.jQuote(nameVariant) + \": \" + e);\n                            }\n                        })\n                );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/test/java/freemarker/cache/ClassTemplateLoaderTest.java",
+        "symbol": "ClassTemplateLoaderTest.forMultipleNameVariants(String,Consumer<String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void forMultipleNameVariants(String name, Consumer<String> asserter) {\n        asserter.accept(name);\n        asserter.accept(name.replace('/', '\\\\'));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/test/java/freemarker/cache/ClassTemplateLoaderTest.java",
+        "symbol": "ClassTemplateLoaderTest.testCanLoadSomeTemplate()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testCanLoadSomeTemplate() throws IOException, TemplateException {\n        assertNotNull(tl.findTemplateSource(KNOWN_EXISTING_TEMPLATE_NAME_1));\n        assertNotNull(tl.findTemplateSource(KNOWN_EXISTING_TEMPLATE_NAME_1_NON_NORMALIZED));\n        assertNotNull(tl.findTemplateSource(KNOWN_EXISTING_TEMPLATE_NAME_2));\n\n        // Just to be sure it actually works...\n        var cfg = new Configuration(Configuration.VERSION_2_3_0);\n        cfg.setTemplateLoader(tl);\n        Template tGet1 = cfg.getTemplate(KNOWN_EXISTING_TEMPLATE_NAME_1);\n        Template tGet2 = cfg.getTemplate(KNOWN_EXISTING_TEMPLATE_NAME_1_NON_NORMALIZED);\n        assertSame(tGet1, tGet2); // Because of template caching\n        var out = new StringWriter();\n        tGet1.process(null, out);\n        assertThat(out.toString(), is(\"1\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/test/java/freemarker/cache/ClassTemplateLoaderTest.java",
+        "symbol": "ClassTemplateLoaderTest.testFindReturnsNullWhenNotFound()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testFindReturnsNullWhenNotFound() throws IOException, TemplateException {\n        List.of(\"missing.ftl\", \"sub/missing.ftl\", \"sub/./missing.ftl\", \"sub/../missing.ftl\")\n                .forEach(name -> forMultipleNameVariants(name,\n                        nameVariant -> {\n                            try {\n                                assertNull(tl.findTemplateSource(nameVariant));\n                            } catch (IOException e) {\n                                fail(e.getMessage());\n                            }\n                        })\n                );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_freemarker_a8925084/after/freemarker-core/src/test/java/freemarker/cache/TemplatePathUtilsTest.java",
+        "symbol": "TemplatePathUtilsTest.testIsInsideBaseDir()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testIsInsideBaseDir() {\n        List.of(\n                        \"..\", \"/..\", \"a/../..\", \"/a//b/./c/../../../..\",\n                        \"a///b/../../..\", \"/a///b/../../..\",\n                        \"a/../b/../c/../../\", \"a/../../b/c\", \"aa/bb/../cc/../../dd/../..\",\n                        \".. \", \"a/../.. \", \"..\\t\\t\", \"a/../..\\t\\t\" // Odd trailing WS behavior on Windows\n                )\n                .forEach(name -> assertFalse(\n                        \"Expected false for \" + StringUtil.jQuote(name),\n                        _TemplatePathUtils.isInsideBaseDir(name)));\n        List.of(\n                        \".\", \"\", \"a\", \"a/b\", \"a/b/\", \"a/..\", \"a///b/../..\", \"/a///b/../..\",\n                        \"/a//b/./c/../../..\", \"a/../b/../c/../\",\n                        \".../.../...\", \"././.\", \"aa/bb/../cc/../../dd\", \"aa/bb/../cc/../../dd/..\",\n                        \"a/.. /.. \"\n                )\n                .forEach(name -> assertTrue(\n                        \"Expected true for \" + StringUtil.jQuote(name),\n                        _TemplatePathUtils.isInsideBaseDir(name)));\n    }",
+        "source": "tree-sitter"
+    }
+]

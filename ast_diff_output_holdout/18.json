@@ -1,0 +1,72 @@
+[
+    {
+        "path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/core/util/string/JavaScriptUtils.java",
+        "symbol": "JavaScriptUtils.unquoteSingleQuoted(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n\t * Removes the surrounding single quotes from a string after trimming\n\t * leading and trailing whitespace.\n\t *\n\t * <p>Examples:</p>\n\t * <pre>\n\t * unquoteSingleQuoted(\" 'url'   \") -> \"url\"\n\t * unquoteSingleQuoted(\"'url'\")     -> \"url\"\n\t * unquoteSingleQuoted(\"''\")        -> \"\"\n\t * </pre>\n\t *\n\t * @param s the single-quoted string\n\t * @return the contents between the outer single quotes\n\t */\n\tpublic static String unquoteSingleQuoted(String s)\n\t{\n\t\tif (s != null)\n\t\t{\n\t\t\tvar trimmed = s.trim();\n\t\t\tif (trimmed.length() > 1 && trimmed.startsWith(\"'\") && trimmed.endsWith(\"'\"))\n\t\t\t{\n\t\t\t\ts = trimmed.substring(1, trimmed.length() - 1);\n\t\t\t}\n\t\t}\n\t\treturn s;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/ExternalLink.java",
+        "symbol": "org.apache.wicket.core.util.string.JavaScriptUtils.escapeQuotesAndBackslash",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.wicket.core.util.string.JavaScriptUtils.escapeQuotesAndBackslash",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_wicket_324e17a7/before/wicket-core/src/main/java/org/apache/wicket/markup/html/link/ExternalLink.java",
+        "after_path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/ExternalLink.java",
+        "symbol": "ExternalLink.renderHead(IHeaderResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n\tpublic void renderHead(IHeaderResponse response)\n\t{\n\t\tsuper.renderHead(response);\n\n\t\tif (!isEnabledInHierarchy())\n\t\t{\n\t\t\treturn;\n\t\t}\n\n\t\tString url = renderUrl();\n\t\tif (url != null)\n\t\t{\n\t\t\tif (popupSettings != null)\n\t\t\t{\n\t\t\t\tpopupSettings.setTarget(url);\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\tpopupSettings.getPopupJavaScript()));\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tComponentTag tag = getMarkupTag();\n\t\t\t// finally, when the tag is not a normal link\n\t\t\tif (!(tag.getName().equalsIgnoreCase(\"a\") || tag.getName().equalsIgnoreCase(\"link\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"area\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"script\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"style\")))\n\t\t\t{\n\t\t\t\t// generate an onclick JS handler directly\n\t\t\t\t// in firefox when the element is quickly clicked 3 times a second request is\n\t\t\t\t// generated during page load. This check ensures that the click is ignored\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\t\"var win = this.ownerDocument.defaultView || this.ownerDocument.parentWindow; \" //\n\t\t\t\t\t\t+ \"if (win == window) { window.location.href='\" //\n\t\t\t\t\t\t+ JavaScriptUtils.escapeQuotes(url) //\n\t\t\t\t\t\t+ \"'; } ;return false\"));\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t}",
+        "after_fix": "@Override\n\tpublic void renderHead(IHeaderResponse response)\n\t{\n\t\tsuper.renderHead(response);\n\n\t\tif (!isEnabledInHierarchy())\n\t\t{\n\t\t\treturn;\n\t\t}\n\n\t\tString url = renderUrl();\n\t\tif (url != null)\n\t\t{\n\t\t\tif (popupSettings != null)\n\t\t\t{\n\t\t\t\tpopupSettings.setTarget(\"'\" + url + \"'\");\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\tpopupSettings.getPopupJavaScript()));\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tComponentTag tag = getMarkupTag();\n\t\t\t// finally, when the tag is not a normal link\n\t\t\tif (!(tag.getName().equalsIgnoreCase(\"a\") || tag.getName().equalsIgnoreCase(\"link\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"area\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"script\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"style\")))\n\t\t\t{\n\t\t\t\t// generate an onclick JS handler directly\n\t\t\t\t// in firefox when the element is quickly clicked 3 times a second request is\n\t\t\t\t// generated during page load. This check ensures that the click is ignored\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\t\"var win = this.ownerDocument.defaultView || this.ownerDocument.parentWindow; \" //\n\t\t\t\t\t\t+ \"if (win == window) { window.location.href='\" //\n\t\t\t\t\t\t+ escapeQuotesAndBackslash(url) //\n\t\t\t\t\t\t+ \"'; } ;return false\"));\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/Link.java",
+        "symbol": "org.apache.wicket.core.util.string.JavaScriptUtils.escapeQuotesAndBackslash",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.wicket.core.util.string.JavaScriptUtils.escapeQuotesAndBackslash",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_wicket_324e17a7/before/wicket-core/src/main/java/org/apache/wicket/markup/html/link/Link.java",
+        "after_path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/Link.java",
+        "symbol": "Link.renderHead(IHeaderResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n\tpublic void renderHead(IHeaderResponse response)\n\t{\n\t\tsuper.renderHead(response);\n\t\t// If we're disabled\n\t\tif (isEnabledInHierarchy() && useJSEventBindingWhenNeeded())\n\t\t{\n\t\t\tComponentTag tag = getMarkupTag();\n\n\t\t\tif (tag == null)\n\t\t\t{\n\t\t\t    throw new MarkupNotFoundException(\"No valid ComponentTag could be found for component with id '\" +\n\t\t\t            getId() + \"'. (Are markup id and Java id the same?)\");\n            }\n\n\t\t\t// Set href to link to this link's linkClicked method\n\t\t\tCharSequence url = getURL();\n\n\t\t\t// append any anchor\n\t\t\turl = appendAnchor(tag, url);\n\n\t\t\t// If the subclass specified javascript, use that\n\t\t\tfinal CharSequence onClickJavaScript = getOnClickScript(url);\n\t\t\tif (onClickJavaScript != null)\n\t\t\t{\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\", onClickJavaScript));\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\t// next check for popup settings\n\t\t\tif (popupSettings != null)\n\t\t\t{\n\t\t\t\tpopupSettings.setTarget(url.toString());\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\tpopupSettings.getPopupJavaScript()));\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\t// finally, when the tag is not a normal link\n\t\t\tif (!(tag.getName().equalsIgnoreCase(\"a\") || tag.getName().equalsIgnoreCase(\"link\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"area\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"script\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"style\")))\n\t\t\t{\n\t\t\t\t// generate an onclick JS handler directly\n\t\t\t\t// in firefox when the element is quickly clicked 3 times a second request is\n\t\t\t\t// generated during page load. This check ensures that the click is ignored\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\t\"var win = this.ownerDocument.defaultView || this.ownerDocument.parentWindow; \"\n\t\t\t\t\t\t+ \"if (win == window) { window.location.href='\" + url\n\t\t\t\t\t\t+ \"'; } ;return false\"));\n\t\t\t}\n\t\t}\n\t}",
+        "after_fix": "@Override\n\tpublic void renderHead(IHeaderResponse response)\n\t{\n\t\tsuper.renderHead(response);\n\t\t// If we're disabled\n\t\tif (isEnabledInHierarchy() && useJSEventBindingWhenNeeded())\n\t\t{\n\t\t\tComponentTag tag = getMarkupTag();\n\n\t\t\tif (tag == null)\n\t\t\t{\n\t\t\t    throw new MarkupNotFoundException(\"No valid ComponentTag could be found for component with id '\" +\n\t\t\t            getId() + \"'. (Are markup id and Java id the same?)\");\n            }\n\n\t\t\t// Set href to link to this link's linkClicked method\n\t\t\tCharSequence url = getURL();\n\n\t\t\t// append any anchor\n\t\t\turl = appendAnchor(tag, url);\n\n\t\t\t// If the subclass specified javascript, use that\n\t\t\tfinal CharSequence onClickJavaScript = getOnClickScript(url);\n\t\t\tif (onClickJavaScript != null)\n\t\t\t{\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\", onClickJavaScript));\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\t// next check for popup settings\n\t\t\tif (popupSettings != null)\n\t\t\t{\n\t\t\t\tpopupSettings.setTarget(\"'\" + url.toString() + \"'\");\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\tpopupSettings.getPopupJavaScript()));\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\t// finally, when the tag is not a normal link\n\t\t\tif (!(tag.getName().equalsIgnoreCase(\"a\") || tag.getName().equalsIgnoreCase(\"link\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"area\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"script\")\n\t\t\t\t|| tag.getName().equalsIgnoreCase(\"style\")))\n\t\t\t{\n\t\t\t\t// generate an onclick JS handler directly\n\t\t\t\t// in firefox when the element is quickly clicked 3 times a second request is\n\t\t\t\t// generated during page load. This check ensures that the click is ignored\n\t\t\t\tresponse.render(OnEventHeaderItem.forComponent(this, \"click\",\n\t\t\t\t\t\"var win = this.ownerDocument.defaultView || this.ownerDocument.parentWindow; \"\n\t\t\t\t\t\t+ \"if (win == window) { window.location.href='\" + escapeQuotesAndBackslash(url)\n\t\t\t\t\t\t+ \"'; } ;return false\"));\n\t\t\t}\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/PopupSettings.java",
+        "symbol": "org.apache.wicket.core.util.string.JavaScriptUtils.unquoteSingleQuoted",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.wicket.core.util.string.JavaScriptUtils.unquoteSingleQuoted",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/PopupSettings.java",
+        "symbol": "org.apache.wicket.core.util.string.JavaScriptUtils.escapeQuotesAndBackslash",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.wicket.core.util.string.JavaScriptUtils.escapeQuotesAndBackslash",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_wicket_324e17a7/before/wicket-core/src/main/java/org/apache/wicket/markup/html/link/PopupSettings.java",
+        "after_path": "file_dataset/apache_wicket_324e17a7/after/wicket-core/src/main/java/org/apache/wicket/markup/html/link/PopupSettings.java",
+        "symbol": "PopupSettings.getPopupJavaScript()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n\t * Get the onClick javascript event handler.\n\t * \n\t * @return the onClick javascript event handler\n\t */\n\tpublic String getPopupJavaScript()\n\t{\n\t\tString windowTitle = windowName;\n\n\t\tif (windowTitle == null)\n\t\t{\n\t\t\twindowTitle = \"\";\n\t\t}\n\t\telse\n\t\t{\n\t\t\t// Fix for IE bug.\n\t\t\twindowTitle = windowTitle.replaceAll(\"\\\\W\", \"_\");\n\t\t}\n\n\t\tStringBuilder script = new StringBuilder(//\n\t\t\t\"var w = window.open('\"//\n\t\t\t\t+ JavaScriptUtils.escapeQuotes(target) //\n\t\t\t\t+ \"', '\").append(windowTitle).append(\"', '\");\n\n\t\tscript.append(\"scrollbars=\").append(flagToString(SCROLLBARS));\n\t\tscript.append(\",location=\").append(flagToString(LOCATION_BAR));\n\t\tscript.append(\",menuBar=\").append(flagToString(MENU_BAR));\n\t\tscript.append(\",resizable=\").append(flagToString(RESIZABLE));\n\t\tscript.append(\",status=\").append(flagToString(STATUS_BAR));\n\t\tscript.append(\",toolbar=\").append(flagToString(TOOL_BAR));\n\n\t\tif (width != -1)\n\t\t{\n\t\t\tscript.append(\",width=\").append(width);\n\t\t}\n\n\t\tif (height != -1)\n\t\t{\n\t\t\tscript.append(\",height=\").append(height);\n\t\t}\n\n\t\tif (left != -1)\n\t\t{\n\t\t\tscript.append(\",left=\").append(left);\n\t\t}\n\n\t\tif (top != -1)\n\t\t{\n\t\t\tscript.append(\",top=\").append(top);\n\t\t}\n\n\t\tscript.append(\"'); try {if (w.blur) w.focus();}catch(ignore){}; return false;\");\n\n\t\treturn script.toString();\n\t}",
+        "after_fix": "/**\n\t * Get the onClick javascript event handler.\n\t * \n\t * @return the onClick javascript event handler\n\t */\n\tpublic String getPopupJavaScript()\n\t{\n\t\tString windowTitle = windowName;\n\n\t\tif (windowTitle == null)\n\t\t{\n\t\t\twindowTitle = \"\";\n\t\t}\n\t\telse\n\t\t{\n\t\t\t// Fix for IE bug.\n\t\t\twindowTitle = windowTitle.replaceAll(\"\\\\W\", \"_\");\n\t\t}\n\n\t\tvar escapedTarget = escapeQuotesAndBackslash(unquoteSingleQuoted(target));\n\t\tStringBuilder script = new StringBuilder(//\n\t\t\t\"var w = window.open('\" + escapedTarget + \"', '\" //\n\t\t).append(windowTitle).append(\"', '\");\n\n\t\tscript.append(\"scrollbars=\").append(flagToString(SCROLLBARS));\n\t\tscript.append(\",location=\").append(flagToString(LOCATION_BAR));\n\t\tscript.append(\",menuBar=\").append(flagToString(MENU_BAR));\n\t\tscript.append(\",resizable=\").append(flagToString(RESIZABLE));\n\t\tscript.append(\",status=\").append(flagToString(STATUS_BAR));\n\t\tscript.append(\",toolbar=\").append(flagToString(TOOL_BAR));\n\n\t\tif (width != -1)\n\t\t{\n\t\t\tscript.append(\",width=\").append(width);\n\t\t}\n\n\t\tif (height != -1)\n\t\t{\n\t\t\tscript.append(\",height=\").append(height);\n\t\t}\n\n\t\tif (left != -1)\n\t\t{\n\t\t\tscript.append(\",left=\").append(left);\n\t\t}\n\n\t\tif (top != -1)\n\t\t{\n\t\t\tscript.append(\",top=\").append(top);\n\t\t}\n\n\t\tscript.append(\"'); try {if (w.blur) w.focus();}catch(ignore){}; return false;\");\n\n\t\treturn script.toString();\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

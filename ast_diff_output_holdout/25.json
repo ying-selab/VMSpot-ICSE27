@@ -1,0 +1,286 @@
+[
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/GitModuleProperties.java",
+        "symbol": "GitModuleProperties.RESTRICT_COMMANDS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * Property defining whether only a subset of \"safe\" JGit command shall be allowed by the\n     * {@link org.apache.sshd.git.pgm.GitPgmCommand}. By default {@code true}. Setting this to {@code false} will allow\n     * any command supported by JGit, but this would be unsafe. The intent of these commands is to provide authorized\n     * users with some maintenance commands on (bare) git repositories stored in a git server.\n     */\n    public static final Property<Boolean> RESTRICT_COMMANDS\n            = Property.bool(\"git-commands-restricted\", true);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.EmbeddedCommandRunner(Path,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public EmbeddedCommandRunner(Path rootDir, boolean useWhitelist) {\n        this.rootDir = Objects.requireNonNull(rootDir, \"No root directory specified\");\n        this.useWhitelist = useWhitelist;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.removeOutput(List<String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private List<String> removeOutput(List<String> args) {\n        List<String> result = new ArrayList<>(args.size());\n        Iterator<String> a = args.iterator();\n        while (a.hasNext()) {\n            String opt = a.next();\n            if (\"--output\".equals(opt) || \"-o\".equals(opt)) {\n                if (a.hasNext()) {\n                    a.next();\n                }\n            } else {\n                result.add(opt);\n            }\n        }\n        return result;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.useWhitelist",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final boolean useWhitelist;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.WHITELIST",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Set<String> WHITELIST = new HashSet<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "org.apache.sshd.common.util.io.output.NoCloseOutputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.sshd.common.util.io.output.NoCloseOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "java.util.Iterator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Iterator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "org.eclipse.jgit.pgm.opt.SubcommandHandler",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.eclipse.jgit.pgm.opt.SubcommandHandler",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "after_path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.execute(String[],InputStream,OutputStream,OutputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Execute a command.\n     *\n     * @param  argv      the command and its arguments\n     * @param  in        the input stream, may be null in which case the system input stream will be used\n     * @param  out       the output stream, may be null in which case the system output stream will be used\n     * @param  err       the error stream, may be null in which case the system error stream will be used\n     * @throws Exception if an error occurs\n     */\n    public void execute(String[] argv, InputStream in, OutputStream out, OutputStream err) throws Exception {\n        CmdLineParser clp = new CmdLineParser(this);\n        PrintWriter writer = new PrintWriter(err != null ? err : System.err);\n        try {\n            clp.parseArgument(argv);\n        } catch (CmdLineException e) {\n            if (argv.length > 0 && !help) {\n                writer.println(MessageFormat.format(CLIText.get().fatalError, e.getMessage()));\n                writer.flush();\n                throw new Die(true);\n            }\n        }\n\n        if (argv.length == 0 || help) {\n            String ex = clp.printExample(OptionHandlerFilter.ALL, CLIText.get().resourceBundle());\n            writer.println(\"jgit\" + ex + \" command [ARG ...]\"); //$NON-NLS-1$\n            if (help) {\n                writer.println();\n                clp.printUsage(writer, CLIText.get().resourceBundle());\n                writer.println();\n            } else if (subcommand == null) {\n                writer.println();\n                writer.println(CLIText.get().mostCommonlyUsedCommandsAre);\n                final CommandRef[] common = CommandCatalog.common();\n                int width = 0;\n                for (final CommandRef c : common) {\n                    width = Math.max(width, c.getName().length());\n                }\n                width += 2;\n\n                for (final CommandRef c : common) {\n                    writer.print(' ');\n                    writer.print(c.getName());\n                    for (int i = c.getName().length(); i < width; i++) {\n                        writer.print(' ');\n                    }\n                    writer.print(CLIText.get().resourceBundle().getString(c.getUsage()));\n                    writer.println();\n                }\n                writer.println();\n            }\n            writer.flush();\n            throw new Die(true);\n        }\n\n        gitdir = Objects.toString(AbstractGitCommand.resolveGitRepo(rootDir, gitdir));\n\n        TextBuiltin cmd = subcommand;\n        set(cmd, \"ins\", in);\n        set(cmd, \"outs\", out);\n        set(cmd, \"errs\", err);\n\n        Boolean success = (Boolean) call(cmd, \"requiresRepository\");\n        if (success) {\n            call(cmd, \"init\", new Class[] { Repository.class, String.class }, new Object[] { openGitDir(gitdir), gitdir });\n        } else {\n            call(cmd, \"init\", new Class[] { Repository.class, String.class }, new Object[] { null, gitdir });\n        }\n        try {\n            cmd.execute(arguments.toArray(new String[arguments.size()]));\n        } finally {\n            if (get(cmd, \"outw\") != null) {\n                ((ThrowingPrintWriter) get(cmd, \"outw\")).flush();\n            }\n            if (get(cmd, \"errw\") != null) {\n                ((ThrowingPrintWriter) get(cmd, \"errw\")).flush();\n            }\n        }\n    }",
+        "after_fix": "/**\n     * Execute a command.\n     *\n     * @param  argv      the command and its arguments\n     * @param  in        the input stream, may be null in which case the system input stream will be used\n     * @param  out       the output stream, may be null in which case the system output stream will be used\n     * @param  err       the error stream, may be null in which case the system error stream will be used\n     * @throws Exception if an error occurs\n     */\n    public void execute(String[] argv, InputStream in, OutputStream out, OutputStream err) throws Exception {\n        CmdLineParser clp = new CmdLineParser(this);\n        PrintWriter writer = new PrintWriter(err != null ? err : System.err);\n        try {\n            clp.parseArgument(argv);\n        } catch (CmdLineException e) {\n            if (argv.length > 0 && !help) {\n                writer.println(MessageFormat.format(CLIText.get().fatalError, e.getMessage()));\n                writer.flush();\n                throw new Die(true);\n            }\n        }\n\n        if (argv.length == 0 || help) {\n            String ex = clp.printExample(OptionHandlerFilter.ALL, CLIText.get().resourceBundle());\n            writer.println(\"jgit\" + ex + \" command [ARG ...]\"); //$NON-NLS-1$\n            if (help) {\n                writer.println();\n                clp.printUsage(writer, CLIText.get().resourceBundle());\n                writer.println();\n            } else if (subcommand == null) {\n                writer.println();\n                writer.println(CLIText.get().mostCommonlyUsedCommandsAre);\n                final CommandRef[] common = CommandCatalog.common();\n                int width = 0;\n                for (final CommandRef c : common) {\n                    if (!useWhitelist || WHITELIST.contains(c.getName())) {\n                        width = Math.max(width, c.getName().length());\n                    }\n                }\n                width += 2;\n\n                for (final CommandRef c : common) {\n                    if (!useWhitelist || WHITELIST.contains(c.getName())) {\n                        writer.print(' ');\n                        writer.print(c.getName());\n                        for (int i = c.getName().length(); i < width; i++) {\n                            writer.print(' ');\n                        }\n                        writer.print(CLIText.get().resourceBundle().getString(c.getUsage()));\n                        writer.println();\n                    }\n                }\n                writer.println();\n            }\n            writer.flush();\n            throw new Die(true);\n        }\n\n        gitdir = Objects.toString(AbstractGitCommand.resolveGitRepo(rootDir, gitdir));\n\n        String subcommandName = subcommand.getName();\n        if (useWhitelist && !WHITELIST.contains(subcommandName)) {\n            throw new Die(\"JGit subcommand '\" + subcommandName + \"' not allowed by whitelist\");\n        }\n        if (\"archive\".equals(subcommandName) && useWhitelist) {\n            // Make archive return the archive via stdout\n            arguments = removeOutput(arguments);\n        }\n        TextBuiltin cmd = subcommand.create();\n\n        set(cmd, \"ins\", in);\n        set(cmd, \"outs\", new NoCloseOutputStream(out)); // Archive closes the output stream!\n        set(cmd, \"errs\", err);\n\n        Boolean success = (Boolean) call(cmd, \"requiresRepository\");\n        if (success) {\n            call(cmd, \"init\", new Class[] { Repository.class, String.class }, new Object[] { openGitDir(gitdir), gitdir });\n        } else {\n            call(cmd, \"init\", new Class[] { Repository.class, String.class }, new Object[] { null, gitdir });\n        }\n        try {\n            cmd.execute(arguments.toArray(new String[arguments.size()]));\n        } finally {\n            if (get(cmd, \"outw\") != null) {\n                ((ThrowingPrintWriter) get(cmd, \"outw\")).flush();\n            }\n            if (get(cmd, \"errw\") != null) {\n                ((ThrowingPrintWriter) get(cmd, \"errw\")).flush();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "after_path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.EmbeddedCommandRunner(Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public EmbeddedCommandRunner(Path rootDir) {\n        this.rootDir = Objects.requireNonNull(rootDir, \"No root directory specified\");\n    }",
+        "after_fix": "public EmbeddedCommandRunner(Path rootDir) {\n        this(rootDir, true);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "after_path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/EmbeddedCommandRunner.java",
+        "symbol": "EmbeddedCommandRunner.subcommand",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "@Argument(index = 0, metaVar = \"metaVar_command\", required = true, handler = SubcommandHandler.class)\n    private TextBuiltin subcommand;",
+        "after_fix": "@Argument(index = 0, metaVar = \"metaVar_command\", required = true, handler = SubcommandHandler.class)\n    private CommandRef subcommand;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/GitPgmCommand.java",
+        "symbol": "org.apache.sshd.git.GitModuleProperties",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.sshd.git.GitModuleProperties",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/main/java/org/apache/sshd/git/pgm/GitPgmCommand.java",
+        "after_path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/GitPgmCommand.java",
+        "symbol": "GitPgmCommand.run()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void run() {\n        String command = getCommand();\n        OutputStream err = getErrorStream();\n        try {\n            List<String> strs = parseDelimitedString(command, \" \", true);\n            String[] args = strs.toArray(new String[strs.size()]);\n            for (int i = 0; i < args.length; i++) {\n                String argVal = args[i];\n                if (argVal.startsWith(\"'\") && argVal.endsWith(\"'\")) {\n                    args[i] = argVal.substring(1, argVal.length() - 1);\n                    argVal = args[i];\n                }\n\n                if (argVal.startsWith(\"\\\"\") && argVal.endsWith(\"\\\"\")) {\n                    args[i] = argVal.substring(1, argVal.length() - 1);\n                }\n            }\n\n            GitLocationResolver resolver = getGitLocationResolver();\n            Path rootDir = resolver.resolveRootDirectory(command, args, getServerSession(), getFileSystem());\n            ValidateUtils.checkState(rootDir != null, \"No root directory provided for %s command\", command);\n\n            new EmbeddedCommandRunner(rootDir).execute(args, getInputStream(), getOutputStream(), err);\n            onExit(0);\n        } catch (Throwable t) {\n            try {\n                err.write((t.getMessage() + \"\\n\").getBytes(StandardCharsets.UTF_8));\n                err.flush();\n            } catch (IOException e) {\n                log.warn(\"Failed {} to flush command={} failure: {}\",\n                        e.getClass().getSimpleName(), command, e.getMessage());\n            }\n            onExit(-1, t.getMessage());\n        }\n    }",
+        "after_fix": "@Override\n    public void run() {\n        String command = getCommand();\n        OutputStream err = getErrorStream();\n        try {\n            List<String> strs = parseDelimitedString(command, \" \", true);\n            String[] args = strs.toArray(new String[strs.size()]);\n            for (int i = 0; i < args.length; i++) {\n                String argVal = args[i];\n                if (argVal.startsWith(\"'\") && argVal.endsWith(\"'\")) {\n                    args[i] = argVal.substring(1, argVal.length() - 1);\n                    argVal = args[i];\n                }\n\n                if (argVal.startsWith(\"\\\"\") && argVal.endsWith(\"\\\"\")) {\n                    args[i] = argVal.substring(1, argVal.length() - 1);\n                }\n            }\n\n            GitLocationResolver resolver = getGitLocationResolver();\n            Path rootDir = resolver.resolveRootDirectory(command, args, getServerSession(), getFileSystem());\n            ValidateUtils.checkState(rootDir != null, \"No root directory provided for %s command\", command);\n\n            new EmbeddedCommandRunner(rootDir, GitModuleProperties.RESTRICT_COMMANDS.getRequired(getServerSession()))\n                    .execute(args, getInputStream(), getOutputStream(), err);\n            onExit(0);\n        } catch (Throwable t) {\n            try {\n                err.write((t.getMessage() + \"\\n\").getBytes(StandardCharsets.UTF_8));\n                err.flush();\n            } catch (IOException e) {\n                log.warn(\"Failed {} to flush command={} failure: {}\",\n                        e.getClass().getSimpleName(), command, e.getMessage());\n            }\n            onExit(-1, t.getMessage());\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "SubcommandHandler",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class SubcommandHandler added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "SubcommandHandler.getDefaultMetaVariable()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/** {@inheritDoc} */\n    @Override\n    public String getDefaultMetaVariable() {\n        return CLIText.get().metaVar_command;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "SubcommandHandler.parseArguments(Parameters)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/** {@inheritDoc} */\n    @Override\n    public int parseArguments(Parameters params) throws CmdLineException {\n        final String name = params.getParameter(0);\n        final CommandRef cr = CommandCatalog.get(name);\n        if (cr == null) {\n            throw new CmdLineException(clp, CLIText.format(CLIText.get().notAJgitCommand), name);\n        }\n        // Force option parsing to stop. Everything after us should\n        // be arguments known only to this command and must not be\n        // recognized by the current parser.\n        //\n        owner.stopOptionParsing();\n        setter.addValue(cr);\n        return 1;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "SubcommandHandler.SubcommandHandler(CmdLineParser,OptionDef,Setter<? super CommandRef>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public SubcommandHandler(final CmdLineParser parser, final OptionDef option, final Setter<? super CommandRef> setter) {\n        super(parser, option, setter);\n        clp = (org.eclipse.jgit.pgm.opt.CmdLineParser) parser;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "SubcommandHandler.clp",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final org.eclipse.jgit.pgm.opt.CmdLineParser clp;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "SubcommandHandler.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.eclipse.jgit.pgm.CommandCatalog",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.eclipse.jgit.pgm.CommandCatalog",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.kohsuke.args4j.CmdLineException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.args4j.CmdLineException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.kohsuke.args4j.OptionDef",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.args4j.OptionDef",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.kohsuke.args4j.spi.OptionHandler",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.args4j.spi.OptionHandler",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.eclipse.jgit.pgm.internal.CLIText",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.eclipse.jgit.pgm.internal.CLIText",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.kohsuke.args4j.spi.Parameters",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.args4j.spi.Parameters",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.kohsuke.args4j.CmdLineParser",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.args4j.CmdLineParser",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.kohsuke.args4j.spi.Setter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.args4j.spi.Setter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/main/java/org/apache/sshd/git/pgm/SubcommandHandler.java",
+        "symbol": "org.eclipse.jgit.pgm.CommandRef",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.eclipse.jgit.pgm.CommandRef",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/test/java/org/apache/sshd/git/pgm/GitPgmCommandTest.java",
+        "symbol": "GitPgmCommandTest.runGitCommands(String,int,Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void runGitCommands(String testName, int port, Path serverDir) throws Exception {\n        try (SshClient client = setupTestClient()) {\n            client.start();\n            try (ClientSession session = client.connect(testName, SshdSocketAddress.LOCALHOST_IPV4, port)\n                    .verify(CONNECT_TIMEOUT).getSession()) {\n                session.addPasswordIdentity(testName);\n                session.auth().verify(AUTH_TIMEOUT);\n\n                Path repo = serverDir.resolve(testName);\n                Path readmeFile;\n                try (Git git = Git.init().setDirectory(repo.toFile()).call()) {\n                    readmeFile = Files.write(repo.resolve(\"readme.txt\"), Collections.singletonList(\"README\"));\n                    git.add().addFilepattern(\"readme.txt\").call();\n                    git.commit() //\n                            .setMessage(\"First Commit\") //\n                            .setCommitter(testName, \"sshd@apache.org\") //\n                            .setAuthor(testName, \"sshd@apache.org\") //\n                            .call();\n                }\n                String commandPrefix = \"git --git-dir \" + repo.getFileName();\n                ByteArrayOutputStream out = new ByteArrayOutputStream();\n                ByteArrayOutputStream err = new ByteArrayOutputStream();\n                RemoteException ex = assertThrows(RemoteException.class,\n                        () -> session.executeRemoteCommand(commandPrefix + \" add \" + readmeFile.getFileName(), out, err,\n                                StandardCharsets.UTF_8, AUTH_TIMEOUT));\n                assertTrue(ex.getMessage().contains(\"Remote command failed\"));\n                assertTrue(err.toString().contains(\"not allowed\"));\n                out.reset();\n                err.reset();\n                session.executeRemoteCommand(commandPrefix + \" log \", out, err, StandardCharsets.UTF_8, AUTH_TIMEOUT);\n                String log = out.toString();\n                assertTrue(log.contains(\"First Commit\"));\n                assertTrue(log.contains(testName));\n                assertTrue(log.contains(\"sshd@apache.org\"));\n                out.reset();\n                err.reset();\n                session.executeRemoteCommand(commandPrefix + \" archive -o archive.zip --format zip HEAD\", out, err,\n                        StandardCharsets.UTF_8, AUTH_TIMEOUT);\n                assertFalse(Files.exists(repo.resolve(\"archive.zip\")));\n                assertFalse(Files.exists(serverDir.resolve(\"archive.zip\")));\n                ByteArrayInputStream in = new ByteArrayInputStream(out.toByteArray());\n                try (ZipInputStream zIn = new ZipInputStream(in)) {\n                    ZipEntry entry = zIn.getNextEntry();\n                    assertEquals(readmeFile.getFileName().toString(), entry.getName());\n                    ByteArrayOutputStream content = new ByteArrayOutputStream();\n                    byte[] chunk = new byte[1024];\n                    int n = 0;\n                    while ((n = zIn.read(chunk)) >= 0) {\n                        content.write(chunk, 0, n);\n                    }\n                    zIn.closeEntry();\n                    assertEquals(Files.size(readmeFile), content.size());\n                }\n            } finally {\n                client.stop();\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/test/java/org/apache/sshd/git/pgm/GitPgmCommandTest.java",
+        "symbol": "GitPgmCommandTest.execute(ClientSession,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void execute(ClientSession session, String command) throws Exception {\n        try (ChannelExec channel = session.createExecChannel(command)) {\n            channel.setOut(System.out);\n            channel.setErr(System.err);\n            channel.open().verify(OPEN_TIMEOUT);\n\n            Collection<ClientChannelEvent> result\n                    = channel.waitFor(EnumSet.of(ClientChannelEvent.CLOSED), TimeUnit.MINUTES.toMillis(1L));\n            assertTrue(result.contains(ClientChannelEvent.CLOSED), \"Command '\" + command + \"'not completed on time: \" + result);\n\n            Integer status = channel.getExitStatus();\n            if (status != null) {\n                assertEquals(0, status.intValue(), \"Failed (\" + status + \") \" + command);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/test/java/org/apache/sshd/git/pgm/GitPgmCommandTest.java",
+        "after_path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/test/java/org/apache/sshd/git/pgm/GitPgmCommandTest.java",
+        "symbol": "GitPgmCommandTest.GitPgmCommandTest()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public GitPgmCommandTest() {\n        super();\n    }",
+        "after_fix": "GitPgmCommandTest() {\n        super();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/apache_mina-sshd_3f036c58/before/sshd-git/src/test/java/org/apache/sshd/git/pgm/GitPgmCommandTest.java",
+        "after_path": "file_dataset/apache_mina-sshd_3f036c58/after/sshd-git/src/test/java/org/apache/sshd/git/pgm/GitPgmCommandTest.java",
+        "symbol": "GitPgmCommandTest.gitPgm()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void gitPgm() throws Exception {\n        Path serverDir = getTempTargetRelativeFile(getClass().getSimpleName());\n        SystemReader defaultSystemReader = mockGitConfig(serverDir.getParent());\n        try (SshServer sshd = setupTestServer()) {\n            sshd.setSubsystemFactories(Collections.singletonList(new SftpSubsystemFactory()));\n            sshd.setCommandFactory(new GitPgmCommandFactory(GitLocationResolver.constantPath(serverDir)));\n            sshd.start();\n\n            int port = sshd.getPort();\n            try {\n                CommonTestSupportUtils.deleteRecursive(serverDir);\n\n                try (SshClient client = setupTestClient()) {\n                    client.start();\n\n                    try (ClientSession session = client.connect(getCurrentTestName(), SshdSocketAddress.LOCALHOST_IPV4, port)\n                            .verify(CONNECT_TIMEOUT).getSession()) {\n                        session.addPasswordIdentity(getCurrentTestName());\n                        session.auth().verify(AUTH_TIMEOUT);\n\n                        Path repo = serverDir.resolve(getCurrentTestName());\n                        Git.init().setDirectory(repo.toFile()).call();\n                        Git git = Git.open(repo.toFile());\n                        git.commit().setMessage(\"First Commit\").setCommitter(getCurrentTestName(), \"sshd@apache.org\").call();\n\n                        Path readmeFile = Files.createFile(repo.resolve(\"readme.txt\"));\n                        String commandPrefix = \"git --git-dir \" + repo.getFileName();\n                        execute(session, commandPrefix + \" add \" + readmeFile.getFileName());\n                        execute(session, commandPrefix + \" commit -m \\\"readme\\\"\");\n                    } finally {\n                        client.stop();\n                    }\n                }\n            } finally {\n                sshd.stop();\n            }\n        } finally {\n            SystemReader.setInstance(defaultSystemReader);\n        }\n    }",
+        "after_fix": "@Test\n    void gitPgm() throws Exception {\n        Path serverDir = getTempTargetRelativeFile(getClass().getSimpleName());\n        SystemReader defaultSystemReader = mockGitConfig(serverDir.getParent());\n        try (SshServer sshd = setupTestServer()) {\n            sshd.setCommandFactory(new GitPgmCommandFactory(GitLocationResolver.constantPath(serverDir)));\n            sshd.start();\n\n            int port = sshd.getPort();\n            try {\n                CommonTestSupportUtils.deleteRecursive(serverDir);\n                runGitCommands(getCurrentTestName(), port, serverDir);\n            } finally {\n                sshd.stop();\n            }\n        } finally {\n            SystemReader.setInstance(defaultSystemReader);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

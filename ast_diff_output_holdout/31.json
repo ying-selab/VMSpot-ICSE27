@@ -1,0 +1,388 @@
+[
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class CacheDeserializationConfig added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig.isAllowUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean isAllowUrl() {\n    return this.allowUrl;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig.isAllowStreamSource()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean isAllowStreamSource() {\n    return this.allowStreamSource;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig.CacheDeserializationConfig(boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public CacheDeserializationConfig(final boolean allowUrl, final boolean allowStreamSource) {\n    this.allowUrl = allowUrl;\n    this.allowStreamSource = allowStreamSource;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig.allowUrl",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final boolean allowUrl;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig.allowStreamSource",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final boolean allowStreamSource;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CacheDeserializationConfig.java",
+        "symbol": "CacheDeserializationConfig.STRICT",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** Default configuration: URL deserialization and StreamSource are both rejected. */\n  public static final CacheDeserializationConfig STRICT =\n      new CacheDeserializationConfig(false, false);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$CachedRow.CachedRow(int,CacheDeserializationConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "CachedRow(int numColumns, CacheDeserializationConfig config) {\n      rowData = new @Nullable Object[numColumns];\n      rawData = new byte[numColumns][];\n      this.config = config;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet.deserializeFromByteArray(byte[],CacheDeserializationConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Form a ResultSet from the raw data from the cache server, using the supplied per-connection\n   * configuration to decide what types are permitted during deserialization.\n   *\n   * @param data the serialized byte array to deserialize\n   * @param config the per-connection deserialization configuration to apply\n   * @return a ResultSet reconstructed from the byte array\n   * @throws SQLException if deserialization fails\n   */\n  public static ResultSet deserializeFromByteArray(byte[] data, CacheDeserializationConfig config)\n      throws SQLException {\n    try (ByteArrayInputStream bis = new ByteArrayInputStream(data);\n         ObjectInputStream ois = new SafeObjectInputStream(bis, config)) {\n      CachedResultSetMetaData metadata = (CachedResultSetMetaData) ois.readObject();\n      int numRows = ois.readInt();\n      int numColumns = metadata.getColumnCount();\n      ArrayList<CachedRow> resultRows = new ArrayList<>(numRows);\n      for (int i = 0; i < numRows; i++) {\n        // Store the raw bytes for each column object in CachedRow\n        final CachedRow row = new CachedRow(numColumns, config);\n        for (int j = 0; j < numColumns; j++) {\n          int nextObjSize = ois.readInt(); // The size of the next serialized object in its raw bytes form\n          byte[] objData = new byte[nextObjSize];\n          int lengthRead = 0;\n          while (lengthRead < nextObjSize) {\n            int bytesRead = ois.read(objData, lengthRead, nextObjSize - lengthRead);\n            if (bytesRead == -1) {\n              throw new SQLException(Messages.get(\"CachedResultSet.endOfStream\"));\n            }\n            lengthRead += bytesRead;\n          }\n          row.putRaw(j + 1, objData);\n        }\n        resultRows.add(row);\n      }\n      return new CachedResultSet(metadata, resultRows);\n    } catch (ClassNotFoundException | ClassCastException e) {\n      throw new SQLException(Messages.get(\"CachedResultSet.classNotFoundDeserializeResultSet\"), e);\n    } catch (IOException e) {\n      throw new SQLException(Messages.get(\"CachedResultSet.ioExceptionDeserializeResultSet\"), e);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$SafeObjectInputStream.resolveProxyClass(String[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Dynamic proxies are not a data type produced by any driver's ResultSet.getObject(), so they\n    // are not deserialized from cached results.\n    @Override\n    protected Class<?> resolveProxyClass(String[] interfaces)\n        throws IOException, ClassNotFoundException {\n      throw new ClassNotFoundException(\n          Messages.get(\"CachedResultSet.blockedDeserialization\",\n              new Object[]{\"java.lang.reflect.Proxy\"}));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet.CachedResultSet(ResultSet,CacheDeserializationConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public CachedResultSet(final ResultSet resultSet, final CacheDeserializationConfig config)\n      throws SQLException {\n    ResultSetMetaData srcMetadata = resultSet.getMetaData();\n    final int numColumns = srcMetadata.getColumnCount();\n    CachedResultSetMetaData.Field[] fields = new CachedResultSetMetaData.Field[numColumns];\n    for (int i = 0; i < numColumns; i++) {\n      fields[i] = new CachedResultSetMetaData.Field(srcMetadata, i + 1);\n    }\n    metadata = new CachedResultSetMetaData(fields);\n    rows = new ArrayList<>();\n    this.columnNames = new HashMap<>();\n    for (int i = 1; i <= numColumns; i++) {\n      this.columnNames.put(srcMetadata.getColumnLabel(i), i);\n    }\n    while (resultSet.next()) {\n      final CachedRow row = new CachedRow(numColumns, config);\n      for (int i = 1; i <= numColumns; ++i) {\n        Object rowObj = resultSet.getObject(i);\n        // For SQLXML object, convert into CachedSQLXML object that is serializable\n        if (rowObj instanceof SQLXML) {\n          CachedSQLXML wrapped = new CachedSQLXML(((SQLXML) rowObj).getString());\n          wrapped.setDeserializationConfig(config);\n          rowObj = wrapped;\n        }\n        row.put(i, rowObj);\n      }\n      rows.add(row);\n    }\n    currentRow = -1;\n    closed = false;\n    wasNullFlag = false;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$SafeObjectInputStream.SafeObjectInputStream(InputStream,CacheDeserializationConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "SafeObjectInputStream(InputStream in, CacheDeserializationConfig config) throws IOException {\n      super(in);\n      this.config = config;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$SafeObjectInputStream.SafeObjectInputStream(InputStream)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "SafeObjectInputStream(InputStream in) throws IOException {\n      super(in);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$SafeObjectInputStream.config",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final CacheDeserializationConfig config;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$CachedRow.config",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final CacheDeserializationConfig config;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$CachedRow.get(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public @Nullable Object get(final int columnIndex) throws SQLException {\n      checkColumnIndex(columnIndex);\n      // De-serialize the data object from raw bytes if needed.\n      if (rowData[columnIndex - 1] == null && rawData[columnIndex - 1] != null) {\n        try (ByteArrayInputStream bis = new ByteArrayInputStream(rawData[columnIndex - 1]);\n             ObjectInputStream ois = new SafeObjectInputStream(bis)) {\n          rowData[columnIndex - 1] = ois.readObject();\n          rawData[columnIndex - 1] = null;\n        } catch (ClassNotFoundException e) {\n          throw new SQLException(Messages.get(\"CachedResultSet.classNotFoundDeserialize\", new Object[]{columnIndex}),\n              e);\n        } catch (IOException e) {\n          throw new SQLException(Messages.get(\"CachedResultSet.ioExceptionDeserialize\", new Object[]{columnIndex}), e);\n        }\n      }\n      return rowData[columnIndex - 1];\n    }",
+        "after_fix": "public @Nullable Object get(final int columnIndex) throws SQLException {\n      checkColumnIndex(columnIndex);\n      // De-serialize the data object from raw bytes if needed.\n      if (rowData[columnIndex - 1] == null && rawData[columnIndex - 1] != null) {\n        try (ByteArrayInputStream bis = new ByteArrayInputStream(rawData[columnIndex - 1]);\n             ObjectInputStream ois = new SafeObjectInputStream(bis, this.config)) {\n          Object inflated = ois.readObject();\n          // Inject the per-connection config so getSource(...) sees the correct opt-in state.\n          // The field on CachedSQLXML is transient, so any value present in the cache bytes\n          // was already reset to the safe default during readObject().\n          // Note: injection covers top-level CachedSQLXML column values only. A CachedSQLXML\n          // nested inside another value (e.g. inside a collection) would retain the STRICT\n          // fallback, but no JDBC driver returns SQLXML nested inside another value from\n          // ResultSet.getObject(), so this path is not currently reachable in practice.\n          if (inflated instanceof CachedSQLXML) {\n            ((CachedSQLXML) inflated).setDeserializationConfig(this.config);\n          }\n          rowData[columnIndex - 1] = inflated;\n          rawData[columnIndex - 1] = null;\n        } catch (ClassNotFoundException e) {\n          throw new SQLException(Messages.get(\"CachedResultSet.classNotFoundDeserialize\", new Object[]{columnIndex}),\n              e);\n        } catch (IOException e) {\n          throw new SQLException(Messages.get(\"CachedResultSet.ioExceptionDeserialize\", new Object[]{columnIndex}), e);\n        }\n      }\n      return rowData[columnIndex - 1];\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet.deserializeFromByteArray(byte[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Form a ResultSet from the raw data from the cache server. Each of the column objects are stored as\n   * raw bytes and the actual de-serialization into Java objects will happen lazily upon access later on.\n   *\n   * @param data the serialized byte array to deserialize\n   * @return a ResultSet reconstructed from the byte array\n   * @throws SQLException if deserialization fails\n   */\n  public static ResultSet deserializeFromByteArray(byte[] data) throws SQLException {\n    try (ByteArrayInputStream bis = new ByteArrayInputStream(data);\n         ObjectInputStream ois = new SafeObjectInputStream(bis)) {\n      CachedResultSetMetaData metadata = (CachedResultSetMetaData) ois.readObject();\n      int numRows = ois.readInt();\n      int numColumns = metadata.getColumnCount();\n      ArrayList<CachedRow> resultRows = new ArrayList<>(numRows);\n      for (int i = 0; i < numRows; i++) {\n        // Store the raw bytes for each column object in CachedRow\n        final CachedRow row = new CachedRow(numColumns);\n        for (int j = 0; j < numColumns; j++) {\n          int nextObjSize = ois.readInt(); // The size of the next serialized object in its raw bytes form\n          byte[] objData = new byte[nextObjSize];\n          int lengthRead = 0;\n          while (lengthRead < nextObjSize) {\n            int bytesRead = ois.read(objData, lengthRead, nextObjSize - lengthRead);\n            if (bytesRead == -1) {\n              throw new SQLException(Messages.get(\"CachedResultSet.endOfStream\"));\n            }\n            lengthRead += bytesRead;\n          }\n          row.putRaw(j + 1, objData);\n        }\n        resultRows.add(row);\n      }\n      return new CachedResultSet(metadata, resultRows);\n    } catch (ClassNotFoundException | ClassCastException e) {\n      throw new SQLException(Messages.get(\"CachedResultSet.classNotFoundDeserializeResultSet\"), e);\n    } catch (IOException e) {\n      throw new SQLException(Messages.get(\"CachedResultSet.ioExceptionDeserializeResultSet\"), e);\n    }\n  }",
+        "after_fix": "/**\n   * Form a ResultSet from the raw data from the cache server. Each of the column objects are stored as\n   * raw bytes and the actual de-serialization into Java objects will happen lazily upon access later on.\n   *\n   * @param data the serialized byte array to deserialize\n   * @return a ResultSet reconstructed from the byte array\n   * @throws SQLException if deserialization fails\n   */\n  public static ResultSet deserializeFromByteArray(byte[] data) throws SQLException {\n    return deserializeFromByteArray(data, CacheDeserializationConfig.STRICT);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet.CachedResultSet(ResultSet)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Create a CachedResultSet out of the original ResultSet queried from the database.\n   *\n   * @param resultSet The ResultSet queried from the underlying database (not a CachedResultSet).\n   * @throws SQLException if an error occurs while reading the ResultSet metadata or rows\n   */\n  public CachedResultSet(final ResultSet resultSet) throws SQLException {\n    ResultSetMetaData srcMetadata = resultSet.getMetaData();\n    final int numColumns = srcMetadata.getColumnCount();\n    CachedResultSetMetaData.Field[] fields = new CachedResultSetMetaData.Field[numColumns];\n    for (int i = 0; i < numColumns; i++) {\n      fields[i] = new CachedResultSetMetaData.Field(srcMetadata, i + 1);\n    }\n    metadata = new CachedResultSetMetaData(fields);\n    rows = new ArrayList<>();\n    this.columnNames = new HashMap<>();\n    for (int i = 1; i <= numColumns; i++) {\n      this.columnNames.put(srcMetadata.getColumnLabel(i), i);\n    }\n    while (resultSet.next()) {\n      final CachedRow row = new CachedRow(numColumns);\n      for (int i = 1; i <= numColumns; ++i) {\n        Object rowObj = resultSet.getObject(i);\n        // For SQLXML object, convert into CachedSQLXML object that is serializable\n        if (rowObj instanceof SQLXML) {\n          rowObj = new CachedSQLXML(((SQLXML) rowObj).getString());\n        }\n        row.put(i, rowObj);\n      }\n      rows.add(row);\n    }\n    currentRow = -1;\n    closed = false;\n    wasNullFlag = false;\n  }",
+        "after_fix": "/**\n   * Create a CachedResultSet out of the original ResultSet queried from the database.\n   *\n   * @param resultSet The ResultSet queried from the underlying database (not a CachedResultSet).\n   * @throws SQLException if an error occurs while reading the ResultSet metadata or rows\n   */\n  public CachedResultSet(final ResultSet resultSet) throws SQLException {\n    this(resultSet, CacheDeserializationConfig.STRICT);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$CachedRow.CachedRow(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public CachedRow(int numColumns) {\n      rowData = new @Nullable Object[numColumns];\n      rawData = new byte[numColumns][];\n    }",
+        "after_fix": "public CachedRow(int numColumns) {\n      this(numColumns, CacheDeserializationConfig.STRICT);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedResultSet.java",
+        "symbol": "CachedResultSet$SafeObjectInputStream.resolveClass(ObjectStreamClass)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected Class<?> resolveClass(ObjectStreamClass desc)\n        throws IOException, ClassNotFoundException {\n      String className = desc.getName();\n      if (ALLOWED_CLASSES.contains(className)) {\n        return super.resolveClass(desc);\n      }\n      // Only load classes from standard Java/javax packages for dynamic hierarchy checks.\n      // Never call super.resolveClass for third-party or application classes — loading them\n      // before throwing gives the JVM a window to invoke readObject() on a partially\n      // constructed object in some implementations.\n      if (className.startsWith(\"java.\") || className.startsWith(\"javax.\")) {\n        Class<?> cls = super.resolveClass(desc);\n        // Supported data types for deserialization. To support additional JDBC types\n        // (e.g. CLOB, BLOB, Array), add the corresponding base class or interface here.\n        if (Number.class.isAssignableFrom(cls)\n            || Collection.class.isAssignableFrom(cls)\n            || Map.class.isAssignableFrom(cls)\n            || java.util.Date.class.isAssignableFrom(cls)\n            || RowId.class.isAssignableFrom(cls)\n            || SQLXML.class.isAssignableFrom(cls)\n            || Temporal.class.isAssignableFrom(cls)\n            || TemporalAmount.class.isAssignableFrom(cls)\n            || ZoneId.class.isAssignableFrom(cls)) {\n          return cls;\n        }\n      }\n      // Allow user-registered third-party classes and packages (via Driver.skipWrappingForType\n      // or Driver.skipWrappingForPackage). See security note in UsingTheJdbcDriver.md.\n      if (WrapperUtils.skipWrappingForClasses.stream().anyMatch(c -> c.getName().equals(className))\n          || WrapperUtils.skipWrappingForPackages.stream().anyMatch(p -> className.startsWith(p + \".\"))) {\n        return super.resolveClass(desc);\n      }\n      throw new ClassNotFoundException(\n          Messages.get(\"CachedResultSet.blockedDeserialization\", new Object[]{className}));\n    }",
+        "after_fix": "@Override\n    protected Class<?> resolveClass(ObjectStreamClass desc)\n        throws IOException, ClassNotFoundException {\n      String className = desc.getName();\n      if (ALLOWED_CLASSES.contains(className)) {\n        return super.resolveClass(desc);\n      }\n      // Only load classes from standard Java/javax packages for dynamic hierarchy checks.\n      // Never call super.resolveClass for third-party or application classes — loading them\n      // before throwing gives the JVM a window to invoke readObject() on a partially\n      // constructed object in some implementations.\n      if (className.startsWith(\"java.\") || className.startsWith(\"javax.\")) {\n        Class<?> cls = super.resolveClass(desc);\n        // Supported data types for deserialization. To support additional JDBC types\n        // (e.g. CLOB, BLOB, Array), add the corresponding base class or interface here.\n        if (Number.class.isAssignableFrom(cls)\n            || Collection.class.isAssignableFrom(cls)\n            || Map.class.isAssignableFrom(cls)\n            || java.util.Date.class.isAssignableFrom(cls)\n            || RowId.class.isAssignableFrom(cls)\n            || SQLXML.class.isAssignableFrom(cls)\n            || Temporal.class.isAssignableFrom(cls)\n            || TemporalAmount.class.isAssignableFrom(cls)\n            || ZoneId.class.isAssignableFrom(cls)) {\n          return cls;\n        }\n      }\n      // java.net.URL is guarded by a per-connection opt-in because it is present in the default\n      // skipWrappingForClasses set for wrapper-proxying reasons that are unrelated to\n      // deserialization. When the connection has not opted in, we do not treat URL as allowed here.\n      if (\"java.net.URL\".equals(className)) {\n        if (this.config.isAllowUrl()) {\n          return super.resolveClass(desc);\n        }\n        throw new ClassNotFoundException(\n            Messages.get(\"CachedResultSet.blockedDeserialization\", new Object[]{className}));\n      }\n      // Allow user-registered third-party classes and packages (via Driver.skipWrappingForType\n      // or Driver.skipWrappingForPackage). See security note in UsingTheJdbcDriver.md.\n      if (WrapperUtils.skipWrappingForClasses.stream().anyMatch(c -> c.getName().equals(className))\n          || WrapperUtils.skipWrappingForPackages.stream().anyMatch(p -> className.startsWith(p + \".\"))) {\n        return super.resolveClass(desc);\n      }\n      throw new ClassNotFoundException(\n          Messages.get(\"CachedResultSet.blockedDeserialization\", new Object[]{className}));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "CachedSQLXML.setDeserializationConfig(CacheDeserializationConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Injects the per-connection deserialization configuration. Called by {@link CachedResultSet}\n   * immediately after this instance is either constructed from a live {@link SQLXML} or\n   * reconstructed from cache bytes, so that {@link #getSource(Class)} sees the correct opt-in\n   * state for the owning connection.\n   *\n   * @param config the per-connection deserialization configuration to apply\n   */\n  void setDeserializationConfig(CacheDeserializationConfig config) {\n    this.config = config;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "CachedSQLXML.effectiveConfig()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private CacheDeserializationConfig effectiveConfig() {\n    return this.config != null ? this.config : CacheDeserializationConfig.STRICT;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "CachedSQLXML.serialVersionUID",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long serialVersionUID = 1L;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "CachedSQLXML.config",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Per-connection configuration used by getSource(...) to decide whether StreamSource is\n  // permitted. Marked transient so that a serialized CachedSQLXML in the cache cannot supply\n  // its own config: after readObject() the field is null, and CachedRow.get() injects the\n  // real per-connection config before any caller can consult it. Any code path that reaches\n  // getSource() without an injected config falls back to CacheDeserializationConfig.STRICT.\n  private transient @Nullable CacheDeserializationConfig config;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "javax.xml.parsers.SAXParser",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.parsers.SAXParser",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/CachedSQLXML.java",
+        "symbol": "CachedSQLXML.getSource(Class<T>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  // \"return\": getSource legitimately returns null when the backing data has been freed/absent;\n  // the generic return type T cannot be annotated @Nullable, so the null return is suppressed.\n  @SuppressWarnings({\"unchecked\", \"return\"})\n  public <T extends Source> T getSource(Class<T> sourceClass) throws SQLException {\n    checkFreed();\n    final String xmlData = this.data;\n    if (xmlData == null) {\n      return null;\n    }\n\n    try {\n      if (sourceClass == null || DOMSource.class.equals(sourceClass)) {\n        DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();\n        return (T) new DOMSource(builder.parse(new InputSource(new StringReader(xmlData))));\n      }\n\n      if (SAXSource.class.equals(sourceClass)) {\n        XMLReader reader = SAXParserFactory.newInstance().newSAXParser().getXMLReader();\n        return sourceClass.cast(new SAXSource(reader, new InputSource(new StringReader(xmlData))));\n      }\n\n      if (StreamSource.class.equals(sourceClass)) {\n        return sourceClass.cast(new StreamSource(new StringReader(xmlData)));\n      }\n\n      if (StAXSource.class.equals(sourceClass)) {\n        XMLStreamReader xsr = XMLInputFactory.newFactory().createXMLStreamReader(new StringReader(xmlData));\n        return sourceClass.cast(new StAXSource(xsr));\n      }\n      throw new SQLException(Messages.get(\"CachedSQLXML.unsupportedSourceClass\", new Object[]{sourceClass.getName()}));\n    } catch (Exception e) {\n      throw new SQLException(Messages.get(\"CachedSQLXML.unableToDecodeXml\"), e);\n    }\n  }",
+        "after_fix": "/**\n   * Returns a {@link Source} for reading the XML value represented by this object.\n   *\n   * <p>For {@link DOMSource}, {@link SAXSource}, and {@link StAXSource}, the XML is parsed by this\n   * method using a parser configured to disable DTDs and external entity resolution, following the\n   * <a href=\"https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html\">OWASP\n   * XML External Entity Prevention Cheat Sheet</a>.\n   *\n   * <p>{@link StreamSource} is disabled by default. Because a {@code StreamSource} returns the XML\n   * unparsed and the driver cannot control how the caller subsequently parses it, requesting one\n   * from a cached {@code SQLXML} throws {@link SQLException}. Callers that require this behavior\n   * can opt in by setting the plugin property\n   * {@code cacheAllowStreamSource=true}, in which case the consumer of\n   * the returned {@code StreamSource} is responsible for configuring its own parser or transformer\n   * securely (for example, by disabling DTDs and external entities).\n   *\n   * @param sourceClass the class of the {@code Source} to return, or {@code null} for the default\n   *     ({@code DOMSource})\n   * @param <T> the type of {@code Source}\n   * @return a {@code Source} for reading the XML value, or {@code null} if the value has been freed\n   * @throws SQLException if the value has been freed, the XML cannot be decoded, or the requested\n   *     source class is unsupported\n   */\n  @Override\n  // \"return\": getSource legitimately returns null when the backing data has been freed/absent;\n  // the generic return type T cannot be annotated @Nullable, so the null return is suppressed.\n  @SuppressWarnings({\"unchecked\", \"return\"})\n  public <T extends Source> T getSource(Class<T> sourceClass) throws SQLException {\n    checkFreed();\n    final String xmlData = this.data;\n    if (xmlData == null) {\n      return null;\n    }\n\n    try {\n      if (sourceClass == null || DOMSource.class.equals(sourceClass)) {\n        // Disable DOCTYPE and external entity resolution.\n        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\n        dbf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);\n        dbf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\n        dbf.setFeature(\"http://xml.org/sax/features/external-general-entities\", false);\n        dbf.setFeature(\"http://xml.org/sax/features/external-parameter-entities\", false);\n        dbf.setFeature(\"http://apache.org/xml/features/nonvalidating/load-external-dtd\", false);\n        dbf.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n        dbf.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n        dbf.setXIncludeAware(false);\n        dbf.setExpandEntityReferences(false);\n        DocumentBuilder builder = dbf.newDocumentBuilder();\n        return (T) new DOMSource(builder.parse(new InputSource(new StringReader(xmlData))));\n      }\n\n      if (SAXSource.class.equals(sourceClass)) {\n        // Disable DOCTYPE and external entity resolution.\n        SAXParserFactory spf = SAXParserFactory.newInstance();\n        spf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);\n        spf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\n        spf.setFeature(\"http://xml.org/sax/features/external-general-entities\", false);\n        spf.setFeature(\"http://xml.org/sax/features/external-parameter-entities\", false);\n        SAXParser parser = spf.newSAXParser();\n        parser.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n        parser.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n        XMLReader reader = parser.getXMLReader();\n        return sourceClass.cast(new SAXSource(reader, new InputSource(new StringReader(xmlData))));\n      }\n\n      if (StreamSource.class.equals(sourceClass)) {\n        if (!effectiveConfig().isAllowStreamSource()) {\n          throw new SQLException(Messages.get(\"CachedSQLXML.streamSourceDisabled\"));\n        }\n        return sourceClass.cast(new StreamSource(new StringReader(xmlData)));\n      }\n\n      if (StAXSource.class.equals(sourceClass)) {\n        // Disable DOCTYPE and external entity resolution.\n        XMLInputFactory xif = XMLInputFactory.newFactory();\n        xif.setProperty(XMLInputFactory.SUPPORT_DTD, false);\n        xif.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);\n        XMLStreamReader xsr = xif.createXMLStreamReader(new StringReader(xmlData));\n        return sourceClass.cast(new StAXSource(xsr));\n      }\n      throw new SQLException(Messages.get(\"CachedSQLXML.unsupportedSourceClass\", new Object[]{sourceClass.getName()}));\n    } catch (Exception e) {\n      throw new SQLException(Messages.get(\"CachedSQLXML.unableToDecodeXml\"), e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.CACHE_ALLOW_STREAM_SOURCE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final AwsWrapperProperty CACHE_ALLOW_STREAM_SOURCE =\n      new AwsWrapperProperty(\n          \"cacheAllowStreamSource\",\n          \"false\",\n          \"When true, allows SQLXML.getSource(StreamSource.class) on XML values retrieved from \"\n              + \"the cache to return the raw XML unparsed. Disabled by default because the driver \"\n              + \"cannot control how the returned StreamSource is parsed downstream; when disabled, \"\n              + \"such calls throw SQLException. Prefer DOMSource, SAXSource, or StAXSource, which \"\n              + \"the driver parses with DTDs and external entities disabled.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.deserializationConfig",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final CacheDeserializationConfig deserializationConfig;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.CACHE_ALLOW_URL",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final AwsWrapperProperty CACHE_ALLOW_URL =\n      new AwsWrapperProperty(\n          \"cacheAllowUrl\",\n          \"false\",\n          \"When true, allows java.net.URL values to be reconstructed from the cache. Disabled by \"\n              + \"default because URL equality and hashing involve network resolution, which is \"\n              + \"not appropriate for values reconstructed from untrusted input; when disabled, \"\n              + \"such deserialization throws SQLException. Prefer java.net.URI where possible.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.fetchResultSetFromCache(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private @Nullable ResultSet fetchResultSetFromCache(@Nullable String queryStr) throws SQLException {\n    String cacheQueryKey = getCacheQueryKey(queryStr);\n    if (cacheQueryKey == null) {\n      return null; // Treat this as a cache miss\n    }\n    byte[] cachedResult = cacheConnection.readFromCache(cacheQueryKey);\n    if (cachedResult == null) {\n      return null;\n    }\n    // Convert result into ResultSet\n    try {\n      return CachedResultSet.deserializeFromByteArray(cachedResult);\n    } catch (Exception e) {\n      LOGGER.log(Level.WARNING, Messages.get(\"RemoteQueryCachePlugin.errorDeserializingCachedResult\"), e);\n      return null; // Treat this as a cache miss\n    }\n  }",
+        "after_fix": "private @Nullable ResultSet fetchResultSetFromCache(@Nullable String queryStr) throws SQLException {\n    String cacheQueryKey = getCacheQueryKey(queryStr);\n    if (cacheQueryKey == null) {\n      return null; // Treat this as a cache miss\n    }\n    byte[] cachedResult = cacheConnection.readFromCache(cacheQueryKey);\n    if (cachedResult == null) {\n      return null;\n    }\n    // Convert result into ResultSet\n    try {\n      return CachedResultSet.deserializeFromByteArray(cachedResult, this.deserializationConfig);\n    } catch (Exception e) {\n      LOGGER.log(Level.WARNING, Messages.get(\"RemoteQueryCachePlugin.errorDeserializingCachedResult\"), e);\n      return null; // Treat this as a cache miss\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.RemoteQueryCachePlugin(FullServicesContainer,Properties)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public RemoteQueryCachePlugin(FullServicesContainer servicesContainer, final Properties properties) {\n    try {\n      Class.forName(\"glide.api.GlideClient\"); // Glide client dependency\n      Class.forName(\"org.apache.commons.pool2.impl.GenericObjectPool\"); // Object pool dependency\n    } catch (final ClassNotFoundException e) {\n      throw new RuntimeException(Messages.get(\"RemoteQueryCachePlugin.notInClassPath\", new Object[]{e}));\n    }\n    this.pluginService = servicesContainer.getPluginService();\n    this.telemetryFactory = servicesContainer.getTelemetryFactory();\n\n    // Register CacheMonitor type with MonitorService\n    servicesContainer.getMonitorService().registerMonitorTypeIfAbsent(\n        CacheMonitor.class,\n        TimeUnit.MINUTES.toNanos(30), // expirationTimeoutNanos\n        TimeUnit.MINUTES.toNanos(5),   // heartbeatTimeoutNanos\n        EnumSet.of(MonitorErrorResponse.RECREATE),\n        null  // producedDataClass\n    );\n\n    this.cacheHitCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.hit\");\n    this.cacheMissCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.miss\");\n    this.totalQueryCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.totalQueries\");\n    this.malformedHintCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.malformedHints\");\n    this.cacheBypassCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.bypass\");\n    this.maxCacheableQuerySize = CACHE_MAX_QUERY_SIZE.getInteger(properties);\n    this.cacheConnection = new CacheConnection(\n        properties,\n        this.telemetryFactory,\n        servicesContainer);\n    // Default to empty username if not specified.\n    final String configuredUser = PropertyDefinition.USER.getString(properties);\n    this.dbUserName = (configuredUser == null) ? \"\" : configuredUser;\n  }",
+        "after_fix": "public RemoteQueryCachePlugin(FullServicesContainer servicesContainer, final Properties properties) {\n    try {\n      Class.forName(\"glide.api.GlideClient\"); // Glide client dependency\n      Class.forName(\"org.apache.commons.pool2.impl.GenericObjectPool\"); // Object pool dependency\n    } catch (final ClassNotFoundException e) {\n      throw new RuntimeException(Messages.get(\"RemoteQueryCachePlugin.notInClassPath\", new Object[]{e}));\n    }\n    this.pluginService = servicesContainer.getPluginService();\n    this.telemetryFactory = servicesContainer.getTelemetryFactory();\n\n    // Register CacheMonitor type with MonitorService\n    servicesContainer.getMonitorService().registerMonitorTypeIfAbsent(\n        CacheMonitor.class,\n        TimeUnit.MINUTES.toNanos(30), // expirationTimeoutNanos\n        TimeUnit.MINUTES.toNanos(5),   // heartbeatTimeoutNanos\n        EnumSet.of(MonitorErrorResponse.RECREATE),\n        null  // producedDataClass\n    );\n\n    this.cacheHitCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.hit\");\n    this.cacheMissCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.miss\");\n    this.totalQueryCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.totalQueries\");\n    this.malformedHintCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.malformedHints\");\n    this.cacheBypassCounter = telemetryFactory.createCounter(\"remoteQueryCache.cache.bypass\");\n    this.maxCacheableQuerySize = CACHE_MAX_QUERY_SIZE.getInteger(properties);\n    this.deserializationConfig = new CacheDeserializationConfig(\n        CACHE_ALLOW_URL.getBoolean(properties),\n        CACHE_ALLOW_STREAM_SOURCE.getBoolean(properties));\n    this.cacheConnection = new CacheConnection(\n        properties,\n        this.telemetryFactory,\n        servicesContainer);\n    // Default to empty username if not specified.\n    final String configuredUser = PropertyDefinition.USER.getString(properties);\n    this.dbUserName = (configuredUser == null) ? \"\" : configuredUser;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.cacheResultSet(String,ResultSet,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Cache the given ResultSet object.\n   * The ResultSet object passed in would be consumed to create a CacheResultSet object. It is returned\n   * for consumer consumption.\n   */\n  private ResultSet cacheResultSet(@Nullable String queryStr, ResultSet rs, int expiry) throws SQLException {\n    // Write the resultSet into the cache as a single key\n    String cacheQueryKey = getCacheQueryKey(queryStr);\n    if (cacheQueryKey == null) {\n      return rs; // Treat this condition as un-cacheable\n    }\n    try {\n      CachedResultSet crs = new CachedResultSet(rs);\n      byte[] jsonString = crs.serializeIntoByteArray();\n      cacheConnection.writeToCache(cacheQueryKey, jsonString, expiry);\n      crs.beforeFirst();\n      return crs;\n    } catch (NullPointerException e) {\n      throw WrapperUtils.wrapExceptionIfNeeded(SQLException.class, e);\n    }\n  }",
+        "after_fix": "/**\n   * Cache the given ResultSet object.\n   * The ResultSet object passed in would be consumed to create a CacheResultSet object. It is returned\n   * for consumer consumption.\n   */\n  private ResultSet cacheResultSet(@Nullable String queryStr, ResultSet rs, int expiry) throws SQLException {\n    // Write the resultSet into the cache as a single key\n    String cacheQueryKey = getCacheQueryKey(queryStr);\n    if (cacheQueryKey == null) {\n      return rs; // Treat this condition as un-cacheable\n    }\n    try {\n      CachedResultSet crs = new CachedResultSet(rs, this.deserializationConfig);\n      byte[] jsonString = crs.serializeIntoByteArray();\n      cacheConnection.writeToCache(cacheQueryKey, jsonString, expiry);\n      crs.beforeFirst();\n      return crs;\n    } catch (NullPointerException e) {\n      throw WrapperUtils.wrapExceptionIfNeeded(SQLException.class, e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.maxCacheableQuerySize",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private final int maxCacheableQuerySize;",
+        "after_fix": "private final int maxCacheableQuerySize;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/main/java/software/amazon/jdbc/plugin/cache/RemoteQueryCachePlugin.java",
+        "symbol": "RemoteQueryCachePlugin.CACHE_MAX_QUERY_SIZE",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final AwsWrapperProperty CACHE_MAX_QUERY_SIZE =\n      new AwsWrapperProperty(\n          \"cacheMaxQuerySize\",\n          \"16384\",\n          \"The max query size for remote caching\");",
+        "after_fix": "private static final AwsWrapperProperty CACHE_MAX_QUERY_SIZE =\n      new AwsWrapperProperty(\n          \"cacheMaxQuerySize\",\n          \"16384\",\n          \"The max query size for remote caching\");",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedResultSetTest.java",
+        "symbol": "CachedResultSetTest$NoOpSerializableHandler.invoke(Object,java.lang.reflect.Method,Object[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public Object invoke(Object proxy, java.lang.reflect.Method method, Object[] args) {\n      return null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedResultSetTest.java",
+        "symbol": "CachedResultSetTest.testProxyDeserializationBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Verifies that dynamic proxies are not deserialized from cache data. This locks in the\n   * SafeObjectInputStream.resolveProxyClass override so a future refactor cannot silently\n   * reopen a proxy-based allowlist bypass.\n   */\n  @Test\n  public void testProxyDeserializationBlocked() throws Exception {\n    // Build a serialized proxy that implements an allowlisted interface (java.util.Map) and is\n    // backed by a benign, serializable InvocationHandler. The proxy claims a synthetic class\n    // name; deserialization goes through resolveProxyClass rather than resolveClass.\n    java.lang.reflect.InvocationHandler handler = new NoOpSerializableHandler();\n    Object proxy = java.lang.reflect.Proxy.newProxyInstance(\n        java.util.Map.class.getClassLoader(),\n        new Class<?>[]{java.util.Map.class},\n        handler);\n\n    byte[] proxyBytes;\n    try (ByteArrayOutputStream baos = new ByteArrayOutputStream();\n         ObjectOutputStream oos = new ObjectOutputStream(baos)) {\n      oos.writeObject(proxy);\n      oos.flush();\n      proxyBytes = baos.toByteArray();\n    }\n\n    CachedResultSet.CachedRow row = new CachedResultSet.CachedRow(1);\n    row.putRaw(1, proxyBytes);\n\n    SQLException ex = assertThrows(SQLException.class, () -> row.get(1));\n    assertTrue(ex.getCause() instanceof ClassNotFoundException,\n        \"Expected ClassNotFoundException as the cause.\");\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedResultSetTest.java",
+        "symbol": "CachedResultSetTest.testUrlDeserializationBlocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Verifies that java.net.URL is not deserialized from cache data by default. URL is intentionally\n   * not on the allowlist because its equality/hash semantics involve network resolution, which is\n   * not appropriate for values reconstructed from untrusted input.\n   */\n  @Test\n  public void testUrlDeserializationBlocked() throws Exception {\n    byte[] urlBytes;\n    try (ByteArrayOutputStream baos = new ByteArrayOutputStream();\n         ObjectOutputStream oos = new ObjectOutputStream(baos)) {\n      oos.writeObject(new URL(\"http://example.invalid/path\"));\n      oos.flush();\n      urlBytes = baos.toByteArray();\n    }\n\n    CachedResultSet.CachedRow row = new CachedResultSet.CachedRow(1);\n    row.putRaw(1, urlBytes);\n\n    SQLException ex = assertThrows(SQLException.class, () -> row.get(1));\n    assertTrue(ex.getCause() instanceof ClassNotFoundException,\n        \"Expected ClassNotFoundException as the cause.\");\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedResultSetTest.java",
+        "symbol": "CachedResultSetTest.testUrlDeserializationAllowedWhenFlagEnabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Verifies that opting in via a per-connection CacheDeserializationConfig restores URL\n   * deserialization, so users with a legitimate need for URL columns retain an escape hatch.\n   */\n  @Test\n  public void testUrlDeserializationAllowedWhenFlagEnabled() throws Exception {\n    byte[] urlBytes;\n    try (ByteArrayOutputStream baos = new ByteArrayOutputStream();\n         ObjectOutputStream oos = new ObjectOutputStream(baos)) {\n      oos.writeObject(new URL(\"http://example.invalid/path\"));\n      oos.flush();\n      urlBytes = baos.toByteArray();\n    }\n\n    CachedResultSet.CachedRow row =\n        new CachedResultSet.CachedRow(1, new CacheDeserializationConfig(true, false));\n    row.putRaw(1, urlBytes);\n\n    Object result = row.get(1);\n    assertNotNull(result);\n    assertTrue(result instanceof URL);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedResultSetTest.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedResultSetTest.java",
+        "symbol": "CachedResultSetTest.test_is_wrapper_for()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  void test_is_wrapper_for() throws SQLException {\n    when(mockResultSet.getMetaData()).thenReturn(mockResultSetMetadata);\n    when(mockResultSetMetadata.getColumnCount()).thenReturn(1);\n    mockGetMetadataFields(1, 2);\n\n    CachedResultSet cachedRs = new CachedResultSet(mockResultSet);\n\n    // Test valid wrapper checks\n    assertTrue(cachedRs.isWrapperFor(ResultSet.class));\n    assertTrue(cachedRs.isWrapperFor(CachedResultSet.class));\n\n    // Test invalid wrapper checks\n    assertFalse(cachedRs.isWrapperFor(String.class));\n    assertFalse(cachedRs.isWrapperFor(Integer.class));\n\n    // Test null class parameter\n    assertFalse(cachedRs.isWrapperFor(null));\n  }",
+        "after_fix": "@Test\n  void test_is_wrapper_for() throws SQLException {\n    when(mockResultSet.getMetaData()).thenReturn(mockResultSetMetadata);\n    when(mockResultSetMetadata.getColumnCount()).thenReturn(1);\n    mockGetMetadataFields(1, 2);\n\n    CachedResultSet cachedRs = new CachedResultSet(mockResultSet);\n\n    // Test valid wrapper checks\n    assertTrue(cachedRs.isWrapperFor(ResultSet.class));\n    assertTrue(cachedRs.isWrapperFor(CachedResultSet.class));\n\n    // Test invalid wrapper checks\n    assertFalse(cachedRs.isWrapperFor(String.class));\n    assertFalse(cachedRs.isWrapperFor(Integer.class));\n\n    // Test null class parameter\n    assertFalse(cachedRs.isWrapperFor(null));\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedSQLXMLTest.java",
+        "symbol": "CachedSQLXMLTest.test_getSource_DOMSource_rejectsDoctype()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void test_getSource_DOMSource_rejectsDoctype() {\n    SQLXML sqlxml = new CachedSQLXML(XML_WITH_DOCTYPE);\n    assertThrows(SQLException.class, () -> sqlxml.getSource(DOMSource.class));\n    // Default source class (null) also routes to DOMSource.\n    assertThrows(SQLException.class, () -> sqlxml.getSource(null));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedSQLXMLTest.java",
+        "symbol": "CachedSQLXMLTest.test_getSource_SAXSource_rejectsDoctype()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void test_getSource_SAXSource_rejectsDoctype() throws Exception {\n    SQLXML sqlxml = new CachedSQLXML(XML_WITH_DOCTYPE);\n    // SAX parses lazily; obtaining the source succeeds, but pumping the reader must throw.\n    SAXSource src = sqlxml.getSource(SAXSource.class);\n    XMLReader reader = src.getXMLReader();\n    reader.setContentHandler(new DefaultHandler());\n    assertThrows(Exception.class, () -> reader.parse(src.getInputSource()));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedSQLXMLTest.java",
+        "symbol": "CachedSQLXMLTest.test_getSource_StreamSource_disabledByDefault()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void test_getSource_StreamSource_disabledByDefault() {\n    // A CachedSQLXML with no injected config falls back to STRICT, so StreamSource is rejected.\n    SQLXML sqlxml = new CachedSQLXML(\"<root/>\");\n    assertThrows(SQLException.class, () -> sqlxml.getSource(StreamSource.class));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedSQLXMLTest.java",
+        "symbol": "CachedSQLXMLTest.test_getSource_StAXSource_rejectsDoctype()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void test_getSource_StAXSource_rejectsDoctype() throws Exception {\n    SQLXML sqlxml = new CachedSQLXML(XML_WITH_DOCTYPE);\n    // StAX is also lazy; iterating the stream reader must throw.\n    StAXSource staxSource = sqlxml.getSource(StAXSource.class);\n    XMLStreamReader streamReader = staxSource.getXMLStreamReader();\n    assertThrows(Exception.class, () -> {\n      while (streamReader.hasNext()) {\n        streamReader.next();\n      }\n    });\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/before/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedSQLXMLTest.java",
+        "after_path": "file_dataset/aws_aws-advanced-jdbc-wrapper_ec97cc0a/after/wrapper/src/test/java/software/amazon/jdbc/plugin/cache/CachedSQLXMLTest.java",
+        "symbol": "CachedSQLXMLTest.test_getSource_XML()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  void test_getSource_XML() throws Exception {\n    // Test parsing a more complex XML via getSource()\n    String xml = \"    \\n\"\n        + \"<product>\\n\"\n        + \"        <manufacturer>TechCorp</manufacturer>\\n\\n\"\n        + \"<specs>\\n\"\n        + \"            <cpu>Intel i7</cpu>\\n\"\n        + \"            <ram>16GB</ram>\\n\"\n        + \"            <storage>512GB SSD</storage>\\n\"\n        + \"</specs>\\n\"\n        + \"        <price>1200.00</price>\\n\"\n        + \"</product>\\n\";\n    SQLXML sqlxml = new CachedSQLXML(xml);\n    assertEquals(xml, sqlxml.getString());\n\n    // DOM source\n    DOMSource domSource = sqlxml.getSource(null);\n    Node node = domSource.getNode();\n    assertEquals(Node.DOCUMENT_NODE, node.getNodeType());\n    validateSimpleDocument((Document) node);\n    domSource = sqlxml.getSource(DOMSource.class);\n    node = domSource.getNode();\n    assertEquals(Node.DOCUMENT_NODE, node.getNodeType());\n    validateSimpleDocument((Document) node);\n\n    // SAX source\n    SAXSource src = sqlxml.getSource(SAXSource.class);\n    XMLReader xmlReader = src.getXMLReader();\n    xmlReader.setContentHandler(new XmlReaderContentHandler());\n    xmlReader.parse(src.getInputSource());\n\n    // Streams source\n    StreamSource xmlSource = sqlxml.getSource(StreamSource.class);\n    DocumentBuilder db = DocumentBuilderFactory.newInstance().newDocumentBuilder();\n    Document doc = db.parse(new InputSource(xmlSource.getReader()));\n    doc.getDocumentElement().normalize();\n    validateSimpleDocument(doc);\n\n    // StAX Source\n    StAXSource staxSource = sqlxml.getSource(StAXSource.class);\n    XMLStreamReader streamReader = staxSource.getXMLStreamReader();\n    String elementName = \"\";\n    StringBuilder elementValue = new StringBuilder();\n    while (streamReader.hasNext()) {\n      int event = streamReader.next();\n      if (event == XMLStreamReader.START_ELEMENT) {\n        elementName = streamReader.getLocalName();\n      } else if (event == XMLStreamReader.CHARACTERS) {\n        elementValue.append(streamReader.getText());\n      } else if (event == XMLStreamReader.END_ELEMENT) {\n        validateDocElements(elementName, elementValue.toString().trim());\n        elementName = \"\";\n        elementValue = new StringBuilder();\n      }\n    }\n    streamReader.close(); // Close the reader when done\n\n    // Invalid source class\n    assertThrows(SQLException.class, () -> sqlxml.getSource(Source.class));\n  }",
+        "after_fix": "@Test\n  void test_getSource_XML() throws Exception {\n    // Test parsing a more complex XML via getSource()\n    String xml = \"    \\n\"\n        + \"<product>\\n\"\n        + \"        <manufacturer>TechCorp</manufacturer>\\n\\n\"\n        + \"<specs>\\n\"\n        + \"            <cpu>Intel i7</cpu>\\n\"\n        + \"            <ram>16GB</ram>\\n\"\n        + \"            <storage>512GB SSD</storage>\\n\"\n        + \"</specs>\\n\"\n        + \"        <price>1200.00</price>\\n\"\n        + \"</product>\\n\";\n    SQLXML sqlxml = new CachedSQLXML(xml);\n    assertEquals(xml, sqlxml.getString());\n\n    // DOM source\n    DOMSource domSource = sqlxml.getSource(null);\n    Node node = domSource.getNode();\n    assertEquals(Node.DOCUMENT_NODE, node.getNodeType());\n    validateSimpleDocument((Document) node);\n    domSource = sqlxml.getSource(DOMSource.class);\n    node = domSource.getNode();\n    assertEquals(Node.DOCUMENT_NODE, node.getNodeType());\n    validateSimpleDocument((Document) node);\n\n    // SAX source\n    SAXSource src = sqlxml.getSource(SAXSource.class);\n    XMLReader xmlReader = src.getXMLReader();\n    xmlReader.setContentHandler(new XmlReaderContentHandler());\n    xmlReader.parse(src.getInputSource());\n\n    // Stream source is disabled by default; verify it throws, then inject an opt-in config\n    // on a fresh instance and verify the passthrough behavior still works.\n    assertThrows(SQLException.class, () -> sqlxml.getSource(StreamSource.class));\n    CachedSQLXML optedInXml = new CachedSQLXML(xml);\n    optedInXml.setDeserializationConfig(new CacheDeserializationConfig(false, true));\n    StreamSource xmlSource = optedInXml.getSource(StreamSource.class);\n    DocumentBuilder db = DocumentBuilderFactory.newInstance().newDocumentBuilder();\n    Document doc = db.parse(new InputSource(xmlSource.getReader()));\n    doc.getDocumentElement().normalize();\n    validateSimpleDocument(doc);\n\n    // StAX Source\n    StAXSource staxSource = sqlxml.getSource(StAXSource.class);\n    XMLStreamReader streamReader = staxSource.getXMLStreamReader();\n    String elementName = \"\";\n    StringBuilder elementValue = new StringBuilder();\n    while (streamReader.hasNext()) {\n      int event = streamReader.next();\n      if (event == XMLStreamReader.START_ELEMENT) {\n        elementName = streamReader.getLocalName();\n      } else if (event == XMLStreamReader.CHARACTERS) {\n        elementValue.append(streamReader.getText());\n      } else if (event == XMLStreamReader.END_ELEMENT) {\n        validateDocElements(elementName, elementValue.toString().trim());\n        elementName = \"\";\n        elementValue = new StringBuilder();\n      }\n    }\n    streamReader.close(); // Close the reader when done\n\n    // Invalid source class\n    assertThrows(SQLException.class, () -> sqlxml.getSource(Source.class));\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]
