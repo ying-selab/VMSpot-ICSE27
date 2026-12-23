@@ -1,0 +1,25 @@
+{
+  "fix_commit": "95f96b07611261430238b0e27e758ab2b9c9fbbd",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "app/src/main/java/org/jboss/hal/client/runtime/configurationchanges/ConfigurationChangeDisplay.java"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/org/jboss/hal/client/runtime/subsystem/jaxrs/RestResourcePreview.java"
+    },
+    {
+      "status": "M",
+      "path": "app/src/main/java/org/jboss/hal/client/runtime/subsystem/undertow/DeploymentPreview.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/jboss/hal/core/runtime/server/ServerActions.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/jboss/hal/core/runtime/server/ServerUrl.java"
+    }
+  ]
+}

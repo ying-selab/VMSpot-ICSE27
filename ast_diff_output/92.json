@@ -1,0 +1,2424 @@
+[
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/AuthEngine.java",
+        "symbol": "AuthEngine.LEGACY_CIPHER_ALGORITHM",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String LEGACY_CIPHER_ALGORITHM = \"AES/CTR/NoPadding\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/AuthEngine.java",
+        "symbol": "AuthEngine.CIPHER_ALGORITHM",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String CIPHER_ALGORITHM = \"AES/GCM/NoPadding\";",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/AuthEngine.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/AuthEngine.java",
+        "symbol": "AuthEngine.generateTransportCipher(byte[],boolean,byte[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private TransportCipher generateTransportCipher(\n      byte[] sharedSecret,\n      boolean isClient,\n      byte[] transcript) throws GeneralSecurityException {\n    byte[] derivedKey = unsafeSkipFinalHkdf ? sharedSecret :  // This is for backwards compatibility\n      Hkdf.computeHkdf(\n        MAC_ALGORITHM,\n        sharedSecret,\n        transcript,\n        DERIVED_KEY_INFO,\n        AES_GCM_KEY_SIZE_BYTES);\n    byte[] clientIv = Hkdf.computeHkdf(\n        MAC_ALGORITHM,\n        sharedSecret,\n        transcript,  // Passing this as the HKDF salt\n        INPUT_IV_INFO,  // This is the HKDF info field used to differentiate IV values\n        AES_GCM_KEY_SIZE_BYTES);\n    byte[] serverIv = Hkdf.computeHkdf(\n        MAC_ALGORITHM,\n        sharedSecret,\n        transcript,  // Passing this as the HKDF salt\n        OUTPUT_IV_INFO,  // This is the HKDF info field used to differentiate IV values\n        AES_GCM_KEY_SIZE_BYTES);\n    SecretKeySpec sessionKey = new SecretKeySpec(derivedKey, \"AES\");\n    return new TransportCipher(\n        cryptoConf,\n        conf.cipherTransformation(),\n        sessionKey,\n        isClient ? clientIv : serverIv,  // If it's the client, use the client IV first\n        isClient ? serverIv : clientIv);\n  }",
+        "after_fix": "private TransportCipher generateTransportCipher(\n      byte[] sharedSecret,\n      boolean isClient,\n      byte[] transcript) throws GeneralSecurityException {\n    byte[] derivedKey = unsafeSkipFinalHkdf ? sharedSecret :  // This is for backwards compatibility\n      Hkdf.computeHkdf(\n        MAC_ALGORITHM,\n        sharedSecret,\n        transcript,\n        DERIVED_KEY_INFO,\n        AES_GCM_KEY_SIZE_BYTES);\n    byte[] clientIv = Hkdf.computeHkdf(\n        MAC_ALGORITHM,\n        sharedSecret,\n        transcript,  // Passing this as the HKDF salt\n        INPUT_IV_INFO,  // This is the HKDF info field used to differentiate IV values\n        AES_GCM_KEY_SIZE_BYTES);\n    byte[] serverIv = Hkdf.computeHkdf(\n        MAC_ALGORITHM,\n        sharedSecret,\n        transcript,  // Passing this as the HKDF salt\n        OUTPUT_IV_INFO,  // This is the HKDF info field used to differentiate IV values\n        AES_GCM_KEY_SIZE_BYTES);\n    SecretKeySpec sessionKey = new SecretKeySpec(derivedKey, \"AES\");\n    if (LEGACY_CIPHER_ALGORITHM.equalsIgnoreCase(conf.cipherTransformation())) {\n      return new CtrTransportCipher(\n          cryptoConf,\n          sessionKey,\n          isClient ? clientIv : serverIv,  // If it's the client, use the client IV first\n          isClient ? serverIv : clientIv);\n    } else if (CIPHER_ALGORITHM.equalsIgnoreCase(conf.cipherTransformation())) {\n      return new GcmTransportCipher(sessionKey);\n    } else {\n      throw new IllegalArgumentException(\n              String.format(\"Unsupported cipher mode: %s. %s and %s are supported.\",\n                      conf.cipherTransformation(), CIPHER_ALGORITHM, LEGACY_CIPHER_ALGORITHM));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "DecryptionHandler",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class DecryptionHandler added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "EncryptionHandler",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class EncryptionHandler added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class CtrTransportCipher added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "EncryptedMessage",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class EncryptedMessage added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.touch(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public EncryptedMessage touch(Object o) {\n      super.touch(o);\n      if (region != null) {\n        region.touch(o);\n      }\n      if (buf != null) {\n        buf.touch(o);\n      }\n      return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.getOutputIv()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/** The IV for the output channel (i.e. input channel of the remote side). */\n  public byte[] getOutputIv() {\n    return outIv;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.count()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long count() {\n      return count;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.isCipherValid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "boolean isCipherValid() {\n      return isCipherValid;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.handlerRemoved(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void handlerRemoved(ChannelHandlerContext ctx) throws Exception {\n      // We do the closing of the stream / channel in handlerRemoved(...) as\n      // this method will be called in all cases:\n      //\n      //     - when the Channel becomes inactive\n      //     - when the handler is removed from the ChannelPipeline\n      try {\n        if (isCipherValid) {\n          cis.close();\n        }\n      } finally {\n        super.handlerRemoved(ctx);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.reportError()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * SPARK-25535. Workaround for CRYPTO-141. Avoid further interaction with the underlying cipher\n     * after an error occurs.\n     */\n    void reportError() {\n      this.isCipherValid = false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.createOutputStream(WritableByteChannel)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n  CryptoOutputStream createOutputStream(WritableByteChannel ch) throws IOException {\n    return new CryptoOutputStream(CIPHER_ALGORITHM, conf, ch, key, new IvParameterSpec(outIv));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.deallocate()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected void deallocate() {\n      byteRawChannel.reset();\n      byteEncChannel.reset();\n      if (region != null) {\n        region.release();\n      }\n      if (buf != null) {\n        buf.release();\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.DecryptionHandler(CtrTransportCipher)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "DecryptionHandler(CtrTransportCipher cipher) throws IOException {\n      byteChannel = new ByteArrayReadableChannel();\n      cis = cipher.createInputStream(byteChannel);\n      isCipherValid = true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.retain(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public EncryptedMessage retain(int increment) {\n      super.retain(increment);\n      if (region != null) {\n        region.retain(increment);\n      }\n      if (buf != null) {\n        buf.retain(increment);\n      }\n      return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.createEncryptedMessage(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n    EncryptedMessage createEncryptedMessage(Object msg) {\n      return new EncryptedMessage(this, cos, msg, byteEncChannel, byteRawChannel);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.EncryptedMessage(EncryptionHandler,CryptoOutputStream,Object,ByteArrayWritableChannel,ByteArrayWritableChannel)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "EncryptedMessage(\n        EncryptionHandler handler,\n        CryptoOutputStream cos,\n        Object msg,\n        ByteArrayWritableChannel byteEncChannel,\n        ByteArrayWritableChannel byteRawChannel) {\n      Preconditions.checkArgument(msg instanceof ByteBuf || msg instanceof FileRegion,\n        \"Unrecognized message type: %s\", msg.getClass().getName());\n      this.handler = handler;\n      this.isByteBuf = msg instanceof ByteBuf;\n      this.buf = isByteBuf ? (ByteBuf) msg : null;\n      this.region = isByteBuf ? null : (FileRegion) msg;\n      this.transferred = 0;\n      this.cos = cos;\n      this.byteEncChannel = byteEncChannel;\n      this.byteRawChannel = byteRawChannel;\n      this.count = isByteBuf ? buf.readableBytes() : region.count();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.CtrTransportCipher(Properties,SecretKeySpec,byte[],byte[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public CtrTransportCipher(\n      Properties conf,\n      SecretKeySpec key,\n      byte[] inIv,\n      byte[] outIv) {\n    this.conf = conf;\n    this.key = key;\n    this.inIv = inIv;\n    this.outIv = outIv;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void channelRead(ChannelHandlerContext ctx, Object data) throws Exception {\n      ByteBuf buffer = (ByteBuf) data;\n\n      try {\n        if (!isCipherValid) {\n          throw new IOException(\"Cipher is in invalid state.\");\n        }\n        byte[] decryptedData = new byte[buffer.readableBytes()];\n        byteChannel.feedData(buffer);\n\n        int offset = 0;\n        while (offset < decryptedData.length) {\n          // SPARK-25535: workaround for CRYPTO-141.\n          try {\n            offset += cis.read(decryptedData, offset, decryptedData.length - offset);\n          } catch (InternalError ie) {\n            isCipherValid = false;\n            throw ie;\n          }\n        }\n\n        ctx.fireChannelRead(Unpooled.wrappedBuffer(decryptedData, 0, decryptedData.length));\n      } finally {\n        buffer.release();\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.release(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean release(int decrement) {\n      if (region != null) {\n        region.release(decrement);\n      }\n      if (buf != null) {\n        buf.release(decrement);\n      }\n      return super.release(decrement);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.close(ChannelHandlerContext,ChannelPromise)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void close(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {\n      try {\n        if (isCipherValid) {\n          cos.close();\n        }\n      } finally {\n        super.close(ctx, promise);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.transferTo(WritableByteChannel,long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long transferTo(WritableByteChannel target, long position) throws IOException {\n      Preconditions.checkArgument(position == transferred(), \"Invalid position.\");\n\n      if (transferred == count) {\n        return 0;\n      }\n\n      long totalBytesWritten = 0L;\n      do {\n        if (currentEncrypted == null) {\n          encryptMore();\n        }\n\n        long remaining = currentEncrypted.remaining();\n        if (remaining == 0)  {\n          // Just for safety to avoid endless loop. It usually won't happen, but since the\n          // underlying `region.transferTo` is allowed to transfer 0 bytes, we should handle it for\n          // safety.\n          currentEncrypted = null;\n          byteEncChannel.reset();\n          return totalBytesWritten;\n        }\n\n        long bytesWritten = target.write(currentEncrypted);\n        totalBytesWritten += bytesWritten;\n        transferred += bytesWritten;\n        if (bytesWritten < remaining) {\n          // break as the underlying buffer in \"target\" is full\n          break;\n        }\n        currentEncrypted = null;\n        byteEncChannel.reset();\n      } while (transferred < count);\n\n      return totalBytesWritten;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.getKeyId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/*\n   * This method is for testing purposes only.\n   */\n  @VisibleForTesting\n  public String getKeyId() throws GeneralSecurityException {\n    return TransportCipherUtil.getKeyId(key);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.getInputIv()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/** The IV for the input channel (i.e. output channel of the remote side). */\n  public byte[] getInputIv() {\n    return inIv;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.EncryptionHandler(CtrTransportCipher)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "EncryptionHandler(CtrTransportCipher cipher) throws IOException {\n      byteEncChannel = new ByteArrayWritableChannel(STREAM_BUFFER_SIZE);\n      cos = cipher.createOutputStream(byteEncChannel);\n      byteRawChannel = new ByteArrayWritableChannel(STREAM_BUFFER_SIZE);\n      isCipherValid = true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.write(ChannelHandlerContext,Object,ChannelPromise)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise)\n      throws Exception {\n      ctx.write(createEncryptedMessage(msg), promise);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.encryptMore()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void encryptMore() throws IOException {\n      if (!handler.isCipherValid()) {\n        throw new IOException(\"Cipher is in invalid state.\");\n      }\n      byteRawChannel.reset();\n\n      if (isByteBuf) {\n        int copied = byteRawChannel.write(buf.nioBuffer());\n        buf.skipBytes(copied);\n      } else {\n        region.transferTo(byteRawChannel, region.transferred());\n      }\n\n      try {\n        cos.write(byteRawChannel.getData(), 0, byteRawChannel.length());\n        cos.flush();\n      } catch (InternalError ie) {\n        handler.reportError();\n        throw ie;\n      }\n\n      currentEncrypted = ByteBuffer.wrap(byteEncChannel.getData(),\n        0, byteEncChannel.length());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.createInputStream(ReadableByteChannel)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n  CryptoInputStream createInputStream(ReadableByteChannel ch) throws IOException {\n    return new CryptoInputStream(CIPHER_ALGORITHM, conf, ch, key, new IvParameterSpec(inIv));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.position()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long position() {\n      return 0;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.getKey()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n  SecretKeySpec getKey() {\n    return key;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.transferred()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long transferred() {\n      return transferred;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.addToChannel(Channel)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Add handlers to channel.\n   *\n   * @param ch the channel for adding handlers\n   * @throws IOException\n   */\n  public void addToChannel(Channel ch) throws IOException {\n    ch.pipeline()\n      .addFirst(ENCRYPTION_HANDLER_NAME, new EncryptionHandler(this))\n      .addFirst(DECRYPTION_HANDLER_NAME, new DecryptionHandler(this));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.cis",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final CryptoInputStream cis;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.byteRawChannel",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteArrayWritableChannel byteRawChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.byteChannel",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteArrayReadableChannel byteChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.cos",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final CryptoOutputStream cos;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.transferred",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private long transferred;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.byteEncChannel",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Due to streaming issue CRYPTO-125: https://issues.apache.org/jira/browse/CRYPTO-125, it has\n    // to utilize two helper ByteArrayWritableChannel for streaming. One is used to receive raw data\n    // from upper handler, another is used to store encrypted data.\n    private final ByteArrayWritableChannel byteEncChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.CIPHER_ALGORITHM",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String CIPHER_ALGORITHM = \"AES/CTR/NoPadding\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.byteEncChannel",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteArrayWritableChannel byteEncChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.handler",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final EncryptionHandler handler;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.isByteBuf",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final boolean isByteBuf;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.byteRawChannel",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteArrayWritableChannel byteRawChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.isCipherValid",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean isCipherValid;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.currentEncrypted",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private ByteBuffer currentEncrypted;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.isCipherValid",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean isCipherValid;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.cos",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final CryptoOutputStream cos;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.inIv",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final byte[] inIv;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.key",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final SecretKeySpec key;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.region",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final FileRegion region;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.buf",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuf buf;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.ENCRYPTION_HANDLER_NAME",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n  static final String ENCRYPTION_HANDLER_NAME = \"CtrTransportEncryption\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.outIv",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final byte[] outIv;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.STREAM_BUFFER_SIZE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n  static final int STREAM_BUFFER_SIZE = 1024 * 32;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.count",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final long count;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.DECRYPTION_HANDLER_NAME",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String DECRYPTION_HANDLER_NAME = \"CtrTransportDecryption\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.conf",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Properties conf;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$DecryptionHandler.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptedMessage.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "CtrTransportCipher$EncryptionHandler.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "java.util.Properties",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Properties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "org.apache.commons.crypto.stream.CryptoInputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.crypto.stream.CryptoInputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "java.nio.channels.WritableByteChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.channels.WritableByteChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "javax.crypto.spec.SecretKeySpec",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.crypto.spec.SecretKeySpec",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "java.nio.ByteBuffer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.ByteBuffer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "com.google.common.annotations.VisibleForTesting",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.common.annotations.VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "javax.crypto.spec.IvParameterSpec",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.crypto.spec.IvParameterSpec",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "java.nio.channels.ReadableByteChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.channels.ReadableByteChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "org.apache.spark.network.util.ByteArrayReadableChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.spark.network.util.ByteArrayReadableChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "io.netty.buffer.ByteBuf",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.buffer.ByteBuf",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "io.netty.channel.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.channel.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "java.security.GeneralSecurityException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.GeneralSecurityException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "com.google.common.base.Preconditions",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.common.base.Preconditions",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "io.netty.buffer.Unpooled",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.buffer.Unpooled",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "org.apache.commons.crypto.stream.CryptoOutputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.crypto.stream.CryptoOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "org.apache.spark.network.util.ByteArrayWritableChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.spark.network.util.ByteArrayWritableChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java",
+        "symbol": "org.apache.spark.network.util.AbstractFileRegion",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.spark.network.util.AbstractFileRegion",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "DecryptionHandler",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class DecryptionHandler added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "EncryptionHandler",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class EncryptionHandler added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmEncryptedMessage",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class GcmEncryptedMessage added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class GcmTransportCipher added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.getReadableBytes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private long getReadableBytes() {\n            if (plaintextMessage instanceof ByteBuf) {\n                ByteBuf byteBuf = (ByteBuf) plaintextMessage;\n                return byteBuf.readableBytes();\n            } else if (plaintextMessage instanceof FileRegion) {\n                FileRegion fileRegion = (FileRegion) plaintextMessage;\n                return fileRegion.count() - fileRegion.transferred();\n            } else {\n                throw new IllegalArgumentException(\"Unsupported message type: \" +\n                        plaintextMessage.getClass().getName());\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.initalizeExpectedLength(ByteBuf)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private boolean initalizeExpectedLength(ByteBuf ciphertextNettyBuf) {\n            if (expectedLength < 0) {\n                ciphertextNettyBuf.readBytes(expectedLengthBuffer);\n                if (expectedLengthBuffer.hasRemaining()) {\n                    // We did not read enough bytes to initialize the expected length.\n                    return false;\n                }\n                ((Buffer) expectedLengthBuffer).flip();\n                expectedLength = expectedLengthBuffer.getLong();\n                if (expectedLength < 0) {\n                    throw new IllegalStateException(\"Invalid expected ciphertext length.\");\n                }\n                ciphertextRead += LENGTH_HEADER_BYTES;\n            }\n            return true;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.release(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public boolean release(int decrement) {\n            if (plaintextMessage instanceof ByteBuf) {\n                ByteBuf byteBuf = (ByteBuf) plaintextMessage;\n                byteBuf.release(decrement);\n            } else if (plaintextMessage instanceof FileRegion) {\n                FileRegion fileRegion = (FileRegion) plaintextMessage;\n                fileRegion.release(decrement);\n            }\n            return super.release(decrement);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.transferTo(WritableByteChannel,long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public long transferTo(WritableByteChannel target, long position) throws IOException {\n            int transferredThisCall = 0;\n            // If the header has is not empty, try to write it out to the target.\n            if (headerByteBuffer.hasRemaining()) {\n                int written = target.write(headerByteBuffer);\n                transferredThisCall += written;\n                this.transferred += written;\n                if (headerByteBuffer.hasRemaining()) {\n                    return written;\n                }\n            }\n            // If the ciphertext buffer is not empty, try to write it to the target.\n            if (ciphertextBuffer.hasRemaining()) {\n                int written = target.write(ciphertextBuffer);\n                transferredThisCall += written;\n                this.transferred += written;\n                if (ciphertextBuffer.hasRemaining()) {\n                    return transferredThisCall;\n               }\n            }\n            while (bytesRead < bytesToRead) {\n                long readableBytes = getReadableBytes();\n                int readLimit =\n                        (int) Math.min(readableBytes, plaintextBuffer.remaining());\n                if (plaintextMessage instanceof ByteBuf) {\n                    ByteBuf byteBuf = (ByteBuf) plaintextMessage;\n                    Preconditions.checkState(0 == plaintextBuffer.position());\n                    ((Buffer) plaintextBuffer).limit(readLimit);\n                    byteBuf.readBytes(plaintextBuffer);\n                    Preconditions.checkState(readLimit == plaintextBuffer.position());\n                } else if (plaintextMessage instanceof FileRegion) {\n                    FileRegion fileRegion = (FileRegion) plaintextMessage;\n                    ByteBufferWriteableChannel plaintextChannel =\n                            new ByteBufferWriteableChannel(plaintextBuffer);\n                    long plaintextRead =\n                            fileRegion.transferTo(plaintextChannel, fileRegion.transferred());\n                    if (plaintextRead < readLimit) {\n                        // If we do not read a full plaintext buffer or all the available\n                        // readable bytes, return what was transferred this call.\n                        return transferredThisCall;\n                    }\n                }\n                boolean lastSegment = getReadableBytes() == 0;\n                ((Buffer) plaintextBuffer).flip();\n                bytesRead += plaintextBuffer.remaining();\n                ((Buffer) ciphertextBuffer).clear();\n                try {\n                    encrypter.encryptSegment(plaintextBuffer, lastSegment, ciphertextBuffer);\n                } catch (GeneralSecurityException e) {\n                    throw new IllegalStateException(\"GeneralSecurityException from encrypter\", e);\n                }\n                ((Buffer) plaintextBuffer).clear();\n                ((Buffer) ciphertextBuffer).flip();\n                int written = target.write(ciphertextBuffer);\n                transferredThisCall += written;\n                this.transferred += written;\n                if (ciphertextBuffer.hasRemaining()) {\n                    // In this case, upon calling transferTo again, it will try to write the\n                    // remaining ciphertext buffer in the conditional before this loop.\n                    return transferredThisCall;\n                }\n            }\n            return transferredThisCall;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.GcmTransportCipher(SecretKeySpec)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public GcmTransportCipher(SecretKeySpec aesKey)  {\n        this.aesKey = aesKey;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.transferred()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public long transferred() {\n            return transferred;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.getEncryptionHandler()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n    EncryptionHandler getEncryptionHandler() throws GeneralSecurityException {\n        return new EncryptionHandler();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.initalizeDecrypter(ByteBuf)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private boolean initalizeDecrypter(ByteBuf ciphertextNettyBuf)\n                throws GeneralSecurityException {\n            // Check if the ciphertext header has been read. This contains\n            // the IV and other internal metadata.\n            if (!decrypterInit) {\n                ciphertextNettyBuf.readBytes(headerBuffer);\n                if (headerBuffer.hasRemaining()) {\n                    // We did not read enough bytes to initialize the header.\n                    return false;\n                }\n                ((Buffer) headerBuffer).flip();\n                byte[] lengthAad = Longs.toByteArray(expectedLength);\n                decrypter.init(headerBuffer, lengthAad);\n                decrypterInit = true;\n                ciphertextRead += aesGcmHkdfStreaming.getHeaderLength();\n                if (expectedLength == ciphertextRead) {\n                    // If the expected length is just the header, the ciphertext is 0 length.\n                    completed = true;\n                }\n            }\n            return true;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.GcmEncryptedMessage(AesGcmHkdfStreaming,Object,ByteBuffer,ByteBuffer)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "GcmEncryptedMessage(AesGcmHkdfStreaming aesGcmHkdfStreaming,\n                            Object plaintextMessage,\n                            ByteBuffer plaintextBuffer,\n                            ByteBuffer ciphertextBuffer) throws GeneralSecurityException {\n            Preconditions.checkArgument(\n                    plaintextMessage instanceof ByteBuf || plaintextMessage instanceof FileRegion,\n                    \"Unrecognized message type: %s\", plaintextMessage.getClass().getName());\n            this.plaintextMessage = plaintextMessage;\n            this.plaintextBuffer = plaintextBuffer;\n            this.ciphertextBuffer = ciphertextBuffer;\n            // If the ciphertext buffer cannot be fully written the target, transferTo may\n            // return with it containing some unwritten data. The initial call we'll explicitly\n            // set its limit to 0 to indicate the first call to transferTo.\n            ((Buffer) this.ciphertextBuffer).limit(0);\n            this.bytesToRead = getReadableBytes();\n            this.encryptedCount =\n                    LENGTH_HEADER_BYTES + aesGcmHkdfStreaming.expectedCiphertextSize(bytesToRead);\n            byte[] lengthAad = Longs.toByteArray(encryptedCount);\n            this.encrypter = aesGcmHkdfStreaming.newStreamSegmentEncrypter(lengthAad);\n            this.headerByteBuffer = createHeaderByteBuffer();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.DecryptionHandler()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "DecryptionHandler() throws GeneralSecurityException {\n            aesGcmHkdfStreaming = getAesGcmHkdfStreaming();\n            expectedLengthBuffer = ByteBuffer.allocate(LENGTH_HEADER_BYTES);\n            headerBuffer = ByteBuffer.allocate(aesGcmHkdfStreaming.getHeaderLength());\n            ciphertextBuffer =\n                    ByteBuffer.allocate(aesGcmHkdfStreaming.getCiphertextSegmentSize());\n            decrypter = aesGcmHkdfStreaming.newStreamSegmentDecrypter();\n            plaintextSegmentSize = aesGcmHkdfStreaming.getPlaintextSegmentSize();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.touch(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public GcmEncryptedMessage touch(Object o) {\n            super.touch(o);\n            if (plaintextMessage instanceof ByteBuf) {\n                ByteBuf byteBuf = (ByteBuf) plaintextMessage;\n                byteBuf.touch(o);\n            } else if (plaintextMessage instanceof FileRegion) {\n                FileRegion fileRegion = (FileRegion) plaintextMessage;\n                fileRegion.touch(o);\n            }\n            return this;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.EncryptionHandler()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "EncryptionHandler() throws InvalidAlgorithmParameterException {\n            aesGcmHkdfStreaming = getAesGcmHkdfStreaming();\n            plaintextBuffer = ByteBuffer.allocate(aesGcmHkdfStreaming.getPlaintextSegmentSize());\n            ciphertextBuffer = ByteBuffer.allocate(aesGcmHkdfStreaming.getCiphertextSegmentSize());\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.getAesGcmHkdfStreaming()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AesGcmHkdfStreaming getAesGcmHkdfStreaming() throws InvalidAlgorithmParameterException {\n        return new AesGcmHkdfStreaming(\n            aesKey.getEncoded(),\n            HKDF_ALG,\n            aesKey.getEncoded().length,\n            CIPHERTEXT_BUFFER_SIZE,\n            0);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.write(ChannelHandlerContext,Object,ChannelPromise)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise)\n                throws Exception {\n            GcmEncryptedMessage encryptedMessage = new GcmEncryptedMessage(\n                    aesGcmHkdfStreaming,\n                    msg,\n                    plaintextBuffer,\n                    ciphertextBuffer);\n            ctx.write(encryptedMessage, promise);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.addToChannel(Channel)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void addToChannel(Channel ch) throws GeneralSecurityException {\n        ch.pipeline()\n            .addFirst(\"GcmTransportEncryption\", getEncryptionHandler())\n            .addFirst(\"GcmTransportDecryption\", getDecryptionHandler());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.retain(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public GcmEncryptedMessage retain(int increment) {\n            super.retain(increment);\n            if (plaintextMessage instanceof ByteBuf) {\n                ByteBuf byteBuf = (ByteBuf) plaintextMessage;\n                byteBuf.retain(increment);\n            } else if (plaintextMessage instanceof FileRegion) {\n                FileRegion fileRegion = (FileRegion) plaintextMessage;\n                fileRegion.retain(increment);\n            }\n            return this;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.count()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public long count() {\n            return encryptedCount;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.deallocate()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        protected void deallocate() {\n            if (plaintextMessage instanceof ReferenceCounted) {\n                ((ReferenceCounted) plaintextMessage).release();\n            }\n            plaintextBuffer.clear();\n            ciphertextBuffer.clear();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void channelRead(ChannelHandlerContext ctx, Object ciphertextMessage)\n                throws GeneralSecurityException {\n            Preconditions.checkArgument(ciphertextMessage instanceof ByteBuf,\n                    \"Unrecognized message type: %s\",\n                    ciphertextMessage.getClass().getName());\n            ByteBuf ciphertextNettyBuf = (ByteBuf) ciphertextMessage;\n            // The format of the output is:\n            // [8 byte length][Internal IV and header][Ciphertext][Auth Tag]\n            try {\n                if (!initalizeExpectedLength(ciphertextNettyBuf)) {\n                    // We have not read enough bytes to initialize the expected length.\n                    return;\n                }\n                if (!initalizeDecrypter(ciphertextNettyBuf)) {\n                    // We have not read enough bytes to initialize a header, needed to\n                    // initialize a decrypter.\n                    return;\n                }\n                int nettyBufReadableBytes = ciphertextNettyBuf.readableBytes();\n                while (nettyBufReadableBytes > 0 && !completed) {\n                    // Read the ciphertext into the local buffer\n                    int readableBytes = Integer.min(\n                            nettyBufReadableBytes,\n                            ciphertextBuffer.remaining());\n                    int expectedRemaining = (int) (expectedLength - ciphertextRead);\n                    int bytesToRead = Integer.min(readableBytes, expectedRemaining);\n                    // The smallest ciphertext size is 16 bytes for the auth tag\n                    ((Buffer) ciphertextBuffer).limit(\n                            ((Buffer) ciphertextBuffer).position() + bytesToRead);\n                    ciphertextNettyBuf.readBytes(ciphertextBuffer);\n                    ciphertextRead += bytesToRead;\n                    // Check if this is the last segment\n                    if (ciphertextRead == expectedLength) {\n                        completed = true;\n                    } else if (ciphertextRead > expectedLength) {\n                        throw new IllegalStateException(\"Read more ciphertext than expected.\");\n                    }\n                    // If the ciphertext buffer is full, or this is the last segment,\n                    // then decrypt it and fire a read.\n                    if (ciphertextBuffer.limit() == ciphertextBuffer.capacity() || completed) {\n                        ByteBuffer plaintextBuffer = ByteBuffer.allocate(plaintextSegmentSize);\n                        ((Buffer) ciphertextBuffer).flip();\n                        decrypter.decryptSegment(\n                                ciphertextBuffer,\n                                segmentNumber,\n                                completed,\n                                plaintextBuffer);\n                        segmentNumber++;\n                        // Clear the ciphertext buffer because it's been read\n                        ((Buffer) ciphertextBuffer).clear();\n                        ((Buffer) plaintextBuffer).flip();\n                        ctx.fireChannelRead(Unpooled.wrappedBuffer(plaintextBuffer));\n                    } else {\n                        // Set the ciphertext buffer up to read the next chunk\n                        ((Buffer) ciphertextBuffer).limit(ciphertextBuffer.capacity());\n                    }\n                    nettyBufReadableBytes = ciphertextNettyBuf.readableBytes();\n                }\n            } finally {\n                ciphertextNettyBuf.release();\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.createHeaderByteBuffer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// The format of the output is:\n        // [8 byte length][Internal IV and header][Ciphertext][Auth Tag]\n        private ByteBuffer createHeaderByteBuffer() {\n            ByteBuffer encrypterHeader = encrypter.getHeader();\n            ByteBuffer output = ByteBuffer\n                    .allocate(encrypterHeader.remaining() + LENGTH_HEADER_BYTES)\n                    .putLong(encryptedCount)\n                    .put(encrypterHeader);\n            ((Buffer) output).flip();\n            return output;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.getKeyId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/*\n     * This method is for testing purposes only.\n     */\n    @VisibleForTesting\n    public String getKeyId() throws GeneralSecurityException {\n        return TransportCipherUtil.getKeyId(aesKey);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.position()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public long position() {\n            return 0;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.getDecryptionHandler()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n    DecryptionHandler getDecryptionHandler() throws GeneralSecurityException {\n        return new DecryptionHandler();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.headerBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer headerBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.LENGTH_HEADER_BYTES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int LENGTH_HEADER_BYTES = 8;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.decrypter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final StreamSegmentDecrypter decrypter;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.ciphertextRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private long ciphertextRead = 0;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.bytesToRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final long bytesToRead;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.HKDF_ALG",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String HKDF_ALG = \"HmacSha256\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.plaintextBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer plaintextBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.aesKey",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// 32KB\n    private final SecretKeySpec aesKey;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.plaintextBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer plaintextBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.aesGcmHkdfStreaming",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final AesGcmHkdfStreaming aesGcmHkdfStreaming;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.aesGcmHkdfStreaming",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final AesGcmHkdfStreaming aesGcmHkdfStreaming;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.ciphertextBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer ciphertextBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.expectedLength",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private long expectedLength = -1;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.ciphertextBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer ciphertextBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.CIPHERTEXT_BUFFER_SIZE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n    static final int CIPHERTEXT_BUFFER_SIZE = 32 * 1024;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.bytesRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private long bytesRead = 0;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.segmentNumber",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int segmentNumber = 0;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.expectedLengthBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer expectedLengthBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.encrypter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final StreamSegmentEncrypter encrypter;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.plaintextSegmentSize",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int plaintextSegmentSize;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.decrypterInit",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean decrypterInit = false;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.headerByteBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer headerByteBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.transferred",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private long transferred = 0;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.plaintextMessage",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Object plaintextMessage;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.ciphertextBuffer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer ciphertextBuffer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.encryptedCount",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final long encryptedCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.completed",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean completed = false;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$DecryptionHandler.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$EncryptionHandler.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "GcmTransportCipher$GcmEncryptedMessage.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "com.google.crypto.tink.subtle.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.crypto.tink.subtle.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "org.apache.spark.network.util.ByteBufferWriteableChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.spark.network.util.ByteBufferWriteableChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "java.security.InvalidAlgorithmParameterException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.InvalidAlgorithmParameterException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "javax.crypto.spec.SecretKeySpec",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.crypto.spec.SecretKeySpec",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "java.nio.channels.WritableByteChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.channels.WritableByteChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "java.nio.ByteBuffer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.ByteBuffer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "com.google.common.primitives.Longs",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.common.primitives.Longs",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "com.google.common.annotations.VisibleForTesting",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.common.annotations.VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "io.netty.buffer.ByteBuf",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.buffer.ByteBuf",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "io.netty.channel.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.channel.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "io.netty.buffer.Unpooled",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.buffer.Unpooled",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "com.google.common.base.Preconditions",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.common.base.Preconditions",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "io.netty.util.ReferenceCounted",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.util.ReferenceCounted",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "java.nio.Buffer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.Buffer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "java.security.GeneralSecurityException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.GeneralSecurityException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java",
+        "symbol": "org.apache.spark.network.util.AbstractFileRegion",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.spark.network.util.AbstractFileRegion",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipherUtil.getKeyId(SecretKeySpec)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/*\n     * This method is used for testing to verify key derivation.\n     */\n    @VisibleForTesting\n    static String getKeyId(SecretKeySpec key) throws GeneralSecurityException {\n        byte[] keyIdBytes = Hkdf.computeHkdf(\"HmacSha256\",\n                key.getEncoded(),\n                null,\n                \"keyID\".getBytes(StandardCharsets.UTF_8),\n                32);\n        return Hex.encode(keyIdBytes);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.getKeyId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "String getKeyId() throws GeneralSecurityException;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.getKey()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@VisibleForTesting\n  SecretKeySpec getKey() {\n    return key;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.createInputStream(ReadableByteChannel)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@VisibleForTesting\n  CryptoInputStream createInputStream(ReadableByteChannel ch) throws IOException {\n    return new CryptoInputStream(cipher, conf, ch, key, new IvParameterSpec(inIv));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.createOutputStream(WritableByteChannel)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@VisibleForTesting\n  CryptoOutputStream createOutputStream(WritableByteChannel ch) throws IOException {\n    return new CryptoOutputStream(cipher, conf, ch, key, new IvParameterSpec(outIv));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.transferTo(WritableByteChannel,long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public long transferTo(WritableByteChannel target, long position) throws IOException {\n      Preconditions.checkArgument(position == transferred(), \"Invalid position.\");\n\n      if (transferred == count) {\n        return 0;\n      }\n\n      long totalBytesWritten = 0L;\n      do {\n        if (currentEncrypted == null) {\n          encryptMore();\n        }\n\n        long remaining = currentEncrypted.remaining();\n        if (remaining == 0)  {\n          // Just for safety to avoid endless loop. It usually won't happen, but since the\n          // underlying `region.transferTo` is allowed to transfer 0 bytes, we should handle it for\n          // safety.\n          currentEncrypted = null;\n          byteEncChannel.reset();\n          return totalBytesWritten;\n        }\n\n        long bytesWritten = target.write(currentEncrypted);\n        totalBytesWritten += bytesWritten;\n        transferred += bytesWritten;\n        if (bytesWritten < remaining) {\n          // break as the underlying buffer in \"target\" is full\n          break;\n        }\n        currentEncrypted = null;\n        byteEncChannel.reset();\n      } while (transferred < count);\n\n      return totalBytesWritten;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.EncryptionHandler(TransportCipher)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "EncryptionHandler(TransportCipher cipher) throws IOException {\n      byteEncChannel = new ByteArrayWritableChannel(STREAM_BUFFER_SIZE);\n      cos = cipher.createOutputStream(byteEncChannel);\n      byteRawChannel = new ByteArrayWritableChannel(STREAM_BUFFER_SIZE);\n      isCipherValid = true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.retain(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public EncryptedMessage retain(int increment) {\n      super.retain(increment);\n      if (region != null) {\n        region.retain(increment);\n      }\n      if (buf != null) {\n        buf.retain(increment);\n      }\n      return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.encryptMore()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void encryptMore() throws IOException {\n      if (!handler.isCipherValid()) {\n        throw new IOException(\"Cipher is in invalid state.\");\n      }\n      byteRawChannel.reset();\n\n      if (isByteBuf) {\n        int copied = byteRawChannel.write(buf.nioBuffer());\n        buf.skipBytes(copied);\n      } else {\n        region.transferTo(byteRawChannel, region.transferred());\n      }\n\n      try {\n        cos.write(byteRawChannel.getData(), 0, byteRawChannel.length());\n        cos.flush();\n      } catch (InternalError ie) {\n        handler.reportError();\n        throw ie;\n      }\n\n      currentEncrypted = ByteBuffer.wrap(byteEncChannel.getData(),\n        0, byteEncChannel.length());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.EncryptedMessage(EncryptionHandler,CryptoOutputStream,Object,ByteArrayWritableChannel,ByteArrayWritableChannel)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "EncryptedMessage(\n        EncryptionHandler handler,\n        CryptoOutputStream cos,\n        Object msg,\n        ByteArrayWritableChannel byteEncChannel,\n        ByteArrayWritableChannel byteRawChannel) {\n      Preconditions.checkArgument(msg instanceof ByteBuf || msg instanceof FileRegion,\n        \"Unrecognized message type: %s\", msg.getClass().getName());\n      this.handler = handler;\n      this.isByteBuf = msg instanceof ByteBuf;\n      this.buf = isByteBuf ? (ByteBuf) msg : null;\n      this.region = isByteBuf ? null : (FileRegion) msg;\n      this.transferred = 0;\n      this.cos = cos;\n      this.byteEncChannel = byteEncChannel;\n      this.byteRawChannel = byteRawChannel;\n      this.count = isByteBuf ? buf.readableBytes() : region.count();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.close(ChannelHandlerContext,ChannelPromise)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void close(ChannelHandlerContext ctx, ChannelPromise promise) throws Exception {\n      try {\n        if (isCipherValid) {\n          cos.close();\n        }\n      } finally {\n        super.close(ctx, promise);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.TransportCipher(Properties,String,SecretKeySpec,byte[],byte[])",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public TransportCipher(\n      Properties conf,\n      String cipher,\n      SecretKeySpec key,\n      byte[] inIv,\n      byte[] outIv) {\n    this.conf = conf;\n    this.cipher = cipher;\n    this.key = key;\n    this.inIv = inIv;\n    this.outIv = outIv;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.createEncryptedMessage(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@VisibleForTesting\n    EncryptedMessage createEncryptedMessage(Object msg) {\n      return new EncryptedMessage(this, cos, msg, byteEncChannel, byteRawChannel);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.position()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public long position() {\n      return 0;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.getCipherTransformation()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public String getCipherTransformation() {\n    return cipher;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.transferred()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public long transferred() {\n      return transferred;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.deallocate()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    protected void deallocate() {\n      byteRawChannel.reset();\n      byteEncChannel.reset();\n      if (region != null) {\n        region.release();\n      }\n      if (buf != null) {\n        buf.release();\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.reportError()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * SPARK-25535. Workaround for CRYPTO-141. Avoid further interaction with the underlying cipher\n     * after an error occurs.\n     */\n    void reportError() {\n      this.isCipherValid = false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.handlerRemoved(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void handlerRemoved(ChannelHandlerContext ctx) throws Exception {\n      // We do the closing of the stream / channel in handlerRemoved(...) as\n      // this method will be called in all cases:\n      //\n      //     - when the Channel becomes inactive\n      //     - when the handler is removed from the ChannelPipeline\n      try {\n        if (isCipherValid) {\n          cis.close();\n        }\n      } finally {\n        super.handlerRemoved(ctx);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.count()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public long count() {\n      return count;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.getInputIv()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/** The IV for the input channel (i.e. output channel of the remote side). */\n  public byte[] getInputIv() {\n    return inIv;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void channelRead(ChannelHandlerContext ctx, Object data) throws Exception {\n      ByteBuf buffer = (ByteBuf) data;\n\n      try {\n        if (!isCipherValid) {\n          throw new IOException(\"Cipher is in invalid state.\");\n        }\n        byte[] decryptedData = new byte[buffer.readableBytes()];\n        byteChannel.feedData(buffer);\n\n        int offset = 0;\n        while (offset < decryptedData.length) {\n          // SPARK-25535: workaround for CRYPTO-141.\n          try {\n            offset += cis.read(decryptedData, offset, decryptedData.length - offset);\n          } catch (InternalError ie) {\n            isCipherValid = false;\n            throw ie;\n          }\n        }\n\n        ctx.fireChannelRead(Unpooled.wrappedBuffer(decryptedData, 0, decryptedData.length));\n      } finally {\n        buffer.release();\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.release(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public boolean release(int decrement) {\n      if (region != null) {\n        region.release(decrement);\n      }\n      if (buf != null) {\n        buf.release(decrement);\n      }\n      return super.release(decrement);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.isCipherValid()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "boolean isCipherValid() {\n      return isCipherValid;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.touch(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public EncryptedMessage touch(Object o) {\n      super.touch(o);\n      if (region != null) {\n        region.touch(o);\n      }\n      if (buf != null) {\n        buf.touch(o);\n      }\n      return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.DecryptionHandler(TransportCipher)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "DecryptionHandler(TransportCipher cipher) throws IOException {\n      byteChannel = new ByteArrayReadableChannel();\n      cis = cipher.createInputStream(byteChannel);\n      isCipherValid = true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.getOutputIv()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/** The IV for the output channel (i.e. input channel of the remote side). */\n  public byte[] getOutputIv() {\n    return outIv;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.write(ChannelHandlerContext,Object,ChannelPromise)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise)\n      throws Exception {\n      ctx.write(createEncryptedMessage(msg), promise);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.byteRawChannel",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final ByteArrayWritableChannel byteRawChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.conf",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final Properties conf;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.STREAM_BUFFER_SIZE",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@VisibleForTesting\n  static final int STREAM_BUFFER_SIZE = 1024 * 32;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.byteChannel",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final ByteArrayReadableChannel byteChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.currentEncrypted",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private ByteBuffer currentEncrypted;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.cis",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final CryptoInputStream cis;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.DECRYPTION_HANDLER_NAME",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final String DECRYPTION_HANDLER_NAME = \"TransportDecryption\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.isCipherValid",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private boolean isCipherValid;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.cos",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final CryptoOutputStream cos;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.byteEncChannel",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "// Due to streaming issue CRYPTO-125: https://issues.apache.org/jira/browse/CRYPTO-125, it has\n    // to utilize two helper ByteArrayWritableChannel for streaming. One is used to receive raw data\n    // from upper handler, another is used to store encrypted data.\n    private final ByteArrayWritableChannel byteEncChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.transferred",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private long transferred;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.handler",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final EncryptionHandler handler;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.ENCRYPTION_HANDLER_NAME",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@VisibleForTesting\n  static final String ENCRYPTION_HANDLER_NAME = \"TransportEncryption\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.cos",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final CryptoOutputStream cos;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.region",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final FileRegion region;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.count",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final long count;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.byteEncChannel",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final ByteArrayWritableChannel byteEncChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.key",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final SecretKeySpec key;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.outIv",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final byte[] outIv;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.byteRawChannel",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final ByteArrayWritableChannel byteRawChannel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.isByteBuf",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final boolean isByteBuf;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.inIv",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final byte[] inIv;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.cipher",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final String cipher;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.isCipherValid",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private boolean isCipherValid;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.buf",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final ByteBuf buf;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipherUtil.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$DecryptionHandler.@Override",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.@Override",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptionHandler.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.@VisibleForTesting",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@VisibleForTesting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher$EncryptedMessage.@Override",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "java.nio.charset.StandardCharsets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.StandardCharsets",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "io.netty.channel.Channel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.channel.Channel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "com.google.crypto.tink.subtle.Hkdf",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.crypto.tink.subtle.Hkdf",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "java.security.GeneralSecurityException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.GeneralSecurityException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "com.google.crypto.tink.subtle.Hex",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.crypto.tink.subtle.Hex",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "java.util.Properties",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Properties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "org.apache.commons.crypto.stream.CryptoInputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.commons.crypto.stream.CryptoInputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "java.nio.channels.WritableByteChannel",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.nio.channels.WritableByteChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "java.nio.ByteBuffer",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.nio.ByteBuffer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "javax.crypto.spec.IvParameterSpec",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.crypto.spec.IvParameterSpec",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "java.nio.channels.ReadableByteChannel",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.nio.channels.ReadableByteChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "org.apache.spark.network.util.ByteArrayReadableChannel",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.spark.network.util.ByteArrayReadableChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "io.netty.buffer.ByteBuf",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.buffer.ByteBuf",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "io.netty.channel.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.channel.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "io.netty.buffer.Unpooled",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.buffer.Unpooled",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "com.google.common.base.Preconditions",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.google.common.base.Preconditions",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "org.apache.spark.network.util.ByteArrayWritableChannel",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.spark.network.util.ByteArrayWritableChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "org.apache.commons.crypto.stream.CryptoOutputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.commons.crypto.stream.CryptoOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "org.apache.spark.network.util.AbstractFileRegion",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.spark.network.util.AbstractFileRegion",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java",
+        "symbol": "TransportCipher.addToChannel(Channel)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Add handlers to channel.\n   *\n   * @param ch the channel for adding handlers\n   * @throws IOException\n   */\n  public void addToChannel(Channel ch) throws IOException {\n    ch.pipeline()\n      .addFirst(ENCRYPTION_HANDLER_NAME, new EncryptionHandler(this))\n      .addFirst(DECRYPTION_HANDLER_NAME, new DecryptionHandler(this));\n  }",
+        "after_fix": "void addToChannel(Channel channel) throws IOException, GeneralSecurityException;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class ByteBufferWriteableChannel added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.isOpen()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean isOpen() {\n        return open;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.close()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void close() {\n        open = false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.write(ByteBuffer)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public int write(ByteBuffer src) throws IOException {\n        if (!isOpen()) {\n            throw new ClosedChannelException();\n        }\n        int bytesToWrite = Math.min(src.remaining(), destination.remaining());\n        // Destination buffer is full\n        if (bytesToWrite == 0) {\n            return 0;\n        }\n        ByteBuffer temp = src.slice();\n        ((Buffer) temp).limit(bytesToWrite);\n        destination.put(temp);\n        ((Buffer) src).position(((Buffer) src).position() + bytesToWrite);\n        return bytesToWrite;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.ByteBufferWriteableChannel(ByteBuffer)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ByteBufferWriteableChannel(ByteBuffer destination) {\n        this.destination = destination;\n        this.open = true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.destination",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ByteBuffer destination;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.open",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean open;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "ByteBufferWriteableChannel.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "java.nio.channels.WritableByteChannel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.channels.WritableByteChannel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "java.nio.ByteBuffer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.ByteBuffer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "java.nio.channels.ClosedChannelException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.channels.ClosedChannelException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java",
+        "symbol": "java.nio.Buffer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.Buffer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.getConf(int,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static TransportConf getConf(int authEngineVerison, boolean useCtr) {\n    String authEngineVersion = (authEngineVerison == 1) ? \"1\" : \"2\";\n    String mode = useCtr ? \"AES/CTR/NoPadding\" : \"AES/GCM/NoPadding\";\n    Map<String, String> confMap = ImmutableMap.of(\n            \"spark.network.crypto.enabled\", \"true\",\n            \"spark.network.crypto.authEngineVersion\", authEngineVersion,\n            \"spark.network.crypto.cipher\", mode\n    );\n    ConfigProvider v2Provider = new MapConfigProvider(confMap);\n    return new TransportConf(\"rpc\", v2Provider);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.testEncryptedMessageWhenTransferringZeroBytes()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testEncryptedMessageWhenTransferringZeroBytes() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n\n      TransportCipher cipher = server.sessionCipher();\n      TransportCipher.EncryptionHandler handler = new TransportCipher.EncryptionHandler(cipher);\n\n      int testDataLength = 4;\n      FileRegion region = mock(FileRegion.class);\n      when(region.count()).thenReturn((long) testDataLength);\n      // Make `region.transferTo` do nothing in first call and transfer 4 bytes in the second one.\n      when(region.transferTo(any(), anyLong())).thenAnswer(new Answer<Long>() {\n\n        private boolean firstTime = true;\n\n        @Override\n        public Long answer(InvocationOnMock invocationOnMock) throws Throwable {\n          if (firstTime) {\n            firstTime = false;\n            return 0L;\n          } else {\n            WritableByteChannel channel = invocationOnMock.getArgument(0);\n            channel.write(ByteBuffer.wrap(new byte[testDataLength]));\n            return (long) testDataLength;\n          }\n        }\n      });\n\n      TransportCipher.EncryptedMessage emsg = handler.createEncryptedMessage(region);\n      ByteArrayWritableChannel channel = new ByteArrayWritableChannel(testDataLength);\n      // \"transferTo\" should act correctly when the underlying FileRegion transfers 0 bytes.\n      assertEquals(0L, emsg.transferTo(channel, emsg.transferred()));\n      assertEquals(testDataLength, emsg.transferTo(channel, emsg.transferred()));\n      assertEquals(emsg.transferred(), emsg.count());\n      assertEquals(4, channel.length());\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.testEncryptedMessage()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testEncryptedMessage() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n\n      TransportCipher cipher = server.sessionCipher();\n      TransportCipher.EncryptionHandler handler = new TransportCipher.EncryptionHandler(cipher);\n\n      byte[] data = new byte[TransportCipher.STREAM_BUFFER_SIZE + 1];\n      new Random().nextBytes(data);\n      ByteBuf buf = Unpooled.wrappedBuffer(data);\n\n      ByteArrayWritableChannel channel = new ByteArrayWritableChannel(data.length);\n      TransportCipher.EncryptedMessage emsg = handler.createEncryptedMessage(buf);\n      while (emsg.transferred() < emsg.count()) {\n        emsg.transferTo(channel, emsg.transferred());\n      }\n      assertEquals(data.length, channel.length());\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.setUp()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@BeforeClass\n  public static void setUp() {\n    ConfigProvider v2Provider = new MapConfigProvider(Collections.singletonMap(\n            \"spark.network.crypto.authEngineVersion\", \"2\"));\n    conf = new TransportConf(\"rpc\", v2Provider);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.testFixedChallengeResponseUnsafeVersion()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testFixedChallengeResponseUnsafeVersion() throws Exception {\n    ConfigProvider v1Provider = new MapConfigProvider(Collections.singletonMap(\n            \"spark.network.crypto.authEngineVersion\", \"1\"));\n    TransportConf v1Conf = new TransportConf(\"rpc\", v1Provider);\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", v1Conf)) {\n      byte[] clientPrivateKey = Hex.decode(clientPrivate);\n      client.setClientPrivateKey(clientPrivateKey);\n      AuthMessage clientChallenge =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(clientChallengeHex)));\n      AuthMessage serverResponse =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(serverResponseHex)));\n      // Verify that the client will accept an old transcript.\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = client.sessionCipher();\n      assertEquals(Hex.encode(clientCipher.getKey().getEncoded()), unsafeDerivedKey);\n      assertEquals(Hex.encode(clientCipher.getInputIv()), inputIv);\n      assertEquals(Hex.encode(clientCipher.getOutputIv()), outputIv);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.answer(InvocationOnMock)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n        public Long answer(InvocationOnMock invocationOnMock) throws Throwable {\n          if (firstTime) {\n            firstTime = false;\n            return 0L;\n          } else {\n            WritableByteChannel channel = invocationOnMock.getArgument(0);\n            channel.write(ByteBuffer.wrap(new byte[testDataLength]));\n            return (long) testDataLength;\n          }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.testFixedChallengeResponse()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testFixedChallengeResponse() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf)) {\n      byte[] clientPrivateKey = Hex.decode(clientPrivate);\n      client.setClientPrivateKey(clientPrivateKey);\n      AuthMessage clientChallenge =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(clientChallengeHex)));\n      AuthMessage serverResponse =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(serverResponseHex)));\n      // Verify that the client will accept an old transcript.\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = client.sessionCipher();\n      assertEquals(Hex.encode(clientCipher.getKey().getEncoded()), derivedKey);\n      assertEquals(Hex.encode(clientCipher.getInputIv()), inputIv);\n      assertEquals(Hex.encode(clientCipher.getOutputIv()), outputIv);\n    }\n  }",
+        "after_fix": "@Test\n  public void testFixedChallengeResponse() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf)) {\n      byte[] clientPrivateKey = Hex.decode(clientPrivate);\n      client.setClientPrivateKey(clientPrivateKey);\n      AuthMessage clientChallenge =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(clientChallengeHex)));\n      AuthMessage serverResponse =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(serverResponseHex)));\n      // Verify that the client will accept an old transcript.\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      assertEquals(client.sessionCipher().getKeyId(), derivedKeyId);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java",
+        "symbol": "AuthEngineSuite.testAuthEngine()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testAuthEngine() throws Exception {\n\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n\n      TransportCipher serverCipher = server.sessionCipher();\n      TransportCipher clientCipher = client.sessionCipher();\n\n      assertArrayEquals(serverCipher.getInputIv(), clientCipher.getOutputIv());\n      assertArrayEquals(serverCipher.getOutputIv(), clientCipher.getInputIv());\n      assertEquals(serverCipher.getKey(), clientCipher.getKey());\n    }\n  }",
+        "after_fix": "@Test\n  public void testAuthEngine() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher serverCipher = server.sessionCipher();\n      TransportCipher clientCipher = client.sessionCipher();\n      assertEquals(clientCipher.getKeyId(), serverCipher.getKeyId());\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testNewCtrAuth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testNewCtrAuth() throws Exception {\n    ctx = new AuthTestCtx(new DummyRpcHandler(), \"AES/CTR/NoPadding\");\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n\n    ByteBuffer reply = ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000);\n    assertEquals(\"Pong\", JavaUtils.bytesToString(reply));\n    assertNull(ctx.authRpcHandler.saslHandler);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testGcmAuthFailure()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testGcmAuthFailure() throws Exception {\n    ctx = new AuthTestCtx(new DummyRpcHandler(), \"AES/GCM/NoPadding\");\n    ctx.createServer(\"server\");\n\n    assertThrows(Exception.class, () -> ctx.createClient(\"client\"));\n    assertFalse(ctx.authRpcHandler.isAuthenticated());\n    assertFalse(ctx.serverChannel.isActive());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testCtrAuthFailure()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCtrAuthFailure() throws Exception {\n    ctx = new AuthTestCtx(new DummyRpcHandler(), \"AES/CTR/NoPadding\");\n    ctx.createServer(\"server\");\n\n    assertThrows(Exception.class, () -> ctx.createClient(\"client\"));\n    assertFalse(ctx.authRpcHandler.isAuthenticated());\n    assertFalse(ctx.serverChannel.isActive());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$AuthTestCtx.AuthTestCtx(RpcHandler,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AuthTestCtx(RpcHandler rpcHandler, String mode) throws Exception {\n      Map<String, String> testConf = ImmutableMap.of(\n              \"spark.network.crypto.enabled\", \"true\",\n              \"spark.network.crypto.cipher\", mode);\n      this.conf = new TransportConf(\"rpc\", new MapConfigProvider(testConf));\n      this.ctx = new TransportContext(conf, rpcHandler);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$DummyRpcHandler.receive(TransportClient,ByteBuffer,RpcResponseCallback)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void receive(\n            TransportClient client,\n            ByteBuffer message,\n            RpcResponseCallback callback) {\n      String messageString = JavaUtils.bytesToString(message);\n      assertEquals(\"Ping\", messageString);\n      callback.onSuccess(JavaUtils.stringToBytes(\"Pong\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$DummyRpcHandler.getStreamManager()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public StreamManager getStreamManager() {\n      return null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testNewGcmAuth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testNewGcmAuth() throws Exception {\n    ctx = new AuthTestCtx(new DummyRpcHandler(), \"AES/GCM/NoPadding\");\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n    ByteBuffer reply = ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000);\n    assertEquals(\"Pong\", JavaUtils.bytesToString(reply));\n    assertNull(ctx.authRpcHandler.saslHandler);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testLargeCtrMessageEncryption()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testLargeCtrMessageEncryption() throws Exception {\n    // Use a big length to create a message that cannot be put into the encryption buffer completely\n    final int testErrorMessageLength = CtrTransportCipher.STREAM_BUFFER_SIZE;\n    ctx = new AuthTestCtx(new RpcHandler() {\n      @Override\n      public void receive(\n          TransportClient client,\n          ByteBuffer message,\n          RpcResponseCallback callback) {\n        char[] longMessage = new char[testErrorMessageLength];\n        Arrays.fill(longMessage, 'D');\n        callback.onFailure(new RuntimeException(new String(longMessage)));\n      }\n\n      @Override\n      public StreamManager getStreamManager() {\n        return null;\n      }\n    });\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n\n    Exception e = assertThrows(Exception.class,\n      () -> ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000));\n    assertTrue(ctx.authRpcHandler.isAuthenticated());\n    assertTrue(e.getMessage() + \" is not an expected error\", e.getMessage().contains(\"DDDDD\"));\n    // Verify we receive the complete error message\n    int messageStart = e.getMessage().indexOf(\"DDDDD\");\n    int messageEnd = e.getMessage().lastIndexOf(\"DDDDD\") + 5;\n    assertEquals(testErrorMessageLength, messageEnd - messageStart);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testCtrAuthReplay()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCtrAuthReplay() throws Exception {\n    // This test covers the case where an attacker replays a challenge message sniffed from the\n    // network, but doesn't know the actual secret. The server should close the connection as\n    // soon as a message is sent after authentication is performed. This is emulated by removing\n    // the client encryption handler after authentication.\n    ctx = new AuthTestCtx();\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n\n    assertNotNull(ctx.client.getChannel().pipeline()\n      .remove(CtrTransportCipher.ENCRYPTION_HANDLER_NAME));\n    assertThrows(Exception.class,\n      () -> ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000));\n    assertTrue(ctx.authRpcHandler.isAuthenticated());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testAuthReplay()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testAuthReplay() throws Exception {\n    // This test covers the case where an attacker replays a challenge message sniffed from the\n    // network, but doesn't know the actual secret. The server should close the connection as\n    // soon as a message is sent after authentication is performed. This is emulated by removing\n    // the client encryption handler after authentication.\n    ctx = new AuthTestCtx();\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n\n    assertNotNull(ctx.client.getChannel().pipeline()\n      .remove(TransportCipher.ENCRYPTION_HANDLER_NAME));\n    assertThrows(Exception.class,\n      () -> ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000));\n    assertTrue(ctx.authRpcHandler.isAuthenticated());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testAuthFailure()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testAuthFailure() throws Exception {\n    ctx = new AuthTestCtx();\n    ctx.createServer(\"server\");\n\n    assertThrows(Exception.class, () -> ctx.createClient(\"client\"));\n    assertFalse(ctx.authRpcHandler.isAuthenticated());\n    assertFalse(ctx.serverChannel.isActive());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$AuthTestCtx.getStreamManager()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n        public StreamManager getStreamManager() {\n          return null;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$AuthTestCtx.receive(TransportClient,ByteBuffer,RpcResponseCallback)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n        public void receive(\n            TransportClient client,\n            ByteBuffer message,\n            RpcResponseCallback callback) {\n          assertEquals(\"Ping\", JavaUtils.bytesToString(message));\n          callback.onSuccess(JavaUtils.stringToBytes(\"Pong\"));\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testLargeMessageEncryption()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testLargeMessageEncryption() throws Exception {\n    // Use a big length to create a message that cannot be put into the encryption buffer completely\n    final int testErrorMessageLength = TransportCipher.STREAM_BUFFER_SIZE;\n    ctx = new AuthTestCtx(new RpcHandler() {\n      @Override\n      public void receive(\n          TransportClient client,\n          ByteBuffer message,\n          RpcResponseCallback callback) {\n        char[] longMessage = new char[testErrorMessageLength];\n        Arrays.fill(longMessage, 'D');\n        callback.onFailure(new RuntimeException(new String(longMessage)));\n      }\n\n      @Override\n      public StreamManager getStreamManager() {\n        return null;\n      }\n    });\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n\n    Exception e = assertThrows(Exception.class,\n      () -> ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000));\n    assertTrue(ctx.authRpcHandler.isAuthenticated());\n    assertTrue(e.getMessage() + \" is not an expected error\", e.getMessage().contains(\"DDDDD\"));\n    // Verify we receive the complete error message\n    int messageStart = e.getMessage().indexOf(\"DDDDD\");\n    int messageEnd = e.getMessage().lastIndexOf(\"DDDDD\") + 5;\n    assertEquals(testErrorMessageLength, messageEnd - messageStart);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.testNewAuth()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testNewAuth() throws Exception {\n    ctx = new AuthTestCtx();\n    ctx.createServer(\"secret\");\n    ctx.createClient(\"secret\");\n\n    ByteBuffer reply = ctx.client.sendRpcSync(JavaUtils.stringToBytes(\"Ping\"), 5000);\n    assertEquals(\"Pong\", JavaUtils.bytesToString(reply));\n    assertNull(ctx.authRpcHandler.saslHandler);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$AuthTestCtx.AuthTestCtx()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "AuthTestCtx() throws Exception {\n      this(new RpcHandler() {\n        @Override\n        public void receive(\n            TransportClient client,\n            ByteBuffer message,\n            RpcResponseCallback callback) {\n          assertEquals(\"Ping\", JavaUtils.bytesToString(message));\n          callback.onSuccess(JavaUtils.stringToBytes(\"Pong\"));\n        }\n\n        @Override\n        public StreamManager getStreamManager() {\n          return null;\n        }\n      });\n    }",
+        "after_fix": "AuthTestCtx() throws Exception {\n      this(new DummyRpcHandler());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite.cleanUp()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@After\n  public void cleanUp() throws Exception {\n    if (ctx != null) {\n      ctx.close();\n    }\n    ctx = null;\n  }",
+        "after_fix": "@After\n  public void cleanUp() {\n    if (ctx != null) {\n      ctx.close();\n    }\n    ctx = null;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/092_apache_spark_05ba74e5/before/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "after_path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java",
+        "symbol": "AuthIntegrationSuite$AuthTestCtx.AuthTestCtx(RpcHandler)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "AuthTestCtx(RpcHandler rpcHandler) throws Exception {\n      Map<String, String> testConf = ImmutableMap.of(\"spark.network.crypto.enabled\", \"true\");\n      this.conf = new TransportConf(\"rpc\", new MapConfigProvider(testConf));\n      this.ctx = new TransportContext(conf, rpcHandler);\n    }",
+        "after_fix": "AuthTestCtx(RpcHandler rpcHandler) throws Exception {\n        this(rpcHandler, \"AES/CTR/NoPadding\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Before\n  public void setUp() {\n    conf = getConf(2, true);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.testAuthEngine()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testAuthEngine() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n\n      TransportCipher serverCipher = server.sessionCipher();\n      TransportCipher clientCipher = client.sessionCipher();\n      assert(clientCipher instanceof CtrTransportCipher);\n      assert(serverCipher instanceof CtrTransportCipher);\n      CtrTransportCipher ctrClient = (CtrTransportCipher) clientCipher;\n      CtrTransportCipher ctrServer = (CtrTransportCipher) serverCipher;\n      assertArrayEquals(ctrServer.getInputIv(), ctrClient.getOutputIv());\n      assertArrayEquals(ctrServer.getOutputIv(), ctrClient.getInputIv());\n      assertEquals(ctrServer.getKey(), ctrClient.getKey());\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.testCtrEncryptedMessage()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCtrEncryptedMessage() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n\n      TransportCipher clientCipher = server.sessionCipher();\n      assert(clientCipher instanceof CtrTransportCipher);\n      CtrTransportCipher ctrTransportCipher = (CtrTransportCipher) clientCipher;\n      CtrTransportCipher.EncryptionHandler handler =\n              new CtrTransportCipher.EncryptionHandler(ctrTransportCipher);\n\n      byte[] data = new byte[CtrTransportCipher.STREAM_BUFFER_SIZE + 1];\n      new Random().nextBytes(data);\n      ByteBuf buf = Unpooled.wrappedBuffer(data);\n\n      ByteArrayWritableChannel channel = new ByteArrayWritableChannel(data.length);\n      CtrTransportCipher.EncryptedMessage emsg = handler.createEncryptedMessage(buf);\n      while (emsg.transferred() < emsg.count()) {\n        emsg.transferTo(channel, emsg.transferred());\n      }\n      assertEquals(data.length, channel.length());\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.answer(InvocationOnMock)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public Long answer(InvocationOnMock invocationOnMock) throws Throwable {\n          if (firstTime) {\n            firstTime = false;\n            return 0L;\n          } else {\n            WritableByteChannel channel = invocationOnMock.getArgument(0);\n            channel.write(ByteBuffer.wrap(new byte[testDataLength]));\n            return (long) testDataLength;\n          }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.testFixedChallengeResponseUnsafeVersion()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testFixedChallengeResponseUnsafeVersion() throws Exception {\n    TransportConf v1Conf = getConf(1, true);\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", v1Conf)) {\n      byte[] clientPrivateKey = Hex.decode(clientPrivate);\n      client.setClientPrivateKey(clientPrivateKey);\n      AuthMessage clientChallenge =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(clientChallengeHex)));\n      AuthMessage serverResponse =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(serverResponseHex)));\n      // Verify that the client will accept an old transcript.\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = client.sessionCipher();\n      assert(clientCipher instanceof CtrTransportCipher);\n      CtrTransportCipher ctrTransportCipher = (CtrTransportCipher) clientCipher;\n      assertEquals(Hex.encode(ctrTransportCipher.getKey().getEncoded()), unsafeDerivedKey);\n      assertEquals(Hex.encode(ctrTransportCipher.getInputIv()), inputIv);\n      assertEquals(Hex.encode(ctrTransportCipher.getOutputIv()), outputIv);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.testCtrEncryptedMessageWhenTransferringZeroBytes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCtrEncryptedMessageWhenTransferringZeroBytes() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", conf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = server.sessionCipher();\n      assert(clientCipher instanceof CtrTransportCipher);\n      CtrTransportCipher ctrTransportCipher = (CtrTransportCipher) clientCipher;\n      CtrTransportCipher.EncryptionHandler handler =\n              new CtrTransportCipher.EncryptionHandler(ctrTransportCipher);\n      int testDataLength = 4;\n      FileRegion region = mock(FileRegion.class);\n      when(region.count()).thenReturn((long) testDataLength);\n      // Make `region.transferTo` do nothing in first call and transfer 4 bytes in the second one.\n      when(region.transferTo(any(), anyLong())).thenAnswer(new Answer<Long>() {\n\n        private boolean firstTime = true;\n\n        @Override\n        public Long answer(InvocationOnMock invocationOnMock) throws Throwable {\n          if (firstTime) {\n            firstTime = false;\n            return 0L;\n          } else {\n            WritableByteChannel channel = invocationOnMock.getArgument(0);\n            channel.write(ByteBuffer.wrap(new byte[testDataLength]));\n            return (long) testDataLength;\n          }\n        }\n      });\n\n      CtrTransportCipher.EncryptedMessage emsg = handler.createEncryptedMessage(region);\n      ByteArrayWritableChannel channel = new ByteArrayWritableChannel(testDataLength);\n      // \"transferTo\" should act correctly when the underlying FileRegion transfers 0 bytes.\n      assertEquals(0L, emsg.transferTo(channel, emsg.transferred()));\n      assertEquals(testDataLength, emsg.transferTo(channel, emsg.transferred()));\n      assertEquals(emsg.transferred(), emsg.count());\n      assertEquals(4, channel.length());\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java",
+        "symbol": "CtrAuthEngineSuite.testCtrFixedChallengeIvResponse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCtrFixedChallengeIvResponse() throws Exception {\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", conf)) {\n      byte[] clientPrivateKey = Hex.decode(clientPrivate);\n      client.setClientPrivateKey(clientPrivateKey);\n      AuthMessage clientChallenge =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(clientChallengeHex)));\n      AuthMessage serverResponse =\n              AuthMessage.decodeMessage(ByteBuffer.wrap(Hex.decode(serverResponseHex)));\n      // Verify that the client will accept an old transcript.\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = client.sessionCipher();\n      assertEquals(clientCipher.getKeyId(), derivedKeyId);\n      assert(clientCipher instanceof CtrTransportCipher);\n      CtrTransportCipher ctrTransportCipher = (CtrTransportCipher) clientCipher;\n      assertEquals(Hex.encode(ctrTransportCipher.getInputIv()), inputIv);\n      assertEquals(Hex.encode(ctrTransportCipher.getOutputIv()), outputIv);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite.testGcmEncryptedMessageFileRegion()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testGcmEncryptedMessageFileRegion() throws Exception {\n    TransportConf gcmConf = getConf(2, false);\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", gcmConf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", gcmConf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = server.sessionCipher();\n      // Verify that it derives a GcmTransportCipher\n      assert (clientCipher instanceof GcmTransportCipher);\n      GcmTransportCipher gcmTransportCipher = (GcmTransportCipher) clientCipher;\n      GcmTransportCipher.EncryptionHandler encryptionHandler =\n              gcmTransportCipher.getEncryptionHandler();\n      GcmTransportCipher.DecryptionHandler decryptionHandler =\n              gcmTransportCipher.getDecryptionHandler();\n      // Allocating 1.5x the buffer size to test multiple segments and a fractional segment.\n      int plaintextSegmentSize = GcmTransportCipher.CIPHERTEXT_BUFFER_SIZE - 16;\n      int halfSegmentSize = plaintextSegmentSize / 2;\n      int totalSize = plaintextSegmentSize + halfSegmentSize;\n\n      // Set up some fragmented segments to test\n      ByteBuffer halfSegment = getTestByteBuf(halfSegmentSize, (byte) 'a');\n      int smallFragmentSize = 128;\n      ByteBuffer smallFragment = getTestByteBuf(smallFragmentSize, (byte) 'b');\n      int remainderSize = totalSize - halfSegmentSize - smallFragmentSize;\n      ByteBuffer remainder = getTestByteBuf(remainderSize, (byte) 'c');\n      FakeRegion fakeRegion = new FakeRegion(halfSegment, smallFragment, remainder);\n      assertEquals(totalSize, fakeRegion.count());\n\n      ChannelHandlerContext ctx = mock(ChannelHandlerContext.class);\n      ChannelPromise promise = mock(ChannelPromise.class);\n      ArgumentCaptor<GcmTransportCipher.GcmEncryptedMessage> captorWrappedEncrypted =\n              ArgumentCaptor.forClass(GcmTransportCipher.GcmEncryptedMessage.class);\n      encryptionHandler.write(ctx, fakeRegion, promise);\n      verify(ctx).write(captorWrappedEncrypted.capture(), eq(promise));\n\n      // Get the encrypted value and pass it to the decryption handler\n      GcmTransportCipher.GcmEncryptedMessage encrypted =\n              captorWrappedEncrypted.getValue();\n      ByteBuffer ciphertextBuffer =\n              ByteBuffer.allocate((int) encrypted.count());\n      ByteBufferWriteableChannel channel =\n              new ByteBufferWriteableChannel(ciphertextBuffer);\n\n      // We'll simulate the FileRegion only transferring half a segment.\n      // The encrypted message should buffer the partial segment plaintext.\n      long ciphertextTransferred = 0;\n      while (ciphertextTransferred < encrypted.count()) {\n        long chunkTransferred = encrypted.transferTo(channel, 0);\n        ciphertextTransferred += chunkTransferred;\n      }\n      assertEquals(encrypted.count(), ciphertextTransferred);\n\n      ((Buffer) ciphertextBuffer).flip();\n      ByteBuf ciphertext = Unpooled.wrappedBuffer(ciphertextBuffer);\n\n      // Capture the decrypted values and verify them\n      ArgumentCaptor<ByteBuf> captorPlaintext = ArgumentCaptor.forClass(ByteBuf.class);\n      decryptionHandler.channelRead(ctx, ciphertext);\n      verify(ctx, times(2)).fireChannelRead(captorPlaintext.capture());\n      ByteBuf plaintext = captorPlaintext.getValue();\n      // We expect this to be the last partial plaintext segment\n      int expectedLength = totalSize % plaintextSegmentSize;\n      assertEquals(expectedLength, plaintext.readableBytes());\n      // This will be the \"remainder\" segment that is filled to 'c'\n      assertEquals('c', plaintext.getByte(0));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite.testCorruptGcmEncryptedMessage()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCorruptGcmEncryptedMessage() throws Exception {\n    TransportConf gcmConf = getConf(2, false);\n\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", gcmConf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", gcmConf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n\n      TransportCipher clientCipher = server.sessionCipher();\n      assert (clientCipher instanceof GcmTransportCipher);\n\n      GcmTransportCipher gcmTransportCipher = (GcmTransportCipher) clientCipher;\n      GcmTransportCipher.EncryptionHandler encryptionHandler =\n              gcmTransportCipher.getEncryptionHandler();\n      GcmTransportCipher.DecryptionHandler decryptionHandler =\n              gcmTransportCipher.getDecryptionHandler();\n      byte[] zeroData = new byte[1024 * 32];\n      // Just writing some bytes.\n      ByteBuf buf = Unpooled.wrappedBuffer(zeroData);\n\n      // Mock the context and capture the arguments passed to it\n      ChannelHandlerContext ctx = mock(ChannelHandlerContext.class);\n      ChannelPromise promise = mock(ChannelPromise.class);\n      ArgumentCaptor<GcmTransportCipher.GcmEncryptedMessage> captorWrappedEncrypted =\n              ArgumentCaptor.forClass(GcmTransportCipher.GcmEncryptedMessage.class);\n      encryptionHandler.write(ctx, buf, promise);\n      verify(ctx).write(captorWrappedEncrypted.capture(), eq(promise));\n\n      GcmTransportCipher.GcmEncryptedMessage encrypted =\n              captorWrappedEncrypted.getValue();\n      ByteBuffer ciphertextBuffer =\n              ByteBuffer.allocate((int) encrypted.count());\n      ByteBufferWriteableChannel channel =\n              new ByteBufferWriteableChannel(ciphertextBuffer);\n      encrypted.transferTo(channel, 0);\n      ((Buffer) ciphertextBuffer).flip();\n      ByteBuf ciphertext = Unpooled.wrappedBuffer(ciphertextBuffer);\n\n      byte b = ciphertext.getByte(100);\n      // Inverting the bits of the 100th bit\n      ciphertext.setByte(100, ~b & 0xFF);\n      assertThrows(AEADBadTagException.class, () -> decryptionHandler.channelRead(ctx, ciphertext));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.count()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long count() {\n      return count;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.FakeRegion(ByteBuffer...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "FakeRegion(ByteBuffer... source) {\n      this.source = source;\n      sourcePosition = 0;\n      count = remaining();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite.getTestByteBuf(int,byte)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static ByteBuffer getTestByteBuf(int size, byte fill) {\n    byte[] data = new byte[size];\n    Arrays.fill(data, fill);\n    return ByteBuffer.wrap(data);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.transferred()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long transferred() {\n      return count - remaining();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.deallocate()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected void deallocate() {\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.remaining()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private long remaining() {\n      long remaining = 0;\n      for (ByteBuffer buffer : source) {\n        remaining += buffer.remaining();\n      }\n      return remaining;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.position()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long position() {\n      return 0;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Before\n  public void setUp() {\n    // Uses GCM mode\n    conf = getConf(2, false);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite$FakeRegion.transferTo(WritableByteChannel,long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public long transferTo(WritableByteChannel target, long position) throws IOException {\n      if (sourcePosition < source.length) {\n        ByteBuffer currentBuffer = source[sourcePosition];\n        long written = target.write(currentBuffer);\n        if (!currentBuffer.hasRemaining()) {\n          sourcePosition++;\n        }\n        return written;\n      } else {\n        return 0;\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite.testGcmUnalignedDecryption()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testGcmUnalignedDecryption() throws Exception {\n    TransportConf gcmConf = getConf(2, false);\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", gcmConf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", gcmConf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = server.sessionCipher();\n      // Verify that it derives a GcmTransportCipher\n      assert (clientCipher instanceof GcmTransportCipher);\n      GcmTransportCipher gcmTransportCipher = (GcmTransportCipher) clientCipher;\n      GcmTransportCipher.EncryptionHandler encryptionHandler =\n              gcmTransportCipher.getEncryptionHandler();\n      GcmTransportCipher.DecryptionHandler decryptionHandler =\n              gcmTransportCipher.getDecryptionHandler();\n      // Allocating 1.5x the buffer size to test multiple segments and a fractional segment.\n      int plaintextSegmentSize = GcmTransportCipher.CIPHERTEXT_BUFFER_SIZE - 16;\n      int plaintextSize = plaintextSegmentSize + (plaintextSegmentSize / 2);\n      byte[] data = new byte[plaintextSize];\n      Arrays.fill(data, (byte) 'x');\n      ByteBuf buf = Unpooled.wrappedBuffer(data);\n\n      // Mock the context and capture the arguments passed to it\n      ChannelHandlerContext ctx = mock(ChannelHandlerContext.class);\n      ChannelPromise promise = mock(ChannelPromise.class);\n      ArgumentCaptor<GcmTransportCipher.GcmEncryptedMessage> captorWrappedEncrypted =\n              ArgumentCaptor.forClass(GcmTransportCipher.GcmEncryptedMessage.class);\n      encryptionHandler.write(ctx, buf, promise);\n      verify(ctx).write(captorWrappedEncrypted.capture(), eq(promise));\n\n      // Get the encrypted value and pass it to the decryption handler\n      GcmTransportCipher.GcmEncryptedMessage encrypted =\n              captorWrappedEncrypted.getValue();\n      ByteBuffer ciphertextBuffer =\n              ByteBuffer.allocate((int) encrypted.count());\n      ByteBufferWriteableChannel channel =\n              new ByteBufferWriteableChannel(ciphertextBuffer);\n      encrypted.transferTo(channel, 0);\n      ((Buffer) ciphertextBuffer).flip();\n      ByteBuf ciphertext = Unpooled.wrappedBuffer(ciphertextBuffer);\n\n      // Split up the ciphertext into some different sized chunks\n      int firstChunkSize = plaintextSize / 2;\n      ByteBuf mockCiphertext = spy(ciphertext);\n      when(mockCiphertext.readableBytes())\n              .thenReturn(firstChunkSize, firstChunkSize).thenCallRealMethod();\n\n      // Capture the decrypted values and verify them\n      ArgumentCaptor<ByteBuf> captorPlaintext = ArgumentCaptor.forClass(ByteBuf.class);\n      decryptionHandler.channelRead(ctx, mockCiphertext);\n      verify(ctx, times(2)).fireChannelRead(captorPlaintext.capture());\n      ByteBuf lastPlaintextSegment = captorPlaintext.getValue();\n      assertEquals(plaintextSegmentSize/2,\n              lastPlaintextSegment.readableBytes());\n      assertEquals('x',\n              lastPlaintextSegment.getByte((plaintextSegmentSize/2) - 10));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java",
+        "symbol": "GcmAuthEngineSuite.testGcmEncryptedMessage()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testGcmEncryptedMessage() throws Exception {\n    TransportConf gcmConf = getConf(2, false);\n    try (AuthEngine client = new AuthEngine(\"appId\", \"secret\", gcmConf);\n         AuthEngine server = new AuthEngine(\"appId\", \"secret\", gcmConf)) {\n      AuthMessage clientChallenge = client.challenge();\n      AuthMessage serverResponse = server.response(clientChallenge);\n      client.deriveSessionCipher(clientChallenge, serverResponse);\n      TransportCipher clientCipher = server.sessionCipher();\n      // Verify that it derives a GcmTransportCipher\n      assert (clientCipher instanceof GcmTransportCipher);\n      GcmTransportCipher gcmTransportCipher = (GcmTransportCipher) clientCipher;\n      GcmTransportCipher.EncryptionHandler encryptionHandler =\n              gcmTransportCipher.getEncryptionHandler();\n      GcmTransportCipher.DecryptionHandler decryptionHandler =\n              gcmTransportCipher.getDecryptionHandler();\n      // Allocating 1.5x the buffer size to test multiple segments and a fractional segment.\n      int plaintextSegmentSize = GcmTransportCipher.CIPHERTEXT_BUFFER_SIZE - 16;\n      byte[] data = new byte[plaintextSegmentSize + (plaintextSegmentSize / 2)];\n      // Just writing some bytes.\n      data[0] = 'a';\n      data[data.length / 2] = 'b';\n      data[data.length - 10] = 'c';\n      ByteBuf buf = Unpooled.wrappedBuffer(data);\n\n      // Mock the context and capture the arguments passed to it\n      ChannelHandlerContext ctx = mock(ChannelHandlerContext.class);\n      ChannelPromise promise = mock(ChannelPromise.class);\n      ArgumentCaptor<GcmTransportCipher.GcmEncryptedMessage> captorWrappedEncrypted =\n              ArgumentCaptor.forClass(GcmTransportCipher.GcmEncryptedMessage.class);\n      encryptionHandler.write(ctx, buf, promise);\n      verify(ctx).write(captorWrappedEncrypted.capture(), eq(promise));\n\n      // Get the encrypted value and pass it to the decryption handler\n      GcmTransportCipher.GcmEncryptedMessage encrypted =\n              captorWrappedEncrypted.getValue();\n      ByteBuffer ciphertextBuffer =\n              ByteBuffer.allocate((int) encrypted.count());\n      ByteBufferWriteableChannel channel =\n              new ByteBufferWriteableChannel(ciphertextBuffer);\n      encrypted.transferTo(channel, 0);\n      ((Buffer) ciphertextBuffer).flip();\n      ByteBuf ciphertext = Unpooled.wrappedBuffer(ciphertextBuffer);\n\n      // Capture the decrypted values and verify them\n      ArgumentCaptor<ByteBuf> captorPlaintext = ArgumentCaptor.forClass(ByteBuf.class);\n      decryptionHandler.channelRead(ctx, ciphertext);\n      verify(ctx, times(2))\n              .fireChannelRead(captorPlaintext.capture());\n      ByteBuf lastPlaintextSegment = captorPlaintext.getValue();\n      assertEquals(plaintextSegmentSize/2,\n              lastPlaintextSegment.readableBytes());\n      assertEquals('c',\n              lastPlaintextSegment.getByte((plaintextSegmentSize/2) - 10));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/TransportCipherSuite.java",
+        "symbol": "TransportCipherSuite.testCtrBufferNotLeaksOnInternalError()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCtrBufferNotLeaksOnInternalError() throws IOException {\n    String algorithm = \"TestAlgorithm\";\n    TransportConf conf = new TransportConf(\"Test\", MapConfigProvider.EMPTY);\n    CtrTransportCipher cipher = new CtrTransportCipher(conf.cryptoConf(),\n      new SecretKeySpec(new byte[256], algorithm), new byte[0], new byte[0]) {\n\n      @Override\n      CryptoOutputStream createOutputStream(WritableByteChannel ch) {\n        return null;\n      }\n\n      @Override\n      CryptoInputStream createInputStream(ReadableByteChannel ch) throws IOException {\n        CryptoInputStream mockInputStream = mock(CryptoInputStream.class);\n        when(mockInputStream.read(any(byte[].class), anyInt(), anyInt()))\n          .thenThrow(new InternalError());\n        return mockInputStream;\n      }\n    };\n\n    EmbeddedChannel channel = new EmbeddedChannel();\n    cipher.addToChannel(channel);\n\n    ByteBuf buffer = Unpooled.wrappedBuffer(new byte[] { 1, 2 });\n    ByteBuf buffer2 = Unpooled.wrappedBuffer(new byte[] { 1, 2 });\n\n    assertThrows(InternalError.class, () -> channel.writeInbound(buffer));\n    assertEquals(0, buffer.refCnt());\n\n    Throwable expected = assertThrows(Throwable.class, () -> channel.writeInbound(buffer2));\n    assertEquals(expected.getClass(), IOException.class);\n    assertEquals(0, buffer2.refCnt());\n\n    // Simulate closing the connection\n    assertFalse(channel.finish());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/092_apache_spark_05ba74e5/after/common/network-common/src/test/java/org/apache/spark/network/crypto/TransportCipherSuite.java",
+        "symbol": "TransportCipherSuite.testBufferNotLeaksOnInternalError()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n  public void testBufferNotLeaksOnInternalError() throws IOException {\n    String algorithm = \"TestAlgorithm\";\n    TransportConf conf = new TransportConf(\"Test\", MapConfigProvider.EMPTY);\n    TransportCipher cipher = new TransportCipher(conf.cryptoConf(), conf.cipherTransformation(),\n      new SecretKeySpec(new byte[256], algorithm), new byte[0], new byte[0]) {\n\n      @Override\n      CryptoOutputStream createOutputStream(WritableByteChannel ch) {\n        return null;\n      }\n\n      @Override\n      CryptoInputStream createInputStream(ReadableByteChannel ch) throws IOException {\n        CryptoInputStream mockInputStream = mock(CryptoInputStream.class);\n        when(mockInputStream.read(any(byte[].class), anyInt(), anyInt()))\n          .thenThrow(new InternalError());\n        return mockInputStream;\n      }\n    };\n\n    EmbeddedChannel channel = new EmbeddedChannel();\n    cipher.addToChannel(channel);\n\n    ByteBuf buffer = Unpooled.wrappedBuffer(new byte[] { 1, 2 });\n    ByteBuf buffer2 = Unpooled.wrappedBuffer(new byte[] { 1, 2 });\n\n    assertThrows(InternalError.class, () -> channel.writeInbound(buffer));\n    assertEquals(0, buffer.refCnt());\n\n    Throwable expected = assertThrows(Throwable.class, () -> channel.writeInbound(buffer2));\n    assertEquals(expected.getClass(), IOException.class);\n    assertEquals(0, buffer2.refCnt());\n\n    // Simulate closing the connection\n    assertFalse(channel.finish());\n  }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,446 @@
+[
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "symbol": "XHTMLParser.xmlRenderer",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@Inject\n    @Named(\"xdom+xml/current\")\n    private PrintRendererFactory xmlRenderer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "symbol": "XHTMLParser.xmlParser",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "/**\n     * The parser used for the link label parsing. For (x)html parsing, this will be an xwiki 2.0 parser, since it's\n     * more convenient to pass link labels in xwiki syntax. See referred resource for more details.\n     *\n     * @see XWikiCommentHandler#handleLinkCommentStop(TagStack)\n     */\n    @Inject\n    @Named(\"xdom+xml/current\")\n    private StreamParser xmlParser;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "symbol": "org.xwiki.rendering.renderer.PrintRendererFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.PrintRendererFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "symbol": "org.xwiki.rendering.wikimodel.xhtml.impl.TagStack",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.wikimodel.xhtml.impl.TagStack",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "symbol": "XHTMLParser.createWikiModelParser()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public IWikiParser createWikiModelParser() throws ParseException\n    {\n        // Override some of the WikiModel XHTML parser tag handlers to introduce our own logic.\n        Map<String, TagHandler> handlers = new HashMap<>();\n        TagHandler handler = new XWikiHeaderTagHandler();\n        handlers.put(\"h1\", handler);\n        handlers.put(\"h2\", handler);\n        handlers.put(\"h3\", handler);\n        handlers.put(\"h4\", handler);\n        handlers.put(\"h5\", handler);\n        handlers.put(\"h6\", handler);\n        handlers.put(\"a\", new XWikiReferenceTagHandler(this, this.xmlRenderer));\n        handlers.put(\"img\", new XWikiImageTagHandler());\n        handlers.put(\"span\", new XWikiSpanTagHandler(this.componentManager, this));\n        // Change the class value indicating that the division is an embedded document. We do this in order to be\n        // independent of WikiModel in what we expose to the outside world. Thus if one day we need to change to\n        // another implementation we won't be tied to WikiModel.\n        handlers.put(\"div\", new XWikiDivTagHandler(\"xwiki-document\", this.componentManager, this));\n        handlers.put(\"th\", new XWikiTableDataTagHandler());\n\n        XhtmlParser parser = new XhtmlParser();\n        parser.setExtraHandlers(handlers);\n        parser.setCommentHandler(new XWikiCommentHandler(this.componentManager, this,\n            this.xmlRenderer, this.xhtmlMarkerResourceReferenceParser));\n\n        // Construct our own XML filter chain since we want to use our own Comment filter.\n        try {\n            parser.setXmlReader(this.xmlReaderFactory.createXMLReader());\n        } catch (Exception e) {\n            throw new ParseException(\"Failed to create XML reader\", e);\n        }\n\n        return parser;\n    }",
+        "after_fix": "@Override\n    public IWikiParser createWikiModelParser() throws ParseException\n    {\n        // Override some of the WikiModel XHTML parser tag handlers to introduce our own logic.\n        Map<String, TagHandler> handlers = new HashMap<>();\n        TagHandler handler = new XWikiHeaderTagHandler();\n        handlers.put(\"h1\", handler);\n        handlers.put(\"h2\", handler);\n        handlers.put(\"h3\", handler);\n        handlers.put(\"h4\", handler);\n        handlers.put(\"h5\", handler);\n        handlers.put(\"h6\", handler);\n        handlers.put(\"a\", new XWikiReferenceTagHandler(this));\n        handlers.put(\"img\", new XWikiImageTagHandler());\n        handlers.put(\"span\", new XWikiSpanTagHandler(this.componentManager, this));\n        // Change the class value indicating that the division is an embedded document. We do this in order to be\n        // independent of WikiModel in what we expose to the outside world. Thus if one day we need to change to\n        // another implementation we won't be tied to WikiModel.\n        handlers.put(\"div\", new XWikiDivTagHandler(\"xwiki-document\", this.componentManager, this));\n        handlers.put(\"th\", new XWikiTableDataTagHandler());\n\n        XhtmlParser parser = new XhtmlParser();\n        parser.setExtraHandlers(handlers);\n        parser.setCommentHandler(\n            new XWikiCommentHandler(this.componentManager, this, this.xhtmlMarkerResourceReferenceParser));\n\n        // Construct our own XML filter chain since we want to use our own Comment filter.\n        try {\n            parser.setXmlReader(this.xmlReaderFactory.createXMLReader());\n        } catch (Exception e) {\n            throw new ParseException(\"Failed to create XML reader\", e);\n        }\n\n        return parser;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java",
+        "symbol": "XHTMLParser.getLinkLabelParser()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public StreamParser getLinkLabelParser()\n    {\n        return this.xmlParser;\n    }",
+        "after_fix": "@Override\n    public StreamParser getLinkLabelParser()\n    {\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "XHTMLXWikiGeneratorListener.computeResourceReference(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * Recognize the passed reference and figure out what type of link it should be:\n     * <ul>\n     *   <li>UC1: the reference points to a valid URL, we return a reference of type \"url\",\n     *       e.g. {@code http://server/path/reference#anchor}</li>\n     *   <li>UC2: the reference is a mailto: link, we return a reference of type \"mailto\",\n     *       e.g., {@code mailto:user@example.com}</li>\n     *   <li>UC3: the reference is not a valid URL, we return a reference of type \"path\",\n     *       e.g. {@code path/reference#anchor}</li>\n     * </ul>\n     *\n     * @param rawReference the full reference (e.g. \"/some/path/something#other\")\n     * @return the properly typed {@link ResourceReference} matching the use cases\n     */\n    private ResourceReference computeResourceReference(String rawReference)\n    {\n        ResourceReference reference;\n\n        // Do we have a valid URL?\n        Matcher matcher = URL_SCHEME_PATTERN.matcher(rawReference);\n        if (matcher.lookingAt()) {\n            // We have UC1\n            reference = new ResourceReference(rawReference, ResourceType.URL);\n        } else if (rawReference.startsWith(MAILTO_PREFIX)) {\n            // We have UC2\n            reference = new ResourceReference(rawReference.substring(MAILTO_PREFIX.length()), ResourceType.MAILTO);\n        } else {\n            // We have UC3\n            reference = new ResourceReference(rawReference, ResourceType.PATH);\n        }\n\n        return reference;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "XHTMLXWikiGeneratorListener.URL_SCHEME_PATTERN",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "/**\n     * URL matching pattern.\n     */\n    private static final Pattern URL_SCHEME_PATTERN = Pattern.compile(\"[a-zA-Z0-9+.-]*://\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "XHTMLXWikiGeneratorListener.MAILTO_PREFIX",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "/**\n     * Prefix for mailto-links.\n     */\n    private static final String MAILTO_PREFIX = \"mailto:\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "org.xwiki.rendering.listener.InlineFilterListener",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.listener.InlineFilterListener",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "org.xwiki.rendering.block.Block",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.block.Block",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "java.util.regex.Matcher",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.regex.Matcher",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "org.xwiki.rendering.listener.reference.ResourceType",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.listener.reference.ResourceType",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "java.util.regex.Pattern",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.regex.Pattern",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java",
+        "symbol": "XHTMLXWikiGeneratorListener.onReference(WikiReference)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void onReference(WikiReference reference)\n    {\n        // We need to handle 2 cases:\n        // - when the passed reference is an instance of XWikiWikiReference, i.e. when a XHTML comment defining a XWiki\n        // link has been specified and the XHTML parser has recognized it and thus is passing a typed reference to us.\n        // - when the passed reference is not an instance of XWikiWikiReference which will happen if there's no special\n        // XHTML comment defining a XWiki link. In this case, we need to figure out what how to consider the passed\n        // reference.\n\n        ResourceReference resourceReference;\n        boolean isFreeStanding;\n        if (!(reference instanceof XWikiWikiReference)) {\n            resourceReference = computeResourceReference(reference.getLink());\n            isFreeStanding = false;\n        } else {\n            XWikiWikiReference xwikiReference = (XWikiWikiReference) reference;\n            resourceReference = xwikiReference.getReference();\n            isFreeStanding = xwikiReference.isFreeStanding();\n\n            flushFormat();\n        }\n\n        // Consider query string and anchor as ResourceReference parameters and the rest as generic parameters\n        Pair<Map<String, String>, Map<String, String>> parameters =\n            convertAndSeparateParameters(reference.getParameters());\n\n        resourceReference.setParameters(parameters.getLeft());\n        onReference(resourceReference, reference.getLabel(), isFreeStanding, parameters.getRight(), false);\n    }",
+        "after_fix": "@Override\n    public void onReference(WikiReference reference)\n    {\n        // We only support XWikiWikiReference as the XHTML parser never passes anything else to onReference.\n\n        if (!(reference instanceof XWikiWikiReference)) {\n            throw new IllegalArgumentException(\"Expected XWikiWikiReference but got another type!\");\n        }\n\n        XWikiWikiReference xwikiReference = (XWikiWikiReference) reference;\n        ResourceReference resourceReference = xwikiReference.getReference();\n        boolean isFreeStanding = xwikiReference.isFreeStanding();\n        Block labelXDOM = xwikiReference.getLabelXDOM();\n\n        flushFormat();\n\n        // Consider query string and anchor as ResourceReference parameters and the rest as generic parameters\n        Pair<Map<String, String>, Map<String, String>> parameters =\n            convertAndSeparateParameters(reference.getParameters());\n\n        resourceReference.setParameters(parameters.getLeft());\n\n        getListener().beginLink(resourceReference, isFreeStanding, parameters.getRight());\n\n        if (labelXDOM != null) {\n            InlineFilterListener inlineFilterListener = new InlineFilterListener();\n            inlineFilterListener.setWrappedListener(getListener());\n            labelXDOM.traverse(inlineFilterListener);\n        }\n\n        getListener().endLink(resourceReference, isFreeStanding, parameters.getRight());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "XWikiCommentHandler.XWikiCommentHandler(ComponentManager,XHTMLParser,ResourceReferenceParser)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * @since 2.5RC1\n     * @todo Remove the need to pass a Parser when WikiModel implements support for wiki syntax in links. See\n     *       http://code.google.com/p/wikimodel/issues/detail?id=87\n     */\n    public XWikiCommentHandler(ComponentManager componentManager, XHTMLParser parser,\n        ResourceReferenceParser xhtmlMarkerResourceReferenceParser)\n    {\n        this.componentManager = componentManager;\n        this.parser = parser;\n        this.xhtmlMarkerResourceReferenceParser = xhtmlMarkerResourceReferenceParser;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "XWikiCommentHandler.XWikiCommentHandler(ComponentManager,XHTMLParser,PrintRendererFactory,ResourceReferenceParser)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * @since 2.5RC1\n     * @todo Remove the need to pass a Parser when WikiModel implements support for wiki syntax in links. See\n     *       http://code.google.com/p/wikimodel/issues/detail?id=87\n     */\n    public XWikiCommentHandler(ComponentManager componentManager, XHTMLParser parser,\n        PrintRendererFactory xwikiSyntaxPrintRendererFactory, \n        ResourceReferenceParser xhtmlMarkerResourceReferenceParser)\n    {\n        this.componentManager = componentManager;\n        this.parser = parser;\n        this.xwikiSyntaxPrintRendererFactory = xwikiSyntaxPrintRendererFactory;\n        this.xhtmlMarkerResourceReferenceParser = xhtmlMarkerResourceReferenceParser;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "XWikiCommentHandler.xwikiSyntaxPrintRendererFactory",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private PrintRendererFactory xwikiSyntaxPrintRendererFactory;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "org.xwiki.rendering.block.XDOM",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.block.XDOM",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "org.xwiki.rendering.internal.parser.XDOMGeneratorListener",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.internal.parser.XDOMGeneratorListener",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "org.xwiki.rendering.renderer.PrintRendererFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.PrintRendererFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "org.xwiki.rendering.renderer.printer.DefaultWikiPrinter",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.printer.DefaultWikiPrinter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "org.xwiki.rendering.renderer.PrintRenderer",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.PrintRenderer",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "XWikiCommentHandler.handleLinkCommentStart(String,TagStack)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void handleLinkCommentStart(String content, TagStack stack)\n    {\n        // Since wikimodel does not support wiki syntax in link labels we need to pass the link label \"as is\" (as it\n        // originally appears in the parsed source) and handle it specially in DefaultXWikiGeneratorListener, with the\n        // parser passed as the first parameter in the DefaultXWikiGeneratorListener constructor.\n        // Since we cannot get this label as it originally appeared in the HTML source ( we are doing a SAX-like\n        // parsing), we should render the XDOM as HTML to get an HTML label.\n        // Since any syntax would do it, as long as this renderer matches the corresponding\n        // DefaultXWikiGeneratorListener\n        // parser, we use an xwiki 2.1 renderer for it is less complex (no context needed to render xwiki 2.1, no url\n        // resolution needed, no reference validity tests).\n        // see DefaultXWikiGeneratorListener#DefaultXWikiGeneratorListener(Parser, ResourceReferenceParser, ImageParser)\n        // see WikiModelXHTMLParser#getLinkLabelParser()\n        // see http://code.google.com/p/wikimodel/issues/detail?id=87\n        // TODO: remove this workaround when wiki syntax in link labels will be supported by wikimodel\n        DefaultWikiPrinter printer = new DefaultWikiPrinter();\n\n        PrintRenderer linkLabelRenderer = this.xwikiSyntaxPrintRendererFactory.createRenderer(printer);\n        // Make sure to flush whatever the renderer implementation\n        linkLabelRenderer.beginDocument(MetaData.EMPTY);\n\n        XWikiGeneratorListener xwikiListener = this.parser.createXWikiGeneratorListener(linkLabelRenderer, null);\n\n        stack.pushStackParameter(LINK_LISTENER, xwikiListener);\n\n        stack.pushStackParameter(IS_IN_LINK, Boolean.TRUE);\n        stack.pushStackParameter(IS_FREE_STANDING_LINK, Boolean.FALSE);\n        stack.pushStackParameter(LINK_PARAMETERS, WikiParameters.EMPTY);\n\n        this.commentContentStack.push(content.substring(\"startwikilink:\".length()));\n    }",
+        "after_fix": "private void handleLinkCommentStart(String content, TagStack stack)\n    {\n        // Since wikimodel does not support wiki syntax in link labels we need to pass the link label \"as is\" (as it\n        // originally appears in the parsed source) and handle it specially in DefaultXWikiGeneratorListener, with the\n        // parser passed as the first parameter in the DefaultXWikiGeneratorListener constructor.\n        // Since we cannot get this label as it originally appeared in the HTML source ( we are doing a SAX-like\n        // parsing), we directly parse it and instead pass the resulting XDOM via the XWikiWikiReference class.\n        // see DefaultXWikiGeneratorListener#DefaultXWikiGeneratorListener(Parser, ResourceReferenceParser, ImageParser)\n        // see WikiModelXHTMLParser#getLinkLabelParser()\n        // see http://code.google.com/p/wikimodel/issues/detail?id=87\n        // TODO: remove this workaround when wiki syntax in link labels will be supported by wikimodel\n        XDOMGeneratorListener linkLabelListener = new XDOMGeneratorListener();\n        linkLabelListener.beginDocument(MetaData.EMPTY);\n\n        XWikiGeneratorListener xwikiListener = this.parser.createXWikiGeneratorListener(linkLabelListener, null);\n\n        stack.pushStackParameter(LINK_LISTENER, xwikiListener);\n\n        stack.pushStackParameter(IS_IN_LINK, Boolean.TRUE);\n        stack.pushStackParameter(IS_FREE_STANDING_LINK, Boolean.FALSE);\n        stack.pushStackParameter(LINK_PARAMETERS, WikiParameters.EMPTY);\n\n        this.commentContentStack.push(content.substring(\"startwikilink:\".length()));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java",
+        "symbol": "XWikiCommentHandler.handleLinkCommentStop(TagStack)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void handleLinkCommentStop(TagStack stack)\n    {\n        XWikiGeneratorListener xwikiListener =\n            (XWikiGeneratorListener) stack.popStackParameter(LINK_LISTENER);\n        PrintRenderer linkLabelRenderer = (PrintRenderer) xwikiListener.getListener();\n\n        // Make sure to flush whatever the renderer implementation\n        linkLabelRenderer.endDocument(MetaData.EMPTY);\n\n        boolean isFreeStandingLink = (Boolean) stack.getStackParameter(IS_FREE_STANDING_LINK);\n\n        ResourceReference linkReference = this.xhtmlMarkerResourceReferenceParser.parse(this.commentContentStack.pop());\n        WikiParameters linkParams = WikiParameters.EMPTY;\n        String label = null;\n        if (!isFreeStandingLink) {\n            label = linkLabelRenderer.getPrinter().toString();\n\n            // Add the Link reference parameters to the link parameters.\n            linkParams = (WikiParameters) stack.getStackParameter(LINK_PARAMETERS);\n        }\n\n        WikiReference wikiReference = new XWikiWikiReference(linkReference, label, linkParams, isFreeStandingLink);\n        stack.getScannerContext().onReference(wikiReference);\n\n        stack.popStackParameter(IS_IN_LINK);\n        stack.popStackParameter(IS_FREE_STANDING_LINK);\n        stack.popStackParameter(LINK_PARAMETERS);\n    }",
+        "after_fix": "private void handleLinkCommentStop(TagStack stack)\n    {\n        XWikiGeneratorListener xwikiListener =\n            (XWikiGeneratorListener) stack.popStackParameter(LINK_LISTENER);\n        XDOMGeneratorListener linkLabelRenderer = (XDOMGeneratorListener) xwikiListener.getListener();\n\n        // Make sure to flush whatever the renderer implementation\n        linkLabelRenderer.endDocument(MetaData.EMPTY);\n\n        boolean isFreeStandingLink = (Boolean) stack.getStackParameter(IS_FREE_STANDING_LINK);\n\n        ResourceReference linkReference = this.xhtmlMarkerResourceReferenceParser.parse(this.commentContentStack.pop());\n        WikiParameters linkParams = WikiParameters.EMPTY;\n        XDOM label = null;\n        if (!isFreeStandingLink) {\n            label = linkLabelRenderer.getXDOM();\n\n            // Add the Link reference parameters to the link parameters.\n            linkParams = (WikiParameters) stack.getStackParameter(LINK_PARAMETERS);\n        }\n\n        XWikiWikiReference wikiReference = new XWikiWikiReference(linkReference, label, linkParams, isFreeStandingLink);\n        stack.getScannerContext().onReference(wikiReference);\n\n        stack.popStackParameter(IS_IN_LINK);\n        stack.popStackParameter(IS_FREE_STANDING_LINK);\n        stack.popStackParameter(LINK_PARAMETERS);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.XWikiReferenceTagHandler(WikiModelStreamParser)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * @param parser the XHTML parser, used for the label\n     * @since 14.10RC1\n     * @todo Remove the need to pass a Parser when WikiModel implements support for wiki syntax in links. See\n     *       http://code.google.com/p/wikimodel/issues/detail?id=87\n     */\n    public XWikiReferenceTagHandler(WikiModelStreamParser parser)\n    {\n        this.parser = parser;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.computeResourceReference(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Recognize the passed reference and figure out what type of link it should be:\n     * <ul>\n     *   <li>UC1: the reference points to a valid URL, we return a reference of type \"url\",\n     *       e.g. {@code http://server/path/reference#anchor}</li>\n     *   <li>UC2: the reference is a mailto: link, we return a reference of type \"mailto\",\n     *       e.g., {@code mailto:user@example.com}</li>\n     *   <li>UC3: the reference is not a valid URL, we return a reference of type \"path\",\n     *       e.g. {@code path/reference#anchor}</li>\n     * </ul>\n     *\n     * @param rawReference the full reference (e.g. \"/some/path/something#other\")\n     * @return the properly typed {@link ResourceReference} matching the use cases\n     */\n    private ResourceReference computeResourceReference(String rawReference)\n    {\n        ResourceReference reference;\n\n        // Do we have a valid URL?\n        Matcher matcher = URL_SCHEME_PATTERN.matcher(rawReference);\n        if (matcher.lookingAt()) {\n            // We have UC1\n            reference = new ResourceReference(rawReference, ResourceType.URL);\n        } else if (rawReference.startsWith(MAILTO_PREFIX)) {\n            // We have UC2\n            reference = new ResourceReference(rawReference.substring(MAILTO_PREFIX.length()), ResourceType.MAILTO);\n        } else {\n            // We have UC3\n            reference = new ResourceReference(rawReference, ResourceType.PATH);\n        }\n\n        return reference;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.XWikiReferenceTagHandler(WikiModelStreamParser,PrintRendererFactory)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * @since 2.2.5\n     * @todo Remove the need to pass a Parser when WikiModel implements support for wiki syntax in links. See\n     *       http://code.google.com/p/wikimodel/issues/detail?id=87\n     */\n    public XWikiReferenceTagHandler(WikiModelStreamParser parser, PrintRendererFactory xwikiSyntaxPrintRendererFactory)\n    {\n        this.parser = parser;\n        this.xwikiSyntaxPrintRendererFactory = xwikiSyntaxPrintRendererFactory;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.URL_SCHEME_PATTERN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * URL matching pattern.\n     */\n    private static final Pattern URL_SCHEME_PATTERN = Pattern.compile(\"[a-zA-Z0-9+.-]*://\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.MAILTO_PREFIX",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * Prefix for mailto-links.\n     */\n    private static final String MAILTO_PREFIX = \"mailto:\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.xwikiSyntaxPrintRendererFactory",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private PrintRendererFactory xwikiSyntaxPrintRendererFactory;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.block.XDOM",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.block.XDOM",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.listener.reference.ResourceReference",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.listener.reference.ResourceReference",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "java.util.regex.Matcher",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Matcher",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.listener.reference.ResourceType",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.listener.reference.ResourceType",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "java.util.regex.Pattern",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Pattern",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.internal.parser.XDOMGeneratorListener",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.internal.parser.XDOMGeneratorListener",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.wikimodel.WikiReference",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.wikimodel.WikiReference",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.renderer.PrintRendererFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.PrintRendererFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.renderer.printer.DefaultWikiPrinter",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.printer.DefaultWikiPrinter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "org.xwiki.rendering.renderer.PrintRenderer",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.PrintRenderer",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.begin(TagContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void begin(TagContext context)\n    {\n        boolean isInLink = (Boolean) context.getTagStack().getStackParameter(IS_IN_LINK);\n        if (isInLink) {\n            XWikiGeneratorListener listener =\n                (XWikiGeneratorListener) context.getTagStack().getStackParameter(LINK_LISTENER);\n            context.getTagStack().pushScannerContext(new WikiScannerContext(listener));\n\n            // Ensure we simulate a new document being parsed\n            context.getScannerContext().beginDocument();\n\n            // Verify if it's a freestanding link and if so save the information so that we can get it in\n            // XWikiCommentHandler.\n            if (isFreeStandingReference(context)) {\n                context.getTagStack().setStackParameter(IS_FREE_STANDING_LINK, Boolean.TRUE);\n            } else {\n                context.getTagStack().setStackParameter(LINK_PARAMETERS,\n                    removeMeaningfulParameters(context.getParams()));\n            }\n\n            setAccumulateContent(false);\n        } else if (!isFreeStandingReference(context)) {\n            WikiParameter ref = context.getParams().getParameter(\"href\");\n\n            if (ref != null) {\n                DefaultWikiPrinter printer = new DefaultWikiPrinter();\n\n                PrintRenderer linkLabelRenderer = this.xwikiSyntaxPrintRendererFactory.createRenderer(printer);\n\n                XWikiGeneratorListener xwikiListener =\n                    this.parser.createXWikiGeneratorListener(linkLabelRenderer, null);\n                context.getTagStack().pushScannerContext(new WikiScannerContext(xwikiListener));\n\n                // Ensure we simulate a new document being parsed\n                context.getScannerContext().beginDocument();\n            } else {\n                WikiParameter idName = context.getParams().getParameter(\"id\");\n\n                if (idName == null) {\n                    idName = context.getParams().getParameter(\"name\");\n                }\n\n                if (idName != null) {\n                    WikiParameter parameter = new WikiParameter(\"name\", idName.getValue());\n                    WikiParameters parameters = new WikiParameters(Collections.singletonList(parameter));\n                    context.getScannerContext().onExtensionBlock(DefaultXWikiGeneratorListener.EXT_ID, parameters);\n                }\n            }\n        } else {\n            super.begin(context);\n        }\n    }",
+        "after_fix": "@Override\n    protected void begin(TagContext context)\n    {\n        boolean isInLink = (Boolean) context.getTagStack().getStackParameter(IS_IN_LINK);\n        if (isInLink) {\n            XWikiGeneratorListener listener =\n                (XWikiGeneratorListener) context.getTagStack().getStackParameter(LINK_LISTENER);\n            context.getTagStack().pushScannerContext(new WikiScannerContext(listener));\n\n            // Ensure we simulate a new document being parsed\n            context.getScannerContext().beginDocument();\n\n            // Verify if it's a freestanding link and if so save the information so that we can get it in\n            // XWikiCommentHandler.\n            if (isFreeStandingReference(context)) {\n                context.getTagStack().setStackParameter(IS_FREE_STANDING_LINK, Boolean.TRUE);\n            } else {\n                context.getTagStack().setStackParameter(LINK_PARAMETERS,\n                    removeMeaningfulParameters(context.getParams()));\n            }\n\n            setAccumulateContent(false);\n        } else if (!isFreeStandingReference(context)) {\n            WikiParameter ref = context.getParams().getParameter(\"href\");\n\n            if (ref != null) {\n                XWikiGeneratorListener xwikiListener =\n                    this.parser.createXWikiGeneratorListener(new XDOMGeneratorListener(), null);\n                context.getTagStack().pushScannerContext(new WikiScannerContext(xwikiListener));\n\n                // Ensure we simulate a new document being parsed\n                context.getScannerContext().beginDocument();\n            } else {\n                WikiParameter idName = context.getParams().getParameter(\"id\");\n\n                if (idName == null) {\n                    idName = context.getParams().getParameter(\"name\");\n                }\n\n                if (idName != null) {\n                    WikiParameter parameter = new WikiParameter(\"name\", idName.getValue());\n                    WikiParameters parameters = new WikiParameters(Collections.singletonList(parameter));\n                    context.getScannerContext().onExtensionBlock(DefaultXWikiGeneratorListener.EXT_ID, parameters);\n                }\n            }\n        } else {\n            super.begin(context);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java",
+        "symbol": "XWikiReferenceTagHandler.end(TagContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void end(TagContext context)\n    {\n        boolean isInLink = (Boolean) context.getTagStack().getStackParameter(IS_IN_LINK);\n        if (isInLink) {\n            // Ensure we simulate a document parsing end\n            context.getScannerContext().endDocument();\n\n            context.getTagStack().popScannerContext();\n        } else if (!isFreeStandingReference(context)) {\n            WikiParameters parameters = context.getParams();\n\n            WikiParameter ref = parameters.getParameter(\"href\");\n\n            if (ref != null) {\n                // Ensure we simulate a document parsing end\n                context.getScannerContext().endDocument();\n\n                WikiScannerContext scannerContext = context.getTagStack().popScannerContext();\n\n                XWikiGeneratorListener xwikiListener = (XWikiGeneratorListener) scannerContext.getfListener();\n                PrintRenderer linkLabelRenderer = (PrintRenderer) xwikiListener.getListener();\n\n                String label = linkLabelRenderer.getPrinter().toString();\n\n                WikiReference reference =\n                    new WikiReference(ref.getValue(), label, removeMeaningfulParameters(parameters));\n\n                context.getScannerContext().onReference(reference);\n            }\n        } else {\n            super.end(context);\n        }\n    }",
+        "after_fix": "@Override\n    protected void end(TagContext context)\n    {\n        boolean isInLink = (Boolean) context.getTagStack().getStackParameter(IS_IN_LINK);\n        if (isInLink) {\n            // Ensure we simulate a document parsing end\n            context.getScannerContext().endDocument();\n\n            context.getTagStack().popScannerContext();\n        } else if (!isFreeStandingReference(context)) {\n            WikiParameters parameters = context.getParams();\n\n            WikiParameter ref = parameters.getParameter(\"href\");\n\n            if (ref != null) {\n                // Ensure we simulate a document parsing end\n                context.getScannerContext().endDocument();\n\n                WikiScannerContext scannerContext = context.getTagStack().popScannerContext();\n\n                XWikiGeneratorListener xwikiListener = (XWikiGeneratorListener) scannerContext.getfListener();\n                XDOMGeneratorListener linkLabelRenderer = (XDOMGeneratorListener) xwikiListener.getListener();\n\n                XDOM label = linkLabelRenderer.getXDOM();\n\n                ResourceReference resourceReference = computeResourceReference(ref.getValue());\n\n                XWikiWikiReference reference =\n                    new XWikiWikiReference(resourceReference, label, removeMeaningfulParameters(parameters), false);\n\n                context.getScannerContext().onReference(reference);\n            }\n        } else {\n            super.end(context);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "XWikiWikiReference.getLabelXDOM()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * @return the parsed label's XDOM\n     * @since 14.10RC1\n     */\n    public XDOM getLabelXDOM()\n    {\n        return this.labelXDOM;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "XWikiWikiReference.XWikiWikiReference(ResourceReference,XDOM,WikiParameters,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Construct a new wiki reference.\n     *\n     * @param reference the reference the link points to\n     * @param label the already parsed label content\n     * @param linkParameters the parameters of the link\n     * @param freeStanding if the link is freestanding\n     * @since 14.10RC1\n     */\n    public XWikiWikiReference(ResourceReference reference, XDOM label, WikiParameters linkParameters,\n        boolean freeStanding)\n    {\n        super(reference.getReference(), null, linkParameters);\n        this.reference = reference;\n        this.freeStanding = freeStanding;\n        this.labelXDOM = label;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "XWikiWikiReference.XWikiWikiReference(ResourceReference,String,WikiParameters,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public XWikiWikiReference(ResourceReference reference, String label, WikiParameters linkParameters,\n        boolean freeStanding)\n    {\n        super(reference.getReference(), label, linkParameters);\n        this.reference = reference;\n        this.freeStanding = freeStanding;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "XWikiWikiReference.labelXDOM",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final XDOM labelXDOM;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "org.xwiki.rendering.block.XDOM",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.rendering.block.XDOM",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "XWikiWikiReference.equals(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "// TODO: Ensure there's no sync issue between reference object and getLink() from WikiReference\n    // TODO: implement totring\n\n    @Override\n    public boolean equals(Object obj)\n    {\n        if (this == obj) {\n            return true;\n        }\n\n        if (!(obj instanceof XWikiWikiReference)) {\n            return false;\n        }\n\n        EqualsBuilder builder = new EqualsBuilder();\n\n        builder.appendSuper(super.equals(obj));\n        builder.append(this.reference, ((XWikiWikiReference) obj).reference);\n        builder.append(this.freeStanding, ((XWikiWikiReference) obj).freeStanding);\n\n        return builder.isEquals();\n    }",
+        "after_fix": "// TODO: Ensure there's no sync issue between reference object and getLink() from WikiReference\n    // TODO: implement totring\n\n    @Override\n    public boolean equals(Object obj)\n    {\n        if (this == obj) {\n            return true;\n        }\n\n        if (!(obj instanceof XWikiWikiReference)) {\n            return false;\n        }\n\n        EqualsBuilder builder = new EqualsBuilder();\n\n        builder.appendSuper(super.equals(obj));\n        builder.append(this.reference, ((XWikiWikiReference) obj).reference);\n        builder.append(this.freeStanding, ((XWikiWikiReference) obj).freeStanding);\n        builder.append(this.labelXDOM, ((XWikiWikiReference) obj).labelXDOM);\n\n        return builder.isEquals();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java",
+        "symbol": "XWikiWikiReference.hashCode()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public int hashCode()\n    {\n        HashCodeBuilder builder = new HashCodeBuilder();\n\n        builder.appendSuper(super.hashCode());\n        builder.append(reference);\n        builder.append(freeStanding);\n\n        return builder.toHashCode();\n    }",
+        "after_fix": "@Override\n    public int hashCode()\n    {\n        HashCodeBuilder builder = new HashCodeBuilder();\n\n        builder.appendSuper(super.hashCode());\n        builder.append(reference);\n        builder.append(freeStanding);\n        builder.append(this.labelXDOM);\n\n        return builder.toHashCode();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml5/src/main/java/org/xwiki/rendering/internal/parser/xhtml5/XHTML5Parser.java",
+        "symbol": "XHTML5Parser.xmlRenderer",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@Inject\n    @Named(\"xdom+xml/current\")\n    private PrintRendererFactory xmlRenderer;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml5/src/main/java/org/xwiki/rendering/internal/parser/xhtml5/XHTML5Parser.java",
+        "symbol": "org.xwiki.rendering.renderer.PrintRendererFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.rendering.renderer.PrintRendererFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/before/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml5/src/main/java/org/xwiki/rendering/internal/parser/xhtml5/XHTML5Parser.java",
+        "after_path": "file_dataset/096_xwiki_xwiki-rendering_a4ca31f9/after/xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml5/src/main/java/org/xwiki/rendering/internal/parser/xhtml5/XHTML5Parser.java",
+        "symbol": "XHTML5Parser.createWikiModelParser()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public IWikiParser createWikiModelParser() throws ParseException\n    {\n        // Override some of the WikiModel XHTML parser tag handlers to introduce our own logic.\n        Map<String, TagHandler> handlers = new HashMap<>();\n        TagHandler handler = new XWikiHeaderTagHandler();\n        handlers.put(\"h1\", handler);\n        handlers.put(\"h2\", handler);\n        handlers.put(\"h3\", handler);\n        handlers.put(\"h4\", handler);\n        handlers.put(\"h5\", handler);\n        handlers.put(\"h6\", handler);\n        handlers.put(\"a\", new XWikiReferenceTagHandler(this, this.xmlRenderer));\n        handlers.put(\"img\", new XWikiImageTagHandler());\n        handlers.put(\"span\", new XHTML5SpanTagHandler(this.componentManager, this));\n        // Change the class value indicating that the division is an embedded document. We do this in order to be\n        // independent of WikiModel in what we expose to the outside world. Thus if one day we need to change to\n        // another implementation we won't be tied to WikiModel.\n        TagHandler divHandler = new XWikiDivTagHandler(\"xwiki-document\", this.componentManager, this);\n        handlers.put(\"div\", divHandler);\n        handlers.put(\"th\", new XWikiTableDataTagHandler());\n\n        handlers.put(\"figure\", new XWikiFigureTagHandler());\n        handlers.put(\"figcaption\", new XWikiFigcaptionTagHandler());\n\n        XhtmlParser parser = new XhtmlParser();\n        parser.setExtraHandlers(handlers);\n        parser.setCommentHandler(new XWikiCommentHandler(this.componentManager, this, this.xmlRenderer,\n            this.xhtmlMarkerResourceReferenceParser));\n\n        // Construct our own XML filter chain since we want to use our own Comment filter.\n        try {\n            parser.setXmlReader(this.xmlReaderFactory.createXMLReader());\n        } catch (Exception e) {\n            throw new ParseException(\"Failed to create XML reader\", e);\n        }\n\n        return parser;\n    }",
+        "after_fix": "@Override\n    public IWikiParser createWikiModelParser() throws ParseException\n    {\n        // Override some of the WikiModel XHTML parser tag handlers to introduce our own logic.\n        Map<String, TagHandler> handlers = new HashMap<>();\n        TagHandler handler = new XWikiHeaderTagHandler();\n        handlers.put(\"h1\", handler);\n        handlers.put(\"h2\", handler);\n        handlers.put(\"h3\", handler);\n        handlers.put(\"h4\", handler);\n        handlers.put(\"h5\", handler);\n        handlers.put(\"h6\", handler);\n        handlers.put(\"a\", new XWikiReferenceTagHandler(this));\n        handlers.put(\"img\", new XWikiImageTagHandler());\n        handlers.put(\"span\", new XHTML5SpanTagHandler(this.componentManager, this));\n        // Change the class value indicating that the division is an embedded document. We do this in order to be\n        // independent of WikiModel in what we expose to the outside world. Thus if one day we need to change to\n        // another implementation we won't be tied to WikiModel.\n        TagHandler divHandler = new XWikiDivTagHandler(\"xwiki-document\", this.componentManager, this);\n        handlers.put(\"div\", divHandler);\n        handlers.put(\"th\", new XWikiTableDataTagHandler());\n\n        handlers.put(\"figure\", new XWikiFigureTagHandler());\n        handlers.put(\"figcaption\", new XWikiFigcaptionTagHandler());\n\n        XhtmlParser parser = new XhtmlParser();\n        parser.setExtraHandlers(handlers);\n        parser.setCommentHandler(\n            new XWikiCommentHandler(this.componentManager, this, this.xhtmlMarkerResourceReferenceParser));\n\n        // Construct our own XML filter chain since we want to use our own Comment filter.\n        try {\n            parser.setXmlReader(this.xmlReaderFactory.createXMLReader());\n        } catch (Exception e) {\n            throw new ParseException(\"Failed to create XML reader\", e);\n        }\n\n        return parser;\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

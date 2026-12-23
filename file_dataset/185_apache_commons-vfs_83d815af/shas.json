@@ -1,0 +1,21 @@
+{
+  "fix_commit": "83d815afad4057234d9f928f6f00701bb7b51e86",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java"
+    },
+    {
+      "status": "M",
+      "path": "commons-vfs2/src/test/java/org/apache/commons/vfs2/NamingTests.java"
+    },
+    {
+      "status": "A",
+      "path": "commons-vfs2/src/test/java/org/apache/commons/vfs2/provider/UriParserBenchmark.java"
+    },
+    {
+      "status": "M",
+      "path": "commons-vfs2/src/test/java/org/apache/commons/vfs2/provider/UriParserTest.java"
+    }
+  ]
+}

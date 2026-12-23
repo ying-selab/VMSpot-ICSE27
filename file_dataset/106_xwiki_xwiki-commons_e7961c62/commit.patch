@@ -1,0 +1,139 @@
+diff --git a/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java b/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java
+index 3fe2f17098..affe2f7024 100644
+--- a/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java
++++ b/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java
+@@ -29,6 +29,7 @@
+ import org.apache.commons.codec.net.BCodec;
+ import org.apache.commons.codec.net.QCodec;
+ import org.apache.commons.codec.net.QuotedPrintableCodec;
++import org.apache.commons.lang3.StringUtils;
+ import org.apache.commons.text.StringEscapeUtils;
+ import org.apache.commons.text.translate.CharSequenceTranslator;
+ import org.apache.commons.text.translate.LookupTranslator;
+@@ -68,9 +69,11 @@ public class EscapeTool extends org.apache.velocity.tools.generic.EscapeTool
+     /** And sign. */
+     private static final String AND = "&";
+ 
++    private static final String CURLY_BRACE_OPEN = "{";
++
+     private static final CharSequenceTranslator XWIKI_ESCAPE_HTML4 = StringEscapeUtils.ESCAPE_HTML4.with(
+         new LookupTranslator(Map.ofEntries(
+-            Map.entry("{", "&lcub;"),
++            Map.entry(CURLY_BRACE_OPEN, "&lcub;"),
+             Map.entry("}", "&rcub;")
+         ))
+     );
+@@ -300,4 +303,12 @@ public String url(Object string)
+         }
+         return encodedURL;
+     }
++
++    @Override
++    public String javascript(Object string)
++    {
++        // Escape { to avoid that when a JavaScript-escaped string is used inside the XWiki rendering framework, it
++        // influences macro opening/closing syntax or is wrongly escaped out of context.
++        return StringUtils.replace(super.javascript(string), CURLY_BRACE_OPEN, "\\u007B");
++    }
+ }
+diff --git a/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java b/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java
+index c8a645c6c2..75402b355b 100644
+--- a/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java
++++ b/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java
+@@ -33,6 +33,7 @@
+ import com.fasterxml.jackson.core.SerializableString;
+ import com.fasterxml.jackson.core.Version;
+ import com.fasterxml.jackson.core.io.CharacterEscapes;
++import com.fasterxml.jackson.core.io.SerializedString;
+ import com.fasterxml.jackson.databind.JsonSerializer;
+ import com.fasterxml.jackson.databind.ObjectMapper;
+ import com.fasterxml.jackson.databind.SerializerProvider;
+@@ -133,7 +134,7 @@ public void serialize(JSONArray value, JsonGenerator jgen, SerializerProvider pr
+     }
+ 
+     /**
+-     * Custom character escapes to also escape forward slash.
++     * Custom character escapes to also escape forward slash and opening curly braces for enhanced safety in XWiki.
+      * <p>
+      * Inspired by <a href="https://stackoverflow.com/a/6826587/1293930">this answer on Stack Overflow</a>.
+      *
+@@ -142,6 +143,9 @@ public void serialize(JSONArray value, JsonGenerator jgen, SerializerProvider pr
+      */
+     private static class CustomCharacterEscapes extends CharacterEscapes
+     {
++        // Use Unicode escaping for the left curly bracket as this is the only escaping that we can use in JSON.
++        private static final SerializedString ESCAPED_LEFT_CURLY = new SerializedString("\\u007B");
++
+         private final int[] asciiEscapes;
+ 
+         CustomCharacterEscapes()
+@@ -149,6 +153,10 @@ private static class CustomCharacterEscapes extends CharacterEscapes
+             this.asciiEscapes = standardAsciiEscapesForJSON();
+             // Forward slash can be escaped by \/ according to the JSON specification.
+             this.asciiEscapes['/'] = '/';
++            // Escape the opening curly bracket in XWiki to avoid that JSON interferes with opening/closing macro tags,
++            // and to avoid that escaping for opening/closing HTML macros interferes with JSON content.
++            // As standard escaping isn't available in JSON for curly brackets, we use custom escaping for it.
++            this.asciiEscapes['{'] = ESCAPE_CUSTOM;
+         }
+ 
+         @Override
+@@ -160,6 +168,10 @@ public int[] getEscapeCodesForAscii()
+         @Override
+         public SerializableString getEscapeSequence(int i)
+         {
++            if (i == '{') {
++                return ESCAPED_LEFT_CURLY;
++            }
++
+             return null;
+         }
+     }
+diff --git a/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/EscapeToolTest.java b/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/EscapeToolTest.java
+index 456ceb5e75..b3598f821b 100644
+--- a/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/EscapeToolTest.java
++++ b/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/EscapeToolTest.java
+@@ -267,4 +267,10 @@ void html()
+                 + "/html&rcub;&rcub;",
+             this.tool.html("<script>alert(\"Hello, &lt;World&gt;!\");</script>{{/html}}"));
+     }
++
++    @Test
++    void javascript()
++    {
++        assertEquals("\\\"\\u007B", this.tool.javascript("\"{"));
++    }
+ }
+diff --git a/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java b/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java
+index d9c14d9a8d..b5f96b8bcf 100644
+--- a/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java
++++ b/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java
+@@ -30,6 +30,8 @@
+ 
+ import org.junit.jupiter.api.Test;
+ import org.junit.jupiter.api.extension.RegisterExtension;
++import org.junit.jupiter.params.ParameterizedTest;
++import org.junit.jupiter.params.provider.CsvSource;
+ import org.xwiki.test.LogLevel;
+ import org.xwiki.test.junit5.LogCaptureExtension;
+ 
+@@ -169,11 +171,15 @@ void serializeBean()
+         assertFalse(json.contains("\"transientProperty\":\"transient\""));
+     }
+ 
+-    @Test
+-    void serializeForwardSlash()
++    @ParameterizedTest
++    @CsvSource({
++        "</, \"<\\/\"",
++        "{{/, \"\\u007B\\u007B\\/\""
++    })
++    void serializeForwardSlashAndCurlyBrace(String input, String json)
+     {
+-        assertEquals("\"<\\/\"", this.tool.serialize("</"));
+-        assertEquals("\"{{\\/\"", this.tool.serialize("{{/"));
++        assertEquals(json, this.tool.serialize(input));
++        assertEquals(input, this.tool.fromString(json));
+     }
+ 
+     @Test

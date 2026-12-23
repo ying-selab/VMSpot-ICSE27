@@ -1,0 +1,394 @@
+[
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustachePlugin.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustachePlugin.java",
+        "symbol": "MustachePlugin.getScriptEngine(Settings,Collection<ScriptContext<?>>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public ScriptEngine getScriptEngine(Settings settings, Collection<ScriptContext<?>> contexts) {\n        return new MustacheScriptEngine();\n    }",
+        "after_fix": "@Override\n    public ScriptEngine getScriptEngine(Settings settings, Collection<ScriptContext<?>> contexts) {\n        return new MustacheScriptEngine(settings);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "MustacheScriptEngine.MustacheScriptEngine(Settings)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public MustacheScriptEngine(Settings settings) {\n        sizeLimit = (int) MUSTACHE_RESULT_SIZE_LIMIT.get(settings).getBytes();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "MustacheScriptEngine.MUSTACHE_RESULT_SIZE_LIMIT",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Setting<ByteSizeValue> MUSTACHE_RESULT_SIZE_LIMIT = new Setting<>(\n        \"mustache.max_output_size_bytes\",\n        s -> \"1mb\",\n        s -> MemorySizeValue.parseBytesSizeValueOrHeapRatio(s, \"mustache.max_output_size_bytes\"),\n        Setting.Property.NodeScope\n    );",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "MustacheScriptEngine.sizeLimit",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int sizeLimit;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.common.settings.Settings",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.settings.Settings",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.common.settings.Setting",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.settings.Setting",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.common.unit.MemorySizeValue",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.unit.MemorySizeValue",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.common.unit.ByteSizeValue",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.unit.ByteSizeValue",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.ElasticsearchParseException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.ElasticsearchParseException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.ExceptionsHelper",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.ExceptionsHelper",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "org.elasticsearch.common.text.SizeLimitingStringWriter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.text.SizeLimitingStringWriter",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java",
+        "symbol": "MustacheScriptEngine$MustacheExecutableScript.execute()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public String execute() {\n            final StringWriter writer = new StringWriter();\n            try {\n                // crazy reflection here\n                SpecialPermission.check();\n                AccessController.doPrivileged((PrivilegedAction<Void>) () -> {\n                    template.execute(writer, params);\n                    return null;\n                });\n            } catch (Exception e) {\n                logger.error((Supplier<?>) () -> new ParameterizedMessage(\"Error running {}\", template), e);\n                throw new GeneralScriptException(\"Error running \" + template, e);\n            }\n            return writer.toString();\n        }",
+        "after_fix": "@Override\n        public String execute() {\n            final StringWriter writer = new SizeLimitingStringWriter(sizeLimit);\n            try {\n                // crazy reflection here\n                SpecialPermission.check();\n                AccessController.doPrivileged((PrivilegedAction<Void>) () -> {\n                    template.execute(writer, params);\n                    return null;\n                });\n            } catch (Exception e) {\n                // size limit exception can appear at several places in the causal list depending on script & context\n                if (ExceptionsHelper.unwrap(e, SizeLimitingStringWriter.SizeLimitExceededException.class) != null) {\n                    // don't log, client problem\n                    throw new ElasticsearchParseException(\"Mustache script result size limit exceeded\", e);\n                }\n                logger.error((Supplier<?>) () -> new ParameterizedMessage(\"Error running {}\", template), e);\n                throw new GeneralScriptException(\"Error running \" + template, e);\n            }\n            return writer.toString();\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitExceededException",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class SizeLimitExceededException added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class SizeLimitingStringWriter added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.write(String,int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void write(String str, int off, int len) {\n        checkSizeLimit(len);\n        super.write(str, off, len);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.write(char[],int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// write(char[]) delegates to write(char[], int, int)\n\n    @Override\n    public void write(char[] cbuf, int off, int len) {\n        checkSizeLimit(len);\n        super.write(cbuf, off, len);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.write(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void write(int c) {\n        checkSizeLimit(1);\n        super.write(c);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.write(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void write(String str) {\n        checkSizeLimit(str.length());\n        super.write(str);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.checkSizeLimit(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void checkSizeLimit(int additionalChars) {\n        int bufLen = getBuffer().length();\n        if (bufLen + additionalChars > sizeLimit) {\n            String substring = getBuffer().substring(0, Math.min(bufLen, 20));\n            throw new SizeLimitExceededException(\n                String.format(Locale.ROOT, \"String [%s...] has exceeded the size limit [%s]\", substring, sizeLimit)\n            );\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter$SizeLimitExceededException.SizeLimitExceededException(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public SizeLimitExceededException(String message) {\n            super(message);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.SizeLimitingStringWriter(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public SizeLimitingStringWriter(int sizeLimit) {\n        this.sizeLimit = sizeLimit;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.sizeLimit",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int sizeLimit;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "SizeLimitingStringWriter.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "java.io.StringWriter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.StringWriter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java",
+        "symbol": "java.util.Locale",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Locale",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java",
+        "symbol": "CustomMustacheFactoryTests.testDefaultEncoder()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testDefaultEncoder() {\n        final ScriptEngine engine = new MustacheScriptEngine();\n        final Map<String, String> params = singletonMap(Script.CONTENT_TYPE_OPTION, PLAIN_TEXT_MIME_TYPE);\n\n        TemplateScript.Factory compiled = engine.compile(null, \"{\\\"field\\\": \\\"{{value}}\\\"}\", TemplateScript.CONTEXT, params);\n\n        TemplateScript executable = compiled.newInstance(singletonMap(\"value\", \"a \\\"value\\\"\"));\n        assertThat(executable.execute(), equalTo(\"{\\\"field\\\": \\\"a \\\"value\\\"\\\"}\"));\n    }",
+        "after_fix": "public void testDefaultEncoder() {\n        final ScriptEngine engine = new MustacheScriptEngine(Settings.EMPTY);\n        final Map<String, String> params = singletonMap(Script.CONTENT_TYPE_OPTION, PLAIN_TEXT_MIME_TYPE);\n\n        TemplateScript.Factory compiled = engine.compile(null, \"{\\\"field\\\": \\\"{{value}}\\\"}\", TemplateScript.CONTEXT, params);\n\n        TemplateScript executable = compiled.newInstance(singletonMap(\"value\", \"a \\\"value\\\"\"));\n        assertThat(executable.execute(), equalTo(\"{\\\"field\\\": \\\"a \\\"value\\\"\\\"}\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java",
+        "symbol": "CustomMustacheFactoryTests.testUrlEncoder()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testUrlEncoder() {\n        final ScriptEngine engine = new MustacheScriptEngine();\n        final Map<String, String> params = singletonMap(Script.CONTENT_TYPE_OPTION, X_WWW_FORM_URLENCODED_MIME_TYPE);\n\n        TemplateScript.Factory compiled = engine.compile(null, \"{\\\"field\\\": \\\"{{value}}\\\"}\", TemplateScript.CONTEXT, params);\n\n        TemplateScript executable = compiled.newInstance(singletonMap(\"value\", \"tilde~ AND date:[2016 FROM*]\"));\n        assertThat(executable.execute(), equalTo(\"{\\\"field\\\": \\\"tilde%7E+AND+date%3A%5B2016+FROM*%5D\\\"}\"));\n    }",
+        "after_fix": "public void testUrlEncoder() {\n        final ScriptEngine engine = new MustacheScriptEngine(Settings.EMPTY);\n        final Map<String, String> params = singletonMap(Script.CONTENT_TYPE_OPTION, X_WWW_FORM_URLENCODED_MIME_TYPE);\n\n        TemplateScript.Factory compiled = engine.compile(null, \"{\\\"field\\\": \\\"{{value}}\\\"}\", TemplateScript.CONTEXT, params);\n\n        TemplateScript executable = compiled.newInstance(singletonMap(\"value\", \"tilde~ AND date:[2016 FROM*]\"));\n        assertThat(executable.execute(), equalTo(\"{\\\"field\\\": \\\"tilde%7E+AND+date%3A%5B2016+FROM*%5D\\\"}\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java",
+        "symbol": "CustomMustacheFactoryTests.testJsonEscapeEncoder()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testJsonEscapeEncoder() {\n        final ScriptEngine engine = new MustacheScriptEngine();\n        final Map<String, String> params = randomBoolean() ? singletonMap(Script.CONTENT_TYPE_OPTION, JSON_MIME_TYPE) : emptyMap();\n\n        TemplateScript.Factory compiled = engine.compile(null, \"{\\\"field\\\": \\\"{{value}}\\\"}\", TemplateScript.CONTEXT, params);\n\n        TemplateScript executable = compiled.newInstance(singletonMap(\"value\", \"a \\\"value\\\"\"));\n        assertThat(executable.execute(), equalTo(\"{\\\"field\\\": \\\"a \\\\\\\"value\\\\\\\"\\\"}\"));\n    }",
+        "after_fix": "public void testJsonEscapeEncoder() {\n        final ScriptEngine engine = new MustacheScriptEngine(Settings.EMPTY);\n        final Map<String, String> params = randomBoolean() ? singletonMap(Script.CONTENT_TYPE_OPTION, JSON_MIME_TYPE) : emptyMap();\n\n        TemplateScript.Factory compiled = engine.compile(null, \"{\\\"field\\\": \\\"{{value}}\\\"}\", TemplateScript.CONTEXT, params);\n\n        TemplateScript executable = compiled.newInstance(singletonMap(\"value\", \"a \\\"value\\\"\"));\n        assertThat(executable.execute(), equalTo(\"{\\\"field\\\": \\\"a \\\\\\\"value\\\\\\\"\\\"}\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/MustacheScriptEngineTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/MustacheScriptEngineTests.java",
+        "symbol": "MustacheScriptEngineTests.setup()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Before\n    public void setup() {\n        qe = new MustacheScriptEngine();\n        factory = new CustomMustacheFactory();\n    }",
+        "after_fix": "@Before\n    public void setup() {\n        qe = new MustacheScriptEngine(Settings.EMPTY);\n        factory = new CustomMustacheFactory();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/qa/smoke-test-ingest-with-all-dependencies/src/yamlRestTest/java/org/elasticsearch/ingest/AbstractScriptTestCase.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/qa/smoke-test-ingest-with-all-dependencies/src/yamlRestTest/java/org/elasticsearch/ingest/AbstractScriptTestCase.java",
+        "symbol": "AbstractScriptTestCase.init()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Before\n    public void init() throws Exception {\n        MustacheScriptEngine engine = new MustacheScriptEngine();\n        Map<String, ScriptEngine> engines = Collections.singletonMap(engine.getType(), engine);\n        scriptService = new ScriptService(Settings.EMPTY, engines, ScriptModule.CORE_CONTEXTS);\n    }",
+        "after_fix": "@Before\n    public void init() throws Exception {\n        MustacheScriptEngine engine = new MustacheScriptEngine(Settings.EMPTY);\n        Map<String, ScriptEngine> engines = Collections.singletonMap(engine.getType(), engine);\n        scriptService = new ScriptService(Settings.EMPTY, engines, ScriptModule.CORE_CONTEXTS);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/server/src/test/java/org/elasticsearch/common/text/SizeLimitingStringWriterTests.java",
+        "symbol": "SizeLimitingStringWriterTests.testSizeIsLimited()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void testSizeIsLimited() {\n        SizeLimitingStringWriter writer = new SizeLimitingStringWriter(10);\n\n        writer.write(\"aaaaaaaaaa\");\n\n        // test all the methods\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.write('a'));\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.write(\"a\"));\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.write(new char[1]));\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.write(new char[1], 0, 1));\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.append('a'));\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.append(\"a\"));\n        expectThrows(SizeLimitingStringWriter.SizeLimitExceededException.class, () -> writer.append(\"a\", 0, 1));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testValidate()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testValidate() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n\n        final TemplateRoleName plainString = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"heroes\\\" }\"), Format.STRING);\n        plainString.validate(scriptService);\n\n        final TemplateRoleName user = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"_user_{{username}}\\\" }\"), Format.STRING);\n        user.validate(scriptService);\n\n        final TemplateRoleName groups = new TemplateRoleName(\n            new BytesArray(\"{ \\\"source\\\":\\\"{{#tojson}}groups{{/tojson}}\\\" }\"),\n            Format.JSON\n        );\n        groups.validate(scriptService);\n\n        final TemplateRoleName notObject = new TemplateRoleName(new BytesArray(\"heroes\"), Format.STRING);\n        expectThrows(IllegalArgumentException.class, () -> notObject.validate(scriptService));\n\n        final TemplateRoleName invalidField = new TemplateRoleName(new BytesArray(\"{ \\\"foo\\\":\\\"heroes\\\" }\"), Format.STRING);\n        expectThrows(IllegalArgumentException.class, () -> invalidField.validate(scriptService));\n    }",
+        "after_fix": "public void testValidate() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n\n        final TemplateRoleName plainString = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"heroes\\\" }\"), Format.STRING);\n        plainString.validate(scriptService);\n\n        final TemplateRoleName user = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"_user_{{username}}\\\" }\"), Format.STRING);\n        user.validate(scriptService);\n\n        final TemplateRoleName groups = new TemplateRoleName(\n            new BytesArray(\"{ \\\"source\\\":\\\"{{#tojson}}groups{{/tojson}}\\\" }\"),\n            Format.JSON\n        );\n        groups.validate(scriptService);\n\n        final TemplateRoleName notObject = new TemplateRoleName(new BytesArray(\"heroes\"), Format.STRING);\n        expectThrows(IllegalArgumentException.class, () -> notObject.validate(scriptService));\n\n        final TemplateRoleName invalidField = new TemplateRoleName(new BytesArray(\"{ \\\"foo\\\":\\\"heroes\\\" }\"), Format.STRING);\n        expectThrows(IllegalArgumentException.class, () -> invalidField.validate(scriptService));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testValidateWillFailForSyntaxError()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testValidateWillFailForSyntaxError() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n\n        final BytesReference template = new BytesArray(\"{ \\\"source\\\":\\\" {{#not-closed}} {{other-variable}} \\\" }\");\n\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(template, Format.STRING).validate(scriptService)\n        );\n        assertTrue(e.getCause() instanceof ScriptException);\n    }",
+        "after_fix": "public void testValidateWillFailForSyntaxError() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n\n        final BytesReference template = new BytesArray(\"{ \\\"source\\\":\\\" {{#not-closed}} {{other-variable}} \\\" }\");\n\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(template, Format.STRING).validate(scriptService)\n        );\n        assertTrue(e.getCause() instanceof ScriptException);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testValidateWillPassWithEmptyContext()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testValidateWillPassWithEmptyContext() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n\n        final BytesReference template = new BytesArray(\n            \"{ \\\"source\\\":\\\"\"\n                + \"{{username}}/{{dn}}/{{realm}}/{{metadata}}\"\n                + \"{{#realm}}\"\n                + \"  {{name}}/{{type}}\"\n                + \"{{/realm}}\"\n                + \"{{#toJson}}groups{{/toJson}}\"\n                + \"{{^groups}}{{.}}{{/groups}}\"\n                + \"{{#metadata}}\"\n                + \"  {{#first}}\"\n                + \"    <li><strong>{{name}}</strong></li>\"\n                + \"  {{/first}}\"\n                + \"  {{#link}}\"\n                + \"    <li><a href=\\\\\\\"{{url}}\\\\\\\">{{name}}</a></li>\"\n                + \"  {{/link}}\"\n                + \"  {{#toJson}}subgroups{{/toJson}}\"\n                + \"  {{something-else}}\"\n                + \"{{/metadata}}\\\" }\"\n        );\n        final TemplateRoleName templateRoleName = new TemplateRoleName(template, Format.STRING);\n        templateRoleName.validate(scriptService);\n    }",
+        "after_fix": "public void testValidateWillPassWithEmptyContext() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n\n        final BytesReference template = new BytesArray(\n            \"{ \\\"source\\\":\\\"\"\n                + \"{{username}}/{{dn}}/{{realm}}/{{metadata}}\"\n                + \"{{#realm}}\"\n                + \"  {{name}}/{{type}}\"\n                + \"{{/realm}}\"\n                + \"{{#toJson}}groups{{/toJson}}\"\n                + \"{{^groups}}{{.}}{{/groups}}\"\n                + \"{{#metadata}}\"\n                + \"  {{#first}}\"\n                + \"    <li><strong>{{name}}</strong></li>\"\n                + \"  {{/first}}\"\n                + \"  {{#link}}\"\n                + \"    <li><a href=\\\\\\\"{{url}}\\\\\\\">{{name}}</a></li>\"\n                + \"  {{/link}}\"\n                + \"  {{#toJson}}subgroups{{/toJson}}\"\n                + \"  {{something-else}}\"\n                + \"{{/metadata}}\\\" }\"\n        );\n        final TemplateRoleName templateRoleName = new TemplateRoleName(template, Format.STRING);\n        templateRoleName.validate(scriptService);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testValidateWillFailWhenStoredScriptIsNotEnabled()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testValidateWillFailWhenStoredScriptIsNotEnabled() {\n        final Settings settings = Settings.builder().put(\"script.allowed_types\", ScriptService.ALLOW_NONE).build();\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ClusterChangedEvent clusterChangedEvent = mock(ClusterChangedEvent.class);\n        final ClusterState clusterState = mock(ClusterState.class);\n        final Metadata metadata = mock(Metadata.class);\n        final StoredScriptSource storedScriptSource = mock(StoredScriptSource.class);\n        final ScriptMetadata scriptMetadata = new ScriptMetadata.Builder(null).storeScript(\"foo\", storedScriptSource).build();\n        when(clusterChangedEvent.state()).thenReturn(clusterState);\n        when(clusterState.metadata()).thenReturn(metadata);\n        when(metadata.custom(ScriptMetadata.TYPE)).thenReturn(scriptMetadata);\n        when(storedScriptSource.getLang()).thenReturn(\"mustache\");\n        when(storedScriptSource.getSource()).thenReturn(\"\");\n        when(storedScriptSource.getOptions()).thenReturn(Collections.emptyMap());\n        scriptService.applyClusterState(clusterChangedEvent);\n\n        final BytesReference storedScript = new BytesArray(\"{ \\\"id\\\":\\\"foo\\\" }\");\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(storedScript, Format.STRING).validate(scriptService)\n        );\n        assertThat(e.getMessage(), containsString(\"[stored]\"));\n    }",
+        "after_fix": "public void testValidateWillFailWhenStoredScriptIsNotEnabled() {\n        final Settings settings = Settings.builder().put(\"script.allowed_types\", ScriptService.ALLOW_NONE).build();\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ClusterChangedEvent clusterChangedEvent = mock(ClusterChangedEvent.class);\n        final ClusterState clusterState = mock(ClusterState.class);\n        final Metadata metadata = mock(Metadata.class);\n        final StoredScriptSource storedScriptSource = mock(StoredScriptSource.class);\n        final ScriptMetadata scriptMetadata = new ScriptMetadata.Builder(null).storeScript(\"foo\", storedScriptSource).build();\n        when(clusterChangedEvent.state()).thenReturn(clusterState);\n        when(clusterState.metadata()).thenReturn(metadata);\n        when(metadata.custom(ScriptMetadata.TYPE)).thenReturn(scriptMetadata);\n        when(storedScriptSource.getLang()).thenReturn(\"mustache\");\n        when(storedScriptSource.getSource()).thenReturn(\"\");\n        when(storedScriptSource.getOptions()).thenReturn(Collections.emptyMap());\n        scriptService.applyClusterState(clusterChangedEvent);\n\n        final BytesReference storedScript = new BytesArray(\"{ \\\"id\\\":\\\"foo\\\" }\");\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(storedScript, Format.STRING).validate(scriptService)\n        );\n        assertThat(e.getMessage(), containsString(\"[stored]\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testEvaluateRoles()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testEvaluateRoles() throws Exception {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ExpressionModel model = new ExpressionModel();\n        model.defineField(\"username\", \"hulk\");\n        model.defineField(\"groups\", Arrays.asList(\"avengers\", \"defenders\", \"panthenon\"));\n\n        final TemplateRoleName plainString = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"heroes\\\" }\"), Format.STRING);\n        assertThat(plainString.getRoleNames(scriptService, model), contains(\"heroes\"));\n\n        final TemplateRoleName user = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"_user_{{username}}\\\" }\"), Format.STRING);\n        assertThat(user.getRoleNames(scriptService, model), contains(\"_user_hulk\"));\n\n        final TemplateRoleName groups = new TemplateRoleName(\n            new BytesArray(\"{ \\\"source\\\":\\\"{{#tojson}}groups{{/tojson}}\\\" }\"),\n            Format.JSON\n        );\n        assertThat(groups.getRoleNames(scriptService, model), contains(\"avengers\", \"defenders\", \"panthenon\"));\n    }",
+        "after_fix": "public void testEvaluateRoles() throws Exception {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ExpressionModel model = new ExpressionModel();\n        model.defineField(\"username\", \"hulk\");\n        model.defineField(\"groups\", Arrays.asList(\"avengers\", \"defenders\", \"panthenon\"));\n\n        final TemplateRoleName plainString = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"heroes\\\" }\"), Format.STRING);\n        assertThat(plainString.getRoleNames(scriptService, model), contains(\"heroes\"));\n\n        final TemplateRoleName user = new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"_user_{{username}}\\\" }\"), Format.STRING);\n        assertThat(user.getRoleNames(scriptService, model), contains(\"_user_hulk\"));\n\n        final TemplateRoleName groups = new TemplateRoleName(\n            new BytesArray(\"{ \\\"source\\\":\\\"{{#tojson}}groups{{/tojson}}\\\" }\"),\n            Format.JSON\n        );\n        assertThat(groups.getRoleNames(scriptService, model), contains(\"avengers\", \"defenders\", \"panthenon\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testValidateWillFailWhenStoredScriptIsNotFound()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testValidateWillFailWhenStoredScriptIsNotFound() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ClusterChangedEvent clusterChangedEvent = mock(ClusterChangedEvent.class);\n        final ClusterState clusterState = mock(ClusterState.class);\n        final Metadata metadata = mock(Metadata.class);\n        final ScriptMetadata scriptMetadata = new ScriptMetadata.Builder(null).build();\n        when(clusterChangedEvent.state()).thenReturn(clusterState);\n        when(clusterState.metadata()).thenReturn(metadata);\n        when(metadata.custom(ScriptMetadata.TYPE)).thenReturn(scriptMetadata);\n        scriptService.applyClusterState(clusterChangedEvent);\n\n        final BytesReference storedScript = new BytesArray(\"{ \\\"id\\\":\\\"foo\\\" }\");\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(storedScript, Format.STRING).validate(scriptService)\n        );\n        assertThat(e.getMessage(), containsString(\"unable to find script\"));\n    }",
+        "after_fix": "public void testValidateWillFailWhenStoredScriptIsNotFound() {\n        final ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ClusterChangedEvent clusterChangedEvent = mock(ClusterChangedEvent.class);\n        final ClusterState clusterState = mock(ClusterState.class);\n        final Metadata metadata = mock(Metadata.class);\n        final ScriptMetadata scriptMetadata = new ScriptMetadata.Builder(null).build();\n        when(clusterChangedEvent.state()).thenReturn(clusterState);\n        when(clusterState.metadata()).thenReturn(metadata);\n        when(metadata.custom(ScriptMetadata.TYPE)).thenReturn(scriptMetadata);\n        scriptService.applyClusterState(clusterChangedEvent);\n\n        final BytesReference storedScript = new BytesArray(\"{ \\\"id\\\":\\\"foo\\\" }\");\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(storedScript, Format.STRING).validate(scriptService)\n        );\n        assertThat(e.getMessage(), containsString(\"unable to find script\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java",
+        "symbol": "TemplateRoleNameTests.testValidationWillFailWhenInlineScriptIsNotEnabled()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testValidationWillFailWhenInlineScriptIsNotEnabled() {\n        final Settings settings = Settings.builder().put(\"script.allowed_types\", ScriptService.ALLOW_NONE).build();\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final BytesReference inlineScript = new BytesArray(\"{ \\\"source\\\":\\\"\\\" }\");\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(inlineScript, Format.STRING).validate(scriptService)\n        );\n        assertThat(e.getMessage(), containsString(\"[inline]\"));\n    }",
+        "after_fix": "public void testValidationWillFailWhenInlineScriptIsNotEnabled() {\n        final Settings settings = Settings.builder().put(\"script.allowed_types\", ScriptService.ALLOW_NONE).build();\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final BytesReference inlineScript = new BytesArray(\"{ \\\"source\\\":\\\"\\\" }\");\n        final IllegalArgumentException e = expectThrows(\n            IllegalArgumentException.class,\n            () -> new TemplateRoleName(inlineScript, Format.STRING).validate(scriptService)\n        );\n        assertThat(e.getMessage(), containsString(\"[inline]\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authz/support/SecurityQueryTemplateEvaluatorTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authz/support/SecurityQueryTemplateEvaluatorTests.java",
+        "symbol": "SecurityQueryTemplateEvaluatorTests.testDocLevelSecurityTemplateWithOpenIdConnectStyleMetadata()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testDocLevelSecurityTemplateWithOpenIdConnectStyleMetadata() throws Exception {\n        User user = new User(\n            randomAlphaOfLength(8),\n            generateRandomStringArray(5, 5, false),\n            randomAlphaOfLength(9),\n            \"sample@example.com\",\n            org.elasticsearch.core.Map.of(\"oidc(email)\", \"sample@example.com\"),\n            true\n        );\n\n        final MustacheScriptEngine mustache = new MustacheScriptEngine();\n\n        when(scriptService.compile(any(Script.class), eq(TemplateScript.CONTEXT))).thenAnswer(inv -> {\n            assertThat(inv.getArguments(), arrayWithSize(2));\n            Script script = (Script) inv.getArguments()[0];\n            TemplateScript.Factory factory = mustache.compile(\n                script.getIdOrCode(),\n                script.getIdOrCode(),\n                TemplateScript.CONTEXT,\n                script.getOptions()\n            );\n            return factory;\n        });\n\n        String template = \"{ \\\"template\\\" : { \\\"source\\\" : {\\\"term\\\":{\\\"field\\\":\\\"{{_user.metadata.oidc(email)}}\\\"}} } }\";\n\n        String evaluated = SecurityQueryTemplateEvaluator.evaluateTemplate(template, scriptService, user);\n        assertThat(evaluated, equalTo(\"{\\\"term\\\":{\\\"field\\\":\\\"sample@example.com\\\"}}\"));\n    }",
+        "after_fix": "public void testDocLevelSecurityTemplateWithOpenIdConnectStyleMetadata() throws Exception {\n        User user = new User(\n            randomAlphaOfLength(8),\n            generateRandomStringArray(5, 5, false),\n            randomAlphaOfLength(9),\n            \"sample@example.com\",\n            org.elasticsearch.core.Map.of(\"oidc(email)\", \"sample@example.com\"),\n            true\n        );\n\n        final MustacheScriptEngine mustache = new MustacheScriptEngine(Settings.EMPTY);\n\n        when(scriptService.compile(any(Script.class), eq(TemplateScript.CONTEXT))).thenAnswer(inv -> {\n            assertThat(inv.getArguments(), arrayWithSize(2));\n            Script script = (Script) inv.getArguments()[0];\n            TemplateScript.Factory factory = mustache.compile(\n                script.getIdOrCode(),\n                script.getIdOrCode(),\n                TemplateScript.CONTEXT,\n                script.getOptions()\n            );\n            return factory;\n        });\n\n        String template = \"{ \\\"template\\\" : { \\\"source\\\" : {\\\"term\\\":{\\\"field\\\":\\\"{{_user.metadata.oidc(email)}}\\\"}} } }\";\n\n        String evaluated = SecurityQueryTemplateEvaluator.evaluateTemplate(template, scriptService, user);\n        assertThat(evaluated, equalTo(\"{\\\"term\\\":{\\\"field\\\":\\\"sample@example.com\\\"}}\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/identity-provider/src/test/java/org/elasticsearch/xpack/idp/saml/sp/WildcardServiceProviderResolverTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/identity-provider/src/test/java/org/elasticsearch/xpack/idp/saml/sp/WildcardServiceProviderResolverTests.java",
+        "symbol": "WildcardServiceProviderResolverTests.setUpResolver()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Before\n    public void setUpResolver() {\n        final Settings settings = Settings.EMPTY;\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ServiceProviderDefaults samlDefaults = new ServiceProviderDefaults(\n            \"elastic-cloud\",\n            NameID.TRANSIENT,\n            Duration.standardMinutes(15)\n        );\n        resolver = new WildcardServiceProviderResolver(settings, scriptService, new SamlServiceProviderFactory(samlDefaults));\n    }",
+        "after_fix": "@Before\n    public void setUpResolver() {\n        final Settings settings = Settings.EMPTY;\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        final ServiceProviderDefaults samlDefaults = new ServiceProviderDefaults(\n            \"elastic-cloud\",\n            NameID.TRANSIENT,\n            Duration.standardMinutes(15)\n        );\n        resolver = new WildcardServiceProviderResolver(settings, scriptService, new SamlServiceProviderFactory(samlDefaults));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/ldap/ActiveDirectoryRealmTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/ldap/ActiveDirectoryRealmTests.java",
+        "symbol": "ActiveDirectoryRealmTests.testRealmWithTemplatedRoleMapping()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * This tests template role mappings (see\n     * {@link TemplateRoleName}) with an LDAP realm, using a additional\n     * metadata field (see {@link LdapMetadataResolverSettings#ADDITIONAL_METADATA_SETTING}).\n     */\n    public void testRealmWithTemplatedRoleMapping() throws Exception {\n        final RealmConfig.RealmIdentifier realmId = realmId(\"testRealmWithTemplatedRoleMapping\");\n        Settings settings = settings(\n            realmId,\n            Settings.builder()\n                .put(getFullSettingKey(realmId, LdapMetadataResolverSettings.ADDITIONAL_METADATA_SETTING), \"departmentNumber\")\n                .build()\n        );\n        RealmConfig config = setupRealm(realmId, settings);\n        ActiveDirectorySessionFactory sessionFactory = new ActiveDirectorySessionFactory(config, sslService, threadPool);\n\n        SecurityIndexManager mockSecurityIndex = mock(SecurityIndexManager.class);\n        when(mockSecurityIndex.isAvailable()).thenReturn(true);\n        when(mockSecurityIndex.isIndexUpToDate()).thenReturn(true);\n        when(mockSecurityIndex.isMappingUpToDate()).thenReturn(true);\n\n        Client mockClient = mock(Client.class);\n        when(mockClient.threadPool()).thenReturn(threadPool);\n\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        NativeRoleMappingStore roleMapper = new NativeRoleMappingStore(settings, mockClient, mockSecurityIndex, scriptService) {\n            @Override\n            protected void loadMappings(ActionListener<List<ExpressionRoleMapping>> listener) {\n                listener.onResponse(\n                    Arrays.asList(\n                        this.buildMapping(\n                            \"m1\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"role_templates\\\":[{\\\"template\\\":{\\\"source\\\":\\\"_role_{{metadata.departmentNumber}}\\\"}}],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":{ \"\n                                    + \" \\\"field\\\":{\\\"realm.name\\\":\\\"testrealmwithtemplatedrolemapping\\\"}\"\n                                    + \"}}\"\n                            )\n                        )\n                    )\n                );\n            }\n        };\n        LdapRealm realm = new LdapRealm(config, sessionFactory, roleMapper, threadPool);\n        realm.initialize(Collections.singleton(realm), licenseState);\n\n        PlainActionFuture<AuthenticationResult> future = new PlainActionFuture<>();\n        realm.authenticate(new UsernamePasswordToken(\"CN=Thor\", new SecureString(PASSWORD)), future);\n        User user = getAndVerifyAuthUser(future);\n        assertThat(user.roles(), arrayContaining(\"_role_13\"));\n\n        future = new PlainActionFuture<>();\n        realm.authenticate(new UsernamePasswordToken(\"CN=ironman\", new SecureString(PASSWORD)), future);\n        user = getAndVerifyAuthUser(future);\n        assertThat(user.roles(), arrayContaining(\"_role_12\"));\n    }",
+        "after_fix": "/**\n     * This tests template role mappings (see\n     * {@link TemplateRoleName}) with an LDAP realm, using a additional\n     * metadata field (see {@link LdapMetadataResolverSettings#ADDITIONAL_METADATA_SETTING}).\n     */\n    public void testRealmWithTemplatedRoleMapping() throws Exception {\n        final RealmConfig.RealmIdentifier realmId = realmId(\"testRealmWithTemplatedRoleMapping\");\n        Settings settings = settings(\n            realmId,\n            Settings.builder()\n                .put(getFullSettingKey(realmId, LdapMetadataResolverSettings.ADDITIONAL_METADATA_SETTING), \"departmentNumber\")\n                .build()\n        );\n        RealmConfig config = setupRealm(realmId, settings);\n        ActiveDirectorySessionFactory sessionFactory = new ActiveDirectorySessionFactory(config, sslService, threadPool);\n\n        SecurityIndexManager mockSecurityIndex = mock(SecurityIndexManager.class);\n        when(mockSecurityIndex.isAvailable()).thenReturn(true);\n        when(mockSecurityIndex.isIndexUpToDate()).thenReturn(true);\n        when(mockSecurityIndex.isMappingUpToDate()).thenReturn(true);\n\n        Client mockClient = mock(Client.class);\n        when(mockClient.threadPool()).thenReturn(threadPool);\n\n        final ScriptService scriptService = new ScriptService(\n            settings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        NativeRoleMappingStore roleMapper = new NativeRoleMappingStore(settings, mockClient, mockSecurityIndex, scriptService) {\n            @Override\n            protected void loadMappings(ActionListener<List<ExpressionRoleMapping>> listener) {\n                listener.onResponse(\n                    Arrays.asList(\n                        this.buildMapping(\n                            \"m1\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"role_templates\\\":[{\\\"template\\\":{\\\"source\\\":\\\"_role_{{metadata.departmentNumber}}\\\"}}],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":{ \"\n                                    + \" \\\"field\\\":{\\\"realm.name\\\":\\\"testrealmwithtemplatedrolemapping\\\"}\"\n                                    + \"}}\"\n                            )\n                        )\n                    )\n                );\n            }\n        };\n        LdapRealm realm = new LdapRealm(config, sessionFactory, roleMapper, threadPool);\n        realm.initialize(Collections.singleton(realm), licenseState);\n\n        PlainActionFuture<AuthenticationResult> future = new PlainActionFuture<>();\n        realm.authenticate(new UsernamePasswordToken(\"CN=Thor\", new SecureString(PASSWORD)), future);\n        User user = getAndVerifyAuthUser(future);\n        assertThat(user.roles(), arrayContaining(\"_role_13\"));\n\n        future = new PlainActionFuture<>();\n        realm.authenticate(new UsernamePasswordToken(\"CN=ironman\", new SecureString(PASSWORD)), future);\n        user = getAndVerifyAuthUser(future);\n        assertThat(user.roles(), arrayContaining(\"_role_12\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/ldap/LdapRealmTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/ldap/LdapRealmTests.java",
+        "symbol": "LdapRealmTests.testLdapRealmWithTemplatedRoleMapping()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * This tests template role mappings (see\n     * {@link TemplateRoleName}) with an LDAP realm, using a additional\n     * metadata field (see {@link LdapMetadataResolverSettings#ADDITIONAL_METADATA_SETTING}).\n     */\n    public void testLdapRealmWithTemplatedRoleMapping() throws Exception {\n        String groupSearchBase = \"o=sevenSeas\";\n        String userTemplate = VALID_USER_TEMPLATE;\n        Settings settings = Settings.builder()\n            .put(defaultGlobalSettings)\n            .put(buildLdapSettings(ldapUrls(), userTemplate, groupSearchBase, LdapSearchScope.SUB_TREE))\n            .put(\n                getFullSettingKey(\n                    REALM_IDENTIFIER.getName(),\n                    LdapMetadataResolverSettings.ADDITIONAL_METADATA_SETTING.apply(LdapRealmSettings.LDAP_TYPE)\n                ),\n                \"uid\"\n            )\n            .build();\n        RealmConfig config = getRealmConfig(REALM_IDENTIFIER, settings);\n\n        SecurityIndexManager mockSecurityIndex = mock(SecurityIndexManager.class);\n        when(mockSecurityIndex.isAvailable()).thenReturn(true);\n        when(mockSecurityIndex.isIndexUpToDate()).thenReturn(true);\n        when(mockSecurityIndex.isMappingUpToDate()).thenReturn(true);\n\n        Client mockClient = mock(Client.class);\n        when(mockClient.threadPool()).thenReturn(threadPool);\n\n        final ScriptService scriptService = new ScriptService(\n            defaultGlobalSettings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        NativeRoleMappingStore roleMapper = new NativeRoleMappingStore(\n            defaultGlobalSettings,\n            mockClient,\n            mockSecurityIndex,\n            scriptService\n        ) {\n            @Override\n            protected void loadMappings(ActionListener<List<ExpressionRoleMapping>> listener) {\n                listener.onResponse(\n                    Arrays.asList(\n                        this.buildMapping(\n                            \"m1\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"role_templates\\\":[{\\\"template\\\":{\\\"source\\\":\\\"_user_{{metadata.uid}}\\\"}}],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":{ \\\"any\\\":[\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap1\\\"}},\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap2\\\"}}\"\n                                    + \"]}}\"\n                            )\n                        ),\n                        this.buildMapping(\n                            \"m2\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"roles\\\":[\\\"should_not_happen\\\"],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":{ \\\"all\\\":[\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap1\\\"}},\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap2\\\"}}\"\n                                    + \"]}}\"\n                            )\n                        ),\n                        this.buildMapping(\n                            \"m3\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"roles\\\":[\\\"sales_admin\\\"],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":\"\n                                    + \" { \\\"field\\\":{\\\"dn\\\":\\\"*,ou=people,o=sevenSeas\\\"}}\"\n                                    + \"}\"\n                            )\n                        )\n                    )\n                );\n            }\n        };\n        LdapSessionFactory ldapFactory = new LdapSessionFactory(config, sslService, threadPool);\n        LdapRealm ldap = new LdapRealm(config, ldapFactory, roleMapper, threadPool);\n        ldap.initialize(Collections.singleton(ldap), licenseState);\n\n        PlainActionFuture<AuthenticationResult> future = new PlainActionFuture<>();\n        ldap.authenticate(new UsernamePasswordToken(\"Horatio Hornblower\", new SecureString(PASSWORD)), future);\n        final AuthenticationResult result = future.actionGet();\n        assertThat(result.getStatus(), is(AuthenticationResult.Status.SUCCESS));\n        User user = result.getUser();\n        assertThat(user, notNullValue());\n        assertThat(user.roles(), arrayContainingInAnyOrder(\"_user_hhornblo\", \"sales_admin\"));\n    }",
+        "after_fix": "/**\n     * This tests template role mappings (see\n     * {@link TemplateRoleName}) with an LDAP realm, using a additional\n     * metadata field (see {@link LdapMetadataResolverSettings#ADDITIONAL_METADATA_SETTING}).\n     */\n    public void testLdapRealmWithTemplatedRoleMapping() throws Exception {\n        String groupSearchBase = \"o=sevenSeas\";\n        String userTemplate = VALID_USER_TEMPLATE;\n        Settings settings = Settings.builder()\n            .put(defaultGlobalSettings)\n            .put(buildLdapSettings(ldapUrls(), userTemplate, groupSearchBase, LdapSearchScope.SUB_TREE))\n            .put(\n                getFullSettingKey(\n                    REALM_IDENTIFIER.getName(),\n                    LdapMetadataResolverSettings.ADDITIONAL_METADATA_SETTING.apply(LdapRealmSettings.LDAP_TYPE)\n                ),\n                \"uid\"\n            )\n            .build();\n        RealmConfig config = getRealmConfig(REALM_IDENTIFIER, settings);\n\n        SecurityIndexManager mockSecurityIndex = mock(SecurityIndexManager.class);\n        when(mockSecurityIndex.isAvailable()).thenReturn(true);\n        when(mockSecurityIndex.isIndexUpToDate()).thenReturn(true);\n        when(mockSecurityIndex.isMappingUpToDate()).thenReturn(true);\n\n        Client mockClient = mock(Client.class);\n        when(mockClient.threadPool()).thenReturn(threadPool);\n\n        final ScriptService scriptService = new ScriptService(\n            defaultGlobalSettings,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        NativeRoleMappingStore roleMapper = new NativeRoleMappingStore(\n            defaultGlobalSettings,\n            mockClient,\n            mockSecurityIndex,\n            scriptService\n        ) {\n            @Override\n            protected void loadMappings(ActionListener<List<ExpressionRoleMapping>> listener) {\n                listener.onResponse(\n                    Arrays.asList(\n                        this.buildMapping(\n                            \"m1\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"role_templates\\\":[{\\\"template\\\":{\\\"source\\\":\\\"_user_{{metadata.uid}}\\\"}}],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":{ \\\"any\\\":[\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap1\\\"}},\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap2\\\"}}\"\n                                    + \"]}}\"\n                            )\n                        ),\n                        this.buildMapping(\n                            \"m2\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"roles\\\":[\\\"should_not_happen\\\"],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":{ \\\"all\\\":[\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap1\\\"}},\"\n                                    + \" { \\\"field\\\":{\\\"realm.name\\\":\\\"ldap2\\\"}}\"\n                                    + \"]}}\"\n                            )\n                        ),\n                        this.buildMapping(\n                            \"m3\",\n                            new BytesArray(\n                                \"{\"\n                                    + \"\\\"roles\\\":[\\\"sales_admin\\\"],\"\n                                    + \"\\\"enabled\\\":true,\"\n                                    + \"\\\"rules\\\":\"\n                                    + \" { \\\"field\\\":{\\\"dn\\\":\\\"*,ou=people,o=sevenSeas\\\"}}\"\n                                    + \"}\"\n                            )\n                        )\n                    )\n                );\n            }\n        };\n        LdapSessionFactory ldapFactory = new LdapSessionFactory(config, sslService, threadPool);\n        LdapRealm ldap = new LdapRealm(config, ldapFactory, roleMapper, threadPool);\n        ldap.initialize(Collections.singleton(ldap), licenseState);\n\n        PlainActionFuture<AuthenticationResult> future = new PlainActionFuture<>();\n        ldap.authenticate(new UsernamePasswordToken(\"Horatio Hornblower\", new SecureString(PASSWORD)), future);\n        final AuthenticationResult result = future.actionGet();\n        assertThat(result.getStatus(), is(AuthenticationResult.Status.SUCCESS));\n        User user = result.getUser();\n        assertThat(user, notNullValue());\n        assertThat(user.roles(), arrayContainingInAnyOrder(\"_user_hhornblo\", \"sales_admin\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/support/mapper/NativeRoleMappingStoreTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/support/mapper/NativeRoleMappingStoreTests.java",
+        "symbol": "NativeRoleMappingStoreTests.testResolveRoles()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void testResolveRoles() throws Exception {\n        // Does match DN\n        final ExpressionRoleMapping mapping1 = new ExpressionRoleMapping(\n            \"dept_h\",\n            new FieldExpression(\"dn\", Collections.singletonList(new FieldValue(\"*,ou=dept_h,o=forces,dc=gc,dc=ca\"))),\n            Arrays.asList(\"dept_h\", \"defence\"),\n            Collections.emptyList(),\n            Collections.emptyMap(),\n            true\n        );\n        // Does not match - user is not in this group\n        final ExpressionRoleMapping mapping2 = new ExpressionRoleMapping(\n            \"admin\",\n            new FieldExpression(\n                \"groups\",\n                Collections.singletonList(new FieldValue(randomiseDn(\"cn=esadmin,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")))\n            ),\n            Arrays.asList(\"admin\"),\n            Collections.emptyList(),\n            Collections.emptyMap(),\n            true\n        );\n        // Does match - user is one of these groups\n        final ExpressionRoleMapping mapping3 = new ExpressionRoleMapping(\n            \"flight\",\n            new FieldExpression(\n                \"groups\",\n                Arrays.asList(\n                    new FieldValue(randomiseDn(\"cn=alphaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")),\n                    new FieldValue(randomiseDn(\"cn=betaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")),\n                    new FieldValue(randomiseDn(\"cn=gammaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\"))\n                )\n            ),\n            Collections.emptyList(),\n            Arrays.asList(\n                new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"{{metadata.extra_group}}\\\" }\"), TemplateRoleName.Format.STRING)\n            ),\n            Collections.emptyMap(),\n            true\n        );\n        // Does not match - mapping is not enabled\n        final ExpressionRoleMapping mapping4 = new ExpressionRoleMapping(\n            \"mutants\",\n            new FieldExpression(\n                \"groups\",\n                Collections.singletonList(new FieldValue(randomiseDn(\"cn=mutants,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")))\n            ),\n            Arrays.asList(\"mutants\"),\n            Collections.emptyList(),\n            Collections.emptyMap(),\n            false\n        );\n\n        final Client client = mock(Client.class);\n        SecurityIndexManager securityIndex = mock(SecurityIndexManager.class);\n        ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine()),\n            ScriptModule.CORE_CONTEXTS\n        );\n        when(securityIndex.isAvailable()).thenReturn(true);\n\n        final NativeRoleMappingStore store = new NativeRoleMappingStore(Settings.EMPTY, client, securityIndex, scriptService) {\n            @Override\n            protected void loadMappings(ActionListener<List<ExpressionRoleMapping>> listener) {\n                final List<ExpressionRoleMapping> mappings = Arrays.asList(mapping1, mapping2, mapping3, mapping4);\n                logger.info(\"Role mappings are: [{}]\", mappings);\n                listener.onResponse(mappings);\n            }\n        };\n\n        final RealmConfig realm = new RealmConfig(\n            new RealmConfig.RealmIdentifier(\"ldap\", \"ldap1\"),\n            Settings.EMPTY,\n            mock(Environment.class),\n            new ThreadContext(Settings.EMPTY)\n        );\n\n        final PlainActionFuture<Set<String>> future = new PlainActionFuture<>();\n        final UserRoleMapper.UserData user = new UserRoleMapper.UserData(\n            \"sasquatch\",\n            randomiseDn(\"cn=walter.langowski,ou=people,ou=dept_h,o=forces,dc=gc,dc=ca\"),\n            Arrays.asList(\n                randomiseDn(\"cn=alphaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\"),\n                randomiseDn(\"cn=mutants,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")\n            ),\n            Collections.singletonMap(\"extra_group\", \"flight\"),\n            realm\n        );\n\n        logger.info(\"UserData is [{}]\", user);\n        store.resolveRoles(user, future);\n        final Set<String> roles = future.get();\n        assertThat(roles, Matchers.containsInAnyOrder(\"dept_h\", \"defence\", \"flight\"));\n    }",
+        "after_fix": "public void testResolveRoles() throws Exception {\n        // Does match DN\n        final ExpressionRoleMapping mapping1 = new ExpressionRoleMapping(\n            \"dept_h\",\n            new FieldExpression(\"dn\", Collections.singletonList(new FieldValue(\"*,ou=dept_h,o=forces,dc=gc,dc=ca\"))),\n            Arrays.asList(\"dept_h\", \"defence\"),\n            Collections.emptyList(),\n            Collections.emptyMap(),\n            true\n        );\n        // Does not match - user is not in this group\n        final ExpressionRoleMapping mapping2 = new ExpressionRoleMapping(\n            \"admin\",\n            new FieldExpression(\n                \"groups\",\n                Collections.singletonList(new FieldValue(randomiseDn(\"cn=esadmin,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")))\n            ),\n            Arrays.asList(\"admin\"),\n            Collections.emptyList(),\n            Collections.emptyMap(),\n            true\n        );\n        // Does match - user is one of these groups\n        final ExpressionRoleMapping mapping3 = new ExpressionRoleMapping(\n            \"flight\",\n            new FieldExpression(\n                \"groups\",\n                Arrays.asList(\n                    new FieldValue(randomiseDn(\"cn=alphaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")),\n                    new FieldValue(randomiseDn(\"cn=betaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")),\n                    new FieldValue(randomiseDn(\"cn=gammaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\"))\n                )\n            ),\n            Collections.emptyList(),\n            Arrays.asList(\n                new TemplateRoleName(new BytesArray(\"{ \\\"source\\\":\\\"{{metadata.extra_group}}\\\" }\"), TemplateRoleName.Format.STRING)\n            ),\n            Collections.emptyMap(),\n            true\n        );\n        // Does not match - mapping is not enabled\n        final ExpressionRoleMapping mapping4 = new ExpressionRoleMapping(\n            \"mutants\",\n            new FieldExpression(\n                \"groups\",\n                Collections.singletonList(new FieldValue(randomiseDn(\"cn=mutants,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")))\n            ),\n            Arrays.asList(\"mutants\"),\n            Collections.emptyList(),\n            Collections.emptyMap(),\n            false\n        );\n\n        final Client client = mock(Client.class);\n        SecurityIndexManager securityIndex = mock(SecurityIndexManager.class);\n        ScriptService scriptService = new ScriptService(\n            Settings.EMPTY,\n            Collections.singletonMap(MustacheScriptEngine.NAME, new MustacheScriptEngine(Settings.EMPTY)),\n            ScriptModule.CORE_CONTEXTS\n        );\n        when(securityIndex.isAvailable()).thenReturn(true);\n\n        final NativeRoleMappingStore store = new NativeRoleMappingStore(Settings.EMPTY, client, securityIndex, scriptService) {\n            @Override\n            protected void loadMappings(ActionListener<List<ExpressionRoleMapping>> listener) {\n                final List<ExpressionRoleMapping> mappings = Arrays.asList(mapping1, mapping2, mapping3, mapping4);\n                logger.info(\"Role mappings are: [{}]\", mappings);\n                listener.onResponse(mappings);\n            }\n        };\n\n        final RealmConfig realm = new RealmConfig(\n            new RealmConfig.RealmIdentifier(\"ldap\", \"ldap1\"),\n            Settings.EMPTY,\n            mock(Environment.class),\n            new ThreadContext(Settings.EMPTY)\n        );\n\n        final PlainActionFuture<Set<String>> future = new PlainActionFuture<>();\n        final UserRoleMapper.UserData user = new UserRoleMapper.UserData(\n            \"sasquatch\",\n            randomiseDn(\"cn=walter.langowski,ou=people,ou=dept_h,o=forces,dc=gc,dc=ca\"),\n            Arrays.asList(\n                randomiseDn(\"cn=alphaflight,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\"),\n                randomiseDn(\"cn=mutants,ou=groups,ou=dept_h,o=forces,dc=gc,dc=ca\")\n            ),\n            Collections.singletonMap(\"extra_group\", \"flight\"),\n            realm\n        );\n\n        logger.info(\"UserData is [{}]\", user);\n        store.resolveRoles(user, future);\n        final Set<String> roles = future.get();\n        assertThat(roles, Matchers.containsInAnyOrder(\"dept_h\", \"defence\", \"flight\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/before/x-pack/plugin/watcher/src/test/java/org/elasticsearch/xpack/watcher/support/WatcherTemplateTests.java",
+        "after_path": "file_dataset/050_elastic_elasticsearch_f9b6b57d/after/x-pack/plugin/watcher/src/test/java/org/elasticsearch/xpack/watcher/support/WatcherTemplateTests.java",
+        "symbol": "WatcherTemplateTests.init()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Before\n    public void init() throws Exception {\n        MustacheScriptEngine engine = new MustacheScriptEngine();\n        Map<String, ScriptEngine> engines = Collections.singletonMap(engine.getType(), engine);\n        Map<String, ScriptContext<?>> contexts = Collections.singletonMap(\n            Watcher.SCRIPT_TEMPLATE_CONTEXT.name,\n            Watcher.SCRIPT_TEMPLATE_CONTEXT\n        );\n        ScriptService scriptService = new ScriptService(Settings.EMPTY, engines, contexts);\n        textTemplateEngine = new TextTemplateEngine(scriptService);\n    }",
+        "after_fix": "@Before\n    public void init() throws Exception {\n        MustacheScriptEngine engine = new MustacheScriptEngine(Settings.EMPTY);\n        Map<String, ScriptEngine> engines = Collections.singletonMap(engine.getType(), engine);\n        Map<String, ScriptContext<?>> contexts = Collections.singletonMap(\n            Watcher.SCRIPT_TEMPLATE_CONTEXT.name,\n            Watcher.SCRIPT_TEMPLATE_CONTEXT\n        );\n        ScriptService scriptService = new ScriptService(Settings.EMPTY, engines, contexts);\n        textTemplateEngine = new TextTemplateEngine(scriptService);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,628 @@
+[
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class Pac4jSession added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.Pac4jSession(Session)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Pac4jSession(@NonNull Session session) {\n    this.session = session;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.isNew()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean isNew() {\n    return session.isNew();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.sessionOrNull()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n      public Session sessionOrNull() {\n        Session session = super.sessionOrNull();\n        return session == null ? null : new Pac4jSession(session);\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.setCreationTime(Instant)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Session setCreationTime(@NonNull Instant creationTime) {\n    session.setCreationTime(creationTime);\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.setId(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Session setId(String id) {\n    session.setId(id);\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.getLastAccessedTime()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Instant getLastAccessedTime() {\n    return session.getLastAccessedTime();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.remove(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Value remove(@NonNull String name) {\n    return session.remove(name);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.get(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Value get(@NonNull String name) {\n    return session.get(name);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.getId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Nullable public String getId() {\n    return session.getId();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.create(Context)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static Context create(Context ctx) {\n    return new ForwardingContext(ctx) {\n      @NonNull @Override\n      public Session session() {\n        return new Pac4jSession(super.session());\n      }\n\n      @Override\n      public Session sessionOrNull() {\n        Session session = super.sessionOrNull();\n        return session == null ? null : new Pac4jSession(session);\n      }\n    };\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.renewId()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Session renewId() {\n    session.renewId();\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.session()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull @Override\n      public Session session() {\n        return new Pac4jSession(super.session());\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.isModify()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean isModify() {\n    return session.isModify();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.put(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull @Override\n  public Session put(@NonNull String name, @NonNull String value) {\n    if (value != null) {\n      if (value.startsWith(PAC4J) || value.startsWith(BIN)) {\n        throw new Pac4jUntrustedDataFound(name);\n      }\n    }\n    return session.put(name, value);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.getCreationTime()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Instant getCreationTime() {\n    return session.getCreationTime();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.destroy()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void destroy() {\n    session.destroy();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.setModify(boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Session setModify(boolean modify) {\n    session.setModify(modify);\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.setLastAccessedTime(Instant)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Session setLastAccessedTime(@NonNull Instant lastAccessedTime) {\n    session.setLastAccessedTime(lastAccessedTime);\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.getSession()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Session getSession() {\n    return session;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.toMap()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Map<String, String> toMap() {\n    return session.toMap();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.setNew(boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull public Session setNew(boolean isNew) {\n    session.setNew(isNew);\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.clear()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Session clear() {\n    session.clear();\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.session",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Session session;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.BIN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String BIN = \"b64~\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.PAC4J",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String PAC4J = \"p4j~\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.@Nullable",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Nullable",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.@NonNull",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "Pac4jSession.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "io.jooby.pac4j.Pac4jUntrustedDataFound",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.pac4j.Pac4jUntrustedDataFound",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "io.jooby.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "edu.umd.cs.findbugs.annotations.NonNull",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import edu.umd.cs.findbugs.annotations.NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "java.time.Instant",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.Instant",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "edu.umd.cs.findbugs.annotations.Nullable",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import edu.umd.cs.findbugs.annotations.Nullable",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.objToStr(Serializer,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static String objToStr(Serializer serializer, Object value) {\n    if (value instanceof CharSequence || value instanceof Number || value instanceof Boolean) {\n      return value.toString();\n    } else if (value instanceof HttpAction) {\n      return actionToStr((HttpAction) value);\n    } else {\n      return BIN + serializer.serializeToString(value);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.strToObject(Serializer,Value)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static Optional<Object> strToObject(Serializer serializer, Value node) {\n    if (node.isMissing()) {\n      return Optional.empty();\n    }\n    String value = node.value();\n    if (value.startsWith(BIN)) {\n      return Optional.of(serializer.deserializeFromString(value.substring(BIN.length())));\n    } else if (value.startsWith(PAC4J)) {\n      return Optional.of(strToAction(value.substring(PAC4J.length())));\n    }\n    return Optional.of(value);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.strToObject(Value)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "static Optional<Object> strToObject(final Value node) {\n    if (node.isMissing()) {\n      return Optional.empty();\n    }\n    String value = node.value();\n    if (value.startsWith(BIN)) {\n      try {\n        byte[] bytes = Base64.getDecoder().decode(value.substring(BIN.length()));\n        return Optional.of(new ObjectInputStream(new ByteArrayInputStream(bytes)).readObject());\n      } catch (Exception x) {\n        throw SneakyThrows.propagate(x);\n      }\n    } else if (value.startsWith(PAC4J)) {\n      return Optional.of(strToAction(value.substring(PAC4J.length())));\n    }\n    return Optional.of(value);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.objToStr(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "static String objToStr(final Object value) {\n    if (value instanceof CharSequence || value instanceof Number || value instanceof Boolean) {\n      return value.toString();\n    } else if (value instanceof HttpAction) {\n      return actionToStr((HttpAction) value);\n    }\n    try {\n      ByteArrayOutputStream bytes = new ByteArrayOutputStream();\n      ObjectOutputStream stream = new ObjectOutputStream(bytes);\n      stream.writeObject(value);\n      stream.flush();\n      return BIN + Base64.getEncoder().encodeToString(bytes.toByteArray());\n    } catch (IOException x) {\n      throw SneakyThrows.propagate(x);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.PAC4J",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final String PAC4J = \"p4j~\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.BIN",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final String BIN = \"b64~\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "io.jooby.internal.pac4j.Pac4jSession.PAC4J",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.internal.pac4j.Pac4jSession.PAC4J",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.io.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "io.jooby.internal.pac4j.Pac4jSession.BIN",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.internal.pac4j.Pac4jSession.BIN",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "org.pac4j.core.util.serializer.Serializer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.pac4j.core.util.serializer.Serializer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.io.ByteArrayOutputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.ByteArrayOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.io.ByteArrayInputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.ByteArrayInputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.io.ObjectOutputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.ObjectOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.io.ObjectInputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.ObjectInputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "io.jooby.SneakyThrows",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.jooby.SneakyThrows",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "java.util.Base64",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Base64",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "after_path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.set(WebContext,String,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public void set(WebContext context, String key, Object value) {\n    if (value == null || value.toString().length() == 0) {\n      getSessionOrEmpty(context).ifPresent(session -> session.remove(key));\n    } else {\n      String encoded = objToStr(value);\n      getSession(context).put(key, encoded);\n    }\n  }",
+        "after_fix": "@Override\n  public void set(WebContext context, String key, Object value) {\n    if (value == null || value.toString().isEmpty()) {\n      getSessionOrEmpty(context).ifPresent(session -> session.remove(key));\n    } else {\n      String encoded = objToStr(context(context).require(Serializer.class), value);\n      getSession(context).put(key, encoded);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "after_path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.get(WebContext,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public Optional<Object> get(WebContext context, String key) {\n    Optional sessionValue =\n        getSessionOrEmpty(context)\n            .map(session -> session.get(key))\n            .map(SessionStoreImpl::strToObject)\n            .orElseGet(Optional::empty);\n    return sessionValue;\n  }",
+        "after_fix": "@Override\n  public Optional<Object> get(WebContext context, String key) {\n    return getSessionOrEmpty(context)\n        .map(session -> session.get(key))\n        .flatMap(value -> strToObject(context(context).require(Serializer.class), value));\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "after_path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java",
+        "symbol": "SessionStoreImpl.renewSession(WebContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public boolean renewSession(WebContext context) {\n    getSessionOrEmpty(context).ifPresent(session -> session.renewId());\n    return true;\n  }",
+        "after_fix": "@Override\n  public boolean renewSession(WebContext context) {\n    var session = getSessionOrEmpty(context);\n    session.ifPresent(Session::renewId);\n    return session.isPresent();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "UntrustedSessionDataDetector",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class UntrustedSessionDataDetector added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "UntrustedSessionDataDetector.apply(Route.Handler)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n  @NonNull public Route.Handler apply(@NonNull Route.Handler next) {\n    return ctx -> {\n      Session session = ctx.sessionOrNull();\n      if (session instanceof Pac4jSession) {\n        return session;\n      }\n      return session == null ? next.apply(ctx) : next.apply(Pac4jSession.create(ctx));\n    };\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "UntrustedSessionDataDetector.@NonNull",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "UntrustedSessionDataDetector.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "io.jooby.Session",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.Session",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "io.jooby.Route",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.Route",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java",
+        "symbol": "edu.umd.cs.findbugs.annotations.NonNull",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import edu.umd.cs.findbugs.annotations.NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jModule.java",
+        "symbol": "org.pac4j.core.util.serializer.Serializer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.pac4j.core.util.serializer.Serializer",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jModule.java",
+        "after_path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jModule.java",
+        "symbol": "Pac4jModule.install(Jooby)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public void install(@NonNull Jooby app) throws Exception {\n    app.getServices().putIfAbsent(Pac4jOptions.class, options);\n\n    var clients =\n        ofNullable(options.getClients())\n            /* No client? set a default one: */\n            .orElseGet(Clients::new);\n\n    /* No client instance added from DSL, init them from pac4j config. */\n    if (clientMap == null) {\n      clientMap = initializeClients(options);\n    }\n\n    var contextPath = app.getContextPath().equals(\"/\") ? \"\" : app.getContextPath();\n\n    Map<String, List<ClientReference>> allClients = new LinkedHashMap<>();\n\n    /* Should add simple login form? */\n    var devLogin = false;\n    if (clientMap.isEmpty()) {\n      devLogin = true;\n      client(\n          conf ->\n              new FormClient(\n                  contextPath + \"/login\", new SimpleTestUsernamePasswordAuthenticator()));\n    }\n    var conf = app.getConfig();\n    /* Initialize clients from DSL: */\n    for (var routing : clientMap.entrySet()) {\n      var localClients = allClients.computeIfAbsent(routing.getKey(), k -> new ArrayList<>());\n      var path = routing.getValue();\n      for (var candidate : path.clients) {\n        if (candidate instanceof Class) {\n          localClients.add(new ClientReference((Class<Client>) candidate));\n        } else if (candidate instanceof Client) {\n          localClients.add(new ClientReference((Client) candidate));\n        } else {\n          Function<com.typesafe.config.Config, Client> clientProvider =\n              (Function<com.typesafe.config.Config, Client>) candidate;\n          localClients.add(new ClientReference(clientProvider.apply(conf)));\n        }\n      }\n      allClients.put(routing.getKey(), localClients);\n\n      // check for forwarding authorizers\n      for (var authorizerName : path.authorizers) {\n        Authorizer authorizer = options.getAuthorizers().get(authorizerName);\n        if (authorizer instanceof ForwardingAuthorizer) {\n          ((ForwardingAuthorizer) authorizer).setRegistry(app);\n        }\n      }\n    }\n\n    options.getAuthorizers().put(NoopAuthorizer.NAME, new NoopAuthorizer());\n\n    /* Default callback URL if none was set at client level: */\n    clients.setCallbackUrl(\n        ofNullable(clients.getCallbackUrl()).orElse(contextPath + options.getCallbackPath()));\n    /* Default URL resolver if none was set at client level: */\n    clients.setUrlResolver(\n        ofNullable(clients.getUrlResolver()).orElseGet(Pac4jModule::newUrlResolver));\n\n    /* Set resolved clients: */\n    clients.setClients(\n        allClients.values().stream()\n            .flatMap(List::stream)\n            .filter(ClientReference::isResolved)\n            .map(ClientReference::getClient)\n            .collect(Collectors.toList()));\n    options.setClients(clients);\n\n    /* Delay setting unresolved clients: */\n    var unresolved =\n        allClients.values().stream().flatMap(List::stream).filter(r -> !r.isResolved()).toList();\n\n    if (!unresolved.isEmpty()) {\n      app.onStarting(\n          () -> {\n            List<Client> clientList = new ArrayList<>(clients.getClients());\n            unresolved.stream()\n                .peek(r -> r.resolve(app::require))\n                .map(ClientReference::getClient)\n                .forEachOrdered(clientList::add);\n            clients.setClients(clientList);\n\n            /** If the global client was unresolved at initialization, try to set it now: */\n            List<ClientReference> defaultSecurityFilter = allClients.get(\"*\");\n            if (defaultSecurityFilter != null && options.getDefaultClient() == null) {\n              options.setDefaultClient(defaultSecurityFilter.get(0).getClient().getName());\n            }\n          });\n    }\n\n    /* Set default http action adapter: */\n    options.setHttpActionAdapter(\n        ofNullable(options.getHttpActionAdapter()).orElseGet(Pac4jModule::newActionAdapter));\n\n    /* WebContextFactory: */\n    options.setWebContextFactory(\n        ofNullable(options.getWebContextFactory()).orElseGet(ContextFactoryImpl::new));\n    options.setSessionStoreFactory(\n        ofNullable(options.getSessionStoreFactory()).orElseGet(SessionStoreFactoryImpl::new));\n    options.setProfileManagerFactory(\n        ofNullable(options.getProfileManagerFactory()).orElse(ProfileManagerFactory.DEFAULT));\n\n    if (devLogin) {\n      app.get(\"/login\", new DevLoginForm(options, contextPath + options.getCallbackPath()));\n    }\n\n    /*\n     * If we have multiple clients on specific paths, we collect those path and configure pac4j to\n     * ignore them. So after login they are redirected to the requested url and not to one of this\n     * sign-in endpoints.\n     *\n     * <pre>\n     *   install(new Pac4jModule()\n     *     .client(\"/google\", ...)\n     *     .client(\"/twitter\", ....);\n     *   );\n     * </pre>\n     *\n     * So <code>google</code> and <code>twitter</code> paths are never saved as requested urls.\n     */\n    var excludes =\n        allClients.keySet().stream()\n            .filter(it -> !it.equals(\"*\"))\n            .map(it -> contextPath + it)\n            .collect(Collectors.toSet());\n\n    var callbackLogic = options.getCallbackLogic();\n    if (callbackLogic == null) {\n      options.setCallbackLogic(newCallbackLogic(excludes));\n    }\n    var direct = clients.getClients().stream().allMatch(it -> it instanceof DirectClient);\n    if (!direct || options.isForceCallbackRoutes()) {\n      CallbackFilterImpl callbackFilter = new CallbackFilterImpl(options, options);\n      app.get(options.getCallbackPath(), callbackFilter);\n      app.post(options.getCallbackPath(), callbackFilter);\n    }\n\n    var securityLogic = options.getSecurityLogic();\n    if (securityLogic == null) {\n      options.setSecurityLogic(newSecurityLogic(excludes));\n    }\n\n    /** For each client to a specific path, add a security handler. */\n    for (var entry : allClients.entrySet()) {\n      String pattern = entry.getKey();\n      if (!pattern.equals(\"*\")) {\n        List<String> keys = Router.pathKeys(pattern);\n        if (keys.isEmpty()) {\n          SecurityFilterImpl securityFilter =\n              new SecurityFilterImpl(\n                  null,\n                  options,\n                  options,\n                  lazyClientNameList(entry.getValue()),\n                  clientMap.get(pattern).authorizers);\n          app.get(pattern, securityFilter);\n          // POST for direct authentication\n          app.post(pattern, securityFilter);\n        } else {\n          app.use(\n              new SecurityFilterImpl(\n                  pattern,\n                  options,\n                  options,\n                  lazyClientNameList(entry.getValue()),\n                  clientMap.get(pattern).authorizers));\n        }\n      }\n    }\n\n    /* Is there is a global client, use it as decorator/filter (default client): */\n    var defaultSecurityFilter = allClients.get(\"*\");\n    if (defaultSecurityFilter != null) {\n      if (options.getDefaultClient() == null && defaultSecurityFilter.get(0).isResolved()) {\n        options.setDefaultClient(defaultSecurityFilter.get(0).getClient().getName());\n      }\n      app.use(\n          new SecurityFilterImpl(\n              null,\n              options,\n              options,\n              lazyClientNameList(defaultSecurityFilter),\n              clientMap.get(\"*\").authorizers));\n    }\n\n    /* Logout configuration: */\n    var logoutLogic = options.getLogoutLogic();\n    if (logoutLogic == null) {\n      options.setLogoutLogic(newLogoutLogic());\n    }\n    if (!direct || options.isForceLogoutRoutes()) {\n      app.get(options.getLogoutPath(), new LogoutImpl(options, options));\n    }\n\n    /* Better response code for some errors. */\n    app.errorCode(UnauthorizedAction.class, StatusCode.UNAUTHORIZED);\n    app.errorCode(ForbiddenAction.class, StatusCode.FORBIDDEN);\n\n    /* Compute default url as next available route. We only select static path patterns. */\n    if (options.getDefaultUrl() == null) {\n      int index = app.getRoutes().size();\n      app.onStarting(\n          () -> {\n            List<Route> routes = app.getRoutes();\n            String defaultUrl = app.getContextPath();\n            if (index < routes.size()) {\n              Route route = routes.get(index);\n              if (route.getPathKeys().isEmpty()) {\n                defaultUrl = contextPath + route.getPattern();\n              }\n            }\n            options.setDefaultUrl(defaultUrl);\n          });\n    }\n\n    app.getServices().put(Config.class, options);\n\n    /* Set current user provider */\n    app.setCurrentUser(new Pac4jCurrentUser(options));\n    // cleanup\n    clientMap.clear();\n  }",
+        "after_fix": "@Override\n  public void install(@NonNull Jooby app) throws Exception {\n    var services = app.getServices();\n    services.putIfAbsent(Pac4jOptions.class, options);\n    // Set defaults:\n    services.putIfAbsent(Serializer.class, options.getSerializer());\n\n    var clients =\n        ofNullable(options.getClients())\n            /* No client? set a default one: */\n            .orElseGet(Clients::new);\n\n    /* No client instance added from DSL, init them from pac4j config. */\n    if (clientMap == null) {\n      clientMap = initializeClients(options);\n    }\n\n    var contextPath = app.getContextPath().equals(\"/\") ? \"\" : app.getContextPath();\n\n    Map<String, List<ClientReference>> allClients = new LinkedHashMap<>();\n\n    /* Should add simple login form? */\n    var devLogin = false;\n    if (clientMap.isEmpty()) {\n      devLogin = true;\n      client(\n          conf ->\n              new FormClient(\n                  contextPath + \"/login\", new SimpleTestUsernamePasswordAuthenticator()));\n    }\n    var conf = app.getConfig();\n    /* Initialize clients from DSL: */\n    for (var routing : clientMap.entrySet()) {\n      var localClients = allClients.computeIfAbsent(routing.getKey(), k -> new ArrayList<>());\n      var path = routing.getValue();\n      for (var candidate : path.clients) {\n        if (candidate instanceof Class) {\n          localClients.add(new ClientReference((Class<Client>) candidate));\n        } else if (candidate instanceof Client) {\n          localClients.add(new ClientReference((Client) candidate));\n        } else {\n          Function<com.typesafe.config.Config, Client> clientProvider =\n              (Function<com.typesafe.config.Config, Client>) candidate;\n          localClients.add(new ClientReference(clientProvider.apply(conf)));\n        }\n      }\n      allClients.put(routing.getKey(), localClients);\n\n      // check for forwarding authorizers\n      for (var authorizerName : path.authorizers) {\n        Authorizer authorizer = options.getAuthorizers().get(authorizerName);\n        if (authorizer instanceof ForwardingAuthorizer) {\n          ((ForwardingAuthorizer) authorizer).setRegistry(app);\n        }\n      }\n    }\n\n    options.getAuthorizers().put(NoopAuthorizer.NAME, new NoopAuthorizer());\n\n    /* Default callback URL if none was set at client level: */\n    clients.setCallbackUrl(\n        ofNullable(clients.getCallbackUrl()).orElse(contextPath + options.getCallbackPath()));\n    /* Default URL resolver if none was set at client level: */\n    clients.setUrlResolver(\n        ofNullable(clients.getUrlResolver()).orElseGet(Pac4jModule::newUrlResolver));\n\n    /* Set resolved clients: */\n    clients.setClients(\n        allClients.values().stream()\n            .flatMap(List::stream)\n            .filter(ClientReference::isResolved)\n            .map(ClientReference::getClient)\n            .collect(Collectors.toList()));\n    options.setClients(clients);\n\n    /* Delay setting unresolved clients: */\n    var unresolved =\n        allClients.values().stream().flatMap(List::stream).filter(r -> !r.isResolved()).toList();\n\n    if (!unresolved.isEmpty()) {\n      app.onStarting(\n          () -> {\n            List<Client> clientList = new ArrayList<>(clients.getClients());\n            unresolved.stream()\n                .peek(r -> r.resolve(app::require))\n                .map(ClientReference::getClient)\n                .forEachOrdered(clientList::add);\n            clients.setClients(clientList);\n\n            /** If the global client was unresolved at initialization, try to set it now: */\n            List<ClientReference> defaultSecurityFilter = allClients.get(\"*\");\n            if (defaultSecurityFilter != null && options.getDefaultClient() == null) {\n              options.setDefaultClient(defaultSecurityFilter.get(0).getClient().getName());\n            }\n          });\n    }\n\n    /* Set default http action adapter: */\n    options.setHttpActionAdapter(\n        ofNullable(options.getHttpActionAdapter()).orElseGet(Pac4jModule::newActionAdapter));\n\n    /* WebContextFactory: */\n    options.setWebContextFactory(\n        ofNullable(options.getWebContextFactory()).orElseGet(ContextFactoryImpl::new));\n    options.setSessionStoreFactory(\n        ofNullable(options.getSessionStoreFactory()).orElseGet(SessionStoreFactoryImpl::new));\n    options.setProfileManagerFactory(\n        ofNullable(options.getProfileManagerFactory()).orElse(ProfileManagerFactory.DEFAULT));\n\n    if (devLogin) {\n      app.get(\"/login\", new DevLoginForm(options, contextPath + options.getCallbackPath()));\n    }\n\n    /*\n     * If we have multiple clients on specific paths, we collect those path and configure pac4j to\n     * ignore them. So after login they are redirected to the requested url and not to one of this\n     * sign-in endpoints.\n     *\n     * <pre>\n     *   install(new Pac4jModule()\n     *     .client(\"/google\", ...)\n     *     .client(\"/twitter\", ....);\n     *   );\n     * </pre>\n     *\n     * So <code>google</code> and <code>twitter</code> paths are never saved as requested urls.\n     */\n    var excludes =\n        allClients.keySet().stream()\n            .filter(it -> !it.equals(\"*\"))\n            .map(it -> contextPath + it)\n            .collect(Collectors.toSet());\n\n    var callbackLogic = options.getCallbackLogic();\n    if (callbackLogic == null) {\n      options.setCallbackLogic(newCallbackLogic(excludes));\n    }\n    var direct = clients.getClients().stream().allMatch(it -> it instanceof DirectClient);\n    if (!direct || options.isForceCallbackRoutes()) {\n      CallbackFilterImpl callbackFilter = new CallbackFilterImpl(options, options);\n      app.get(options.getCallbackPath(), callbackFilter);\n      app.post(options.getCallbackPath(), callbackFilter);\n    }\n\n    var securityLogic = options.getSecurityLogic();\n    if (securityLogic == null) {\n      options.setSecurityLogic(newSecurityLogic(excludes));\n    }\n    app.use(new UntrustedSessionDataDetector());\n\n    /** For each client to a specific path, add a security handler. */\n    for (var entry : allClients.entrySet()) {\n      String pattern = entry.getKey();\n      if (!pattern.equals(\"*\")) {\n        List<String> keys = Router.pathKeys(pattern);\n        if (keys.isEmpty()) {\n          SecurityFilterImpl securityFilter =\n              new SecurityFilterImpl(\n                  null,\n                  options,\n                  options,\n                  lazyClientNameList(entry.getValue()),\n                  clientMap.get(pattern).authorizers);\n          app.get(pattern, securityFilter);\n          // POST for direct authentication\n          app.post(pattern, securityFilter);\n        } else {\n          app.use(\n              new SecurityFilterImpl(\n                  pattern,\n                  options,\n                  options,\n                  lazyClientNameList(entry.getValue()),\n                  clientMap.get(pattern).authorizers));\n        }\n      }\n    }\n\n    /* Is there is a global client, use it as decorator/filter (default client): */\n    var defaultSecurityFilter = allClients.get(\"*\");\n    if (defaultSecurityFilter != null) {\n      if (options.getDefaultClient() == null && defaultSecurityFilter.get(0).isResolved()) {\n        options.setDefaultClient(defaultSecurityFilter.get(0).getClient().getName());\n      }\n      app.use(\n          new SecurityFilterImpl(\n              null,\n              options,\n              options,\n              lazyClientNameList(defaultSecurityFilter),\n              clientMap.get(\"*\").authorizers));\n    }\n\n    /* Logout configuration: */\n    var logoutLogic = options.getLogoutLogic();\n    if (logoutLogic == null) {\n      options.setLogoutLogic(newLogoutLogic());\n    }\n    if (!direct || options.isForceLogoutRoutes()) {\n      app.get(options.getLogoutPath(), new LogoutImpl(options, options));\n    }\n\n    /* Better response code for some errors. */\n    app.errorCode(UnauthorizedAction.class, StatusCode.UNAUTHORIZED);\n    app.errorCode(ForbiddenAction.class, StatusCode.FORBIDDEN);\n\n    /* Compute default url as next available route. We only select static path patterns. */\n    if (options.getDefaultUrl() == null) {\n      int index = app.getRoutes().size();\n      app.onStarting(\n          () -> {\n            List<Route> routes = app.getRoutes();\n            String defaultUrl = app.getContextPath();\n            if (index < routes.size()) {\n              Route route = routes.get(index);\n              if (route.getPathKeys().isEmpty()) {\n                defaultUrl = contextPath + route.getPattern();\n              }\n            }\n            options.setDefaultUrl(defaultUrl);\n          });\n    }\n\n    app.getServices().put(Config.class, options);\n\n    /* Set current user provider */\n    app.setCurrentUser(new Pac4jCurrentUser(options));\n    // cleanup\n    clientMap.clear();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "symbol": "Pac4jOptions.getSerializer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Used for save complex object into session while using indirect clients.\n   *\n   * @return Serializer, defaults to {@link JavaSerializer}.\n   */\n  public @NonNull Serializer getSerializer() {\n    return serializer;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "symbol": "Pac4jOptions.setSerializer(Serializer)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Set serializer for saving complex object into session while using indirect clients.\n   *\n   * @param serializer Serializer.\n   * @return This instance.\n   */\n  public @NonNull Pac4jOptions setSerializer(@NonNull Serializer serializer) {\n    this.serializer = serializer;\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "symbol": "Pac4jOptions.serializer",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Serializer serializer = new JavaSerializer();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "symbol": "org.pac4j.core.util.serializer.JavaSerializer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.pac4j.core.util.serializer.JavaSerializer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "symbol": "org.pac4j.core.util.serializer.Serializer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.pac4j.core.util.serializer.Serializer",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/132_jooby-project_jooby_3e13562c/before/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "after_path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java",
+        "symbol": "Pac4jOptions.setLogoutUrlPattern(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * It’s the logout URL pattern that the url parameter must match. It is an optional parameter and\n   * only relative URLs are allowed by default.\n   *\n   * @param logoutUrlPattern It’s the logout URL pattern that the url parameter must match. It is an\n   *     optional parameter and only relative URLs are allowed by default.\n   */\n  public void setLogoutUrlPattern(String logoutUrlPattern) {\n    this.logoutUrlPattern = logoutUrlPattern;\n  }",
+        "after_fix": "/**\n   * It’s the logout URL pattern that the url parameter must match. It is an optional parameter and\n   * only relative URLs are allowed by default.\n   *\n   * @param logoutUrlPattern It’s the logout URL pattern that the url parameter must match. It is an\n   *     optional parameter and only relative URLs are allowed by default.\n   * @return This instance.\n   */\n  public @NonNull Pac4jOptions setLogoutUrlPattern(String logoutUrlPattern) {\n    this.logoutUrlPattern = logoutUrlPattern;\n    return this;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jUntrustedDataFound.java",
+        "symbol": "Pac4jUntrustedDataFound",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class Pac4jUntrustedDataFound added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jUntrustedDataFound.java",
+        "symbol": "Pac4jUntrustedDataFound.Pac4jUntrustedDataFound(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Pac4jUntrustedDataFound(String message) {\n    super(StatusCode.FORBIDDEN, message);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jUntrustedDataFound.java",
+        "symbol": "io.jooby.StatusCode",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.StatusCode",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jUntrustedDataFound.java",
+        "symbol": "io.jooby.exception.StatusCodeException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.jooby.exception.StatusCodeException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/tests/src/test/java/io/jooby/i3633/Issue3633.java",
+        "symbol": "Issue3633.pac4jShouldNotAllowToSetUntrustedDataOnIndirectClients(ServerTestRunner)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ServerTest\n  public void pac4jShouldNotAllowToSetUntrustedDataOnIndirectClients(ServerTestRunner runner) {\n    JavaSerializer serializer = new JavaSerializer();\n    String externalToken = \"b64~\" + serializer.serializeToString(\"hello cwm\");\n    runner\n        .define(\n            app -> {\n              app.install(\n                  new Pac4jModule()\n                      .client(\n                          conf ->\n                              new FormClient(\n                                  \"/login\", new SimpleTestUsernamePasswordAuthenticator())));\n\n              app.get(\n                  \"/\",\n                  ctx -> {\n                    String token = ctx.query(\"token\").value();\n                    ctx.session().put(\"token\", token);\n                    Object user = ctx.getUser();\n                    return ctx.setResponseType(MediaType.html).send(String.format(WELCOME, user));\n                  });\n            })\n        .dontFollowRedirects()\n        .ready(\n            http -> {\n              http.post(\n                  \"/callback?client_name=FormClient\",\n                  new FormBody.Builder().add(\"username\", \"test\").add(\"password\", \"test\").build(),\n                  rsp -> {\n                    String sid = sid(rsp);\n                    http.header(\"Cookie\", sid);\n                    http.get(\n                        \"/?token=\" + externalToken,\n                        rsp2 -> {\n                          assertEquals(403, rsp2.code());\n                        });\n\n                    // success\n                    http.header(\"Cookie\", sid);\n                    http.get(\n                        \"/?token=\" + \"123\",\n                        rsp2 -> {\n                          assertEquals(200, rsp2.code());\n                        });\n                  });\n            });\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/tests/src/test/java/io/jooby/i3633/Issue3633.java",
+        "symbol": "Issue3633.pac4jShouldNotCreateSessionOnDirectClient(ServerTestRunner)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ServerTest\n  public void pac4jShouldNotCreateSessionOnDirectClient(ServerTestRunner runner) {\n    JavaSerializer serializer = new JavaSerializer();\n    String externalToken = \"b64~\" + serializer.serializeToString(\"hello cwm\");\n    runner\n        .define(\n            app -> {\n              app.install(\n                  new Pac4jModule()\n                      .client(\n                          conf -> new HeaderClient(\"token\", new SimpleTestTokenAuthenticator())));\n\n              app.get(\n                  \"/\",\n                  ctx -> {\n                    String token = ctx.header(\"token\").value();\n                    assertTrue(ctx.sessionOrNull() == null);\n                    // force create session, should be OK due pac4j does nothing on direct client\n                    // (no session is required)\n                    ctx.session().put(\"token\", token);\n                    Object user = ctx.getUser();\n                    return ctx.setResponseType(MediaType.html).send(String.format(WELCOME, user));\n                  });\n            })\n        .dontFollowRedirects()\n        .ready(\n            http -> {\n              http.header(\"token\", externalToken);\n              http.get(\n                  \"/\",\n                  rsp2 -> {\n                    assertEquals(200, rsp2.code());\n                  });\n            });\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/132_jooby-project_jooby_3e13562c/after/tests/src/test/java/io/jooby/i3633/Issue3633.java",
+        "symbol": "Issue3633.sid(Response)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String sid(Response response) {\n    return response.header(\"Set-Cookie\").split(\";\")[0];\n  }",
+        "source": "tree-sitter"
+    }
+]

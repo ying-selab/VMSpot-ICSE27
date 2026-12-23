@@ -1,0 +1,9 @@
+{
+  "fix_commit": "3781ba223ed76823b99e9c699e0957b391e22bf9",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-beans/src/main/java/org/springframework/beans/propertyeditors/PathEditor.java"
+    }
+  ]
+}

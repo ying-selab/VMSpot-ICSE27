@@ -1,0 +1,114 @@
+diff --git a/graylog2-server/src/main/java/org/graylog2/rest/resources/users/UsersResource.java b/graylog2-server/src/main/java/org/graylog2/rest/resources/users/UsersResource.java
+index 3efb85dddd8b..0191eb1046f0 100644
+--- a/graylog2-server/src/main/java/org/graylog2/rest/resources/users/UsersResource.java
++++ b/graylog2-server/src/main/java/org/graylog2/rest/resources/users/UsersResource.java
+@@ -726,13 +726,9 @@ public Token generateNewToken(
+             @ApiParam(name = "name", value = "Descriptive name for this token (e.g. 'cronjob') ", required = true) @PathParam("name") String name,
+             @ApiParam(name = "JSON Body", value = "Can optionally contain the token's TTL.", defaultValue = "{\"token_ttl\":null}") GenerateTokenTTL body) {
+         final User futureOwner = loadUserById(userId);
+-        final User currentUser = getCurrentUser();
+ 
+-        if (currentUser == null) {
+-            throw new ForbiddenException("Not allowed to create tokens for unknown user.");
+-        }
+-        if (!isPermitted(USERS_TOKENCREATE, currentUser.getName())) {
+-            throw new ForbiddenException(currentUser.getName() + " is not allowed to create token.");
++        if (!isPermitted(USERS_TOKENCREATE, futureOwner.getName())) {
++            throw new ForbiddenException("You are not allowed to create a token for user " + futureOwner.getName() + ".");
+         }
+ 
+         if (body == null) {
+diff --git a/graylog2-server/src/test/java/org/graylog2/rest/resources/users/UsersResourceTest.java b/graylog2-server/src/test/java/org/graylog2/rest/resources/users/UsersResourceTest.java
+index 0a22a2156bc9..bbbb707abd39 100644
+--- a/graylog2-server/src/test/java/org/graylog2/rest/resources/users/UsersResourceTest.java
++++ b/graylog2-server/src/test/java/org/graylog2/rest/resources/users/UsersResourceTest.java
+@@ -88,7 +88,6 @@ public class UsersResourceTest {
+     private static final String TOKEN_NAME = "tokenName";
+ 
+     private static final String ADMIN_OBJECT_ID = new ObjectId().toHexString();
+-    private static final PeriodDuration PD_30_DAYS = PeriodDuration.parse("P30D");
+ 
+     @Rule
+     public MockitoRule rule = MockitoJUnit.rule();
+@@ -196,7 +195,6 @@ public void createTokenFailsIfCreateNotAllowed() {
+             final UsersResource.GenerateTokenTTL ttl = new UsersResource.GenerateTokenTTL(Optional.of(PeriodDuration.of(Duration.ofDays(30))));
+             assertThrows(ForbiddenException.class, () -> usersResource.generateNewToken(USERNAME, TOKEN_NAME, ttl));
+         } finally {
+-            verify(subject).getPrincipal();
+             verify(subject).isPermitted(USERS_TOKENCREATE + ":" + USERNAME);
+             verifyNoMoreInteractions(clusterConfigService, accessTokenService);
+         }
+@@ -211,7 +209,6 @@ public void createTokenSucceedsEvenWithNULLBody() {
+             final Token actual = usersResource.generateNewToken(USERNAME, TOKEN_NAME, null);
+             assertEquals(expected, actual);
+         } finally {
+-            verify(subject).getPrincipal();
+             verify(subject).isPermitted(USERS_TOKENCREATE + ":" + USERNAME);
+             verify(clusterConfigService).getOrDefault(UserConfiguration.class, UserConfiguration.DEFAULT_VALUES);
+             verify(accessTokenService).create(USERNAME, TOKEN_NAME, PeriodDuration.of(Duration.ofDays(30)));
+@@ -230,8 +227,7 @@ public void adminCanCreateTokensForOtherUsers() {
+             final Token actual = usersResource.generateNewToken(USERNAME, TOKEN_NAME, null);
+             assertEquals(expected, actual);
+         } finally {
+-            verify(subject).getPrincipal();
+-            verify(subject).isPermitted(USERS_TOKENCREATE + ":" + adminUserName);
++            verify(subject).isPermitted(USERS_TOKENCREATE + ":" + USERNAME);
+             verify(clusterConfigService).getOrDefault(UserConfiguration.class, UserConfiguration.DEFAULT_VALUES);
+             verify(accessTokenService).create(USERNAME, TOKEN_NAME, PeriodDuration.of(Duration.ofDays(30)));
+             verifyNoMoreInteractions(clusterConfigService, accessTokenService);
+@@ -248,8 +244,7 @@ public void regularUserCannotCreateTokensForOtherUsers() {
+         try {
+             assertThrows(ForbiddenException.class, () -> usersResource.generateNewToken(USERNAME, TOKEN_NAME, null));
+         } finally {
+-            verify(subject).getPrincipal();
+-            verify(subject).isPermitted(USERS_TOKENCREATE + ":" + otherUserName);
++            verify(subject).isPermitted(USERS_TOKENCREATE + ":" + USERNAME);
+             verifyNoMoreInteractions(clusterConfigService, accessTokenService);
+         }
+     }
+@@ -274,14 +269,14 @@ private Token createTokenAndPrepareMocks(Map<String, Object> owningUser, Map<Str
+             user.setRoleIds(Set.of(ADMIN_OBJECT_ID));
+         }
+ 
+-        when(subject.getPrincipal()).thenReturn(callingUserName);
+-        when(userService.loadById(callingUserName)).thenReturn(user);
+-        when(roleService.getAdminRoleObjectId()).thenReturn(ADMIN_OBJECT_ID);
++        final boolean allowedToCreateToken = callingUserName.equals(owningUserName) || isAdmin;
+         when(userManagementService.loadById(USERNAME)).thenReturn(userImplFactory.create(owningUser));
+-        when(subject.isPermitted(USERS_TOKENCREATE + ":" + callingUserName)).thenReturn(callingUserName.equals(owningUserName) || isAdmin);
+-        when(clusterConfigService.getOrDefault(UserConfiguration.class, UserConfiguration.DEFAULT_VALUES))
+-                .thenReturn(UserConfiguration.create(false, Duration.of(8, ChronoUnit.HOURS), false, false, PeriodDuration.of(Duration.ofDays(30))));
+-        when(accessTokenService.create(USERNAME, UsersResourceTest.TOKEN_NAME, PeriodDuration.of(Duration.ofDays(30)))).thenReturn(accessToken);
++        when(subject.isPermitted(USERS_TOKENCREATE + ":" + owningUserName)).thenReturn(allowedToCreateToken);
++        if (allowedToCreateToken) {
++            when(clusterConfigService.getOrDefault(UserConfiguration.class, UserConfiguration.DEFAULT_VALUES))
++                    .thenReturn(UserConfiguration.create(false, Duration.of(8, ChronoUnit.HOURS), false, false, PeriodDuration.of(Duration.ofDays(30))));
++            when(accessTokenService.create(USERNAME, UsersResourceTest.TOKEN_NAME, PeriodDuration.of(Duration.ofDays(30)))).thenReturn(accessToken);
++        }
+ 
+         return Token.create(tokenId.toHexString(), TOKEN_NAME, token, lastAccess);
+ 
+@@ -292,7 +287,7 @@ private Token createTokenAndPrepareMocks(Map<String, Object> userProps, boolean
+         final DateTime lastAccess = Tools.nowUTC();
+         final Map<String, Object> tokenProps = Map.of(AccessTokenImpl.NAME, TOKEN_NAME, AccessTokenImpl.TOKEN, token, AccessTokenImpl.LAST_ACCESS, lastAccess);
+         final ObjectId tokenId = new ObjectId();
+-        final AccessToken accessToken = new AccessTokenImpl(tokenId, tokenProps);
++        final AccessToken accessToken = allowCreateToken ? new AccessTokenImpl(tokenId, tokenProps) : null;
+ 
+         prepareMocks(userProps, accessToken, allowCreateToken);
+ 
+@@ -301,11 +296,11 @@ private Token createTokenAndPrepareMocks(Map<String, Object> userProps, boolean
+ 
+     private void prepareMocks(Map<String, Object> userProps, AccessToken accessToken, boolean allow) {
+         final User user = userImplFactory.create(userProps);
+-        when(subject.getPrincipal()).thenReturn(USERNAME);
+-        when(userService.loadById(USERNAME)).thenReturn(user);
+         when(userManagementService.loadById(USERNAME)).thenReturn(user);
+         when(subject.isPermitted(USERS_TOKENCREATE + ":" + USERNAME)).thenReturn(allow);
+-        when(clusterConfigService.getOrDefault(UserConfiguration.class, UserConfiguration.DEFAULT_VALUES)).thenReturn(UserConfiguration.DEFAULT_VALUES);
++        if (allow) {
++            when(clusterConfigService.getOrDefault(UserConfiguration.class, UserConfiguration.DEFAULT_VALUES)).thenReturn(UserConfiguration.DEFAULT_VALUES);
++        }
+         if (accessToken != null) {
+             when(accessTokenService.create(USERNAME, UsersResourceTest.TOKEN_NAME, PeriodDuration.of(Duration.ofDays(30)))).thenReturn(accessToken);
+         }

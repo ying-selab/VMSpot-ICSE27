@@ -1,0 +1,77 @@
+{
+  "fix_commit": "22eb8fd5dfdeffa3fc57bae6d5c82a019eece662",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java"
+    },
+    {
+      "status": "M",
+      "path": "src/common-server/src/main/java/org/apache/kylin/rest/controller/NSystemController.java"
+    },
+    {
+      "status": "M",
+      "path": "src/common-server/src/test/java/org/apache/kylin/rest/controller/NBasicControllerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java"
+    },
+    {
+      "status": "M",
+      "path": "src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java"
+    },
+    {
+      "status": "M",
+      "path": "src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-common/src/main/java/org/apache/kylin/common/constant/Constants.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-common/src/main/java/org/apache/kylin/common/util/AddressUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-common/src/test/java/org/apache/kylin/common/util/AddressUtilTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-metadata/src/main/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManager.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-metadata/src/test/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManagerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java"
+    },
+    {
+      "status": "M",
+      "path": "src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java"
+    },
+    {
+      "status": "A",
+      "path": "src/ops-service/src/test/java/org/apache/kylin/rest/MockClusterManagerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/query-server/src/main/java/org/apache/kylin/rest/controller/NQueryController.java"
+    },
+    {
+      "status": "M",
+      "path": "src/server/src/main/java/org/apache/kylin/rest/ResourceGroupLoadBalancer.java"
+    },
+    {
+      "status": "M",
+      "path": "src/tool/src/main/java/org/apache/kylin/rest/cluster/ClusterManager.java"
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+diff --git a/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java b/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java
+index a1694864b9..865a3ab736 100644
+--- a/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java
++++ b/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java
+@@ -193,15 +193,16 @@ private void sendStatic(RoutingContext context, FileSystem fileSystem, String pa
+ 
+     if (!includeHidden) {
+       file = getFile(path, context);
+-      int idx = file.lastIndexOf('/');
+-      String name = file.substring(idx + 1);
+-      if (name.length() > 0 && name.charAt(0) == '.') {
+-        // skip
+-        if (!context.request().isEnded()) {
+-          context.request().resume();
++      for (int idx = file.indexOf('/'); idx >= 0; idx = file.indexOf('/', idx + 1)) {
++        String name = file.substring(idx + 1);
++        if (name.length() > 0 && name.charAt(0) == '.') {
++          // skip
++          if (!context.request().isEnded()) {
++            context.request().resume();
++          }
++          context.next();
++          return;
+         }
+-        context.next();
+-        return;
+       }
+     }
+ 
+diff --git a/vertx-web/src/test/java/io/vertx/ext/web/handler/StaticHandlerTest.java b/vertx-web/src/test/java/io/vertx/ext/web/handler/StaticHandlerTest.java
+index bd1ebe9652..653e4244a3 100644
+--- a/vertx-web/src/test/java/io/vertx/ext/web/handler/StaticHandlerTest.java
++++ b/vertx-web/src/test/java/io/vertx/ext/web/handler/StaticHandlerTest.java
+@@ -131,12 +131,14 @@ public void testCantGetHiddenPage() throws Exception {
+   @Test
+   public void testGetHiddenPageSubdir() throws Exception {
+     testRequest(HttpMethod.GET, "/somedir/.hidden.html", 200, "OK", "<html><body>Hidden page</body></html>");
++    testRequest(HttpMethod.GET, "/somedir/.hidden/otherpage.html", 200, "OK", "<html><body>Subdirectory other page</body></html>");
+   }
+ 
+   @Test
+   public void testCantGetHiddenPageSubdir() throws Exception {
+     stat.setIncludeHidden(false);
+     testRequest(HttpMethod.GET, "/somedir/.hidden.html", 404, "Not Found");
++    testRequest(HttpMethod.GET, "/somedir/.hidden/otherpage.html", 404, "Not Found");
+   }
+ 
+   @Test

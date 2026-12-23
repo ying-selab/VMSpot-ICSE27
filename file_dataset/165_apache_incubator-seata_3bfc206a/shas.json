@@ -1,0 +1,13 @@
+{
+  "fix_commit": "3bfc206a0783acbb44cbe952504572b8b7d7bde9",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "compressor/seata-compressor-zstd/src/main/java/org/apache/seata/compressor/zstd/ZstdUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "compressor/seata-compressor-zstd/src/test/java/org/apache/seata/compressor/zstd/ZstdUtilTest.java"
+    }
+  ]
+}

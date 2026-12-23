@@ -1,0 +1,13 @@
+{
+  "fix_commit": "8ed16ce41683c4aef5f6aa1dd5ae8642aa5ed2bd",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java"
+    },
+    {
+      "status": "A",
+      "path": "math/src/test/java/com/powsybl/math/matrix/SparseMatrixDeserializationTest.java"
+    }
+  ]
+}

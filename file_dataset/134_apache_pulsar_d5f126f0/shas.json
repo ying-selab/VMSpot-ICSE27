@@ -1,0 +1,21 @@
+{
+  "fix_commit": "d5f126f0c1c41c00ef5df762ea5b20985587400b",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "pulsar-io/kafka-connect-adaptor/src/main/java/org/apache/pulsar/io/kafka/connect/KafkaConnectSink.java"
+    },
+    {
+      "status": "M",
+      "path": "pulsar-io/kafka/src/main/java/org/apache/pulsar/io/kafka/KafkaAbstractSink.java"
+    },
+    {
+      "status": "M",
+      "path": "pulsar-io/kafka/src/main/java/org/apache/pulsar/io/kafka/KafkaBytesSink.java"
+    },
+    {
+      "status": "M",
+      "path": "pulsar-io/kafka/src/main/java/org/apache/pulsar/io/kafka/KafkaBytesSource.java"
+    }
+  ]
+}

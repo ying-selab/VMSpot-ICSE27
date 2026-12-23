@@ -1,0 +1,25 @@
+{
+  "fix_commit": "e66e2292b9068d712f316044f62f51690e77c7c6",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/services/managers/AuthenticationManager.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/util/URLUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/actions/AppInitiatedActionResetPasswordTest.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/actions/AppInitiatedActionTest.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/actions/RequiredActionPriorityTest.java"
+    }
+  ]
+}

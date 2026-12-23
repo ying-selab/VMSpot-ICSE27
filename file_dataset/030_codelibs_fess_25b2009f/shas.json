@@ -1,0 +1,9 @@
+{
+  "fix_commit": "25b2009fea2a0f6ccd5aa8154aa54b536c08f6c4",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/codelibs/fess/helper/SystemHelper.java"
+    }
+  ]
+}

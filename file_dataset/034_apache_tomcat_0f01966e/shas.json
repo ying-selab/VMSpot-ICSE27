@@ -1,0 +1,9 @@
+{
+  "fix_commit": "0f01966eb60015d975525019e12a087f05ebf01a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/servlets/CGIServlet.java"
+    }
+  ]
+}

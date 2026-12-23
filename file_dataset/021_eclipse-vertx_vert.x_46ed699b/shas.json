@@ -1,0 +1,17 @@
+{
+  "fix_commit": "46ed699bf0a836ada891f49cce56af74d86f2219",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/io/vertx/core/impl/DuplicatedContext.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/io/vertx/core/impl/VertxImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/io/vertx/core/ContextTest.java"
+    }
+  ]
+}

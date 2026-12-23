@@ -1,0 +1,22 @@
+[
+    {
+        "before_path": "file_dataset/039_spring-projects_spring-security_c972de53/before/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "after_path": "file_dataset/039_spring-projects_spring-security_c972de53/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.findMethod(Method,Class<?>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static Method findMethod(Method method, Class<?> targetClass) {\n\t\tfor (Method candidate : targetClass.getDeclaredMethods()) {\n\t\t\tif (candidate == method) {\n\t\t\t\treturn candidate;\n\t\t\t}\n\t\t\tif (isOverride(method, candidate)) {\n\t\t\t\treturn candidate;\n\t\t\t}\n\t\t}\n\t\treturn null;\n\t}",
+        "after_fix": "private static Method findMethod(Method method, Class<?> targetClass) {\n\t\tfor (Method candidate : targetClass.getDeclaredMethods()) {\n\t\t\tif (candidate.equals(method)) {\n\t\t\t\treturn candidate;\n\t\t\t}\n\t\t\tif (isOverride(method, candidate)) {\n\t\t\t\treturn candidate;\n\t\t\t}\n\t\t}\n\t\treturn null;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/039_spring-projects_spring-security_c972de53/before/aspects/src/test/java/org/springframework/security/authorization/method/aspectj/PreAuthorizeAspectTests.java",
+        "after_path": "file_dataset/039_spring-projects_spring-security_c972de53/after/aspects/src/test/java/org/springframework/security/authorization/method/aspectj/PreAuthorizeAspectTests.java",
+        "symbol": "PreAuthorizeAspectTests$SecuredImpl.publicCallsPrivate()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@PreAuthorize(\"hasRole('X')\")\n\t\tvoid publicCallsPrivate() {\n\t\t\tprivateMethod();\n\t\t}",
+        "after_fix": "@PreAuthorize(\"hasRole('A')\")\n\t\tvoid publicCallsPrivate() {\n\t\t\tprivateMethod();\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

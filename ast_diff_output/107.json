@@ -1,0 +1,76 @@
+[
+    {
+        "path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java",
+        "symbol": "HTTP2Session.rateControlOnEvent(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private boolean rateControlOnEvent(Object event)\n    {\n        return getParser().rateControlOnEvent(event);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/107_jetty_jetty.project_215f8249/before/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java",
+        "after_path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java",
+        "symbol": "HTTP2Session.reset(HTTP2Stream,ResetFrame,Callback)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void reset(HTTP2Stream stream, ResetFrame frame, Callback callback)\n    {\n        control(stream, Callback.from(() ->\n        {\n            if (stream != null)\n            {\n                stream.close();\n                removeStream(stream);\n            }\n        }, callback), frame);\n    }",
+        "after_fix": "void reset(HTTP2Stream stream, ResetFrame frame, Callback callback)\n    {\n        if (rateControlOnEvent(frame))\n        {\n            control(stream, Callback.from(() ->\n            {\n                if (stream != null)\n                {\n                    stream.close();\n                    removeStream(stream);\n                }\n            }, callback), frame);\n        }\n        else\n        {\n            onConnectionFailure(ErrorCode.ENHANCE_YOUR_CALM_ERROR.code, \"invalid_rst_stream_frame_rate\");\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/107_jetty_jetty.project_215f8249/before/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java",
+        "after_path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java",
+        "symbol": "HTTP2Session.onWindowUpdate(WindowUpdateFrame)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void onWindowUpdate(WindowUpdateFrame frame)\n    {\n        if (LOG.isDebugEnabled())\n            LOG.debug(\"Received {} on {}\", frame, this);\n\n        notifyIncomingFrame(frame);\n\n        int streamId = frame.getStreamId();\n        int windowDelta = frame.getWindowDelta();\n        if (streamId > 0)\n        {\n            HTTP2Stream stream = getStream(streamId);\n            if (stream != null)\n            {\n                int streamSendWindow = stream.updateSendWindow(0);\n                if (MathUtils.sumOverflows(streamSendWindow, windowDelta))\n                {\n                    reset(stream, new ResetFrame(streamId, ErrorCode.FLOW_CONTROL_ERROR.code), Callback.NOOP);\n                }\n                else\n                {\n                    stream.process(frame, Callback.NOOP);\n                    onWindowUpdate(stream, frame);\n                }\n            }\n            else\n            {\n                if (!isStreamClosed(streamId))\n                    onConnectionFailure(ErrorCode.PROTOCOL_ERROR.code, \"unexpected_window_update_frame\");\n            }\n        }\n        else\n        {\n            int sessionSendWindow = updateSendWindow(0);\n            if (MathUtils.sumOverflows(sessionSendWindow, windowDelta))\n                onConnectionFailure(ErrorCode.FLOW_CONTROL_ERROR.code, \"invalid_flow_control_window\");\n            else\n                onWindowUpdate(null, frame);\n        }\n    }",
+        "after_fix": "@Override\n    public void onWindowUpdate(WindowUpdateFrame frame)\n    {\n        if (LOG.isDebugEnabled())\n            LOG.debug(\"Received {} on {}\", frame, this);\n\n        notifyIncomingFrame(frame);\n\n        int streamId = frame.getStreamId();\n        int windowDelta = frame.getWindowDelta();\n        if (streamId > 0)\n        {\n            HTTP2Stream stream = getStream(streamId);\n            if (stream != null)\n            {\n                int streamSendWindow = stream.updateSendWindow(0);\n                if (MathUtils.sumOverflows(streamSendWindow, windowDelta))\n                {\n                    reset(stream, new ResetFrame(streamId, ErrorCode.FLOW_CONTROL_ERROR.code), Callback.NOOP);\n                }\n                else\n                {\n                    stream.process(frame, Callback.NOOP);\n                    onWindowUpdate(stream, frame);\n                }\n            }\n            else\n            {\n                if (isStreamClosed(streamId))\n                {\n                    // SPEC: this case must not be treated as an error.\n                    // However, we want to rate control it.\n                    if (!rateControlOnEvent(frame))\n                        onConnectionFailure(ErrorCode.ENHANCE_YOUR_CALM_ERROR.code, \"invalid_window_update_frame_rate\");\n                }\n                else\n                {\n                    onConnectionFailure(ErrorCode.PROTOCOL_ERROR.code, \"unexpected_window_update_frame\");\n                }\n            }\n        }\n        else\n        {\n            int sessionSendWindow = updateSendWindow(0);\n            if (MathUtils.sumOverflows(sessionSendWindow, windowDelta))\n                onConnectionFailure(ErrorCode.FLOW_CONTROL_ERROR.code, \"invalid_flow_control_window\");\n            else\n                onWindowUpdate(null, frame);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/107_jetty_jetty.project_215f8249/before/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/BodyParser.java",
+        "after_path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/BodyParser.java",
+        "symbol": "BodyParser.streamFailure(int,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected boolean streamFailure(int streamId, int error, String reason)\n    {\n        notifyStreamFailure(streamId, error, reason);\n        return false;\n    }",
+        "after_fix": "protected boolean streamFailure(int streamId, int error, String reason)\n    {\n        notifyStreamFailure(streamId, error, reason);\n        return true;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/107_jetty_jetty.project_215f8249/before/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/BodyParser.java",
+        "after_path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/BodyParser.java",
+        "symbol": "BodyParser.rateControlOnEvent(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected boolean rateControlOnEvent(Object o)\n    {\n        return headerParser.getRateControl().onEvent(o);\n    }",
+        "after_fix": "protected boolean rateControlOnEvent(Object o)\n    {\n        return headerParser.rateControlOnEvent(o);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/HeaderParser.java",
+        "symbol": "HeaderParser.rateControlOnEvent(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "boolean rateControlOnEvent(Object event)\n    {\n        return getRateControl().onEvent(event);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/Parser.java",
+        "symbol": "Parser.rateControlOnEvent(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean rateControlOnEvent(Object event)\n    {\n        return headerParser.rateControlOnEvent(event);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/107_jetty_jetty.project_215f8249/before/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/WindowUpdateBodyParser.java",
+        "after_path": "file_dataset/107_jetty_jetty.project_215f8249/after/jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/WindowUpdateBodyParser.java",
+        "symbol": "WindowUpdateBodyParser.onWindowUpdate(ByteBuffer,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private boolean onWindowUpdate(ByteBuffer buffer, int windowDelta)\n    {\n        int streamId = getStreamId();\n        if (windowDelta == 0)\n        {\n            if (streamId == 0)\n                return connectionFailure(buffer, ErrorCode.PROTOCOL_ERROR.code, \"invalid_window_update_frame\");\n            else\n                return streamFailure(streamId, ErrorCode.PROTOCOL_ERROR.code, \"invalid_window_update_frame\");\n        }\n        WindowUpdateFrame frame = new WindowUpdateFrame(streamId, windowDelta);\n        reset();\n        notifyWindowUpdate(frame);\n        return true;\n    }",
+        "after_fix": "private boolean onWindowUpdate(ByteBuffer buffer, int windowDelta)\n    {\n        int streamId = getStreamId();\n        WindowUpdateFrame frame = new WindowUpdateFrame(streamId, windowDelta);\n        reset();\n        if (windowDelta == 0)\n        {\n            if (streamId == 0)\n                return connectionFailure(buffer, ErrorCode.PROTOCOL_ERROR.code, \"invalid_window_update_frame\");\n            if (rateControlOnEvent(frame))\n                return streamFailure(streamId, ErrorCode.PROTOCOL_ERROR.code, \"invalid_window_update_frame\");\n            return connectionFailure(buffer, ErrorCode.ENHANCE_YOUR_CALM_ERROR.code, \"invalid_window_update_frame_rate\");\n        }\n        notifyWindowUpdate(frame);\n        return true;\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

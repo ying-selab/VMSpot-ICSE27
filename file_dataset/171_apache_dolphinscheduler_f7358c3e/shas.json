@@ -1,0 +1,13 @@
+{
+  "fix_commit": "f7358c3e5e94ab9c07c018061fee227267da3c52",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/main/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSender.java"
+    },
+    {
+      "status": "M",
+      "path": "dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/test/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSenderTest.java"
+    }
+  ]
+}

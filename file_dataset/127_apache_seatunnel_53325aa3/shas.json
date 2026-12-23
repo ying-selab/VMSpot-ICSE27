@@ -1,0 +1,41 @@
+{
+  "fix_commit": "53325aa3e76e3939f41a4bf3eaaf3ee56f13f311",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java"
+    },
+    {
+      "status": "M",
+      "path": "seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java"
+    },
+    {
+      "status": "M",
+      "path": "seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java"
+    },
+    {
+      "status": "M",
+      "path": "seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java"
+    },
+    {
+      "status": "M",
+      "path": "seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java"
+    },
+    {
+      "status": "M",
+      "path": "seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java"
+    },
+    {
+      "status": "A",
+      "path": "seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java"
+    },
+    {
+      "status": "A",
+      "path": "seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java"
+    },
+    {
+      "status": "A",
+      "path": "seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+[
+    {
+        "path": "file_dataset/063_h2oai_h2o-3_0298ee34/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "water.util.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import water.util.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/063_h2oai_h2o-3_0298ee34/before/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "after_path": "file_dataset/063_h2oai_h2o-3_0298ee34/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.validateJdbcUrl(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static void validateJdbcUrl(String jdbcUrl) throws IllegalArgumentException {\n    if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {\n      throw new IllegalArgumentException(\"JDBC URL is null or empty\");\n    }\n\n    if (!jdbcUrl.toLowerCase().startsWith(\"jdbc:\")) {\n      throw new IllegalArgumentException(\"JDBC URL must start with 'jdbc:'\");\n    }\n\n    Matcher matcher = JDBC_PARAMETERS_REGEX_PATTERN.matcher(jdbcUrl);\n    String property = System.getProperty(DISALLOWED_JDBC_PARAMETERS_PARAM);\n    List<String> disallowedParameters = property == null ?\n            DEFAULT_JDBC_DISALLOWED_PARAMETERS :\n            Arrays.stream(property.split(\",\")).map(String::toLowerCase).collect(Collectors.toList());\n\n    while (matcher.find()) {\n      String key = matcher.group(1);\n      if (disallowedParameters.contains(key.toLowerCase())) {\n        throw new IllegalArgumentException(\"Potentially dangerous JDBC parameter found: \" + key +\n                \". That behavior can be altered by setting \" + DISALLOWED_JDBC_PARAMETERS_PARAM + \" env variable to another comma separated list.\");\n      }\n    }\n  }",
+        "after_fix": "public static void validateJdbcUrl(String jdbcUrl) throws IllegalArgumentException {\n    if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {\n      throw new IllegalArgumentException(\"JDBC URL is null or empty\");\n    }\n\n    String previous = null;\n    String jdbcUrlDecode = jdbcUrl;\n    try {\n      for (int i = 0; i < 10; i++) {\n        previous = jdbcUrlDecode;\n        jdbcUrlDecode = URLDecoder.decode(jdbcUrlDecode, \"UTF-8\");\n        if (previous.equals(jdbcUrlDecode)) {\n          break;\n        }\n      }\n    } catch (UnsupportedEncodingException e) {\n      throw new IllegalArgumentException(\"JDBC URL has wrong encoding\");\n    }\n    \n    if (!previous.equals(jdbcUrlDecode)) {\n      throw new IllegalArgumentException(\"JDBC URL contains invalid characters\");\n    }\n\n    if (!jdbcUrlDecode.toLowerCase().startsWith(\"jdbc:\")) {\n      throw new IllegalArgumentException(\"JDBC URL must start with 'jdbc:'\");\n    }\n\n    Matcher matcher = JDBC_PARAMETERS_REGEX_PATTERN.matcher(jdbcUrlDecode);\n    String property = System.getProperty(DISALLOWED_JDBC_PARAMETERS_PARAM);\n    List<String> disallowedParameters = property == null ?\n            DEFAULT_JDBC_DISALLOWED_PARAMETERS :\n            Arrays.stream(property.split(\",\")).map(String::toLowerCase).collect(Collectors.toList());\n\n    while (matcher.find()) {\n      String key = matcher.group(1);\n      if (disallowedParameters.contains(key.toLowerCase())) {\n        throw new IllegalArgumentException(\"Potentially dangerous JDBC parameter found: \" + key +\n                \". That behavior can be altered by setting \" + DISALLOWED_JDBC_PARAMETERS_PARAM + \" env variable to another comma separated list.\");\n      }\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/063_h2oai_h2o-3_0298ee34/after/h2o-core/src/test/java/water/jdbc/SQLManagerTest.java",
+        "symbol": "SQLManagerTest.testValidateJdbcConnectionStringMysqlDoubleEncodedString()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testValidateJdbcConnectionStringMysqlDoubleEncodedString() {\n    exception.expect(IllegalArgumentException.class);\n    exception.expectMessage(\"Potentially dangerous JDBC parameter found: allowLoadLocalInfile\");\n\n    String jdbcConnection = \"jdbc%3Amysql%3A%2F%2F127.0.0.1%3A3308%2Ftest%3F+%2561%256c%256c%256f%2577%254c%256f%2561%2564%254c%256f%2563%2561%256c%2549%256e%2566%2569%256c%2565%3Dtrue%26+%2561%256c%256c%256f%2577%2555%2572%256c%2549%256e%254c%256f%2563%2561%256c%2549%256e%2566%2569%256c%2565%3Dtrue&table=a&username=fileread_/etc/passwd&password=123123&fetch_mode=SINGLE\";\n\n    SQLManager.validateJdbcUrl(jdbcConnection);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/063_h2oai_h2o-3_0298ee34/after/h2o-core/src/test/java/water/jdbc/SQLManagerTest.java",
+        "symbol": "SQLManagerTest.testValidateJdbcConnectionStringMysqlMultipleEncodedString()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testValidateJdbcConnectionStringMysqlMultipleEncodedString() {\n    exception.expect(IllegalArgumentException.class);\n    exception.expectMessage(\"JDBC URL contains invalid characters\");\n\n    String jdbcConnection = \"jdbc%2525252525252525253Amysql%2525252525252525253A%2525252525252525252F%2525252525252525252F127.0.0.1%2525252525252525253A3308%2525252525252525252Ftest%2525252525252525253F%25252525252525252B%2525252525252525252561%252525252525252525256c%252525252525252525256c%252525252525252525256f%2525252525252525252577%252525252525252525254c%252525252525252525256f%2525252525252525252561%2525252525252525252564%252525252525252525254c%252525252525252525256f%2525252525252525252563%2525252525252525252561%252525252525252525256c%2525252525252525252549%252525252525252525256e%2525252525252525252566%2525252525252525252569%252525252525252525256c%2525252525252525252565%2525252525252525253Dtrue%25252525252525252526%25252525252525252B%2525252525252525252561%252525252525252525256c%252525252525252525256c%252525252525252525256f%2525252525252525252577%2525252525252525252555%2525252525252525252572%252525252525252525256c%2525252525252525252549%252525252525252525256e%252525252525252525254c%252525252525252525256f%2525252525252525252563%2525252525252525252561%252525252525252525256c%2525252525252525252549%252525252525252525256e%2525252525252525252566%2525252525252525252569%252525252525252525256c%2525252525252525252565%2525252525252525253Dtrue%252525252525252526table%25252525252525253Da%252525252525252526username%25252525252525253Dfileread_%25252525252525252Fetc%25252525252525252Fpasswd%252525252525252526password%25252525252525253D123123%252525252525252526fetch_mode%25252525252525253DSINGLE\";\n\n    SQLManager.validateJdbcUrl(jdbcConnection);\n  }",
+        "source": "tree-sitter"
+    }
+]

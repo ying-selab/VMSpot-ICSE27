@@ -1,0 +1,678 @@
+[
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters$FieldStringableConverter.checkSecurity(Class<?>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void checkSecurity(Class<?> clazz) throws SecurityException {\n      List<String> trustedPackages = Arrays.asList(SERIALIZABLE_PACKAGES);\n\n      boolean trustAllPackages = trustedPackages.size() == 1 && \"*\".equals(trustedPackages.get(0));\n      if (trustAllPackages || clazz.isPrimitive()) {\n        return;\n      }\n\n      boolean found = false;\n      Package thePackage = clazz.getPackage();\n      if (thePackage != null) {\n        for (String trustedPackage : trustedPackages) {\n          if (thePackage.getName().equals(trustedPackage)\n              || thePackage.getName().startsWith(trustedPackage + \".\")) {\n            found = true;\n            break;\n          }\n        }\n        if (!found) {\n          throw new SecurityException(\"Forbidden \" + clazz\n              + \"! This class is not trusted to be included in Avro schema using java-class.\"\n              + \" Please set org.apache.parquet.avro.SERIALIZABLE_PACKAGES system property\"\n              + \" with the packages you trust.\");\n        }\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters.@Deprecated",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Deprecated",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "after_path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters$FieldStringableConverter.FieldStringableConverter(ParentValueContainer,Class<?>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public FieldStringableConverter(ParentValueContainer parent, Class<?> stringableClass) {\n      super(parent);\n      checkSecurity(stringableClass);\n      stringableName = stringableClass.getName();\n      try {\n        this.ctor = stringableClass.getConstructor(String.class);\n      } catch (NoSuchMethodException e) {\n        throw new ParquetDecodingException(\"Unable to get String constructor for \" + stringableName, e);\n      }\n    }",
+        "after_fix": "public FieldStringableConverter(ParentValueContainer parent, Class<?> stringableClass) {\n      super(parent);\n      stringableName = stringableClass.getName();\n      try {\n        this.ctor = stringableClass.getConstructor(String.class);\n      } catch (NoSuchMethodException e) {\n        throw new ParquetDecodingException(\"Unable to get String constructor for \" + stringableName, e);\n      }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "after_path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters.SERIALIZABLE_PACKAGES",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "public static final String[] SERIALIZABLE_PACKAGES;",
+        "after_fix": "/**\n   * Contains the packages which classes are allowed to be loaded that may be referenced from the Avro schema by\n   * \"java-class\" or \"java-key-class\". It contains the packages parsed from system variable\n   * \"org.apache.parquet.avro.SERIALIZABLE_PACKAGES\".\n   *\n   * @deprecated will be removed in 2.0.0\n   */\n  @Deprecated\n  public static final String[] SERIALIZABLE_PACKAGES;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroParquetReader.java",
+        "symbol": "AvroParquetReader$Builder.withSerializableClasses(String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Builder<T> withSerializableClasses(String... classNames) {\n      if (classNames.length == 0) {\n        configuration.set(AvroReadSupport.SERIALIZABLE_CLASSES, null);\n      } else {\n        configuration.set(AvroReadSupport.SERIALIZABLE_CLASSES, String.join(\",\", classNames));\n      }\n      return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroParquetReader.java",
+        "symbol": "AvroParquetReader$Builder.withSerializableClasses(Class<?>...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Builder<T> withSerializableClasses(Class<?>... classes) {\n      if (classes.length == 0) {\n        configuration.set(AvroReadSupport.SERIALIZABLE_CLASSES, null);\n      } else {\n        configuration.set(\n            AvroReadSupport.SERIALIZABLE_CLASSES,\n            Stream.of(classes).map(Class::getName).collect(Collectors.joining(\",\")));\n      }\n      return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroParquetReader.java",
+        "symbol": "java.util.stream.Stream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Stream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroParquetReader.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "symbol": "AvroReadSupport.setSerializableClasses(Configuration,Class<?>...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void setSerializableClasses(Configuration configuration, Class<?>... classes) {\n    if (classes.length == 0) {\n      configuration.set(AvroReadSupport.SERIALIZABLE_CLASSES, null);\n    } else {\n      configuration.set(\n          AvroReadSupport.SERIALIZABLE_CLASSES,\n          Stream.of(classes).map(Class::getName).collect(Collectors.joining(\",\")));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "symbol": "AvroReadSupport.setSerializableClasses(Configuration,String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void setSerializableClasses(Configuration configuration, String... classNames) {\n    if (classNames.length == 0) {\n      configuration.set(AvroReadSupport.SERIALIZABLE_CLASSES, null);\n    } else {\n      configuration.set(AvroReadSupport.SERIALIZABLE_CLASSES, String.join(\",\", classNames));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "symbol": "AvroReadSupport.SERIALIZABLE_CLASSES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n   * List of the fully qualified class names separated by ',' that may be referenced from the Avro schema by\n   * \"java-class\" or \"java-key-class\" and are allowed to be loaded.\n   */\n  public static final String SERIALIZABLE_CLASSES = \"parquet.avro.serializable.classes\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "symbol": "java.util.stream.Stream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Stream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "after_path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java",
+        "symbol": "AvroReadSupport.prepareForRead(ParquetConfiguration,Map<String, String>,MessageType,ReadContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public RecordMaterializer<T> prepareForRead(\n      ParquetConfiguration configuration,\n      Map<String, String> keyValueMetaData,\n      MessageType fileSchema,\n      ReadContext readContext) {\n    Map<String, String> metadata = readContext.getReadSupportMetadata();\n    MessageType parquetSchema = readContext.getRequestedSchema();\n    Schema avroSchema;\n\n    if (metadata.get(AVRO_READ_SCHEMA_METADATA_KEY) != null) {\n      // use the Avro read schema provided by the user\n      avroSchema = new Schema.Parser().parse(metadata.get(AVRO_READ_SCHEMA_METADATA_KEY));\n    } else if (keyValueMetaData.get(AVRO_SCHEMA_METADATA_KEY) != null) {\n      // use the Avro schema from the file metadata if present\n      avroSchema = new Schema.Parser().parse(keyValueMetaData.get(AVRO_SCHEMA_METADATA_KEY));\n    } else if (keyValueMetaData.get(OLD_AVRO_SCHEMA_METADATA_KEY) != null) {\n      // use the Avro schema from the file metadata if present\n      avroSchema = new Schema.Parser().parse(keyValueMetaData.get(OLD_AVRO_SCHEMA_METADATA_KEY));\n    } else {\n      // default to converting the Parquet schema into an Avro schema\n      avroSchema = new AvroSchemaConverter(configuration).convert(parquetSchema);\n    }\n\n    GenericData model = getDataModel(configuration, avroSchema);\n    String compatEnabled = metadata.get(AvroReadSupport.AVRO_COMPATIBILITY);\n    if (Boolean.parseBoolean(compatEnabled)) {\n      return newCompatMaterializer(parquetSchema, avroSchema, model);\n    }\n    return new AvroRecordMaterializer<T>(parquetSchema, avroSchema, model);\n  }",
+        "after_fix": "@Override\n  public RecordMaterializer<T> prepareForRead(\n      ParquetConfiguration configuration,\n      Map<String, String> keyValueMetaData,\n      MessageType fileSchema,\n      ReadContext readContext) {\n    Map<String, String> metadata = readContext.getReadSupportMetadata();\n    MessageType parquetSchema = readContext.getRequestedSchema();\n    Schema avroSchema;\n\n    if (metadata.get(AVRO_READ_SCHEMA_METADATA_KEY) != null) {\n      // use the Avro read schema provided by the user\n      avroSchema = new Schema.Parser().parse(metadata.get(AVRO_READ_SCHEMA_METADATA_KEY));\n    } else if (keyValueMetaData.get(AVRO_SCHEMA_METADATA_KEY) != null) {\n      // use the Avro schema from the file metadata if present\n      avroSchema = new Schema.Parser().parse(keyValueMetaData.get(AVRO_SCHEMA_METADATA_KEY));\n    } else if (keyValueMetaData.get(OLD_AVRO_SCHEMA_METADATA_KEY) != null) {\n      // use the Avro schema from the file metadata if present\n      avroSchema = new Schema.Parser().parse(keyValueMetaData.get(OLD_AVRO_SCHEMA_METADATA_KEY));\n    } else {\n      // default to converting the Parquet schema into an Avro schema\n      avroSchema = new AvroSchemaConverter(configuration).convert(parquetSchema);\n    }\n\n    GenericData model = getDataModel(configuration, avroSchema);\n    String compatEnabled = metadata.get(AvroReadSupport.AVRO_COMPATIBILITY);\n    if (Boolean.parseBoolean(compatEnabled)) {\n      return newCompatMaterializer(parquetSchema, avroSchema, model);\n    }\n    String[] serializableClasses = configuration.getStrings(SERIALIZABLE_CLASSES, null);\n\n    return new AvroRecordMaterializer<T>(\n        parquetSchema,\n        avroSchema,\n        model,\n        serializableClasses == null\n            ? new ReflectClassValidator.PackageValidator()\n            : new ReflectClassValidator.ClassValidator(serializableClasses));\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroCollectionConverter.AvroCollectionConverter(ParentValueContainer,GroupType,Schema,GenericData,Class<?>,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AvroCollectionConverter(\n        ParentValueContainer parent,\n        GroupType type,\n        Schema avroSchema,\n        GenericData model,\n        Class<?> containerClass,\n        ReflectClassValidator validator) {\n      this.parent = parent;\n      this.avroSchema = avroSchema;\n      this.containerClass = containerClass;\n      Schema elementSchema = AvroSchemaConverter.getNonNull(avroSchema.getElementType());\n      Type repeatedType = type.getType(0);\n      // always determine whether the repeated type is the element type by\n      // matching it against the element schema.\n      if (isElementType(repeatedType, elementSchema)) {\n        // the element type is the repeated type (and required)\n        converter = newConverter(\n            elementSchema,\n            repeatedType,\n            model,\n            new ParentValueContainer() {\n              @Override\n              @SuppressWarnings(\"unchecked\")\n              public void add(Object value) {\n                container.add(value);\n              }\n            },\n            validator);\n      } else {\n        // the element is wrapped in a synthetic group and may be optional\n        converter = new ElementConverter(repeatedType.asGroupType(), elementSchema, model, validator);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroArrayConverter.AvroArrayConverter(ParentValueContainer,GroupType,Schema,GenericData,Class<?>,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AvroArrayConverter(\n        ParentValueContainer parent,\n        GroupType type,\n        Schema avroSchema,\n        GenericData model,\n        Class<?> arrayClass,\n        ReflectClassValidator validator) {\n      this.parent = parent;\n      this.avroSchema = avroSchema;\n\n      Preconditions.checkArgument(arrayClass.isArray(), \"Cannot convert non-array: %s\", arrayClass.getName());\n      this.elementClass = arrayClass.getComponentType();\n\n      ParentValueContainer setter = createSetterAndContainer();\n      Schema elementSchema = this.avroSchema.getElementType();\n      Type repeatedType = type.getType(0);\n\n      // always determine whether the repeated type is the element type by\n      // matching it against the element schema.\n      if (isElementType(repeatedType, elementSchema)) {\n        // the element type is the repeated type (and required)\n        converter = newConverter(elementSchema, repeatedType, model, elementClass, setter, validator);\n      } else {\n        // the element is wrapped in a synthetic group and may be optional\n        converter =\n            new ArrayElementConverter(repeatedType.asGroupType(), elementSchema, model, setter, validator);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.getStringableClass(Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Class<?> getStringableClass(Schema schema, GenericData model, ReflectClassValidator validator) {\n    if (model instanceof SpecificData) {\n      // both specific and reflect (and any subclasses) use this logic\n      boolean isMap = (schema.getType() == Schema.Type.MAP);\n      String stringableClass = schema.getProp(isMap ? JAVA_KEY_CLASS_PROP : JAVA_CLASS_PROP);\n      if (stringableClass != null) {\n        validator.validate(stringableClass);\n        try {\n          return ClassUtils.forName(model.getClassLoader(), stringableClass);\n        } catch (ClassNotFoundException e) {\n          // not available, use a String instead\n        }\n      }\n    }\n\n    if (ReflectData.class.isAssignableFrom(model.getClass())) {\n      // reflect uses String, not Utf8\n      return String.class;\n    }\n\n    // generic and specific use the avro.java.string setting\n    String name = schema.getProp(STRINGABLE_PROP);\n    if (name == null) {\n      return CharSequence.class;\n    }\n\n    switch (GenericData.StringType.valueOf(name)) {\n      case String:\n        return String.class;\n      default:\n        return CharSequence.class; // will use Utf8\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.newStringConverter(Schema,GenericData,ParentValueContainer,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Converter newStringConverter(\n      Schema schema, GenericData model, ParentValueContainer parent, ReflectClassValidator validator) {\n    Class<?> stringableClass = getStringableClass(schema, model, validator);\n    if (stringableClass == String.class) {\n      return new FieldStringConverter(parent);\n    } else if (stringableClass == CharSequence.class) {\n      return new AvroConverters.FieldUTF8Converter(parent);\n    }\n    return new FieldStringableConverter(parent, stringableClass);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroArrayConverter$ArrayElementConverter.ArrayElementConverter(GroupType,Schema,GenericData,ParentValueContainer,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ArrayElementConverter(\n          GroupType repeatedType,\n          Schema elementSchema,\n          GenericData model,\n          final ParentValueContainer setter,\n          ReflectClassValidator validator) {\n        Type elementType = repeatedType.getType(0);\n        Preconditions.checkArgument(\n            !elementClass.isPrimitive() || elementType.isRepetition(REQUIRED),\n            \"Cannot convert list of optional elements to primitive array\");\n        Schema nonNullElementSchema = AvroSchemaConverter.getNonNull(elementSchema);\n        this.elementConverter = newConverter(\n            nonNullElementSchema,\n            elementType,\n            model,\n            elementClass,\n            new ParentValueContainer() {\n              @Override\n              public void add(Object value) {\n                isSet = true;\n                setter.add(value);\n              }\n\n              @Override\n              public void addByte(byte value) {\n                isSet = true;\n                setter.addByte(value);\n              }\n\n              @Override\n              public void addBoolean(boolean value) {\n                isSet = true;\n                setter.addBoolean(value);\n              }\n\n              @Override\n              public void addChar(char value) {\n                isSet = true;\n                setter.addChar(value);\n              }\n\n              @Override\n              public void addShort(short value) {\n                isSet = true;\n                setter.addShort(value);\n              }\n\n              @Override\n              public void addInt(int value) {\n                isSet = true;\n                setter.addInt(value);\n              }\n\n              @Override\n              public void addLong(long value) {\n                isSet = true;\n                setter.addLong(value);\n              }\n\n              @Override\n              public void addFloat(float value) {\n                isSet = true;\n                setter.addFloat(value);\n              }\n\n              @Override\n              public void addDouble(double value) {\n                isSet = true;\n                setter.addDouble(value);\n              }\n            },\n            validator);\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$MapConverter$MapKeyValueConverter.MapKeyValueConverter(GroupType,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "MapKeyValueConverter(\n          GroupType keyValueType, Schema mapSchema, GenericData model, ReflectClassValidator validator) {\n        keyConverter = newStringConverter(\n            mapSchema,\n            model,\n            new ParentValueContainer() {\n              @Override\n              @SuppressWarnings(\"unchecked\")\n              public void add(Object value) {\n                MapKeyValueConverter.this.key = (K) value;\n              }\n            },\n            validator);\n\n        Type valueType = keyValueType.getType(1);\n        Schema nonNullValueSchema = AvroSchemaConverter.getNonNull(mapSchema.getValueType());\n        valueConverter = newConverter(\n            nonNullValueSchema,\n            valueType,\n            model,\n            new ParentValueContainer() {\n              @Override\n              @SuppressWarnings(\"unchecked\")\n              public void add(Object value) {\n                MapKeyValueConverter.this.value = (V) value;\n              }\n            },\n            validator);\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.AvroRecordConverter(ParentValueContainer,GroupType,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AvroRecordConverter(\n      ParentValueContainer parent,\n      GroupType parquetSchema,\n      Schema avroSchema,\n      GenericData model,\n      ReflectClassValidator validator) {\n    super(parent);\n    this.avroSchema = avroSchema;\n    this.model = (model == null ? ReflectData.get() : model);\n    this.converters = new Converter[parquetSchema.getFieldCount()];\n\n    Map<String, Integer> avroFieldIndexes = new HashMap<String, Integer>();\n    int avroFieldIndex = 0;\n    for (Schema.Field field : avroSchema.getFields()) {\n      avroFieldIndexes.put(field.name(), avroFieldIndex++);\n    }\n\n    Class<?> recordClass = null;\n    if (model instanceof ReflectData) {\n      recordClass = getDatumClass(avroSchema, model);\n    }\n\n    Map<String, Class<?>> fields = getFieldsByName(recordClass, false);\n\n    int parquetFieldIndex = 0;\n    for (Type parquetField : parquetSchema.getFields()) {\n      final Schema.Field avroField = getAvroField(parquetField.getName());\n      Schema nonNullSchema = AvroSchemaConverter.getNonNull(avroField.schema());\n      final int finalAvroIndex = avroFieldIndexes.remove(avroField.name());\n      ParentValueContainer container = new ParentValueContainer() {\n        @Override\n        public void add(Object value) {\n          AvroRecordConverter.this.set(avroField.name(), finalAvroIndex, value);\n        }\n      };\n\n      Class<?> fieldClass = fields.get(avroField.name());\n      converters[parquetFieldIndex] =\n          newConverter(nonNullSchema, parquetField, this.model, fieldClass, container, validator);\n\n      // @Stringable doesn't affect the reflected schema; must be enforced here\n      if (recordClass != null && converters[parquetFieldIndex] instanceof FieldStringConverter) {\n        try {\n          Field field = recordClass.getDeclaredField(avroField.name());\n          if (field.isAnnotationPresent(Stringable.class)) {\n            converters[parquetFieldIndex] = new FieldStringableConverter(container, field.getType());\n          }\n        } catch (NoSuchFieldException e) {\n          // must not be stringable\n        }\n      }\n\n      parquetFieldIndex += 1;\n    }\n\n    // store defaults for any new Avro fields from avroSchema that are not in\n    // the writer schema (parquetSchema)\n    for (String fieldName : avroFieldIndexes.keySet()) {\n      Schema.Field field = avroSchema.getField(fieldName);\n      if (field.schema().getType() == Schema.Type.NULL) {\n        continue; // skip null since Parquet does not write nulls\n      }\n      if (field.defaultVal() == null || this.model.getDefaultValue(field) == null) {\n        continue; // field has no default\n      }\n      // use this.model because model may be null\n      recordDefaults.put(field, this.model.getDefaultValue(field));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.newConverter(Schema,Type,GenericData,Class<?>,ParentValueContainer,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Converter newConverter(\n      Schema schema,\n      Type type,\n      GenericData model,\n      Class<?> knownClass,\n      ParentValueContainer setter,\n      ReflectClassValidator validator) {\n    LogicalType logicalType = schema.getLogicalType();\n    Conversion<?> conversion;\n\n    if (knownClass != null) {\n      conversion = model.getConversionByClass(knownClass, logicalType);\n    } else {\n      conversion = model.getConversionFor(logicalType);\n    }\n\n    ParentValueContainer parent = ParentValueContainer.getConversionContainer(setter, conversion, schema);\n\n    switch (schema.getType()) {\n      case BOOLEAN:\n        return new AvroConverters.FieldBooleanConverter(parent);\n      case INT:\n        Class<?> intDatumClass = getDatumClass(conversion, knownClass, schema, model);\n        if (intDatumClass == null) {\n          return new AvroConverters.FieldIntegerConverter(parent);\n        }\n        if (intDatumClass == byte.class || intDatumClass == Byte.class) {\n          return new AvroConverters.FieldByteConverter(parent);\n        }\n        if (intDatumClass == char.class || intDatumClass == Character.class) {\n          return new AvroConverters.FieldCharConverter(parent);\n        }\n        if (intDatumClass == short.class || intDatumClass == Short.class) {\n          return new AvroConverters.FieldShortConverter(parent);\n        }\n        return new AvroConverters.FieldIntegerConverter(parent);\n      case LONG:\n        return new AvroConverters.FieldLongConverter(parent);\n      case FLOAT:\n        return new AvroConverters.FieldFloatConverter(parent);\n      case DOUBLE:\n        return new AvroConverters.FieldDoubleConverter(parent);\n      case BYTES:\n        Class<?> byteDatumClass = getDatumClass(conversion, knownClass, schema, model);\n        if (byteDatumClass == null) {\n          return new AvroConverters.FieldByteBufferConverter(parent);\n        }\n        if (byteDatumClass.isArray() && byteDatumClass.getComponentType() == byte.class) {\n          return new AvroConverters.FieldByteArrayConverter(parent);\n        }\n        return new AvroConverters.FieldByteBufferConverter(parent);\n      case STRING:\n        if (logicalType != null\n            && logicalType.getName().equals(LogicalTypes.uuid().getName())) {\n          return new AvroConverters.FieldUUIDConverter(parent, type.asPrimitiveType());\n        }\n        return newStringConverter(schema, model, parent, validator);\n      case RECORD:\n        return new AvroRecordConverter(parent, type.asGroupType(), schema, model, validator);\n      case ENUM:\n        return new AvroConverters.FieldEnumConverter(parent, schema, model);\n      case ARRAY:\n        Class<?> arrayDatumClass = getDatumClass(conversion, knownClass, schema, model);\n        if (arrayDatumClass != null && arrayDatumClass.isArray()) {\n          return new AvroArrayConverter(\n              parent, type.asGroupType(), schema, model, arrayDatumClass, validator);\n        }\n        return new AvroCollectionConverter(\n            parent, type.asGroupType(), schema, model, arrayDatumClass, validator);\n      case MAP:\n        return new MapConverter(parent, type.asGroupType(), schema, model, validator);\n      case UNION:\n        return new AvroUnionConverter(parent, type, schema, model, validator);\n      case FIXED:\n        return new AvroConverters.FieldFixedConverter(parent, schema, model);\n      default:\n        throw new UnsupportedOperationException(\n            String.format(\"Cannot convert Avro type: %s to Parquet type: %s\", schema, type));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$MapConverter.MapConverter(ParentValueContainer,GroupType,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "MapConverter(\n        ParentValueContainer parent,\n        GroupType mapType,\n        Schema mapSchema,\n        GenericData model,\n        ReflectClassValidator validator) {\n      this.parent = parent;\n      GroupType repeatedKeyValueType = mapType.getType(0).asGroupType();\n      this.keyValueConverter = new MapKeyValueConverter(repeatedKeyValueType, mapSchema, model, validator);\n      this.schema = mapSchema;\n      this.mapClass = getDatumClass(mapSchema, model);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroCollectionConverter$ElementConverter.ElementConverter(GroupType,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ElementConverter(\n          GroupType repeatedType, Schema elementSchema, GenericData model, ReflectClassValidator validator) {\n        Type elementType = repeatedType.getType(0);\n        Schema nonNullElementSchema = AvroSchemaConverter.getNonNull(elementSchema);\n        this.elementConverter = newConverter(\n            nonNullElementSchema,\n            elementType,\n            model,\n            new ParentValueContainer() {\n              @Override\n              @SuppressWarnings(\"unchecked\")\n              public void add(Object value) {\n                ElementConverter.this.element = value;\n              }\n            },\n            validator);\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.AvroRecordConverter(MessageType,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AvroRecordConverter(\n      MessageType parquetSchema, Schema avroSchema, GenericData baseModel, ReflectClassValidator validator) {\n    this(null, parquetSchema, avroSchema, baseModel, validator);\n    LogicalType logicalType = avroSchema.getLogicalType();\n    Conversion<?> conversion = baseModel.getConversionFor(logicalType);\n    this.rootContainer = ParentValueContainer.getConversionContainer(\n        new ParentValueContainer() {\n          @Override\n          @SuppressWarnings(\"unchecked\")\n          public void add(Object value) {\n            AvroRecordConverter.this.currentRecord = (T) value;\n          }\n        },\n        conversion,\n        avroSchema);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.newConverter(Schema,Type,GenericData,ParentValueContainer,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Converter newConverter(\n      Schema schema, Type type, GenericData model, ParentValueContainer setter, ReflectClassValidator validator) {\n    return newConverter(schema, type, model, null, setter, validator);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroUnionConverter.AvroUnionConverter(ParentValueContainer,Type,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public AvroUnionConverter(\n        ParentValueContainer parent,\n        Type parquetSchema,\n        Schema avroSchema,\n        GenericData model,\n        ReflectClassValidator validator) {\n      super(parent);\n      GroupType parquetGroup = parquetSchema.asGroupType();\n      this.memberConverters = new Converter[parquetGroup.getFieldCount()];\n\n      int parquetIndex = 0;\n      for (int index = 0; index < avroSchema.getTypes().size(); index++) {\n        Schema memberSchema = avroSchema.getTypes().get(index);\n        if (!memberSchema.getType().equals(Schema.Type.NULL)) {\n          Type memberType = parquetGroup.getType(parquetIndex);\n          memberConverters[parquetIndex] = newConverter(\n              memberSchema,\n              memberType,\n              model,\n              new ParentValueContainer() {\n                @Override\n                public void add(Object value) {\n                  Preconditions.checkArgument(\n                      AvroUnionConverter.this.memberValue == null,\n                      \"Union is resolving to more than one type\");\n                  memberValue = value;\n                }\n              },\n              validator);\n          parquetIndex++; // Note for nulls the parquetIndex id not increased\n        }\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.getStringableClass(Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static Class<?> getStringableClass(Schema schema, GenericData model) {\n    if (model instanceof SpecificData) {\n      // both specific and reflect (and any subclasses) use this logic\n      boolean isMap = (schema.getType() == Schema.Type.MAP);\n      String stringableClass = schema.getProp(isMap ? JAVA_KEY_CLASS_PROP : JAVA_CLASS_PROP);\n      if (stringableClass != null) {\n        try {\n          return ClassUtils.forName(model.getClassLoader(), stringableClass);\n        } catch (ClassNotFoundException e) {\n          // not available, use a String instead\n        }\n      }\n    }\n\n    if (ReflectData.class.isAssignableFrom(model.getClass())) {\n      // reflect uses String, not Utf8\n      return String.class;\n    }\n\n    // generic and specific use the avro.java.string setting\n    String name = schema.getProp(STRINGABLE_PROP);\n    if (name == null) {\n      return CharSequence.class;\n    }\n\n    switch (GenericData.StringType.valueOf(name)) {\n      case String:\n        return String.class;\n      default:\n        return CharSequence.class; // will use Utf8\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$MapConverter.MapConverter(ParentValueContainer,GroupType,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public MapConverter(ParentValueContainer parent, GroupType mapType, Schema mapSchema, GenericData model) {\n      this.parent = parent;\n      GroupType repeatedKeyValueType = mapType.getType(0).asGroupType();\n      this.keyValueConverter = new MapKeyValueConverter(repeatedKeyValueType, mapSchema, model);\n      this.schema = mapSchema;\n      this.mapClass = getDatumClass(mapSchema, model);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroUnionConverter.AvroUnionConverter(ParentValueContainer,Type,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public AvroUnionConverter(\n        ParentValueContainer parent, Type parquetSchema, Schema avroSchema, GenericData model) {\n      super(parent);\n      GroupType parquetGroup = parquetSchema.asGroupType();\n      this.memberConverters = new Converter[parquetGroup.getFieldCount()];\n\n      int parquetIndex = 0;\n      for (int index = 0; index < avroSchema.getTypes().size(); index++) {\n        Schema memberSchema = avroSchema.getTypes().get(index);\n        if (!memberSchema.getType().equals(Schema.Type.NULL)) {\n          Type memberType = parquetGroup.getType(parquetIndex);\n          memberConverters[parquetIndex] =\n              newConverter(memberSchema, memberType, model, new ParentValueContainer() {\n                @Override\n                public void add(Object value) {\n                  Preconditions.checkArgument(\n                      AvroUnionConverter.this.memberValue == null,\n                      \"Union is resolving to more than one type\");\n                  memberValue = value;\n                }\n              });\n          parquetIndex++; // Note for nulls the parquetIndex id not increased\n        }\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.AvroRecordConverter(ParentValueContainer,GroupType,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public AvroRecordConverter(\n      ParentValueContainer parent, GroupType parquetSchema, Schema avroSchema, GenericData model) {\n    super(parent);\n    this.avroSchema = avroSchema;\n    this.model = (model == null ? ReflectData.get() : model);\n    this.converters = new Converter[parquetSchema.getFieldCount()];\n\n    Map<String, Integer> avroFieldIndexes = new HashMap<String, Integer>();\n    int avroFieldIndex = 0;\n    for (Schema.Field field : avroSchema.getFields()) {\n      avroFieldIndexes.put(field.name(), avroFieldIndex++);\n    }\n\n    Class<?> recordClass = null;\n    if (model instanceof ReflectData) {\n      recordClass = getDatumClass(avroSchema, model);\n    }\n\n    Map<String, Class<?>> fields = getFieldsByName(recordClass, false);\n\n    int parquetFieldIndex = 0;\n    for (Type parquetField : parquetSchema.getFields()) {\n      final Schema.Field avroField = getAvroField(parquetField.getName());\n      Schema nonNullSchema = AvroSchemaConverter.getNonNull(avroField.schema());\n      final int finalAvroIndex = avroFieldIndexes.remove(avroField.name());\n      ParentValueContainer container = new ParentValueContainer() {\n        @Override\n        public void add(Object value) {\n          AvroRecordConverter.this.set(avroField.name(), finalAvroIndex, value);\n        }\n      };\n\n      Class<?> fieldClass = fields.get(avroField.name());\n      converters[parquetFieldIndex] =\n          newConverter(nonNullSchema, parquetField, this.model, fieldClass, container);\n\n      // @Stringable doesn't affect the reflected schema; must be enforced here\n      if (recordClass != null && converters[parquetFieldIndex] instanceof FieldStringConverter) {\n        try {\n          Field field = recordClass.getDeclaredField(avroField.name());\n          if (field.isAnnotationPresent(Stringable.class)) {\n            converters[parquetFieldIndex] = new FieldStringableConverter(container, field.getType());\n          }\n        } catch (NoSuchFieldException e) {\n          // must not be stringable\n        }\n      }\n\n      parquetFieldIndex += 1;\n    }\n\n    // store defaults for any new Avro fields from avroSchema that are not in\n    // the writer schema (parquetSchema)\n    for (String fieldName : avroFieldIndexes.keySet()) {\n      Schema.Field field = avroSchema.getField(fieldName);\n      if (field.schema().getType() == Schema.Type.NULL) {\n        continue; // skip null since Parquet does not write nulls\n      }\n      if (field.defaultVal() == null || this.model.getDefaultValue(field) == null) {\n        continue; // field has no default\n      }\n      // use this.model because model may be null\n      recordDefaults.put(field, this.model.getDefaultValue(field));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.AvroRecordConverter(MessageType,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public AvroRecordConverter(MessageType parquetSchema, Schema avroSchema, GenericData baseModel) {\n    this(null, parquetSchema, avroSchema, baseModel);\n    LogicalType logicalType = avroSchema.getLogicalType();\n    Conversion<?> conversion = baseModel.getConversionFor(logicalType);\n    this.rootContainer = ParentValueContainer.getConversionContainer(\n        new ParentValueContainer() {\n          @Override\n          @SuppressWarnings(\"unchecked\")\n          public void add(Object value) {\n            AvroRecordConverter.this.currentRecord = (T) value;\n          }\n        },\n        conversion,\n        avroSchema);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroArrayConverter.AvroArrayConverter(ParentValueContainer,GroupType,Schema,GenericData,Class<?>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public AvroArrayConverter(\n        ParentValueContainer parent,\n        GroupType type,\n        Schema avroSchema,\n        GenericData model,\n        Class<?> arrayClass) {\n      this.parent = parent;\n      this.avroSchema = avroSchema;\n\n      Preconditions.checkArgument(arrayClass.isArray(), \"Cannot convert non-array: %s\", arrayClass.getName());\n      this.elementClass = arrayClass.getComponentType();\n\n      ParentValueContainer setter = createSetterAndContainer();\n      Schema elementSchema = this.avroSchema.getElementType();\n      Type repeatedType = type.getType(0);\n\n      // always determine whether the repeated type is the element type by\n      // matching it against the element schema.\n      if (isElementType(repeatedType, elementSchema)) {\n        // the element type is the repeated type (and required)\n        converter = newConverter(elementSchema, repeatedType, model, elementClass, setter);\n      } else {\n        // the element is wrapped in a synthetic group and may be optional\n        converter = new ArrayElementConverter(repeatedType.asGroupType(), elementSchema, model, setter);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$MapConverter$MapKeyValueConverter.MapKeyValueConverter(GroupType,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public MapKeyValueConverter(GroupType keyValueType, Schema mapSchema, GenericData model) {\n        keyConverter = newStringConverter(mapSchema, model, new ParentValueContainer() {\n          @Override\n          @SuppressWarnings(\"unchecked\")\n          public void add(Object value) {\n            MapKeyValueConverter.this.key = (K) value;\n          }\n        });\n\n        Type valueType = keyValueType.getType(1);\n        Schema nonNullValueSchema = AvroSchemaConverter.getNonNull(mapSchema.getValueType());\n        valueConverter = newConverter(nonNullValueSchema, valueType, model, new ParentValueContainer() {\n          @Override\n          @SuppressWarnings(\"unchecked\")\n          public void add(Object value) {\n            MapKeyValueConverter.this.value = (V) value;\n          }\n        });\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.newStringConverter(Schema,GenericData,ParentValueContainer)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static Converter newStringConverter(Schema schema, GenericData model, ParentValueContainer parent) {\n    Class<?> stringableClass = getStringableClass(schema, model);\n    if (stringableClass == String.class) {\n      return new FieldStringConverter(parent);\n    } else if (stringableClass == CharSequence.class) {\n      return new AvroConverters.FieldUTF8Converter(parent);\n    }\n    return new FieldStringableConverter(parent, stringableClass);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroCollectionConverter$ElementConverter.ElementConverter(GroupType,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ElementConverter(GroupType repeatedType, Schema elementSchema, GenericData model) {\n        Type elementType = repeatedType.getType(0);\n        Schema nonNullElementSchema = AvroSchemaConverter.getNonNull(elementSchema);\n        this.elementConverter =\n            newConverter(nonNullElementSchema, elementType, model, new ParentValueContainer() {\n              @Override\n              @SuppressWarnings(\"unchecked\")\n              public void add(Object value) {\n                ElementConverter.this.element = value;\n              }\n            });\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.newConverter(Schema,Type,GenericData,Class<?>,ParentValueContainer)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static Converter newConverter(\n      Schema schema, Type type, GenericData model, Class<?> knownClass, ParentValueContainer setter) {\n    LogicalType logicalType = schema.getLogicalType();\n    Conversion<?> conversion;\n\n    if (knownClass != null) {\n      conversion = model.getConversionByClass(knownClass, logicalType);\n    } else {\n      conversion = model.getConversionFor(logicalType);\n    }\n\n    ParentValueContainer parent = ParentValueContainer.getConversionContainer(setter, conversion, schema);\n\n    switch (schema.getType()) {\n      case BOOLEAN:\n        return new AvroConverters.FieldBooleanConverter(parent);\n      case INT:\n        Class<?> intDatumClass = getDatumClass(conversion, knownClass, schema, model);\n        if (intDatumClass == null) {\n          return new AvroConverters.FieldIntegerConverter(parent);\n        }\n        if (intDatumClass == byte.class || intDatumClass == Byte.class) {\n          return new AvroConverters.FieldByteConverter(parent);\n        }\n        if (intDatumClass == char.class || intDatumClass == Character.class) {\n          return new AvroConverters.FieldCharConverter(parent);\n        }\n        if (intDatumClass == short.class || intDatumClass == Short.class) {\n          return new AvroConverters.FieldShortConverter(parent);\n        }\n        return new AvroConverters.FieldIntegerConverter(parent);\n      case LONG:\n        return new AvroConverters.FieldLongConverter(parent);\n      case FLOAT:\n        return new AvroConverters.FieldFloatConverter(parent);\n      case DOUBLE:\n        return new AvroConverters.FieldDoubleConverter(parent);\n      case BYTES:\n        Class<?> byteDatumClass = getDatumClass(conversion, knownClass, schema, model);\n        if (byteDatumClass == null) {\n          return new AvroConverters.FieldByteBufferConverter(parent);\n        }\n        if (byteDatumClass.isArray() && byteDatumClass.getComponentType() == byte.class) {\n          return new AvroConverters.FieldByteArrayConverter(parent);\n        }\n        return new AvroConverters.FieldByteBufferConverter(parent);\n      case STRING:\n        if (logicalType != null\n            && logicalType.getName().equals(LogicalTypes.uuid().getName())) {\n          return new AvroConverters.FieldUUIDConverter(parent, type.asPrimitiveType());\n        }\n        return newStringConverter(schema, model, parent);\n      case RECORD:\n        return new AvroRecordConverter(parent, type.asGroupType(), schema, model);\n      case ENUM:\n        return new AvroConverters.FieldEnumConverter(parent, schema, model);\n      case ARRAY:\n        Class<?> arrayDatumClass = getDatumClass(conversion, knownClass, schema, model);\n        if (arrayDatumClass != null && arrayDatumClass.isArray()) {\n          return new AvroArrayConverter(parent, type.asGroupType(), schema, model, arrayDatumClass);\n        }\n        return new AvroCollectionConverter(parent, type.asGroupType(), schema, model, arrayDatumClass);\n      case MAP:\n        return new MapConverter(parent, type.asGroupType(), schema, model);\n      case UNION:\n        return new AvroUnionConverter(parent, type, schema, model);\n      case FIXED:\n        return new AvroConverters.FieldFixedConverter(parent, schema, model);\n      default:\n        throw new UnsupportedOperationException(\n            String.format(\"Cannot convert Avro type: %s to Parquet type: %s\", schema, type));\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroArrayConverter$ArrayElementConverter.ArrayElementConverter(GroupType,Schema,GenericData,ParentValueContainer)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ArrayElementConverter(\n          GroupType repeatedType,\n          Schema elementSchema,\n          GenericData model,\n          final ParentValueContainer setter) {\n        Type elementType = repeatedType.getType(0);\n        Preconditions.checkArgument(\n            !elementClass.isPrimitive() || elementType.isRepetition(REQUIRED),\n            \"Cannot convert list of optional elements to primitive array\");\n        Schema nonNullElementSchema = AvroSchemaConverter.getNonNull(elementSchema);\n        this.elementConverter = newConverter(\n            nonNullElementSchema, elementType, model, elementClass, new ParentValueContainer() {\n              @Override\n              public void add(Object value) {\n                isSet = true;\n                setter.add(value);\n              }\n\n              @Override\n              public void addByte(byte value) {\n                isSet = true;\n                setter.addByte(value);\n              }\n\n              @Override\n              public void addBoolean(boolean value) {\n                isSet = true;\n                setter.addBoolean(value);\n              }\n\n              @Override\n              public void addChar(char value) {\n                isSet = true;\n                setter.addChar(value);\n              }\n\n              @Override\n              public void addShort(short value) {\n                isSet = true;\n                setter.addShort(value);\n              }\n\n              @Override\n              public void addInt(int value) {\n                isSet = true;\n                setter.addInt(value);\n              }\n\n              @Override\n              public void addLong(long value) {\n                isSet = true;\n                setter.addLong(value);\n              }\n\n              @Override\n              public void addFloat(float value) {\n                isSet = true;\n                setter.addFloat(value);\n              }\n\n              @Override\n              public void addDouble(double value) {\n                isSet = true;\n                setter.addDouble(value);\n              }\n            });\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter$AvroCollectionConverter.AvroCollectionConverter(ParentValueContainer,GroupType,Schema,GenericData,Class<?>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public AvroCollectionConverter(\n        ParentValueContainer parent,\n        GroupType type,\n        Schema avroSchema,\n        GenericData model,\n        Class<?> containerClass) {\n      this.parent = parent;\n      this.avroSchema = avroSchema;\n      this.containerClass = containerClass;\n      Schema elementSchema = AvroSchemaConverter.getNonNull(avroSchema.getElementType());\n      Type repeatedType = type.getType(0);\n      // always determine whether the repeated type is the element type by\n      // matching it against the element schema.\n      if (isElementType(repeatedType, elementSchema)) {\n        // the element type is the repeated type (and required)\n        converter = newConverter(elementSchema, repeatedType, model, new ParentValueContainer() {\n          @Override\n          @SuppressWarnings(\"unchecked\")\n          public void add(Object value) {\n            container.add(value);\n          }\n        });\n      } else {\n        // the element is wrapped in a synthetic group and may be optional\n        converter = new ElementConverter(repeatedType.asGroupType(), elementSchema, model);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java",
+        "symbol": "AvroRecordConverter.newConverter(Schema,Type,GenericData,ParentValueContainer)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static Converter newConverter(Schema schema, Type type, GenericData model, ParentValueContainer setter) {\n    return newConverter(schema, type, model, null, setter);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordMaterializer.java",
+        "symbol": "AvroRecordMaterializer.AvroRecordMaterializer(MessageType,Schema,GenericData,ReflectClassValidator)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "AvroRecordMaterializer(\n      MessageType requestedSchema, Schema avroSchema, GenericData baseModel, ReflectClassValidator validator) {\n    this.root = new AvroRecordConverter<T>(requestedSchema, avroSchema, baseModel, validator);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordMaterializer.java",
+        "symbol": "AvroRecordMaterializer.AvroRecordMaterializer(MessageType,Schema,GenericData)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public AvroRecordMaterializer(MessageType requestedSchema, Schema avroSchema, GenericData baseModel) {\n    this.root = new AvroRecordConverter<T>(requestedSchema, avroSchema, baseModel);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ClassValidator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class ClassValidator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "PackageValidator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class PackageValidator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class ReflectClassValidator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$ClassValidator.validate(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    void validate(String className) {\n      if (!trustedClassNames.contains(className)) {\n        forbiddenClass(className);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator.validate(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "abstract void validate(String className);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$ClassValidator.addTrustedClassName(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void addTrustedClassName(String className) {\n      trustedClassNames.add(className);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator.forbiddenClass(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void forbiddenClass(String className) {\n    throw new SecurityException(\"Forbidden \" + className\n        + \"! This class is not trusted to be included in Avro schema using java-class or java-key-class.\"\n        + \" Please set the Parquet/Hadoop configuration parquet.avro.serializable.classes\"\n        + \" with the classes you trust.\");\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$ClassValidator.ClassValidator(String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ClassValidator(String... classNames) {\n      for (String className : classNames) {\n        addTrustedClassName(className);\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$PackageValidator.validate(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void validate(String className) {\n      if (trustAllPackages || PRIMITIVES.contains(className)) {\n        return;\n      }\n\n      for (String packagePrefix : trustedPackagePrefixes) {\n        if (className.startsWith(packagePrefix)) {\n          return;\n        }\n      }\n\n      forbiddenClass(className);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$PackageValidator.trustedPackagePrefixes",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final List<String> trustedPackagePrefixes = Stream.of(AvroConverters.SERIALIZABLE_PACKAGES)\n        .map(p -> p.endsWith(\".\") ? p : p + \".\")\n        .collect(Collectors.toList());",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$PackageValidator.trustAllPackages",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final boolean trustAllPackages =\n        trustedPackagePrefixes.size() == 1 && \"*\".equals(trustedPackagePrefixes.get(0));",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$ClassValidator.trustedClassNames",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Set<String> trustedClassNames = new HashSet<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$PackageValidator.PRIMITIVES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// The primitive \"class names\" based on Class.isPrimitive()\n    private static final Set<String> PRIMITIVES = new HashSet<>(Arrays.asList(\n        Boolean.TYPE.getName(),\n        Character.TYPE.getName(),\n        Byte.TYPE.getName(),\n        Short.TYPE.getName(),\n        Integer.TYPE.getName(),\n        Long.TYPE.getName(),\n        Float.TYPE.getName(),\n        Double.TYPE.getName(),\n        Void.TYPE.getName()));",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$PackageValidator.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "ReflectClassValidator$ClassValidator.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "java.util.stream.Stream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Stream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/test/java/org/apache/parquet/UntrustedStringableClass.java",
+        "symbol": "UntrustedStringableClass.toString()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n  public String toString() {\n    return this.value;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/test/java/org/apache/parquet/UntrustedStringableClass.java",
+        "symbol": "UntrustedStringableClass.UntrustedStringableClass(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public UntrustedStringableClass(String value) {\n    this.value = value;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addShort(short)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addShort(short value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.testUntrustedStringableClass()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test(expected = SecurityException.class)\n  public void testUntrustedStringableClass() {\n    new AvroConverters.FieldStringableConverter(\n        new ParentValueContainer() {\n          @Override\n          public void add(Object value) {}\n\n          @Override\n          public void addBoolean(boolean value) {}\n\n          @Override\n          public void addInt(int value) {}\n\n          @Override\n          public void addLong(long value) {}\n\n          @Override\n          public void addFloat(float value) {}\n\n          @Override\n          public void addDouble(double value) {}\n\n          @Override\n          public void addChar(char value) {}\n\n          @Override\n          public void addByte(byte value) {}\n\n          @Override\n          public void addShort(short value) {}\n        },\n        UntrustedStringableClass.class);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addLong(long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addLong(long value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addFloat(float)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addFloat(float value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addDouble(double)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addDouble(double value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addChar(char)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addChar(char value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addInt(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addInt(int value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addBoolean(boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addBoolean(boolean value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addByte(byte)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void addByte(byte value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.add(Object)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n          public void add(Object value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "symbol": "TestStringBehavior.testReflectValidationFail()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test(expected = SecurityException.class)\n  public void testReflectValidationFail() throws IOException {\n    Schema reflectSchema = ReflectData.get().getSchema(ReflectRecord.class);\n\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, ReflectDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, reflectSchema);\n    try (ParquetReader<ReflectRecord> parquet = AvroParquetReader.<ReflectRecord>builder(parquetFile)\n        .withConf(conf)\n        .build()) {\n      parquet.read();\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "symbol": "TestStringBehavior.testSpecificValidationFail()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test(expected = SecurityException.class)\n  public void testSpecificValidationFail() throws IOException {\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, SpecificDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, org.apache.parquet.avro.StringBehaviorTest.getClassSchema());\n    try (ParquetReader<org.apache.parquet.avro.StringBehaviorTest> parquet =\n        AvroParquetReader.<org.apache.parquet.avro.StringBehaviorTest>builder(parquetFile)\n            .withConf(conf)\n            .build()) {\n      parquet.read();\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "symbol": "TestStringBehavior.testReflectJavaClassValidationFail()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test(expected = SecurityException.class)\n  public void testReflectJavaClassValidationFail() throws IOException {\n    Schema reflectSchema = ReflectData.get().getSchema(ReflectRecordJavaClass.class);\n\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, ReflectDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, reflectSchema);\n    AvroReadSupport.setRequestedProjection(conf, reflectSchema);\n    try (ParquetReader<ReflectRecordJavaClass> parquet = AvroParquetReader.<ReflectRecordJavaClass>builder(\n            parquetFile)\n        .withConf(conf)\n        .build()) {\n      parquet.read();\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "after_path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "symbol": "TestStringBehavior.testReflectJavaClass()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testReflectJavaClass() throws IOException {\n    Schema reflectSchema = ReflectData.get().getSchema(ReflectRecordJavaClass.class);\n    System.err.println(\"Schema: \" + reflectSchema.toString(true));\n    ReflectRecordJavaClass avroRecord;\n    try (DataFileReader<ReflectRecordJavaClass> avro =\n        new DataFileReader<>(avroFile, new ReflectDatumReader<>(reflectSchema))) {\n      avroRecord = avro.next();\n    }\n\n    ReflectRecordJavaClass parquetRecord;\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, ReflectDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, reflectSchema);\n    AvroReadSupport.setRequestedProjection(conf, reflectSchema);\n    try (ParquetReader<ReflectRecordJavaClass> parquet = AvroParquetReader.<ReflectRecordJavaClass>builder(\n            parquetFile)\n        .withConf(conf)\n        .build()) {\n      parquetRecord = parquet.read();\n    }\n\n    // Avro uses String even if CharSequence is set\n    Assert.assertEquals(\n        \"Avro default string class should be String\", String.class, avroRecord.default_class.getClass());\n    Assert.assertEquals(\n        \"Parquet default string class should be String\", String.class, parquetRecord.default_class.getClass());\n\n    Assert.assertEquals(\n        \"Avro stringable class should be BigDecimal\", BigDecimal.class, avroRecord.stringable_class.getClass());\n    Assert.assertEquals(\n        \"Parquet stringable class should be BigDecimal\",\n        BigDecimal.class,\n        parquetRecord.stringable_class.getClass());\n    Assert.assertEquals(\"Should have the correct BigDecimal value\", BIG_DECIMAL, parquetRecord.stringable_class);\n  }",
+        "after_fix": "@Test\n  public void testReflectJavaClass() throws IOException {\n    Schema reflectSchema = ReflectData.get().getSchema(ReflectRecordJavaClass.class);\n    System.err.println(\"Schema: \" + reflectSchema.toString(true));\n    ReflectRecordJavaClass avroRecord;\n    try (DataFileReader<ReflectRecordJavaClass> avro =\n        new DataFileReader<>(avroFile, new ReflectDatumReader<>(reflectSchema))) {\n      avroRecord = avro.next();\n    }\n\n    ReflectRecordJavaClass parquetRecord;\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, ReflectDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, reflectSchema);\n    AvroReadSupport.setRequestedProjection(conf, reflectSchema);\n    AvroReadSupport.setSerializableClasses(conf, BigDecimal.class);\n    try (ParquetReader<ReflectRecordJavaClass> parquet = AvroParquetReader.<ReflectRecordJavaClass>builder(\n            parquetFile)\n        .withConf(conf)\n        .build()) {\n      parquetRecord = parquet.read();\n    }\n\n    // Avro uses String even if CharSequence is set\n    Assert.assertEquals(\n        \"Avro default string class should be String\", String.class, avroRecord.default_class.getClass());\n    Assert.assertEquals(\n        \"Parquet default string class should be String\", String.class, parquetRecord.default_class.getClass());\n\n    Assert.assertEquals(\n        \"Avro stringable class should be BigDecimal\", BigDecimal.class, avroRecord.stringable_class.getClass());\n    Assert.assertEquals(\n        \"Parquet stringable class should be BigDecimal\",\n        BigDecimal.class,\n        parquetRecord.stringable_class.getClass());\n    Assert.assertEquals(\"Should have the correct BigDecimal value\", BIG_DECIMAL, parquetRecord.stringable_class);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "after_path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "symbol": "TestStringBehavior.testSpecific()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testSpecific() throws IOException {\n    org.apache.parquet.avro.StringBehaviorTest avroRecord;\n    try (DataFileReader<org.apache.parquet.avro.StringBehaviorTest> avro = new DataFileReader<>(\n        avroFile, new SpecificDatumReader<>(org.apache.parquet.avro.StringBehaviorTest.getClassSchema()))) {\n      avroRecord = avro.next();\n    }\n\n    org.apache.parquet.avro.StringBehaviorTest parquetRecord;\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, SpecificDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, org.apache.parquet.avro.StringBehaviorTest.getClassSchema());\n    try (ParquetReader<org.apache.parquet.avro.StringBehaviorTest> parquet =\n        AvroParquetReader.<org.apache.parquet.avro.StringBehaviorTest>builder(parquetFile)\n            .withConf(conf)\n            .build()) {\n      parquetRecord = parquet.read();\n    }\n\n    Assert.assertEquals(\n        \"Avro default string class should be String\",\n        Utf8.class,\n        avroRecord.getDefaultClass().getClass());\n    Assert.assertEquals(\n        \"Parquet default string class should be String\",\n        Utf8.class,\n        parquetRecord.getDefaultClass().getClass());\n\n    Assert.assertEquals(\n        \"Avro avro.java.string=String class should be String\",\n        String.class,\n        avroRecord.getStringClass().getClass());\n    Assert.assertEquals(\n        \"Parquet avro.java.string=String class should be String\",\n        String.class,\n        parquetRecord.getStringClass().getClass());\n\n    Assert.assertEquals(\n        \"Avro stringable class should be BigDecimal\",\n        BigDecimal.class,\n        avroRecord.getStringableClass().getClass());\n    Assert.assertEquals(\n        \"Parquet stringable class should be BigDecimal\",\n        BigDecimal.class,\n        parquetRecord.getStringableClass().getClass());\n    Assert.assertEquals(\n        \"Should have the correct BigDecimal value\", BIG_DECIMAL, parquetRecord.getStringableClass());\n\n    Assert.assertEquals(\n        \"Avro map default string class should be String\", Utf8.class, keyClass(avroRecord.getDefaultMap()));\n    Assert.assertEquals(\n        \"Parquet map default string class should be String\",\n        Utf8.class,\n        keyClass(parquetRecord.getDefaultMap()));\n\n    Assert.assertEquals(\n        \"Avro map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(avroRecord.getStringMap()));\n    Assert.assertEquals(\n        \"Parquet map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(parquetRecord.getStringMap()));\n\n    Assert.assertEquals(\n        \"Avro map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(avroRecord.getStringableMap()));\n    Assert.assertEquals(\n        \"Parquet map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(parquetRecord.getStringableMap()));\n  }",
+        "after_fix": "@Test\n  public void testSpecific() throws IOException {\n    org.apache.parquet.avro.StringBehaviorTest avroRecord;\n    try (DataFileReader<org.apache.parquet.avro.StringBehaviorTest> avro = new DataFileReader<>(\n        avroFile, new SpecificDatumReader<>(org.apache.parquet.avro.StringBehaviorTest.getClassSchema()))) {\n      avroRecord = avro.next();\n    }\n\n    org.apache.parquet.avro.StringBehaviorTest parquetRecord;\n    try (ParquetReader<org.apache.parquet.avro.StringBehaviorTest> parquet =\n        AvroParquetReader.<org.apache.parquet.avro.StringBehaviorTest>builder(parquetFile)\n            .withDataModel(SpecificData.get())\n            .withSerializableClasses(BigDecimal.class)\n            .withCompatibility(false)\n            .build()) {\n      parquetRecord = parquet.read();\n    }\n\n    Assert.assertEquals(\n        \"Avro default string class should be String\",\n        Utf8.class,\n        avroRecord.getDefaultClass().getClass());\n    Assert.assertEquals(\n        \"Parquet default string class should be String\",\n        Utf8.class,\n        parquetRecord.getDefaultClass().getClass());\n\n    Assert.assertEquals(\n        \"Avro avro.java.string=String class should be String\",\n        String.class,\n        avroRecord.getStringClass().getClass());\n    Assert.assertEquals(\n        \"Parquet avro.java.string=String class should be String\",\n        String.class,\n        parquetRecord.getStringClass().getClass());\n\n    Assert.assertEquals(\n        \"Avro stringable class should be BigDecimal\",\n        BigDecimal.class,\n        avroRecord.getStringableClass().getClass());\n    Assert.assertEquals(\n        \"Parquet stringable class should be BigDecimal\",\n        BigDecimal.class,\n        parquetRecord.getStringableClass().getClass());\n    Assert.assertEquals(\n        \"Should have the correct BigDecimal value\", BIG_DECIMAL, parquetRecord.getStringableClass());\n\n    Assert.assertEquals(\n        \"Avro map default string class should be String\", Utf8.class, keyClass(avroRecord.getDefaultMap()));\n    Assert.assertEquals(\n        \"Parquet map default string class should be String\",\n        Utf8.class,\n        keyClass(parquetRecord.getDefaultMap()));\n\n    Assert.assertEquals(\n        \"Avro map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(avroRecord.getStringMap()));\n    Assert.assertEquals(\n        \"Parquet map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(parquetRecord.getStringMap()));\n\n    Assert.assertEquals(\n        \"Avro map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(avroRecord.getStringableMap()));\n    Assert.assertEquals(\n        \"Parquet map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(parquetRecord.getStringableMap()));\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/117_apache_parquet-java_236ddb9e/before/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "after_path": "file_dataset/117_apache_parquet-java_236ddb9e/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java",
+        "symbol": "TestStringBehavior.testReflect()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testReflect() throws IOException {\n    Schema reflectSchema = ReflectData.get().getSchema(ReflectRecord.class);\n\n    ReflectRecord avroRecord;\n    try (DataFileReader<ReflectRecord> avro =\n        new DataFileReader<>(avroFile, new ReflectDatumReader<>(reflectSchema))) {\n      avroRecord = avro.next();\n    }\n\n    ReflectRecord parquetRecord;\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, ReflectDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, reflectSchema);\n    try (ParquetReader<ReflectRecord> parquet = AvroParquetReader.<ReflectRecord>builder(parquetFile)\n        .withConf(conf)\n        .build()) {\n      parquetRecord = parquet.read();\n    }\n\n    Assert.assertEquals(\n        \"Avro default string class should be String\", String.class, avroRecord.default_class.getClass());\n    Assert.assertEquals(\n        \"Parquet default string class should be String\", String.class, parquetRecord.default_class.getClass());\n\n    Assert.assertEquals(\n        \"Avro avro.java.string=String class should be String\",\n        String.class,\n        avroRecord.string_class.getClass());\n    Assert.assertEquals(\n        \"Parquet avro.java.string=String class should be String\",\n        String.class,\n        parquetRecord.string_class.getClass());\n\n    Assert.assertEquals(\n        \"Avro stringable class should be BigDecimal\", BigDecimal.class, avroRecord.stringable_class.getClass());\n    Assert.assertEquals(\n        \"Parquet stringable class should be BigDecimal\",\n        BigDecimal.class,\n        parquetRecord.stringable_class.getClass());\n    Assert.assertEquals(\"Should have the correct BigDecimal value\", BIG_DECIMAL, parquetRecord.stringable_class);\n\n    Assert.assertEquals(\n        \"Avro map default string class should be String\", String.class, keyClass(avroRecord.default_map));\n    Assert.assertEquals(\n        \"Parquet map default string class should be String\", String.class, keyClass(parquetRecord.default_map));\n\n    Assert.assertEquals(\n        \"Avro map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(avroRecord.string_map));\n    Assert.assertEquals(\n        \"Parquet map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(parquetRecord.string_map));\n\n    Assert.assertEquals(\n        \"Avro map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(avroRecord.stringable_map));\n    Assert.assertEquals(\n        \"Parquet map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(parquetRecord.stringable_map));\n  }",
+        "after_fix": "@Test\n  public void testReflect() throws IOException {\n    Schema reflectSchema = ReflectData.get().getSchema(ReflectRecord.class);\n\n    ReflectRecord avroRecord;\n    try (DataFileReader<ReflectRecord> avro =\n        new DataFileReader<>(avroFile, new ReflectDatumReader<>(reflectSchema))) {\n      avroRecord = avro.next();\n    }\n\n    ReflectRecord parquetRecord;\n    Configuration conf = new Configuration();\n    conf.setBoolean(AvroReadSupport.AVRO_COMPATIBILITY, false);\n    AvroReadSupport.setAvroDataSupplier(conf, ReflectDataSupplier.class);\n    AvroReadSupport.setAvroReadSchema(conf, reflectSchema);\n    AvroReadSupport.setSerializableClasses(conf, BigDecimal.class);\n    try (ParquetReader<ReflectRecord> parquet = AvroParquetReader.<ReflectRecord>builder(parquetFile)\n        .withConf(conf)\n        .build()) {\n      parquetRecord = parquet.read();\n    }\n\n    Assert.assertEquals(\n        \"Avro default string class should be String\", String.class, avroRecord.default_class.getClass());\n    Assert.assertEquals(\n        \"Parquet default string class should be String\", String.class, parquetRecord.default_class.getClass());\n\n    Assert.assertEquals(\n        \"Avro avro.java.string=String class should be String\",\n        String.class,\n        avroRecord.string_class.getClass());\n    Assert.assertEquals(\n        \"Parquet avro.java.string=String class should be String\",\n        String.class,\n        parquetRecord.string_class.getClass());\n\n    Assert.assertEquals(\n        \"Avro stringable class should be BigDecimal\", BigDecimal.class, avroRecord.stringable_class.getClass());\n    Assert.assertEquals(\n        \"Parquet stringable class should be BigDecimal\",\n        BigDecimal.class,\n        parquetRecord.stringable_class.getClass());\n    Assert.assertEquals(\"Should have the correct BigDecimal value\", BIG_DECIMAL, parquetRecord.stringable_class);\n\n    Assert.assertEquals(\n        \"Avro map default string class should be String\", String.class, keyClass(avroRecord.default_map));\n    Assert.assertEquals(\n        \"Parquet map default string class should be String\", String.class, keyClass(parquetRecord.default_map));\n\n    Assert.assertEquals(\n        \"Avro map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(avroRecord.string_map));\n    Assert.assertEquals(\n        \"Parquet map avro.java.string=String class should be String\",\n        String.class,\n        keyClass(parquetRecord.string_map));\n\n    Assert.assertEquals(\n        \"Avro map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(avroRecord.stringable_map));\n    Assert.assertEquals(\n        \"Parquet map stringable class should be BigDecimal\",\n        BigDecimal.class,\n        keyClass(parquetRecord.stringable_map));\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

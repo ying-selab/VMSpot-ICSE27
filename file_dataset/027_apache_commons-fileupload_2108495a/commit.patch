@@ -1,0 +1,267 @@
+diff --git a/src/main/java/org/apache/commons/fileupload/FileUploadBase.java b/src/main/java/org/apache/commons/fileupload/FileUploadBase.java
+index 40b8af4e8..6646d0bce 100644
+--- a/src/main/java/org/apache/commons/fileupload/FileUploadBase.java
++++ b/src/main/java/org/apache/commons/fileupload/FileUploadBase.java
+@@ -358,6 +358,7 @@ protected void raiseError(final long sizeMax, final long count) throws IOExcepti
+                 throw new InvalidContentTypeException(format("The boundary specified in the %s header is too long", CONTENT_TYPE), iae);
+             }
+             multi.setHeaderEncoding(charEncoding);
++            multi.setPartHeaderSizeMax(getPartHeaderSizeMax());
+             skipPreamble = true;
+             findNextItem();
+         }
+@@ -843,12 +844,20 @@ public UnknownSizeException(final String message) {
+      * The maximum length of a single header line that will be parsed
+      * (1024 bytes).
+      * @deprecated This constant is no longer used. As of commons-fileupload
+-     *   1.2, the only applicable limit is the total size of a parts headers,
+-     *   {@link MultipartStream#HEADER_PART_SIZE_MAX}.
++     *   1.6, the applicable limit is the total size of a single part's headers,
++     *   {@link #getPartHeaderSizeMax()} in bytes.
+      */
+     @Deprecated
+     public static final int MAX_HEADER_SIZE = 1024;
+ 
++    /**
++     * Default per part header size limit in bytes.
++     *
++     * @since 1.6
++     */
++    public static final int DEFAULT_PART_HEADER_SIZE_MAX = 512;
++
++
+     /**
+      * Utility method that determines whether the request contains multipart
+      * content.
+@@ -903,6 +912,11 @@ public static final boolean isMultipartContent(final RequestContext ctx) {
+      */
+     private long fileCountMax = -1;
+ 
++    /**
++     * The maximum permitted size of the headers provided with a single part in bytes.
++     */
++    private int partHeaderSizeMax = DEFAULT_PART_HEADER_SIZE_MAX;
++
+     /**
+      * The content encoding to use when reading part headers.
+      */
+@@ -1136,6 +1150,17 @@ public FileItemIterator getItemIterator(final RequestContext ctx)
+         }
+     }
+ 
++    /**
++     * Obtain the per part size limit for headers.
++     *
++     * @return The maximum size of the headers for a single part in bytes.
++     *
++     * @since 1.6
++     */
++    public int getPartHeaderSizeMax() {
++        return partHeaderSizeMax;
++    }
++
+     /**
+      * <p> Parses the {@code header-part} and returns as key/value
+      * pairs.
+@@ -1422,6 +1447,17 @@ public void setHeaderEncoding(final String encoding) {
+         headerEncoding = encoding;
+     }
+ 
++    /**
++     * Sets the per part size limit for headers.
++     *
++     * @param partHeaderSizeMax The maximum size of the headers in bytes.
++     *
++     * @since 1.6
++     */
++    public void setPartHeaderSizeMax(final int partHeaderSizeMax) {
++        this.partHeaderSizeMax = partHeaderSizeMax;
++    }
++
+     /**
+      * Sets the progress listener.
+      *
+diff --git a/src/main/java/org/apache/commons/fileupload/MultipartStream.java b/src/main/java/org/apache/commons/fileupload/MultipartStream.java
+index e551eedf6..39ef5babd 100644
+--- a/src/main/java/org/apache/commons/fileupload/MultipartStream.java
++++ b/src/main/java/org/apache/commons/fileupload/MultipartStream.java
+@@ -23,6 +23,7 @@
+ import java.io.UnsupportedEncodingException;
+ 
+ import org.apache.commons.fileupload.FileUploadBase.FileUploadIOException;
++import org.apache.commons.fileupload.FileUploadBase.SizeLimitExceededException;
+ import org.apache.commons.fileupload.util.Closeable;
+ import org.apache.commons.fileupload.util.Streams;
+ 
+@@ -481,7 +482,10 @@ private void notifyListener() {
+     /**
+      * The maximum length of {@code header-part} that will be
+      * processed (10 kilobytes = 10240 bytes.).
++     *
++     * @deprecated Unused. Replaced by {@link #getPartHeaderSizeMax()}.
+      */
++    @Deprecated
+     public static final int HEADER_PART_SIZE_MAX = 10240;
+ 
+     /**
+@@ -591,6 +595,11 @@ public static boolean arrayequals(final byte[] a,
+      */
+     private final ProgressNotifier notifier;
+ 
++    /**
++     * The maximum permitted size of the headers provided with a single part in bytes.
++     */
++    private int partHeaderSizeMax = FileUploadBase.DEFAULT_PART_HEADER_SIZE_MAX;
++
+     /**
+      * Creates a new instance.
+      *
+@@ -787,6 +796,17 @@ public String getHeaderEncoding() {
+         return headerEncoding;
+     }
+ 
++    /**
++     * Obtain the per part size limit for headers.
++     *
++     * @return The maximum size of the headers for a single part in bytes.
++     *
++     * @since 1.6
++     */
++    public int getPartHeaderSizeMax() {
++        return partHeaderSizeMax;
++    }
++
+     /**
+      * Creates a new {@link ItemInputStream}.
+      * @return A new instance of {@link ItemInputStream}.
+@@ -890,9 +910,6 @@ public byte readByte() throws IOException {
+      * <p>
+      * Headers are returned verbatim to the input stream, including the trailing {@code CRLF} marker. Parsing is left to the application.
+      * </p>
+-     * <p>
+-     * <strong>TODO</strong> allow limiting maximum header size to protect against abuse.
+-     * </p>
+      *
+      * @return The {@code header-part} of the current encapsulation.
+      * @throws FileUploadIOException    if the bytes read from the stream exceeded the size limits.
+@@ -914,9 +931,10 @@ public String readHeaders() throws FileUploadIOException, MalformedStreamExcepti
+                 throw new MalformedStreamException("Stream ended unexpectedly");
+             }
+             size++;
+-            if (size > HEADER_PART_SIZE_MAX) {
+-                throw new MalformedStreamException(
+-                        String.format("Header section has more than %s bytes (maybe it is not properly terminated)", Integer.valueOf(HEADER_PART_SIZE_MAX)));
++            if (getPartHeaderSizeMax() != -1 && size > getPartHeaderSizeMax()) {
++                throw new FileUploadIOException(new SizeLimitExceededException(
++                        String.format("Header section has more than %s bytes (maybe it is not properly terminated)", Integer.valueOf(getPartHeaderSizeMax())),
++                                size, getPartHeaderSizeMax()));
+             }
+             if (b == HEADER_SEPARATOR[i]) {
+                 i++;
+@@ -977,6 +995,17 @@ public void setHeaderEncoding(final String encoding) {
+         headerEncoding = encoding;
+     }
+ 
++    /**
++     * Sets the per part size limit for headers.
++     *
++     * @param partHeaderSizeMax The maximum size of the headers in bytes.
++     *
++     * @since 1.6
++     */
++    public void setPartHeaderSizeMax(final int partHeaderSizeMax) {
++        this.partHeaderSizeMax = partHeaderSizeMax;
++    }
++
+     /**
+      * Finds the beginning of the first {@code encapsulation}.
+      *
+diff --git a/src/test/java/org/apache/commons/fileupload/MultipartStreamTest.java b/src/test/java/org/apache/commons/fileupload/MultipartStreamTest.java
+index ebdc334de..7fc805044 100644
+--- a/src/test/java/org/apache/commons/fileupload/MultipartStreamTest.java
++++ b/src/test/java/org/apache/commons/fileupload/MultipartStreamTest.java
+@@ -20,12 +20,15 @@
+ import static org.junit.Assert.assertNotNull;
+ import static org.junit.Assert.fail;
+ 
++import org.junit.Assert;
++
+ import java.io.ByteArrayInputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
+ 
+ import org.junit.Test;
+ 
++import org.apache.commons.fileupload.MultipartStream.MalformedStreamException;
+ import org.apache.commons.fileupload.disk.DiskFileItemFactory;
+ import org.apache.commons.fileupload.servlet.ServletFileUpload;
+ 
+@@ -115,6 +118,7 @@ public void testMalformedUploadTruncatedHeadersOnBoundary() throws IOException {
+         final ServletFileUpload upload = new ServletFileUpload(new DiskFileItemFactory());
+         upload.setFileSizeMax(-1);
+         upload.setSizeMax(-1);
++        upload.setPartHeaderSizeMax(-1);
+ 
+         final MockHttpServletRequest req = new MockHttpServletRequest(
+                 request.toString().getBytes("US-ASCII"), Constants.CONTENT_TYPE);
+@@ -123,6 +127,7 @@ public void testMalformedUploadTruncatedHeadersOnBoundary() throws IOException {
+             fail("Expected exception.");
+         } catch (final FileUploadException e) {
+             // Expected
++            Assert.assertTrue(e.getCause() instanceof MalformedStreamException);
+         }
+     }
+ }
+diff --git a/src/test/java/org/apache/commons/fileupload/SizesTest.java b/src/test/java/org/apache/commons/fileupload/SizesTest.java
+index 50b31c330..73e1b0dc9 100644
+--- a/src/test/java/org/apache/commons/fileupload/SizesTest.java
++++ b/src/test/java/org/apache/commons/fileupload/SizesTest.java
+@@ -217,6 +217,42 @@ public void testMaxSizeLimit()
+         }
+     }
+ 
++    /** Checks, whether the maxSize works.
++     */
++    @Test
++    public void testPartHeaderSizeMaxLimit()
++            throws IOException, FileUploadException {
++        final String request =
++            "-----1234\r\n" +
++            "Content-Disposition: form-data; name=\"file1\"; filename=\"foo1.tab\"\r\n" +
++            "Content-Type: text/whatever\r\n" +
++            "Content-Length: 10\r\n" +
++            "\r\n" +
++            "This is the content of the file\n" +
++            "\r\n" +
++            "-----1234\r\n" +
++            "Content-Disposition: form-data; name=\"file2\"; filename=\"foo2.tab\"\r\n" +
++            "Content-Type: text/whatever\r\n" +
++            "\r\n" +
++            "This is the content of the file\n" +
++            "\r\n" +
++            "-----1234--\r\n";
++
++        final ServletFileUpload upload = new ServletFileUpload(new DiskFileItemFactory());
++        upload.setFileSizeMax(-1);
++        upload.setSizeMax(-1);
++        upload.setPartHeaderSizeMax(100);
++
++        final MockHttpServletRequest req = new MockHttpServletRequest(
++                request.getBytes("US-ASCII"), Constants.CONTENT_TYPE);
++        try {
++            upload.parseRequest(req);
++            fail("Expected exception.");
++        } catch (final FileUploadBase.SizeLimitExceededException e) {
++            assertEquals(100, e.getPermittedSize());
++        }
++    }
++
+     @Test
+     public void testMaxSizeLimitUnknownContentLength()
+             throws IOException, FileUploadException {
+@@ -280,5 +316,4 @@ public void testMaxSizeLimitUnknownContentLength()
+             // expected
+         }
+     }
+-
+ }

@@ -1,0 +1,13 @@
+{
+  "fix_commit": "d525c542090ee4a11452f45a570f6efeafc10bb3",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/htmlpublisher/HtmlPublisher.java"
+    },
+    {
+      "status": "A",
+      "path": "src/test/java/htmlpublisher/Security3547Test.java"
+    }
+  ]
+}

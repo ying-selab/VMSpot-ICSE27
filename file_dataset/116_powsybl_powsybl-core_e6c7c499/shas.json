@@ -1,0 +1,77 @@
+{
+  "fix_commit": "e6c7c4997ae8758b54a2f23ce1a499e25113acdc",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/ConversionUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CgmesExportTest.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CommonGridModelExportTest.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/SteadyStateHypothesisExportTest.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/issues/TapChangerNeutralStepTest.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java"
+    },
+    {
+      "status": "M",
+      "path": "cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java"
+    },
+    {
+      "status": "M",
+      "path": "cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java"
+    },
+    {
+      "status": "M",
+      "path": "cim-anonymiser/src/test/java/com/powsybl/cim/CimAnonymizerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java"
+    },
+    {
+      "status": "M",
+      "path": "commons/src/main/java/com/powsybl/commons/config/XmlModuleConfigRepository.java"
+    },
+    {
+      "status": "M",
+      "path": "commons/src/main/java/com/powsybl/commons/xml/XmlReader.java"
+    },
+    {
+      "status": "M",
+      "path": "commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java"
+    },
+    {
+      "status": "A",
+      "path": "commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java"
+    },
+    {
+      "status": "M",
+      "path": "commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java"
+    },
+    {
+      "status": "M",
+      "path": "iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java"
+    }
+  ]
+}

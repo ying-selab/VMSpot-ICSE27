@@ -1,0 +1,33 @@
+{
+  "fix_commit": "5a64d7c3b803f076cb2ae0e9f71334b8b0ae1083",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "tika-core/src/main/java/org/apache/tika/metadata/DublinCore.java"
+    },
+    {
+      "status": "M",
+      "path": "tika-core/src/main/java/org/apache/tika/metadata/XMP.java"
+    },
+    {
+      "status": "A",
+      "path": "tika-core/src/main/java/org/apache/tika/metadata/XMPDC.java"
+    },
+    {
+      "status": "A",
+      "path": "tika-core/src/main/java/org/apache/tika/metadata/XMPPDF.java"
+    },
+    {
+      "status": "M",
+      "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDFParser.java"
+    },
+    {
+      "status": "M",
+      "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java"
+    },
+    {
+      "status": "M",
+      "path": "tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/test/java/org/apache/tika/parser/pdf/PDFParserTest.java"
+    }
+  ]
+}

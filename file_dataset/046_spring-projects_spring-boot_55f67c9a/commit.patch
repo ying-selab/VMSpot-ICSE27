@@ -1,0 +1,78 @@
+diff --git a/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java b/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java
+index bed3b8f5c068..6b0739d2a7ad 100644
+--- a/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java
++++ b/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2012-2024 the original author or authors.
++ * Copyright 2012-2025 the original author or authors.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -217,11 +217,18 @@ private ServerWebExchangeMatcher createDelegate(PathMappedEndpoints pathMappedEn
+ 			if (this.includeLinks && StringUtils.hasText(pathMappedEndpoints.getBasePath())) {
+ 				delegateMatchers.add(new LinksServerWebExchangeMatcher());
+ 			}
++			if (delegateMatchers.isEmpty()) {
++				return EMPTY_MATCHER;
++			}
+ 			return new OrServerWebExchangeMatcher(delegateMatchers);
+ 		}
+ 
+ 		private Stream<String> streamPaths(List<Object> source, PathMappedEndpoints pathMappedEndpoints) {
+-			return source.stream().filter(Objects::nonNull).map(this::getEndpointId).map(pathMappedEndpoints::getPath);
++			return source.stream()
++				.filter(Objects::nonNull)
++				.map(this::getEndpointId)
++				.map(pathMappedEndpoints::getPath)
++				.filter(Objects::nonNull);
+ 		}
+ 
+ 		@Override
+@@ -234,6 +241,7 @@ private List<ServerWebExchangeMatcher> getDelegateMatchers(Set<String> paths) {
+ 		}
+ 
+ 		private PathPatternParserServerWebExchangeMatcher getDelegateMatcher(String path) {
++			Assert.notNull(path, "'path' must not be null");
+ 			return new PathPatternParserServerWebExchangeMatcher(path + "/**");
+ 		}
+ 
+diff --git a/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java b/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java
+index b8a63d0c4cc0..f53e8de07c8f 100644
+--- a/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java
++++ b/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright 2012-2024 the original author or authors.
++ * Copyright 2012-2025 the original author or authors.
+  *
+  * Licensed under the Apache License, Version 2.0 (the "License");
+  * you may not use this file except in compliance with the License.
+@@ -241,11 +241,18 @@ protected RequestMatcher createDelegate(WebApplicationContext context,
+ 			if (this.includeLinks && StringUtils.hasText(basePath)) {
+ 				delegateMatchers.addAll(getLinksMatchers(requestMatcherFactory, matcherProvider, basePath));
+ 			}
++			if (delegateMatchers.isEmpty()) {
++				return EMPTY_MATCHER;
++			}
+ 			return new OrRequestMatcher(delegateMatchers);
+ 		}
+ 
+ 		private Stream<String> streamPaths(List<Object> source, PathMappedEndpoints pathMappedEndpoints) {
+-			return source.stream().filter(Objects::nonNull).map(this::getEndpointId).map(pathMappedEndpoints::getPath);
++			return source.stream()
++				.filter(Objects::nonNull)
++				.map(this::getEndpointId)
++				.map(pathMappedEndpoints::getPath)
++				.filter(Objects::nonNull);
+ 		}
+ 
+ 		private List<RequestMatcher> getDelegateMatchers(RequestMatcherFactory requestMatcherFactory,
+@@ -316,6 +323,7 @@ private static final class RequestMatcherFactory {
+ 		RequestMatcher antPath(RequestMatcherProvider matcherProvider, String... parts) {
+ 			StringBuilder pattern = new StringBuilder();
+ 			for (String part : parts) {
++				Assert.notNull(part, "'part' must not be null");
+ 				pattern.append(part);
+ 			}
+ 			return matcherProvider.getRequestMatcher(pattern.toString());

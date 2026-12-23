@@ -1,0 +1,17 @@
+{
+  "fix_commit": "48c2f5cad4a92be2c3561174d70cdbc91a2d2626",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-common/src/main/java/org/apache/inlong/manager/common/consts/InlongConstants.java"
+    },
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-pojo/src/main/java/org/apache/inlong/manager/pojo/util/MySQLSensitiveUrlUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-pojo/src/test/java/org/apache/inlong/manager/pojo/sink/mysql/MySQLSinkDTOTest.java"
+    }
+  ]
+}

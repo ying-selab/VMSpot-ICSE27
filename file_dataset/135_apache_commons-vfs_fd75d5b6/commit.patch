@@ -1,0 +1,26 @@
+diff --git a/commons-vfs2/src/main/java/org/apache/commons/vfs2/cache/SoftRefFilesCache.java b/commons-vfs2/src/main/java/org/apache/commons/vfs2/cache/SoftRefFilesCache.java
+index 3140464137..ac0cea64db 100644
+--- a/commons-vfs2/src/main/java/org/apache/commons/vfs2/cache/SoftRefFilesCache.java
++++ b/commons-vfs2/src/main/java/org/apache/commons/vfs2/cache/SoftRefFilesCache.java
+@@ -105,7 +105,7 @@ public synchronized void close() {
+      */
+     private synchronized void close(final FileSystem fileSystem) {
+         if (log.isDebugEnabled()) {
+-            log.debug("Close FileSystem: " + fileSystem.getRootName());
++            log.debug("Close FileSystem: " + fileSystem.getRootName().getFriendlyURI());
+         }
+ 
+         fileSystemCache.remove(fileSystem);
+diff --git a/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/sftp/SftpFileSystem.java b/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/sftp/SftpFileSystem.java
+index 1d5fa41ed4..db0541841c 100644
+--- a/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/sftp/SftpFileSystem.java
++++ b/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/sftp/SftpFileSystem.java
+@@ -238,7 +238,7 @@ protected ChannelSftp getChannel() throws IOException {
+             }
+             return channel;
+         } catch (final JSchException e) {
+-            throw new FileSystemException("vfs.provider.sftp/connect.error", getRootName(), e);
++            throw new FileSystemException("vfs.provider.sftp/connect.error", getRootName().getFriendlyURI(), e);
+         }
+     }
+ 

@@ -1,0 +1,49 @@
+{
+  "fix_commit": "54f78a9cff5e3bace1cf8042ac1b4c3785dc9f5e",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/JsonStreamContext.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/StreamReadConstraints.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/base/ParserBase.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/JsonReadContext.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8DataInputJsonParser.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/async/NonBlockingJsonParserBase.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/fasterxml/jackson/core/fuzz/Fuzz34435ParseTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/fasterxml/jackson/core/jsonptr/JsonPointerOOME736Test.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/fasterxml/jackson/core/read/ArrayParsingTest.java"
+    }
+  ]
+}

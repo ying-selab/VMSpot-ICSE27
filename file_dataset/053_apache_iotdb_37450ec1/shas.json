@@ -1,0 +1,53 @@
+{
+  "fix_commit": "37450ec160b3f66e46c2015eb758b549877753b1",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "integration-test/src/test/java/org/apache/iotdb/ainode/it/AINodeBasicIT.java"
+    },
+    {
+      "status": "M",
+      "path": "integration-test/src/test/java/org/apache/iotdb/db/it/udf/IoTDBUDFBlockQueryIT.java"
+    },
+    {
+      "status": "M",
+      "path": "integration-test/src/test/java/org/apache/iotdb/pipe/it/autocreate/IoTDBPipeLifeCycleIT.java"
+    },
+    {
+      "status": "M",
+      "path": "integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/IoTDBSQLFunctionManagementIT.java"
+    },
+    {
+      "status": "M",
+      "path": "integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/scalar/IoTDBScalarFunctionIT.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/datanode/src/main/java/org/apache/iotdb/db/conf/IoTDBDescriptor.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TableConfigTaskVisitor.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TreeConfigTaskVisitor.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/executor/ClusterConfigTaskExecutor.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/parser/ASTVisitor.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/conf/CommonConfig.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/executable/ExecutableManager.java"
+    }
+  ]
+}

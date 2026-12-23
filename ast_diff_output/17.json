@@ -1,0 +1,150 @@
+[
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "symbol": "JsonReader.setNestingLimit(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Sets the nesting limit of this reader.\n   *\n   * <p>The nesting limit defines how many JSON arrays or objects may be open at the same time. For\n   * example a nesting limit of 0 means no arrays or objects may be opened at all, a nesting limit\n   * of 1 means one array or object may be open at the same time, and so on. So a nesting limit of 3\n   * allows reading the JSON data <code>[{\"a\":[true]}]</code>, but for a nesting limit of 2 it would\n   * fail at the inner {@code [true]}.\n   *\n   * <p>The nesting limit can help to protect against a {@link StackOverflowError} when recursive\n   * {@link TypeAdapter} implementations process deeply nested JSON data.\n   *\n   * <p>The default nesting limit is {@value #DEFAULT_NESTING_LIMIT}.\n   *\n   * @throws IllegalArgumentException if the nesting limit is negative.\n   * @since $next-version$\n   * @see #getNestingLimit()\n   */\n  public final void setNestingLimit(int limit) {\n    if (limit < 0) {\n      throw new IllegalArgumentException(\"Invalid nesting limit: \" + limit);\n    }\n    this.nestingLimit = limit;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "symbol": "JsonReader.getNestingLimit()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Returns the nesting limit of this reader.\n   *\n   * @since $next-version$\n   * @see #setNestingLimit(int)\n   */\n  public final int getNestingLimit() {\n    return nestingLimit;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "symbol": "JsonReader.nestingLimit",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int nestingLimit = DEFAULT_NESTING_LIMIT;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "symbol": "JsonReader.DEFAULT_NESTING_LIMIT",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Default nesting limit is based on\n  // https://github.com/square/moshi/blob/parent-1.15.0/moshi/src/main/java/com/squareup/moshi/JsonReader.java#L228-L230\n  private static final int DEFAULT_NESTING_LIMIT = 255;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "symbol": "com.google.gson.TypeAdapter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.gson.TypeAdapter",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/017_google_gson_1039427f/before/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "after_path": "file_dataset/017_google_gson_1039427f/after/gson/src/main/java/com/google/gson/stream/JsonReader.java",
+        "symbol": "JsonReader.push(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void push(int newTop) {\n    if (stackSize == stack.length) {\n      int newLength = stackSize * 2;\n      stack = Arrays.copyOf(stack, newLength);\n      pathIndices = Arrays.copyOf(pathIndices, newLength);\n      pathNames = Arrays.copyOf(pathNames, newLength);\n    }\n    stack[stackSize++] = newTop;\n  }",
+        "after_fix": "private void push(int newTop) throws MalformedJsonException {\n    // - 1 because stack contains as first element either EMPTY_DOCUMENT or NONEMPTY_DOCUMENT\n    if (stackSize - 1 >= nestingLimit) {\n      throw new MalformedJsonException(\n          \"Nesting limit \" + nestingLimit + \" reached\" + locationString());\n    }\n\n    if (stackSize == stack.length) {\n      int newLength = stackSize * 2;\n      stack = Arrays.copyOf(stack, newLength);\n      pathIndices = Arrays.copyOf(pathIndices, newLength);\n      pathNames = Arrays.copyOf(pathNames, newLength);\n    }\n    stack[stackSize++] = newTop;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/JsonParserTest.java",
+        "symbol": "JsonParserTest.repeat(String,int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static String repeat(String s, int times) {\n    StringBuilder stringBuilder = new StringBuilder(s.length() * times);\n    for (int i = 0; i < times; i++) {\n      stringBuilder.append(s);\n    }\n    return stringBuilder.toString();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/017_google_gson_1039427f/before/gson/src/test/java/com/google/gson/JsonParserTest.java",
+        "after_path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/JsonParserTest.java",
+        "symbol": "JsonParserTest.testParseDeeplyNestedArrays()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Deeply nested JSON arrays should not cause {@link StackOverflowError} */\n  @Test\n  public void testParseDeeplyNestedArrays() throws IOException {\n    int times = 10000;\n    // [[[ ... ]]]\n    String json = repeat(\"[\", times) + repeat(\"]\", times);\n\n    int actualTimes = 0;\n    JsonArray current = JsonParser.parseString(json).getAsJsonArray();\n    while (true) {\n      actualTimes++;\n      if (current.isEmpty()) {\n        break;\n      }\n      assertThat(current.size()).isEqualTo(1);\n      current = current.get(0).getAsJsonArray();\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "after_fix": "/** Deeply nested JSON arrays should not cause {@link StackOverflowError} */\n  @Test\n  public void testParseDeeplyNestedArrays() throws IOException {\n    int times = 10000;\n    // [[[ ... ]]]\n    String json = \"[\".repeat(times) + \"]\".repeat(times);\n    JsonReader jsonReader = new JsonReader(new StringReader(json));\n    jsonReader.setNestingLimit(Integer.MAX_VALUE);\n\n    int actualTimes = 0;\n    JsonArray current = JsonParser.parseReader(jsonReader).getAsJsonArray();\n    while (true) {\n      actualTimes++;\n      if (current.isEmpty()) {\n        break;\n      }\n      assertThat(current.size()).isEqualTo(1);\n      current = current.get(0).getAsJsonArray();\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/017_google_gson_1039427f/before/gson/src/test/java/com/google/gson/JsonParserTest.java",
+        "after_path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/JsonParserTest.java",
+        "symbol": "JsonParserTest.testParseDeeplyNestedObjects()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Deeply nested JSON objects should not cause {@link StackOverflowError} */\n  @Test\n  public void testParseDeeplyNestedObjects() throws IOException {\n    int times = 10000;\n    // {\"a\":{\"a\": ... {\"a\":null} ... }}\n    String json = repeat(\"{\\\"a\\\":\", times) + \"null\" + repeat(\"}\", times);\n\n    int actualTimes = 0;\n    JsonObject current = JsonParser.parseString(json).getAsJsonObject();\n    while (true) {\n      assertThat(current.size()).isEqualTo(1);\n      actualTimes++;\n      JsonElement next = current.get(\"a\");\n      if (next.isJsonNull()) {\n        break;\n      } else {\n        current = next.getAsJsonObject();\n      }\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "after_fix": "/** Deeply nested JSON objects should not cause {@link StackOverflowError} */\n  @Test\n  public void testParseDeeplyNestedObjects() throws IOException {\n    int times = 10000;\n    // {\"a\":{\"a\": ... {\"a\":null} ... }}\n    String json = \"{\\\"a\\\":\".repeat(times) + \"null\" + \"}\".repeat(times);\n    JsonReader jsonReader = new JsonReader(new StringReader(json));\n    jsonReader.setNestingLimit(Integer.MAX_VALUE);\n\n    int actualTimes = 0;\n    JsonObject current = JsonParser.parseReader(jsonReader).getAsJsonObject();\n    while (true) {\n      assertThat(current.size()).isEqualTo(1);\n      actualTimes++;\n      JsonElement next = current.get(\"a\");\n      if (next.isJsonNull()) {\n        break;\n      } else {\n        current = next.getAsJsonObject();\n      }\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/ObjectTypeAdapterTest.java",
+        "symbol": "ObjectTypeAdapterTest.repeat(String,int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static String repeat(String s, int times) {\n    StringBuilder stringBuilder = new StringBuilder(s.length() * times);\n    for (int i = 0; i < times; i++) {\n      stringBuilder.append(s);\n    }\n    return stringBuilder.toString();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/017_google_gson_1039427f/before/gson/src/test/java/com/google/gson/ObjectTypeAdapterTest.java",
+        "after_path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/ObjectTypeAdapterTest.java",
+        "symbol": "ObjectTypeAdapterTest.testDeserializeDeeplyNestedArrays()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Deeply nested JSON arrays should not cause {@link StackOverflowError} */\n  @SuppressWarnings(\"unchecked\")\n  @Test\n  public void testDeserializeDeeplyNestedArrays() throws IOException {\n    int times = 10000;\n    // [[[ ... ]]]\n    String json = repeat(\"[\", times) + repeat(\"]\", times);\n\n    int actualTimes = 0;\n    List<List<?>> current = (List<List<?>>) adapter.fromJson(json);\n    while (true) {\n      actualTimes++;\n      if (current.isEmpty()) {\n        break;\n      }\n      assertThat(current).hasSize(1);\n      current = (List<List<?>>) current.get(0);\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "after_fix": "/** Deeply nested JSON arrays should not cause {@link StackOverflowError} */\n  @SuppressWarnings(\"unchecked\")\n  @Test\n  public void testDeserializeDeeplyNestedArrays() throws IOException {\n    int times = 10000;\n    // [[[ ... ]]]\n    String json = \"[\".repeat(times) + \"]\".repeat(times);\n    JsonReader jsonReader = new JsonReader(new StringReader(json));\n    jsonReader.setNestingLimit(Integer.MAX_VALUE);\n\n    int actualTimes = 0;\n    List<List<?>> current = (List<List<?>>) adapter.read(jsonReader);\n    while (true) {\n      actualTimes++;\n      if (current.isEmpty()) {\n        break;\n      }\n      assertThat(current).hasSize(1);\n      current = (List<List<?>>) current.get(0);\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/017_google_gson_1039427f/before/gson/src/test/java/com/google/gson/ObjectTypeAdapterTest.java",
+        "after_path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/ObjectTypeAdapterTest.java",
+        "symbol": "ObjectTypeAdapterTest.testDeserializeDeeplyNestedObjects()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Deeply nested JSON objects should not cause {@link StackOverflowError} */\n  @SuppressWarnings(\"unchecked\")\n  @Test\n  public void testDeserializeDeeplyNestedObjects() throws IOException {\n    int times = 10000;\n    // {\"a\":{\"a\": ... {\"a\":null} ... }}\n    String json = repeat(\"{\\\"a\\\":\", times) + \"null\" + repeat(\"}\", times);\n\n    int actualTimes = 0;\n    Map<String, Map<?, ?>> current = (Map<String, Map<?, ?>>) adapter.fromJson(json);\n    while (current != null) {\n      assertThat(current).hasSize(1);\n      actualTimes++;\n      current = (Map<String, Map<?, ?>>) current.get(\"a\");\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "after_fix": "/** Deeply nested JSON objects should not cause {@link StackOverflowError} */\n  @SuppressWarnings(\"unchecked\")\n  @Test\n  public void testDeserializeDeeplyNestedObjects() throws IOException {\n    int times = 10000;\n    // {\"a\":{\"a\": ... {\"a\":null} ... }}\n    String json = \"{\\\"a\\\":\".repeat(times) + \"null\" + \"}\".repeat(times);\n    JsonReader jsonReader = new JsonReader(new StringReader(json));\n    jsonReader.setNestingLimit(Integer.MAX_VALUE);\n\n    int actualTimes = 0;\n    Map<String, Map<?, ?>> current = (Map<String, Map<?, ?>>) adapter.read(jsonReader);\n    while (current != null) {\n      assertThat(current).hasSize(1);\n      actualTimes++;\n      current = (Map<String, Map<?, ?>>) current.get(\"a\");\n    }\n    assertThat(actualTimes).isEqualTo(times);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/functional/ObjectTest.java",
+        "symbol": "ObjectTest.testDeeplyNested()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testDeeplyNested() {\n    int defaultLimit = 255;\n    // json = {\"r\":{\"r\": ... {\"r\":null} ... }}\n    String json = \"{\\\"r\\\":\".repeat(defaultLimit) + \"null\" + \"}\".repeat(defaultLimit);\n    RecursiveClass deserialized = gson.fromJson(json, RecursiveClass.class);\n    assertThat(deserialized).isNotNull();\n    assertThat(deserialized.r).isNotNull();\n\n    // json = {\"r\":{\"r\": ... {\"r\":null} ... }}\n    String json2 = \"{\\\"r\\\":\".repeat(defaultLimit + 1) + \"null\" + \"}\".repeat(defaultLimit + 1);\n    JsonSyntaxException e =\n        assertThrows(JsonSyntaxException.class, () -> gson.fromJson(json2, RecursiveClass.class));\n    assertThat(e).hasCauseThat().isInstanceOf(MalformedJsonException.class);\n    assertThat(e)\n        .hasCauseThat()\n        .hasMessageThat()\n        .isEqualTo(\n            \"Nesting limit 255 reached at line 1 column 1277 path $\" + \".r\".repeat(defaultLimit));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/internal/bind/JsonTreeReaderTest.java",
+        "symbol": "JsonTreeReaderTest.testNestingLimitIgnored()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * {@link JsonTreeReader} ignores nesting limit because:\n   *\n   * <ul>\n   *   <li>It is an internal class and often created implicitly without the user having access to it\n   *       (as {@link JsonReader}), so they cannot easily adjust the limit\n   *   <li>{@link JsonTreeReader} may be created based on an existing {@link JsonReader}; in that\n   *       case it would be necessary to propagate settings to account for a custom nesting limit,\n   *       see also related https://github.com/google/gson/pull/2151\n   *   <li>Nesting limit as protection against {@link StackOverflowError} is not that relevant for\n   *       {@link JsonTreeReader} because a deeply nested {@link JsonElement} tree would first have\n   *       to be constructed; and if it is constructed from a regular {@link JsonReader}, then its\n   *       nesting limit would already apply\n   * </ul>\n   */\n  @Test\n  public void testNestingLimitIgnored() throws IOException {\n    int limit = 10;\n    JsonArray json = new JsonArray();\n    JsonArray current = json;\n    // This adds additional `limit` nested arrays, so in total there are `limit + 1` arrays\n    for (int i = 0; i < limit; i++) {\n      JsonArray nested = new JsonArray();\n      current.add(nested);\n      current = nested;\n    }\n\n    JsonTreeReader reader = new JsonTreeReader(json);\n    reader.setNestingLimit(limit);\n    assertThat(reader.getNestingLimit()).isEqualTo(limit);\n\n    for (int i = 0; i < limit; i++) {\n      reader.beginArray();\n    }\n    // Does not throw exception; limit is ignored\n    reader.beginArray();\n\n    reader.endArray();\n    for (int i = 0; i < limit; i++) {\n      reader.endArray();\n    }\n    assertThat(reader.peek()).isEqualTo(JsonToken.END_DOCUMENT);\n    reader.close();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/017_google_gson_1039427f/before/gson/src/test/java/com/google/gson/internal/bind/JsonTreeReaderTest.java",
+        "after_path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/internal/bind/JsonTreeReaderTest.java",
+        "symbol": "JsonTreeReaderTest.testOverrides()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * {@link JsonTreeReader} effectively replaces the complete reading logic of {@link JsonReader} to\n   * read from a {@link JsonElement} instead of a {@link Reader}. Therefore all relevant methods of\n   * {@code JsonReader} must be overridden.\n   */\n  @Test\n  public void testOverrides() {\n    List<String> ignoredMethods =\n        Arrays.asList(\n            \"setLenient(boolean)\",\n            \"isLenient()\",\n            \"setStrictness(com.google.gson.Strictness)\",\n            \"getStrictness()\");\n    MoreAsserts.assertOverridesMethods(JsonReader.class, JsonTreeReader.class, ignoredMethods);\n  }",
+        "after_fix": "/**\n   * {@link JsonTreeReader} effectively replaces the complete reading logic of {@link JsonReader} to\n   * read from a {@link JsonElement} instead of a {@link Reader}. Therefore all relevant methods of\n   * {@code JsonReader} must be overridden.\n   */\n  @Test\n  public void testOverrides() {\n    List<String> ignoredMethods =\n        Arrays.asList(\n            \"setLenient(boolean)\",\n            \"isLenient()\",\n            \"setStrictness(com.google.gson.Strictness)\",\n            \"getStrictness()\",\n            \"setNestingLimit(int)\",\n            \"getNestingLimit()\");\n    MoreAsserts.assertOverridesMethods(JsonReader.class, JsonTreeReader.class, ignoredMethods);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/stream/JsonReaderTest.java",
+        "symbol": "JsonReaderTest.testNestingLimit()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Note: The column number reported in the expected exception messages is slightly off and points\n  // behind instead of directly at the '[' or '{'\n  @Test\n  public void testNestingLimit() throws IOException {\n    JsonReader reader = new JsonReader(reader(\"[{\\\"a\\\":1}]\"));\n    reader.setNestingLimit(2);\n    assertThat(reader.getNestingLimit()).isEqualTo(2);\n    reader.beginArray();\n    reader.beginObject();\n    assertThat(reader.nextName()).isEqualTo(\"a\");\n    assertThat(reader.nextInt()).isEqualTo(1);\n    reader.endObject();\n    reader.endArray();\n\n    JsonReader reader2 = new JsonReader(reader(\"[{\\\"a\\\":[]}]\"));\n    reader2.setNestingLimit(2);\n    reader2.beginArray();\n    reader2.beginObject();\n    assertThat(reader2.nextName()).isEqualTo(\"a\");\n    MalformedJsonException e =\n        assertThrows(MalformedJsonException.class, () -> reader2.beginArray());\n    assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\"Nesting limit 2 reached at line 1 column 8 path $[0].a\");\n\n    JsonReader reader3 = new JsonReader(reader(\"[]\"));\n    reader3.setNestingLimit(0);\n    e = assertThrows(MalformedJsonException.class, () -> reader3.beginArray());\n    assertThat(e).hasMessageThat().isEqualTo(\"Nesting limit 0 reached at line 1 column 2 path $\");\n\n    JsonReader reader4 = new JsonReader(reader(\"[]\"));\n    reader4.setNestingLimit(0);\n    // Currently also checked when skipping values\n    e = assertThrows(MalformedJsonException.class, () -> reader4.skipValue());\n    assertThat(e).hasMessageThat().isEqualTo(\"Nesting limit 0 reached at line 1 column 2 path $\");\n\n    JsonReader reader5 = new JsonReader(reader(\"1\"));\n    reader5.setNestingLimit(0);\n    // Reading value other than array or object should be allowed\n    assertThat(reader5.nextInt()).isEqualTo(1);\n\n    // Test multiple top-level arrays\n    JsonReader reader6 = new JsonReader(reader(\"[] [[]]\"));\n    reader6.setStrictness(Strictness.LENIENT);\n    reader6.setNestingLimit(1);\n    reader6.beginArray();\n    reader6.endArray();\n    reader6.beginArray();\n    e = assertThrows(MalformedJsonException.class, () -> reader6.beginArray());\n    assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\"Nesting limit 1 reached at line 1 column 6 path $[0]\");\n\n    JsonReader reader7 = new JsonReader(reader(\"[]\"));\n    IllegalArgumentException argException =\n        assertThrows(IllegalArgumentException.class, () -> reader7.setNestingLimit(-1));\n    assertThat(argException).hasMessageThat().isEqualTo(\"Invalid nesting limit: -1\");\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/017_google_gson_1039427f/after/gson/src/test/java/com/google/gson/stream/JsonReaderTest.java",
+        "symbol": "JsonReaderTest.testNestingLimitDefault()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testNestingLimitDefault() throws IOException {\n    int defaultLimit = 255;\n    String json = repeat('[', defaultLimit + 1);\n    JsonReader reader = new JsonReader(reader(json));\n    assertThat(reader.getNestingLimit()).isEqualTo(defaultLimit);\n\n    for (int i = 0; i < defaultLimit; i++) {\n      reader.beginArray();\n    }\n    MalformedJsonException e =\n        assertThrows(MalformedJsonException.class, () -> reader.beginArray());\n    assertThat(e)\n        .hasMessageThat()\n        .isEqualTo(\n            \"Nesting limit 255 reached at line 1 column 257 path $\" + \"[0]\".repeat(defaultLimit));\n  }",
+        "source": "tree-sitter"
+    }
+]

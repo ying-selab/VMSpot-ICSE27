@@ -1,0 +1,57 @@
+{
+  "fix_commit": "d7754f5a6a91ceb0f4dbbbfe301991f6a55404cb",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/AuthenticationError.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/ElytronMessages.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/IDToken.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcCookieTokenStore.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/RefreshableOidcSecurityContext.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/RequestAuthenticator.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java"
+    },
+    {
+      "status": "M",
+      "path": "http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcTest.java"
+    },
+    {
+      "status": "M",
+      "path": "tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java"
+    }
+  ]
+}

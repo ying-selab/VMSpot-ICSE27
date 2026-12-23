@@ -1,0 +1,79 @@
+diff --git a/src/java.base/share/classes/sun/security/ssl/CertificateMessage.java b/src/java.base/share/classes/sun/security/ssl/CertificateMessage.java
+index 4d19043ac69..49f6a095c97 100644
+--- a/src/java.base/share/classes/sun/security/ssl/CertificateMessage.java
++++ b/src/java.base/share/classes/sun/security/ssl/CertificateMessage.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2015, 2020, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2015, 2025, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -1166,6 +1166,15 @@ public void consume(ConnectionContext context,
+ 
+             // clean up this consumer
+             hc.handshakeConsumers.remove(SSLHandshake.CERTIFICATE.id);
++
++            // Ensure that the Certificate message has not been sent w/o
++            // an EncryptedExtensions preceding
++            if (hc.handshakeConsumers.containsKey(
++                    SSLHandshake.ENCRYPTED_EXTENSIONS.id)) {
++                throw hc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                                           "Unexpected Certificate handshake message");
++            }
++
+             T13CertificateMessage cm = new T13CertificateMessage(hc, message);
+             if (hc.sslConfig.isClientMode) {
+                 if (SSLLogger.isOn && SSLLogger.isOn("ssl,handshake")) {
+diff --git a/src/java.base/share/classes/sun/security/ssl/CertificateVerify.java b/src/java.base/share/classes/sun/security/ssl/CertificateVerify.java
+index 4e6e613d337..e708c0e51e0 100644
+--- a/src/java.base/share/classes/sun/security/ssl/CertificateVerify.java
++++ b/src/java.base/share/classes/sun/security/ssl/CertificateVerify.java
+@@ -1,5 +1,5 @@
+  /*
+- * Copyright (c) 2015, 2018, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2015, 2025, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -1157,6 +1157,14 @@ public void consume(ConnectionContext context,
+             // Clean up this consumer
+             hc.handshakeConsumers.remove(SSLHandshake.CERTIFICATE_VERIFY.id);
+ 
++            // Ensure that the Certificate Verify message has not been sent w/o
++            // a Certificate message preceding
++            if (hc.handshakeConsumers.containsKey(
++                    SSLHandshake.CERTIFICATE.id)) {
++                throw hc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                                  "Unexpected Certificate Verify handshake message");
++            }
++
+             T13CertificateVerifyMessage cvm =
+                     new T13CertificateVerifyMessage(hc, message);
+             if (SSLLogger.isOn && SSLLogger.isOn("ssl,handshake")) {
+diff --git a/src/java.base/share/classes/sun/security/ssl/Finished.java b/src/java.base/share/classes/sun/security/ssl/Finished.java
+index 626fbd5c13b..58dc461cc4b 100644
+--- a/src/java.base/share/classes/sun/security/ssl/Finished.java
++++ b/src/java.base/share/classes/sun/security/ssl/Finished.java
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (c) 2015, 2018, Oracle and/or its affiliates. All rights reserved.
++ * Copyright (c) 2015, 2025, Oracle and/or its affiliates. All rights reserved.
+  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
+  *
+  * This code is free software; you can redistribute it and/or modify it
+@@ -881,6 +881,14 @@ public void consume(ConnectionContext context,
+ 
+         private void onConsumeFinished(ClientHandshakeContext chc,
+                 ByteBuffer message) throws IOException {
++            // Ensure that the Finished message has not been sent w/o
++            // an EncryptedExtensions preceding
++            if (chc.handshakeConsumers.containsKey(
++                    SSLHandshake.ENCRYPTED_EXTENSIONS.id)) {
++                throw chc.conContext.fatal(Alert.UNEXPECTED_MESSAGE,
++                                           "Unexpected Finished handshake message");
++            }
++
+             // Make sure that any expected CertificateVerify message
+             // has been received and processed.
+             if (!chc.isResumption) {

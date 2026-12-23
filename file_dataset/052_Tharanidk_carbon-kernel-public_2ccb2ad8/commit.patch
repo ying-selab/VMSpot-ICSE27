@@ -1,0 +1,15 @@
+diff --git a/core/org.wso2.carbon.user.core/src/main/java/org/wso2/carbon/user/core/authorization/JDBCAuthorizationManager.java b/core/org.wso2.carbon.user.core/src/main/java/org/wso2/carbon/user/core/authorization/JDBCAuthorizationManager.java
+index 49249b78a40..6fdc1672f7a 100644
+--- a/core/org.wso2.carbon.user.core/src/main/java/org/wso2/carbon/user/core/authorization/JDBCAuthorizationManager.java
++++ b/core/org.wso2.carbon.user.core/src/main/java/org/wso2/carbon/user/core/authorization/JDBCAuthorizationManager.java
+@@ -213,6 +213,10 @@ public boolean isRoleAuthorized(String roleName, String resourceId, String actio
+     public boolean isUserAuthorized(String userName, String resourceId, String action)
+             throws UserStoreException {
+ 
++        // Regular expression to match and remove any version information appended to the resource path.
++        String versionRegex = ";version:\\d+";
++        resourceId = resourceId.replaceAll(versionRegex, "");
++
+         if (!preserveCaseForResources && resourceId != null) {
+             resourceId = resourceId.toLowerCase();
+         }

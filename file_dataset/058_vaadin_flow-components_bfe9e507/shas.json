@@ -1,0 +1,17 @@
+{
+  "fix_commit": "bfe9e507cdcc5d90a2312c8f0162f798a29ba635",
+  "changed_files": [
+    {
+      "status": "A",
+      "path": "vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/main/java/com/vaadin/flow/component/upload/tests/UploadInterruptView.java"
+    },
+    {
+      "status": "A",
+      "path": "vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/test/java/com/vaadin/flow/component/upload/tests/UploadInterruptIT.java"
+    },
+    {
+      "status": "M",
+      "path": "vaadin-upload-flow-parent/vaadin-upload-flow/src/main/java/com/vaadin/flow/component/upload/Upload.java"
+    }
+  ]
+}

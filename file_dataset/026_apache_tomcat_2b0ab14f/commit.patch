@@ -1,0 +1,82 @@
+diff --git a/java/org/apache/catalina/connector/Connector.java b/java/org/apache/catalina/connector/Connector.java
+index f9b223f8c2a6..9ff15c5e9ad4 100644
+--- a/java/org/apache/catalina/connector/Connector.java
++++ b/java/org/apache/catalina/connector/Connector.java
+@@ -210,6 +210,10 @@ public Connector(ProtocolHandler protocolHandler) {
+      */
+     protected int maxParameterCount = 1000;
+ 
++    private int maxPartCount = 10;
++
++    private int maxPartHeaderSize = 512;
++
+     /**
+      * Maximum size of a POST which will be automatically parsed by the container. 2 MiB by default.
+      */
+@@ -479,6 +483,26 @@ public void setMaxParameterCount(int maxParameterCount) {
+     }
+ 
+ 
++    public int getMaxPartCount() {
++        return maxPartCount;
++    }
++
++
++    public void setMaxPartCount(int maxPartCount) {
++        this.maxPartCount = maxPartCount;
++    }
++
++
++    public int getMaxPartHeaderSize() {
++        return maxPartHeaderSize;
++    }
++
++
++    public void setMaxPartHeaderSize(int maxPartHeaderSize) {
++        this.maxPartHeaderSize = maxPartHeaderSize;
++    }
++
++
+     /**
+      * @return the maximum size of a POST which will be automatically parsed by the container.
+      */
+diff --git a/java/org/apache/catalina/connector/Request.java b/java/org/apache/catalina/connector/Request.java
+index ab1397d9a2bc..9f2fd10a4863 100644
+--- a/java/org/apache/catalina/connector/Request.java
++++ b/java/org/apache/catalina/connector/Request.java
+@@ -2490,13 +2490,29 @@ private void parseParts(boolean explicit) {
+         upload.setFileItemFactory(factory);
+         upload.setFileSizeMax(mce.getMaxFileSize());
+         upload.setSizeMax(mce.getMaxRequestSize());
+-        if (maxParameterCount > -1) {
+-            // There is a limit. The limit for parts needs to be reduced by
+-            // the number of parameters we have already parsed.
+-            // Must be under the limit else parsing parameters would have
+-            // triggered an exception.
+-            upload.setFileCountMax(maxParameterCount - parameters.size());
++        upload.setPartHeaderSizeMax(connector.getMaxPartHeaderSize());
++        /*
++         * There are two independent limits on the number of parts.
++         *
++         * 1. The limit based on parameters. This is maxParameterCount less the number of parameters already processed.
++         *
++         * 2. The limit based on parts. This is maxPartCount.
++         *
++         * The lower of these two limits will be applied to this request.
++         *
++         * Note: Either of both limits may be set to -1 (unlimited).
++         */
++        int partLimit = maxParameterCount;
++        if (partLimit > -1) {
++            partLimit = partLimit - parameters.size();
++        }
++        int maxPartCount = connector.getMaxPartCount();
++        if (maxPartCount > -1) {
++            if (partLimit < 0 || partLimit > maxPartCount) {
++                partLimit = maxPartCount;
++            }
+         }
++        upload.setFileCountMax(partLimit);
+ 
+         parts = new ArrayList<>();
+         try {

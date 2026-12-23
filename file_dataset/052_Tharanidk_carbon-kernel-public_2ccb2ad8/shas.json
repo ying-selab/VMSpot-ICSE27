@@ -1,0 +1,9 @@
+{
+  "fix_commit": "2ccb2ad8d8b28b19a5932e23756341a0ab6792c5",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/org.wso2.carbon.user.core/src/main/java/org/wso2/carbon/user/core/authorization/JDBCAuthorizationManager.java"
+    }
+  ]
+}

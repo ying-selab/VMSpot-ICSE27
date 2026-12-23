@@ -1,0 +1,62 @@
+[
+    {
+        "path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-broker/src/main/java/org/apache/pinot/broker/broker/AuthenticationFilter.java",
+        "symbol": "org.apache.pinot.common.auth.AuthProviderUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.pinot.common.auth.AuthProviderUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/164_apache_pinot_1b87488a/before/pinot-broker/src/main/java/org/apache/pinot/broker/broker/AuthenticationFilter.java",
+        "after_path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-broker/src/main/java/org/apache/pinot/broker/broker/AuthenticationFilter.java",
+        "symbol": "AuthenticationFilter.filter(ContainerRequestContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public void filter(ContainerRequestContext requestContext)\n      throws IOException {\n    Request request = _requestProvider.get();\n\n    Method endpointMethod = _resourceInfo.getResourceMethod();\n    AccessControl accessControl = _accessControlFactory.create();\n    UriInfo uriInfo = requestContext.getUriInfo();\n\n    // exclude public/unprotected paths\n    if (isBaseFile(uriInfo.getPath()) || UNPROTECTED_PATHS.contains(uriInfo.getPath())) {\n      return;\n    }\n\n    // check if the method's authorization is disabled (i.e. performed manually within method)\n    if (endpointMethod.isAnnotationPresent(ManualAuthorization.class)) {\n      return;\n    }\n\n    HttpRequesterIdentity httpRequestIdentity = HttpRequesterIdentity.fromRequest(request);\n\n    AuthorizationResult authorizationResult = accessControl.authorize(httpRequestIdentity);\n\n    if (!authorizationResult.hasAccess()) {\n      String failureMessage = authorizationResult.getFailureMessage();\n      if (StringUtils.isNotBlank(failureMessage)) {\n        failureMessage = \"Reason: \" + failureMessage;\n      }\n      throw new WebApplicationException(\n          \"Failed access check for \" + httpRequestIdentity.getEndpointUrl() + \".\" + failureMessage,\n          Response.Status.FORBIDDEN);\n    }\n\n    FineGrainedAuthUtils.validateFineGrainedAuth(endpointMethod, uriInfo, _httpHeaders, accessControl);\n  }",
+        "after_fix": "@Override\n  public void filter(ContainerRequestContext requestContext)\n      throws IOException {\n    Request request = _requestProvider.get();\n\n    Method endpointMethod = _resourceInfo.getResourceMethod();\n    AccessControl accessControl = _accessControlFactory.create();\n    UriInfo uriInfo = requestContext.getUriInfo();\n\n    // exclude public/unprotected paths\n    if (isBaseFile(AuthProviderUtils.stripMatrixParams(uriInfo.getPath()))\n        || UNPROTECTED_PATHS.contains(AuthProviderUtils.stripMatrixParams(uriInfo.getPath()))) {\n      return;\n    }\n\n    // check if the method's authorization is disabled (i.e. performed manually within method)\n    if (endpointMethod.isAnnotationPresent(ManualAuthorization.class)) {\n      return;\n    }\n\n    HttpRequesterIdentity httpRequestIdentity = HttpRequesterIdentity.fromRequest(request);\n\n    AuthorizationResult authorizationResult = accessControl.authorize(httpRequestIdentity);\n\n    if (!authorizationResult.hasAccess()) {\n      String failureMessage = authorizationResult.getFailureMessage();\n      if (StringUtils.isNotBlank(failureMessage)) {\n        failureMessage = \"Reason: \" + failureMessage;\n      }\n      throw new WebApplicationException(\n          \"Failed access check for \" + httpRequestIdentity.getEndpointUrl() + \".\" + failureMessage,\n          Response.Status.FORBIDDEN);\n    }\n\n    FineGrainedAuthUtils.validateFineGrainedAuth(endpointMethod, uriInfo, _httpHeaders, accessControl);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-common/src/main/java/org/apache/pinot/common/auth/AuthProviderUtils.java",
+        "symbol": "AuthProviderUtils.stripMatrixParams(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Strips everything after the first matrix/semicolon character in a path.\n   * @param path the path to strip\n   * @return the stripped path\n   */\n  public static String stripMatrixParams(String path) {\n    int matrixIndex = path.indexOf(';');\n    if (matrixIndex != -1) {\n      return path.substring(0, matrixIndex);\n    }\n    return path;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-controller/src/main/java/org/apache/pinot/controller/api/access/AuthenticationFilter.java",
+        "symbol": "org.apache.pinot.common.auth.AuthProviderUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.pinot.common.auth.AuthProviderUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/164_apache_pinot_1b87488a/before/pinot-controller/src/main/java/org/apache/pinot/controller/api/access/AuthenticationFilter.java",
+        "after_path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-controller/src/main/java/org/apache/pinot/controller/api/access/AuthenticationFilter.java",
+        "symbol": "AuthenticationFilter.filter(ContainerRequestContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public void filter(ContainerRequestContext requestContext)\n      throws IOException {\n    Request request = _requestProvider.get();\n    Method endpointMethod = _resourceInfo.getResourceMethod();\n    AccessControl accessControl = _accessControlFactory.create();\n    String endpointUrl = request.getRequestURI().substring(request.getContextPath().length()); // extract path only\n    UriInfo uriInfo = requestContext.getUriInfo();\n\n    // exclude public/unprotected paths\n    if (isBaseFile(uriInfo.getPath()) || UNPROTECTED_PATHS.contains(uriInfo.getPath())) {\n      return;\n    }\n\n    // check if authentication is required implicitly\n    if (accessControl.protectAnnotatedOnly() && !endpointMethod.isAnnotationPresent(Authenticate.class)) {\n      return;\n    }\n\n    // check if the method's authorization is disabled (i.e. performed manually within method)\n    if (endpointMethod.isAnnotationPresent(ManualAuthorization.class)) {\n      return;\n    }\n\n    // Note that table name is extracted from \"path parameters\" or \"query parameters\" if it's defined as one of the\n    // followings:\n    //     - \"tableName\",\n    //     - \"tableNameWithType\", or\n    //     - \"schemaName\"\n    // If table name is not available, it means the endpoint is not a table-level endpoint.\n    String tableName = extractTableName(uriInfo.getPathParameters(), uriInfo.getQueryParameters());\n    if (tableName != null) {\n      // If table name is present, translate it to the fully qualified name based on database header.\n      tableName = DatabaseUtils.translateTableName(tableName, _httpHeaders);\n    }\n    AccessType accessType = extractAccessType(endpointMethod);\n    AccessControlUtils.validatePermission(tableName, accessType, _httpHeaders, endpointUrl, accessControl);\n\n    FineGrainedAuthUtils.validateFineGrainedAuth(endpointMethod, uriInfo, _httpHeaders, accessControl);\n  }",
+        "after_fix": "@Override\n  public void filter(ContainerRequestContext requestContext)\n      throws IOException {\n    Request request = _requestProvider.get();\n    Method endpointMethod = _resourceInfo.getResourceMethod();\n    AccessControl accessControl = _accessControlFactory.create();\n    String endpointUrl = request.getRequestURI().substring(request.getContextPath().length()); // extract path only\n    UriInfo uriInfo = requestContext.getUriInfo();\n\n    // exclude public/unprotected paths\n    if (isBaseFile(AuthProviderUtils.stripMatrixParams(uriInfo.getPath()))\n        || UNPROTECTED_PATHS.contains(AuthProviderUtils.stripMatrixParams(uriInfo.getPath()))) {\n      return;\n    }\n\n    // check if authentication is required implicitly\n    if (accessControl.protectAnnotatedOnly() && !endpointMethod.isAnnotationPresent(Authenticate.class)) {\n      return;\n    }\n\n    // check if the method's authorization is disabled (i.e. performed manually within method)\n    if (endpointMethod.isAnnotationPresent(ManualAuthorization.class)) {\n      return;\n    }\n\n    // Note that table name is extracted from \"path parameters\" or \"query parameters\" if it's defined as one of the\n    // followings:\n    //     - \"tableName\",\n    //     - \"tableNameWithType\", or\n    //     - \"schemaName\"\n    // If table name is not available, it means the endpoint is not a table-level endpoint.\n    String tableName = extractTableName(uriInfo.getPathParameters(), uriInfo.getQueryParameters());\n    if (tableName != null) {\n      // If table name is present, translate it to the fully qualified name based on database header.\n      tableName = DatabaseUtils.translateTableName(tableName, _httpHeaders);\n    }\n    AccessType accessType = extractAccessType(endpointMethod);\n    AccessControlUtils.validatePermission(tableName, accessType, _httpHeaders, endpointUrl, accessControl);\n\n    FineGrainedAuthUtils.validateFineGrainedAuth(endpointMethod, uriInfo, _httpHeaders, accessControl);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-controller/src/test/java/org/apache/pinot/controller/api/access/AuthenticationFilterTest.java",
+        "symbol": "AuthenticationFilterTest.testStripMatrixParams(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test(dataProvider = \"pathProvider\")\n  public void testStripMatrixParams(String input, String expected) {\n    assertEquals(AuthProviderUtils.stripMatrixParams(input), expected);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/164_apache_pinot_1b87488a/after/pinot-controller/src/test/java/org/apache/pinot/controller/api/access/AuthenticationFilterTest.java",
+        "symbol": "AuthenticationFilterTest.pathProvider()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// DataProvider supplying test cases\n  @DataProvider(name = \"pathProvider\")\n  public Object[][] pathProvider() {\n    return new Object[][] {\n        {\"/path/to/resource;param1=value1;param2=value2\", \"/path/to/resource\"}, // with matrix params\n        {\"/path/to/resource\", \"/path/to/resource\"},                             // no matrix params\n        {\"\", \"\"},                                                               // empty path\n        {\";param1=value1/path/to/resource\", \"\"},                                // matrix at beginning\n        {\"/path;param1=value1;param2=value2/to/resource\", \"/path\"}              // multiple semicolons\n    };\n  }",
+        "source": "tree-sitter"
+    }
+]

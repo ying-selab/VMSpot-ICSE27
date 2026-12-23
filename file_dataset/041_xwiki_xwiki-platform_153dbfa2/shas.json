@@ -1,0 +1,13 @@
+{
+  "fix_commit": "153dbfa2ef1a7a0a644fe3f889684c6a8738c5fc",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-default/src/main/java/org/xwiki/platform/security/requiredrights/internal/analyzer/DefaultObjectRequiredRightAnalyzer.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-security/xwiki-platform-security-requiredrights/xwiki-platform-security-requiredrights-default/src/test/java/org/xwiki/platform/security/requiredrights/internal/analyzer/DefaultObjectRequiredRightAnalyzerTest.java"
+    }
+  ]
+}

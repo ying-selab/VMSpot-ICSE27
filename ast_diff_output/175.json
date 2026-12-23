@@ -1,0 +1,548 @@
+[
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/AuthenticationError.java",
+        "symbol": "AuthenticationError$Reason.INVALID_NONCE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "INVALID_NONCE",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/ElytronMessages.java",
+        "symbol": "ElytronMessages.invalidNonceValue(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Message(id = 23071, value = \"Invalid ID token nonce: %s\")\n    String invalidNonceValue(String name);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/ElytronMessages.java",
+        "symbol": "ElytronMessages.nonceCookieDoesNotExist()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Message(id = 23073, value = \"Nonce cookie does not exist\")\n    String nonceCookieDoesNotExist();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/ElytronMessages.java",
+        "symbol": "ElytronMessages.noSuchAlgorithm(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Message(id = 23072, value = \"No such algorithm: '%s'\")\n    IllegalArgumentException noSuchAlgorithm(String algorithm);",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/ElytronMessages.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/ElytronMessages.java",
+        "symbol": "ElytronMessages.@Message",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Message(id = 23057, value = \"principal-attribute '%s' claim does not exist, falling back to 'sub'\")",
+        "after_fix": "@Message(id = 23073, value = \"Nonce cookie does not exist\")",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/IDToken.java",
+        "symbol": "IDToken.getNonce()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String getNonce() {\n        return getClaimValueAsString(NONCE);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/IDToken.java",
+        "symbol": "IDToken.NONCE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String NONCE = \"nonce\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "Oidc.getCryptographicValue(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected static String getCryptographicValue(final String src) {\n        try {\n            MessageDigest md = MessageDigest.getInstance(SHA256);\n            md.update(src.getBytes(StandardCharsets.UTF_8));\n            return ByteIterator.ofBytes(md.digest())\n                    .base64Encode(BASE64_URL, false).drainToString();\n        } catch (NoSuchAlgorithmException e) {\n            throw log.noSuchAlgorithm(e.getMessage());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "Oidc.SESSION_RANDOM_VALUE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String SESSION_RANDOM_VALUE=\"session_random_value\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "Oidc.INVALID_SESSION_RANDOM_VALUE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final int INVALID_SESSION_RANDOM_VALUE = -4;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "java.security.MessageDigest",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.MessageDigest",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "org.wildfly.security.jose.jwk.JWKUtil.BASE64_URL",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.security.jose.jwk.JWKUtil.BASE64_URL",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "java.nio.charset.StandardCharsets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.StandardCharsets",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "java.security.NoSuchAlgorithmException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.NoSuchAlgorithmException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/Oidc.java",
+        "symbol": "org.wildfly.common.iteration.ByteIterator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.common.iteration.ByteIterator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcCookieTokenStore.java",
+        "symbol": "org.wildfly.security.http.oidc.Oidc.SESSION_RANDOM_VALUE",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.security.http.oidc.Oidc.SESSION_RANDOM_VALUE",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcCookieTokenStore.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcCookieTokenStore.java",
+        "symbol": "OidcCookieTokenStore.getPrincipalFromCookie(OidcClientConfiguration,OidcHttpFacade,OidcCookieTokenStore)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static OidcPrincipal<RefreshableOidcSecurityContext> getPrincipalFromCookie(OidcClientConfiguration deployment, OidcHttpFacade facade, OidcCookieTokenStore tokenStore) {\n        OidcHttpFacade.Cookie cookie = facade.getRequest().getCookie(OIDC_STATE_COOKIE);\n        if (cookie == null) {\n            log.debug(\"OIDC state cookie not found in current request\");\n            return null;\n        }\n        String cookieVal = cookie.getValue();\n        String[] tokens = cookieVal.split(DELIM);\n        if (tokens.length != EXPECTED_NUM_TOKENS) {\n            // Cookies set by older versions of wildfly-elytron use a different token delimiter. Since clients may\n            // still send such cookies we fall back to the old delimiter to avoid discarding valid tokens:\n            tokens = cookieVal.split(LEGACY_DELIM);\n        }\n        if (tokens.length != EXPECTED_NUM_TOKENS) {\n            log.warnf(\"Invalid format of %s cookie. Count of tokens: %s, expected %s\", OIDC_STATE_COOKIE, tokens.length, EXPECTED_NUM_TOKENS);\n            log.debugf(\"Value of %s cookie is: %s\", OIDC_STATE_COOKIE, cookieVal);\n            return null;\n        }\n        String accessTokenString = tokens[ACCESS_TOKEN_INDEX];\n        String idTokenString = tokens[ID_TOKEN_INDEX];\n        String refreshTokenString = tokens[REFRESH_TOKEN_INDEX];\n\n        try {\n            AccessToken accessToken = new AccessToken(new JwtConsumerBuilder().setSkipSignatureVerification().setSkipAllValidators().build().processToClaims(accessTokenString));\n            IDToken idToken = null;\n            if (idTokenString != null && idTokenString.length() > 0) {\n                idToken = new IDToken(new JwtConsumerBuilder().setSkipSignatureVerification().setSkipAllValidators().build().processToClaims(idTokenString));\n            }\n            log.debug(\"Token obtained from cookie\");\n            RefreshableOidcSecurityContext secContext = new RefreshableOidcSecurityContext(deployment, tokenStore, accessTokenString, accessToken, idTokenString, idToken, refreshTokenString);\n            return new OidcPrincipal<>(idToken.getPrincipalName(deployment), secContext);\n        } catch (InvalidJwtException e) {\n            log.failedToParseTokenFromCookie(e);\n            return null;\n        }\n    }",
+        "after_fix": "public static OidcPrincipal<RefreshableOidcSecurityContext> getPrincipalFromCookie(OidcClientConfiguration deployment, OidcHttpFacade facade, OidcCookieTokenStore tokenStore) {\n        OidcHttpFacade.Cookie cookie = facade.getRequest().getCookie(OIDC_STATE_COOKIE);\n        if (cookie == null) {\n            log.debug(\"OIDC state cookie not found in current request\");\n            return null;\n        }\n        String cookieVal = cookie.getValue();\n        String[] tokens = cookieVal.split(DELIM);\n        if (tokens.length != EXPECTED_NUM_TOKENS) {\n            // Cookies set by older versions of wildfly-elytron use a different token delimiter. Since clients may\n            // still send such cookies we fall back to the old delimiter to avoid discarding valid tokens:\n            tokens = cookieVal.split(LEGACY_DELIM);\n        }\n        if (tokens.length != EXPECTED_NUM_TOKENS) {\n            log.warnf(\"Invalid format of %s cookie. Count of tokens: %s, expected %s\", OIDC_STATE_COOKIE, tokens.length, EXPECTED_NUM_TOKENS);\n            log.debugf(\"Value of %s cookie is: %s\", OIDC_STATE_COOKIE, cookieVal);\n            return null;\n        }\n        String accessTokenString = tokens[ACCESS_TOKEN_INDEX];\n        String idTokenString = tokens[ID_TOKEN_INDEX];\n        String refreshTokenString = tokens[REFRESH_TOKEN_INDEX];\n\n        try {\n            AccessToken accessToken = new AccessToken(new JwtConsumerBuilder().setSkipSignatureVerification().setSkipAllValidators().build().processToClaims(accessTokenString));\n            IDToken idToken = null;\n            if (idTokenString != null && idTokenString.length() > 0) {\n                idToken = new IDToken(new JwtConsumerBuilder().setSkipSignatureVerification().setSkipAllValidators().build().processToClaims(idTokenString));\n            }\n            log.debug(\"Token obtained from cookie\");\n            RefreshableOidcSecurityContext secContext = new RefreshableOidcSecurityContext(deployment, facade.getRequest().getCookie(SESSION_RANDOM_VALUE), tokenStore, accessTokenString, accessToken, idTokenString, idToken, refreshTokenString);\n            return new OidcPrincipal<>(idToken.getPrincipalName(deployment), secContext);\n        } catch (InvalidJwtException e) {\n            log.failedToParseTokenFromCookie(e);\n            return null;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "OidcRequestAuthenticator.generateSessionRandomValue()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String generateSessionRandomValue() {\n        SecureRandom random = new SecureRandom();\n        byte[] nonceData = new byte[NONCE_SIZE];\n        random.nextBytes(nonceData);\n        return ByteIterator.ofBytes(nonceData).base64Encode().drainToString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "OidcRequestAuthenticator.getRedirectUri(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected String getRedirectUri(String state, String sessionRandomValueHash) {\n        String url = getRequestUrl();\n        log.debugf(\"callback uri: %s\", url);\n\n        try {\n            if (! facade.getRequest().isSecure() && deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr())) {\n                int port = getSSLRedirectPort();\n                if (port < 0) {\n                    // disabled?\n                    return null;\n                }\n                URIBuilder uriBuilder = new URIBuilder(url).setScheme(\"https\");\n                if (port != 443) {\n                    uriBuilder.setPort(port);\n                }\n                url = uriBuilder.build().toString();\n            }\n\n            List<String> forwardableQueryParams = Arrays.asList(LOGIN_HINT, DOMAIN_HINT, KC_IDP_HINT, PROMPT, MAX_AGE, UI_LOCALES, SCOPE);\n            List<NameValuePair> forwardedQueryParams = new ArrayList<>(forwardableQueryParams.size());\n            for (String paramName : forwardableQueryParams) {\n                String paramValue = getQueryParamValue(facade, paramName);\n                if (SCOPE.equals(paramName)) {\n                    paramValue = addOidcScopeIfNeeded(paramValue);\n                }\n                if (paramValue != null && !paramValue.isEmpty()) {\n                    forwardedQueryParams.add(new BasicNameValuePair(paramName, paramValue));\n                }\n                url = stripQueryParam(url, paramName);\n            }\n\n            if (deployment.getAuthUrl() == null) {\n                return null;\n            }\n            URIBuilder redirectUriBuilder = new URIBuilder(deployment.getAuthUrl())\n                    .addParameter(RESPONSE_TYPE, CODE)\n                    .addParameter(CLIENT_ID, deployment.getResourceName())\n                    .addParameter(REDIRECT_URI, rewrittenRedirectUri(url))\n                    .addParameter(STATE, state)\n                    .addParameter(NONCE, sessionRandomValueHash);\n            redirectUriBuilder.addParameters(forwardedQueryParams);\n            return redirectUriBuilder.build().toString();\n        } catch (URISyntaxException e) {\n            throw log.unableToCreateRedirectResponse(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "OidcRequestAuthenticator.getRedirectUri(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "protected String getRedirectUri(String state) {\n        String url = getRequestUrl();\n        log.debugf(\"callback uri: %s\", url);\n\n        try {\n            if (! facade.getRequest().isSecure() && deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr())) {\n                int port = getSSLRedirectPort();\n                if (port < 0) {\n                    // disabled?\n                    return null;\n                }\n                URIBuilder uriBuilder = new URIBuilder(url).setScheme(\"https\");\n                if (port != 443) {\n                    uriBuilder.setPort(port);\n                }\n                url = uriBuilder.build().toString();\n            }\n\n            List<String> forwardableQueryParams = Arrays.asList(LOGIN_HINT, DOMAIN_HINT, KC_IDP_HINT, PROMPT, MAX_AGE, UI_LOCALES, SCOPE);\n            List<NameValuePair> forwardedQueryParams = new ArrayList<>(forwardableQueryParams.size());\n            for (String paramName : forwardableQueryParams) {\n                String paramValue = getQueryParamValue(facade, paramName);\n                if (SCOPE.equals(paramName)) {\n                    paramValue = addOidcScopeIfNeeded(paramValue);\n                }\n                if (paramValue != null && !paramValue.isEmpty()) {\n                    forwardedQueryParams.add(new BasicNameValuePair(paramName, paramValue));\n                }\n                url = stripQueryParam(url, paramName);\n            }\n\n            if (deployment.getAuthUrl() == null) {\n                return null;\n            }\n            URIBuilder redirectUriBuilder = new URIBuilder(deployment.getAuthUrl())\n                    .addParameter(RESPONSE_TYPE, CODE)\n                    .addParameter(CLIENT_ID, deployment.getResourceName())\n                    .addParameter(REDIRECT_URI, rewrittenRedirectUri(url))\n                    .addParameter(STATE, state);\n            redirectUriBuilder.addParameters(forwardedQueryParams);\n            return redirectUriBuilder.build().toString();\n        } catch (URISyntaxException e) {\n            throw log.unableToCreateRedirectResponse(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "OidcRequestAuthenticator.NONCE_SIZE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int NONCE_SIZE = 36;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "java.security.SecureRandom",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.SecureRandom",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "org.wildfly.security.http.oidc.Oidc.SESSION_RANDOM_VALUE",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.security.http.oidc.Oidc.SESSION_RANDOM_VALUE",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "org.wildfly.security.http.oidc.IDToken.NONCE",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.security.http.oidc.IDToken.NONCE",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "org.wildfly.common.iteration.ByteIterator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.common.iteration.ByteIterator",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "OidcRequestAuthenticator.resolveCode(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Start or continue the oauth login process.\n     * <p/>\n     * If code query parameter is not present, then browser is redirected to authUrl. The redirect URL will be\n     * the URL of the current request.\n     * <p/>\n     * If code query parameter is present, then an access token is obtained by invoking a secure request to the codeUrl.\n     * If the access token is obtained, the browser is again redirected to the current request URL, but any OAuth\n     * protocol specific query parameters are removed.\n     *\n     * @return null if an access token was obtained, otherwise a challenge is returned\n     */\n    protected AuthChallenge resolveCode(String code) {\n        // abort if not HTTPS\n        if (! isRequestSecure() && deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr())) {\n            log.error(\"SSL required. Request: \" + facade.getRequest().getURI());\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.SSL_REQUIRED, null);\n        }\n\n        log.debug(\"checking state cookie for after code\");\n        AuthChallenge challenge = checkStateCookie();\n        if (challenge != null) return challenge;\n\n        AccessAndIDTokenResponse tokenResponse;\n        strippedOauthParametersRequestUri = rewrittenRedirectUri(stripOauthParametersFromRedirect(facade.getRequest().getURI()));\n\n        try {\n            tokenResponse = ServerRequest.invokeAccessCodeToToken(deployment, code, strippedOauthParametersRequestUri);\n        } catch (ServerRequest.HttpFailure failure) {\n            log.error(\"failed to turn code into token\");\n            log.error(\"status from server: \" + failure.getStatus());\n            if (failure.getError() != null && !failure.getError().trim().isEmpty()) {\n                log.error(\"   \" + failure.getError());\n            }\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.CODE_TO_TOKEN_FAILURE, null);\n\n        } catch (IOException e) {\n            log.error(\"failed to turn code into token\", e);\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.CODE_TO_TOKEN_FAILURE, null);\n        }\n\n        tokenString = tokenResponse.getAccessToken();\n        refreshToken = tokenResponse.getRefreshToken();\n        idTokenString = tokenResponse.getIDToken();\n\n        log.debug(\"Verifying tokens\");\n\n        logToken(\"\\taccess_token\", tokenString);\n        logToken(\"\\tid_token\", idTokenString);\n        logToken(\"\\trefresh_token\", refreshToken);\n\n        try {\n            TokenValidator tokenValidator = TokenValidator.builder(deployment).build();\n            TokenValidator.VerifiedTokens verifiedTokens = tokenValidator.parseAndVerifyToken(idTokenString, tokenString);\n            idToken = verifiedTokens.getIdToken();\n            token = verifiedTokens.getAccessToken();\n            log.debug(\"Token Verification succeeded!\");\n        } catch (OidcException e) {\n            log.failedVerificationOfToken(e.getMessage());\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.INVALID_TOKEN, null);\n        }\n        if (tokenResponse.getNotBeforePolicy() > deployment.getNotBefore()) { // Keycloak specific\n            deployment.updateNotBefore(tokenResponse.getNotBeforePolicy());\n        }\n        if (token.getIssuedAt() < deployment.getNotBefore()) {\n            log.error(\"Stale token\");\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.STALE_TOKEN, null);\n        }\n        log.debug(\"successfully authenticated\");\n        return null;\n    }",
+        "after_fix": "/**\n     * Start or continue the oauth login process.\n     * <p/>\n     * If code query parameter is not present, then browser is redirected to authUrl. The redirect URL will be\n     * the URL of the current request.\n     * <p/>\n     * If code query parameter is present, then an access token is obtained by invoking a secure request to the codeUrl.\n     * If the access token is obtained, the browser is again redirected to the current request URL, but any OAuth\n     * protocol specific query parameters are removed.\n     *\n     * @return null if an access token was obtained, otherwise a challenge is returned\n     */\n    protected AuthChallenge resolveCode(String code) {\n        // abort if not HTTPS\n        if (! isRequestSecure() && deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr())) {\n            log.error(\"SSL required. Request: \" + facade.getRequest().getURI());\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.SSL_REQUIRED, null);\n        }\n\n        log.debug(\"checking state cookie for after code\");\n        AuthChallenge challenge = checkStateCookie();\n        if (challenge != null) return challenge;\n\n        AccessAndIDTokenResponse tokenResponse;\n        strippedOauthParametersRequestUri = rewrittenRedirectUri(stripOauthParametersFromRedirect(facade.getRequest().getURI()));\n\n        try {\n            tokenResponse = ServerRequest.invokeAccessCodeToToken(deployment, code, strippedOauthParametersRequestUri);\n        } catch (ServerRequest.HttpFailure failure) {\n            log.error(\"failed to turn code into token\");\n            log.error(\"status from server: \" + failure.getStatus());\n            if (failure.getError() != null && !failure.getError().trim().isEmpty()) {\n                log.error(\"   \" + failure.getError());\n            }\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.CODE_TO_TOKEN_FAILURE, null);\n\n        } catch (IOException e) {\n            log.error(\"failed to turn code into token\", e);\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.CODE_TO_TOKEN_FAILURE, null);\n        }\n\n        tokenString = tokenResponse.getAccessToken();\n        refreshToken = tokenResponse.getRefreshToken();\n        idTokenString = tokenResponse.getIDToken();\n\n        log.debug(\"Verifying tokens\");\n\n        logToken(\"\\taccess_token\", tokenString);\n        logToken(\"\\tid_token\", idTokenString);\n        logToken(\"\\trefresh_token\", refreshToken);\n\n        try {\n            TokenValidator tokenValidator = TokenValidator.builder(deployment).build();\n            TokenValidator.VerifiedTokens verifiedTokens = tokenValidator.parseAndVerifyToken(idTokenString, tokenString,\n                                        facade.getRequest().getCookie(SESSION_RANDOM_VALUE));\n            idToken = verifiedTokens.getIdToken();\n            token = verifiedTokens.getAccessToken();\n            log.debug(\"Token Verification succeeded!\");\n        } catch (OidcException e) {\n            log.failedVerificationOfToken(e.getMessage());\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.INVALID_TOKEN, null);\n        }\n        if (tokenResponse.getNotBeforePolicy() > deployment.getNotBefore()) { // Keycloak specific\n            deployment.updateNotBefore(tokenResponse.getNotBeforePolicy());\n        }\n        if (token.getIssuedAt() < deployment.getNotBefore()) {\n            log.error(\"Stale token\");\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.STALE_TOKEN, null);\n        }\n        log.debug(\"successfully authenticated\");\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/OidcRequestAuthenticator.java",
+        "symbol": "OidcRequestAuthenticator.loginRedirect()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected AuthChallenge loginRedirect() {\n        final String state = getStateCode();\n        final String redirect = getRedirectUri(state);\n        if (redirect == null) {\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.NO_REDIRECT_URI, null);\n        }\n        return new AuthChallenge() {\n\n            @Override\n            public int getResponseCode() {\n                return 0;\n            }\n\n            @Override\n            public boolean challenge(OidcHttpFacade exchange) {\n                tokenStore.saveRequest();\n                log.debug(\"Sending redirect to login page: \" + redirect);\n                exchange.getResponse().setStatus(HttpStatus.SC_MOVED_TEMPORARILY);\n                exchange.getResponse().setCookie(deployment.getStateCookieName(), state, \"/\", null, -1, deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr()), true);\n                exchange.getResponse().setHeader(HttpConstants.LOCATION, redirect);\n                return true;\n            }\n        };\n    }",
+        "after_fix": "protected AuthChallenge loginRedirect() {\n        final String state = getStateCode();\n        final String sessionRandomValue = generateSessionRandomValue();\n        final String redirect = getRedirectUri(state, Oidc.getCryptographicValue(sessionRandomValue));\n        if (redirect == null) {\n            return challenge(HttpStatus.SC_FORBIDDEN, AuthenticationError.Reason.NO_REDIRECT_URI, null);\n        }\n        return new AuthChallenge() {\n\n            @Override\n            public int getResponseCode() {\n                return 0;\n            }\n\n            @Override\n            public boolean challenge(OidcHttpFacade exchange) {\n                tokenStore.saveRequest();\n                log.debug(\"Sending redirect to login page: \" + redirect);\n                exchange.getResponse().setStatus(HttpStatus.SC_MOVED_TEMPORARILY);\n                exchange.getResponse().setCookie(deployment.getStateCookieName(), state, \"/\", null, -1, deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr()), true);\n                exchange.getResponse().setHeader(HttpConstants.LOCATION, redirect);\n                exchange.getResponse().setCookie(SESSION_RANDOM_VALUE, sessionRandomValue, \"/\", null, -1, deployment.getSSLRequired().isRequired(facade.getRequest().getRemoteAddr()), true);\n                return true;\n            }\n        };\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/RefreshableOidcSecurityContext.java",
+        "symbol": "RefreshableOidcSecurityContext.RefreshableOidcSecurityContext(OidcClientConfiguration,OidcHttpFacade.Cookie,OidcTokenStore,String,AccessToken,String,IDToken,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public RefreshableOidcSecurityContext(OidcClientConfiguration clientConfiguration, OidcHttpFacade.Cookie cookie, OidcTokenStore tokenStore, String tokenString,\n                                          AccessToken token, String idTokenString, IDToken idToken, String refreshToken) {\n        super(tokenString, token, idTokenString, idToken);\n        this.clientConfiguration = clientConfiguration;\n        this.tokenStore = tokenStore;\n        this.refreshToken = refreshToken;\n        this.cookie = cookie;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/RefreshableOidcSecurityContext.java",
+        "symbol": "RefreshableOidcSecurityContext.RefreshableOidcSecurityContext(OidcClientConfiguration,OidcTokenStore,String,AccessToken,String,IDToken,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public RefreshableOidcSecurityContext(OidcClientConfiguration clientConfiguration, OidcTokenStore tokenStore, String tokenString,\n                                          AccessToken token, String idTokenString, IDToken idToken, String refreshToken) {\n        super(tokenString, token, idTokenString, idToken);\n        this.clientConfiguration = clientConfiguration;\n        this.tokenStore = tokenStore;\n        this.refreshToken = refreshToken;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/RefreshableOidcSecurityContext.java",
+        "symbol": "RefreshableOidcSecurityContext.cookie",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected transient OidcHttpFacade.Cookie cookie;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/RefreshableOidcSecurityContext.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/RefreshableOidcSecurityContext.java",
+        "symbol": "RefreshableOidcSecurityContext.refreshToken(boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Refresh a token if needed.\n     *\n     * @param checkActive if true, then we won't send refresh request if current accessToken is still active.\n     * @return true if accessToken is active or was successfully refreshed\n     */\n    public boolean refreshToken(boolean checkActive) {\n        if (checkActive) {\n            if (log.isTraceEnabled()) {\n                log.trace(\"checking whether to refresh.\");\n            }\n            if (isActive() && isTokenTimeToLiveSufficient(this.token)) return true;\n        }\n\n        if (this.clientConfiguration == null || refreshToken == null) return false;\n\n        if (log.isTraceEnabled()) {\n            log.trace(\"Doing refresh\");\n        }\n\n        // block requests if the refresh accessToken herein stored is already being used to refresh the accessToken so that subsequent requests\n        // can use the last refresh accessToken issued by the server. Note that this will only work for deployments using the session store\n        // and, when running in a cluster, sticky sessions must be used.\n        //\n        synchronized (this) {\n            if (checkActive) {\n                log.trace(\"Checking whether accessToken has been refreshed in another thread already.\");\n                if (isActive() && isTokenTimeToLiveSufficient(this.token)) return true;\n            }\n            AccessAndIDTokenResponse response;\n            try {\n                log.trace(\"Invoking token refresh\");\n                response = ServerRequest.invokeRefresh(clientConfiguration, refreshToken);\n            } catch (IOException e) {\n                log.refreshTokenFailure(e);\n                return false;\n            } catch (ServerRequest.HttpFailure httpFailure) {\n                log.refreshTokenFailureStatus(httpFailure.getStatus(), httpFailure.getError());\n                return false;\n            }\n            log.trace(\"Received refresh response\");\n            String accessTokenString = response.getAccessToken();\n            String idTokenString = response.getIDToken();\n            logToken(\"\\taccess_token\", accessTokenString);\n            logToken(\"\\tid_token\", idTokenString);\n\n            AccessToken accessToken;\n            IDToken idToken;\n            try {\n                TokenValidator tokenValidator = TokenValidator.builder(clientConfiguration).build();\n                TokenValidator.VerifiedTokens verifiedTokens = tokenValidator.parseAndVerifyToken(idTokenString, accessTokenString);\n                idToken = verifiedTokens.getIdToken();\n                accessToken = verifiedTokens.getAccessToken();\n                log.debug(\"Token Verification succeeded!\");\n            } catch (OidcException e) {\n                log.failedVerificationOfToken(e.getMessage());\n                return false;\n            }\n            // If the TTL is greater-or-equal to the expire time on the refreshed accessToken, have to abort or go into an infinite refresh loop\n            if (!isTokenTimeToLiveSufficient(accessToken)) {\n                log.failedToRefreshTokenWithALongerTTLThanMin();\n                return false;\n            }\n            if (idToken != null) {\n                this.idToken = idToken;\n                this.idTokenString = response.getIDToken();\n            }\n            this.token = accessToken;\n            if (response.getRefreshToken() != null) {\n                log.trace(\"Setup new refresh accessToken to the security context\");\n                this.refreshToken = response.getRefreshToken();\n                logToken(\"\\trefresh_token\", refreshToken);\n            }\n            this.tokenString = accessTokenString;\n            if (tokenStore != null) {\n                tokenStore.refreshCallback(this);\n            }\n        }\n\n        return true;\n    }",
+        "after_fix": "/**\n     * Refresh a token if needed.\n     *\n     * @param checkActive if true, then we won't send refresh request if current accessToken is still active.\n     * @return true if accessToken is active or was successfully refreshed\n     */\n    public boolean refreshToken(boolean checkActive) {\n        if (checkActive) {\n            if (log.isTraceEnabled()) {\n                log.trace(\"checking whether to refresh.\");\n            }\n            if (isActive() && isTokenTimeToLiveSufficient(this.token)) return true;\n        }\n\n        if (this.clientConfiguration == null || refreshToken == null) return false;\n\n        if (log.isTraceEnabled()) {\n            log.trace(\"Doing refresh\");\n        }\n\n        // block requests if the refresh accessToken herein stored is already being used to refresh the accessToken so that subsequent requests\n        // can use the last refresh accessToken issued by the server. Note that this will only work for deployments using the session store\n        // and, when running in a cluster, sticky sessions must be used.\n        //\n        synchronized (this) {\n            if (checkActive) {\n                log.trace(\"Checking whether accessToken has been refreshed in another thread already.\");\n                if (isActive() && isTokenTimeToLiveSufficient(this.token)) return true;\n            }\n            AccessAndIDTokenResponse response;\n            try {\n                log.trace(\"Invoking token refresh\");\n                response = ServerRequest.invokeRefresh(clientConfiguration, refreshToken);\n            } catch (IOException e) {\n                log.refreshTokenFailure(e);\n                return false;\n            } catch (ServerRequest.HttpFailure httpFailure) {\n                log.refreshTokenFailureStatus(httpFailure.getStatus(), httpFailure.getError());\n                return false;\n            }\n            log.trace(\"Received refresh response\");\n            String accessTokenString = response.getAccessToken();\n            String idTokenString = response.getIDToken();\n            logToken(\"\\taccess_token\", accessTokenString);\n            logToken(\"\\tid_token\", idTokenString);\n\n            AccessToken accessToken;\n            IDToken idToken;\n            try {\n                TokenValidator tokenValidator = TokenValidator.builder(clientConfiguration).build();\n                TokenValidator.VerifiedTokens verifiedTokens = tokenValidator.parseAndVerifyToken(idTokenString, accessTokenString, cookie);\n                idToken = verifiedTokens.getIdToken();\n                accessToken = verifiedTokens.getAccessToken();\n                log.debug(\"Token Verification succeeded!\");\n            } catch (OidcException e) {\n                log.failedVerificationOfToken(e.getMessage());\n                return false;\n            }\n            // If the TTL is greater-or-equal to the expire time on the refreshed accessToken, have to abort or go into an infinite refresh loop\n            if (!isTokenTimeToLiveSufficient(accessToken)) {\n                log.failedToRefreshTokenWithALongerTTLThanMin();\n                return false;\n            }\n            if (idToken != null) {\n                this.idToken = idToken;\n                this.idTokenString = response.getIDToken();\n            }\n            this.token = accessToken;\n            if (response.getRefreshToken() != null) {\n                log.trace(\"Setup new refresh accessToken to the security context\");\n                this.refreshToken = response.getRefreshToken();\n                logToken(\"\\trefresh_token\", refreshToken);\n            }\n            this.tokenString = accessTokenString;\n            if (tokenStore != null) {\n                tokenStore.refreshCallback(this);\n            }\n        }\n\n        return true;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/RequestAuthenticator.java",
+        "symbol": "org.wildfly.security.http.oidc.Oidc.SESSION_RANDOM_VALUE",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.security.http.oidc.Oidc.SESSION_RANDOM_VALUE",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/RequestAuthenticator.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/RequestAuthenticator.java",
+        "symbol": "RequestAuthenticator.completeAuthentication(OidcRequestAuthenticator)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void completeAuthentication(OidcRequestAuthenticator oidc) {\n        RefreshableOidcSecurityContext session = new RefreshableOidcSecurityContext(deployment, facade.getTokenStore(), oidc.getTokenString(), oidc.getToken(), oidc.getIDTokenString(), oidc.getIDToken(), oidc.getRefreshToken());\n        final OidcPrincipal<RefreshableOidcSecurityContext> principal = new OidcPrincipal<>(oidc.getIDToken().getPrincipalName(deployment), session);\n        completeOidcAuthentication(principal);\n        log.debugv(\"User ''{0}'' invoking ''{1}'' on client ''{2}''\", principal.getName(), facade.getRequest().getURI(), deployment.getResourceName());\n    }",
+        "after_fix": "protected void completeAuthentication(OidcRequestAuthenticator oidc) {\n        RefreshableOidcSecurityContext session = new RefreshableOidcSecurityContext(deployment, facade.getRequest().getCookie(SESSION_RANDOM_VALUE), facade.getTokenStore(), oidc.getTokenString(), oidc.getToken(), oidc.getIDTokenString(), oidc.getIDToken(), oidc.getRefreshToken());\n        final OidcPrincipal<RefreshableOidcSecurityContext> principal = new OidcPrincipal<>(oidc.getIDToken().getPrincipalName(deployment), session);\n        completeOidcAuthentication(principal);\n        log.debugv(\"User ''{0}'' invoking ''{1}'' on client ''{2}''\", principal.getName(), facade.getRequest().getURI(), deployment.getResourceName());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/RequestAuthenticator.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/RequestAuthenticator.java",
+        "symbol": "RequestAuthenticator.completeAuthentication(BearerTokenRequestAuthenticator)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void completeAuthentication(BearerTokenRequestAuthenticator bearer) {\n        RefreshableOidcSecurityContext session = new RefreshableOidcSecurityContext(deployment, null, bearer.getTokenString(), bearer.getToken(), null, null, null);\n        final OidcPrincipal<RefreshableOidcSecurityContext> principal = new OidcPrincipal<>(bearer.getToken().getPrincipalName(deployment), session);\n        completeBearerAuthentication(principal);\n        log.debugv(\"User ''{0}'' invoking ''{1}'' on client ''{2}''\", principal.getName(), facade.getRequest().getURI(), deployment.getResourceName());\n    }",
+        "after_fix": "protected void completeAuthentication(BearerTokenRequestAuthenticator bearer) {\n        RefreshableOidcSecurityContext session = new RefreshableOidcSecurityContext(deployment, facade.getRequest().getCookie(SESSION_RANDOM_VALUE), null, bearer.getTokenString(), bearer.getToken(), null, null, null);\n        final OidcPrincipal<RefreshableOidcSecurityContext> principal = new OidcPrincipal<>(bearer.getToken().getPrincipalName(deployment), session);\n        completeBearerAuthentication(principal);\n        log.debugv(\"User ''{0}'' invoking ''{1}'' on client ''{2}''\", principal.getName(), facade.getRequest().getURI(), deployment.getResourceName());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java",
+        "symbol": "TokenValidator$NonceValidator.NonceValidator(OidcHttpFacade.Cookie)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public NonceValidator(OidcHttpFacade.Cookie cookie) {\n            this.cookie = cookie;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java",
+        "symbol": "TokenValidator.parseAndVerifyToken(String,String,OidcHttpFacade.Cookie)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Parse and verify the given ID token.\n     *\n     * @param idToken the ID token\n     * @return the {@code VerifiedTokens} if the ID token was valid\n     * @throws OidcException if the ID token is invalid\n     */\n    public VerifiedTokens parseAndVerifyToken(final String idToken, final String accessToken, OidcHttpFacade.Cookie cookie) throws OidcException {\n        try {\n            JwtContext idJwtContext = setVerificationKey(idToken, jwtConsumerBuilder);\n            jwtConsumerBuilder.setExpectedAudience(clientConfiguration.getResourceName());\n            jwtConsumerBuilder.registerValidator(new AzpValidator(clientConfiguration.getResourceName()));\n            jwtConsumerBuilder.registerValidator(new AtHashValidator(accessToken, clientConfiguration.getTokenSignatureAlgorithm()));\n            jwtConsumerBuilder.registerValidator(new NonceValidator(cookie));\n\n            // second pass to validate\n            jwtConsumerBuilder.build().processContext(idJwtContext);\n            JwtClaims idJwtClaims = idJwtContext.getJwtClaims();\n            if (idJwtClaims == null) {\n                throw log.invalidIDTokenClaims();\n            }\n            JwtClaims jwtClaims = new JwtConsumerBuilder().setSkipSignatureVerification().setSkipAllValidators().build().processToClaims(accessToken);\n            return new VerifiedTokens(new IDToken(idJwtClaims), new AccessToken(jwtClaims));\n        } catch (InvalidJwtException e) {\n            log.tracef(\"Problem parsing ID token: \" + idToken, e);\n            throw log.invalidIDToken(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java",
+        "symbol": "TokenValidator$NonceValidator.validate(JwtContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ErrorCodeValidator.Error validate(JwtContext jwtContext) throws MalformedClaimException {\n            JwtClaims idJwtClaims = jwtContext.getJwtClaims();\n            IDToken idToken = new IDToken(idJwtClaims);\n\n            if (cookie != null) {\n                String sessionRandomValue = Oidc.getCryptographicValue(cookie.getValue());\n                String nonceValue = idToken.getNonce();\n                if (!sessionRandomValue.equals(nonceValue)) {\n                    return new ErrorCodeValidator.Error(INVALID_SESSION_RANDOM_VALUE,\n                            log.invalidNonceValue(nonceValue));\n                }\n            } else {\n                return new ErrorCodeValidator.Error(INVALID_SESSION_RANDOM_VALUE,\n                        log.nonceCookieDoesNotExist());\n            }\n            return null;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java",
+        "symbol": "TokenValidator.parseAndVerifyToken(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * Parse and verify the given ID token.\n     *\n     * @param idToken the ID token\n     * @return the {@code VerifiedTokens} if the ID token was valid\n     * @throws OidcException if the ID token is invalid\n     */\n    public VerifiedTokens parseAndVerifyToken(final String idToken, final String accessToken) throws OidcException {\n        try {\n            JwtContext idJwtContext = setVerificationKey(idToken, jwtConsumerBuilder);\n            jwtConsumerBuilder.setExpectedAudience(clientConfiguration.getResourceName());\n            jwtConsumerBuilder.registerValidator(new AzpValidator(clientConfiguration.getResourceName()));\n            jwtConsumerBuilder.registerValidator(new AtHashValidator(accessToken, clientConfiguration.getTokenSignatureAlgorithm()));\n            // second pass to validate\n            jwtConsumerBuilder.build().processContext(idJwtContext);\n            JwtClaims idJwtClaims = idJwtContext.getJwtClaims();\n            if (idJwtClaims == null) {\n                throw log.invalidIDTokenClaims();\n            }\n            JwtClaims jwtClaims = new JwtConsumerBuilder().setSkipSignatureVerification().setSkipAllValidators().build().processToClaims(accessToken);\n            return new VerifiedTokens(new IDToken(idJwtClaims), new AccessToken(jwtClaims));\n        } catch (InvalidJwtException e) {\n            log.tracef(\"Problem parsing ID token: \" + idToken, e);\n            throw log.invalidIDToken(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java",
+        "symbol": "TokenValidator$NonceValidator.cookie",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private OidcHttpFacade.Cookie cookie;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/main/java/org/wildfly/security/http/oidc/TokenValidator.java",
+        "symbol": "org.wildfly.security.http.oidc.Oidc.INVALID_SESSION_RANDOM_VALUE",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wildfly.security.http.oidc.Oidc.INVALID_SESSION_RANDOM_VALUE",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.createAppResponse(HttpServerAuthenticationMechanism,int,String,String,List<HttpServerCookie>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected static Dispatcher createAppResponse(HttpServerAuthenticationMechanism mechanism,\n                                                  int expectedStatusCode, String expectedLocation,\n                                                  String clientPageText, List<HttpServerCookie> cookies) {\n        return new Dispatcher() {\n            @Override\n            public MockResponse dispatch(RecordedRequest recordedRequest) throws InterruptedException {\n                String path = recordedRequest.getPath();\n                if (path.contains(\"/\" + CLIENT_APP) && path.contains(\"&code=\")) {\n                    try {\n                        TestingHttpServerRequest request = new TestingHttpServerRequest(new String[0],\n                                new URI(recordedRequest.getRequestUrl().toString()), cookies);\n                        mechanism.evaluateRequest(request);\n                        TestingHttpServerResponse response = request.getResponse();\n                        assertEquals(expectedStatusCode, response.getStatusCode());\n                        assertEquals(expectedLocation, response.getLocation());\n                        return new MockResponse().setBody(clientPageText);\n                    } catch (Exception e) {\n                        throw new RuntimeException(e);\n                    }\n                }\n                return new MockResponse()\n                        .setBody(\"\");\n            }\n        };\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String,String,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String clientUrl, String expectedLocation,\n                                         String clientPageText, boolean changeSessionId) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, clientUrl, expectedLocation, clientPageText,\n                getCallbackHandler(), changeSessionId);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String expectedLocation, String clientPageText,\n                                         boolean changeSessionId) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, getClientUrl(),\n                expectedLocation, clientPageText, changeSessionId);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String,String,CallbackHandler,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String clientUrl, String expectedLocation, String clientPageText,\n                                         CallbackHandler callbackHandler, boolean changeSessionId) throws Exception {\n        try {\n            Map<String, Object> props = new HashMap<>();\n            OidcClientConfiguration oidcClientConfiguration = OidcClientConfigurationBuilder.build(oidcConfig);\n            assertEquals(OidcClientConfiguration.RelativeUrlsUsed.NEVER, oidcClientConfiguration.getRelativeUrls());\n\n            OidcClientContext oidcClientContext = new OidcClientContext(oidcClientConfiguration);\n            oidcFactory = new OidcMechanismFactory(oidcClientContext);\n            HttpServerAuthenticationMechanism mechanism = oidcFactory.createAuthenticationMechanism(OIDC_NAME, props, callbackHandler);\n\n            URI requestUri = new URI(clientUrl);\n            TestingHttpServerRequest request = new TestingHttpServerRequest(null, requestUri);\n            mechanism.evaluateRequest(request);\n            TestingHttpServerResponse response = request.getResponse();\n            assertEquals(loginToKeycloak ? HttpStatus.SC_MOVED_TEMPORARILY : HttpStatus.SC_FORBIDDEN, response.getStatusCode());\n            assertEquals(Status.NO_AUTH, request.getResult());\n\n            if (loginToKeycloak) {\n                // change the sessionRandomValue value so that the compare to nonce will fail.\n                List<HttpServerCookie> tmpCookies = response.getCookies();\n                if (changeSessionId) {\n                    for (HttpServerCookie c : tmpCookies) {\n                        if (c.getName().equals(SESSION_RANDOM_VALUE)) {\n                            HttpServerCookie tmpCookie = HttpServerCookie.getInstance(c.getName(),\n                                    \"9999\" + c.getValue(), c.getDomain(), c.getMaxAge(), c.getPath(),\n                                    c.isSecure(), c.getVersion(), c.isHttpOnly());\n                            tmpCookies.remove(c);\n                            tmpCookies.add(tmpCookie);\n                        }\n                    }\n                }\n                client.setDispatcher(createAppResponse(mechanism, expectedDispatcherStatusCode, expectedLocation, clientPageText, tmpCookies));\n                TextPage page = loginToKeycloak(username, password, requestUri, response.getLocation(),\n                        response.getCookies()).click();\n                assertTrue(page.getContent().contains(clientPageText));\n            }\n        } finally {\n            client.setDispatcher(new QueueDispatcher());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String,String,CallbackHandler)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String clientUrl, String expectedLocation, String clientPageText,\n                                         CallbackHandler callbackHandler) throws Exception {\n        try {\n            Map<String, Object> props = new HashMap<>();\n            OidcClientConfiguration oidcClientConfiguration = OidcClientConfigurationBuilder.build(oidcConfig);\n            assertEquals(OidcClientConfiguration.RelativeUrlsUsed.NEVER, oidcClientConfiguration.getRelativeUrls());\n\n            OidcClientContext oidcClientContext = new OidcClientContext(oidcClientConfiguration);\n            oidcFactory = new OidcMechanismFactory(oidcClientContext);\n            HttpServerAuthenticationMechanism mechanism = oidcFactory.createAuthenticationMechanism(OIDC_NAME, props, callbackHandler);\n\n            URI requestUri = new URI(clientUrl);\n            TestingHttpServerRequest request = new TestingHttpServerRequest(null, requestUri);\n            mechanism.evaluateRequest(request);\n            TestingHttpServerResponse response = request.getResponse();\n            assertEquals(loginToKeycloak ? HttpStatus.SC_MOVED_TEMPORARILY : HttpStatus.SC_FORBIDDEN, response.getStatusCode());\n            assertEquals(Status.NO_AUTH, request.getResult());\n\n            if (loginToKeycloak) {\n                client.setDispatcher(createAppResponse(mechanism, expectedDispatcherStatusCode, expectedLocation, clientPageText));\n                TextPage page = loginToKeycloak(username, password, requestUri, response.getLocation(),\n                        response.getCookies()).click();\n                assertTrue(page.getContent().contains(clientPageText));\n            }\n        } finally {\n            client.setDispatcher(new QueueDispatcher());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String expectedLocation, String clientPageText) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, getClientUrl(), expectedLocation, clientPageText);\n    }",
+        "after_fix": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String expectedLocation, String clientPageText) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, getClientUrl(), expectedLocation, clientPageText, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String clientUrl, String expectedLocation, String clientPageText) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, clientUrl, expectedLocation, clientPageText,\n                getCallbackHandler());\n    }",
+        "after_fix": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String clientUrl, String expectedLocation,\n                                         String clientPageText) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak,\n                expectedDispatcherStatusCode, clientUrl, expectedLocation,\n                clientPageText, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcBaseTest.java",
+        "symbol": "OidcBaseTest.performAuthentication(InputStream,String,String,boolean,int,String,String,CallbackHandler)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String expectedLocation, String clientPageText,\n                                         CallbackHandler callbackHandler) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, getClientUrl(), expectedLocation, clientPageText,\n                callbackHandler);\n    }",
+        "after_fix": "protected void performAuthentication(InputStream oidcConfig, String username, String password, boolean loginToKeycloak,\n                                         int expectedDispatcherStatusCode, String expectedLocation, String clientPageText,\n                                         CallbackHandler callbackHandler) throws Exception {\n        performAuthentication(oidcConfig, username, password, loginToKeycloak, expectedDispatcherStatusCode, getClientUrl(), expectedLocation, clientPageText,\n                callbackHandler, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "symbol": "OidcSecurityRealmTest.testGetRealmIdentityNoRoles()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGetRealmIdentityNoRoles() throws RealmUnavailableException {\n        // setup\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(new OidcClientConfiguration(),\n                null, null, new AccessToken(new JwtClaims()), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        RealmIdentity identity = realm.getRealmIdentity(principal);\n\n        // verification\n        assertNotEquals(NON_EXISTENT, identity);\n        assertEquals(principal, identity.getRealmIdentityPrincipal());\n        assertEquals(UNSUPPORTED, identity.getCredentialAcquireSupport(null, null, null));\n        assertNull(identity.getCredential(null));\n        assertEquals(SupportLevel.SUPPORTED, identity.getEvidenceVerifySupport(null, null));\n        assertTrue(identity.verifyEvidence(null));\n        assertTrue(identity.exists());\n        AuthorizationIdentity authorizationIdentity = identity.getAuthorizationIdentity();\n        assertNotNull(authorizationIdentity);\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n        assertTrue(roles.isEmpty());\n    }",
+        "after_fix": "@Test\n    public void testGetRealmIdentityNoRoles() throws RealmUnavailableException {\n        // setup\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(new OidcClientConfiguration(), null,\n                null, null, new AccessToken(new JwtClaims()), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        RealmIdentity identity = realm.getRealmIdentity(principal);\n\n        // verification\n        assertNotEquals(NON_EXISTENT, identity);\n        assertEquals(principal, identity.getRealmIdentityPrincipal());\n        assertEquals(UNSUPPORTED, identity.getCredentialAcquireSupport(null, null, null));\n        assertNull(identity.getCredential(null));\n        assertEquals(SupportLevel.SUPPORTED, identity.getEvidenceVerifySupport(null, null));\n        assertTrue(identity.verifyEvidence(null));\n        assertTrue(identity.exists());\n        AuthorizationIdentity authorizationIdentity = identity.getAuthorizationIdentity();\n        assertNotNull(authorizationIdentity);\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n        assertTrue(roles.isEmpty());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "symbol": "OidcSecurityRealmTest.testGetRealmIdentityNoMappings()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGetRealmIdentityNoMappings() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(false);\n        clientConfiguration.setUseResourceRoleMappings(false);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"\", new RealmAccessClaim(createRoles(\"roleC\", \"roleD\")));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        AuthorizationIdentity authorizationIdentity = realm.getRealmIdentity(principal).getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertTrue(roles.isEmpty());\n    }",
+        "after_fix": "@Test\n    public void testGetRealmIdentityNoMappings() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(false);\n        clientConfiguration.setUseResourceRoleMappings(false);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"\", new RealmAccessClaim(createRoles(\"roleC\", \"roleD\")));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,null,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        AuthorizationIdentity authorizationIdentity = realm.getRealmIdentity(principal).getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertTrue(roles.isEmpty());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "symbol": "OidcSecurityRealmTest.getRealmIdentityRoles(OidcClientConfiguration,JwtClaims)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Attributes.Entry getRealmIdentityRoles(OidcClientConfiguration clientConfiguration, JwtClaims jwtClaims) throws RealmUnavailableException {\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        RealmIdentity identity = realm.getRealmIdentity(principal);\n        AuthorizationIdentity authorizationIdentity = identity.getAuthorizationIdentity();\n        return authorizationIdentity.getAttributes().get(KEY_ROLES);\n    }",
+        "after_fix": "private Attributes.Entry getRealmIdentityRoles(OidcClientConfiguration clientConfiguration, JwtClaims jwtClaims) throws RealmUnavailableException {\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,null,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        RealmIdentity identity = realm.getRealmIdentity(principal);\n        AuthorizationIdentity authorizationIdentity = identity.getAuthorizationIdentity();\n        return authorizationIdentity.getAttributes().get(KEY_ROLES);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "symbol": "OidcSecurityRealmTest.testGetRealmIdentityOnlyResourceRoles()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGetRealmIdentityOnlyResourceRoles() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(false);\n        clientConfiguration.setUseResourceRoleMappings(true);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        // standard roles claim not present\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"\", new RealmAccessClaim(createRoles(\"roleC\", \"roleD\")));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        AuthorizationIdentity authorizationIdentity = realm.getRealmIdentity(principal).getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertEquals(2, roles.size());\n        assertTrue(roles.contains(\"roleB\"));\n        assertTrue(roles.contains(\"roleC\"));\n    }",
+        "after_fix": "@Test\n    public void testGetRealmIdentityOnlyResourceRoles() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(false);\n        clientConfiguration.setUseResourceRoleMappings(true);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        // standard roles claim not present\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"\", new RealmAccessClaim(createRoles(\"roleC\", \"roleD\")));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,null,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        AuthorizationIdentity authorizationIdentity = realm.getRealmIdentity(principal).getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertEquals(2, roles.size());\n        assertTrue(roles.contains(\"roleB\"));\n        assertTrue(roles.contains(\"roleC\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "symbol": "OidcSecurityRealmTest.testGetRealmIdentityOnlyRealmRoles()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGetRealmIdentityOnlyRealmRoles() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(true);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        // standard roles claim not present\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"realm_access\", createRoles(\"roleC\", \"roleD\"));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        AuthorizationIdentity authorizationIdentity = realm.getRealmIdentity(principal).getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertEquals(2, roles.size());\n        assertTrue(roles.contains(\"roleC\"));\n        assertTrue(roles.contains(\"roleD\"));\n    }",
+        "after_fix": "@Test\n    public void testGetRealmIdentityOnlyRealmRoles() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(true);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        // standard roles claim not present\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"realm_access\", createRoles(\"roleC\", \"roleD\"));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,null,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        AuthorizationIdentity authorizationIdentity = realm.getRealmIdentity(principal).getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertEquals(2, roles.size());\n        assertTrue(roles.contains(\"roleC\"));\n        assertTrue(roles.contains(\"roleD\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcSecurityRealmTest.java",
+        "symbol": "OidcSecurityRealmTest.testGetRealmIdentityRolesCombined()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGetRealmIdentityRolesCombined() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(true);\n        clientConfiguration.setUseResourceRoleMappings(true);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SomeResource\", createRoles(\"roleA\"));\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        // standard roles claim not present\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"realm_access\", createRoles(\"roleC\", \"roleD\"));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        RealmIdentity identity = realm.getRealmIdentity(principal);\n        AuthorizationIdentity authorizationIdentity = identity.getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertEquals(3, roles.size());\n        assertTrue(roles.contains(\"roleB\"));\n        assertTrue(roles.contains(\"roleC\"));\n        assertTrue(roles.contains(\"roleD\"));\n    }",
+        "after_fix": "@Test\n    public void testGetRealmIdentityRolesCombined() throws RealmUnavailableException {\n        // setup\n        final OidcClientConfiguration clientConfiguration = new OidcClientConfiguration();\n        clientConfiguration.setClientId(\"SpecialResource\");\n        clientConfiguration.setUseRealmRoleMappings(true);\n        clientConfiguration.setUseResourceRoleMappings(true);\n        final JwtClaims jwtClaims = new JwtClaims();\n        final Map<String, Object> resourceAccess = new HashMap<>();\n        resourceAccess.put(\"SomeResource\", createRoles(\"roleA\"));\n        resourceAccess.put(\"SpecialResource\", createRoles(\"roleB\", \"roleC\"));\n        // standard roles claim not present\n        jwtClaims.setClaim(\"resource_access\", resourceAccess);\n        jwtClaims.setClaim(\"realm_access\", createRoles(\"roleC\", \"roleD\"));\n\n        RefreshableOidcSecurityContext securityContext = new RefreshableOidcSecurityContext(clientConfiguration,null,\n                null, null, new AccessToken(jwtClaims), null, null, null);\n        OidcPrincipal principal = new OidcPrincipal(\"john\", securityContext);\n\n        // test\n        RealmIdentity identity = realm.getRealmIdentity(principal);\n        AuthorizationIdentity authorizationIdentity = identity.getAuthorizationIdentity();\n        final Attributes.Entry roles = authorizationIdentity.getAttributes().get(KEY_ROLES);\n\n        // verification\n        assertEquals(3, roles.size());\n        assertTrue(roles.contains(\"roleB\"));\n        assertTrue(roles.contains(\"roleC\"));\n        assertTrue(roles.contains(\"roleD\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/http/oidc/src/test/java/org/wildfly/security/http/oidc/OidcTest.java",
+        "symbol": "OidcTest.testStandardConfigWithNonceMismatch()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testStandardConfigWithNonceMismatch() throws Exception {\n        performAuthentication(getOidcConfigurationInputStreamWithProviderUrl(),\n                KeycloakConfiguration.ALICE, KeycloakConfiguration.ALICE_PASSWORD, true,\n                HttpStatus.SC_FORBIDDEN, null, CLIENT_PAGE_TEXT, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.isSecure()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public boolean isSecure() {\n                        return false;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.getPath()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public String getPath() {\n                        return \"/\";\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.getVersion()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public int getVersion() {\n                        return 0;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.getDomain()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public String getDomain() {\n                        return null;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.getValue()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public String getValue() {\n                        return cookieValue;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.isHttpOnly()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public boolean isHttpOnly() {\n                        return true;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.getMaxAge()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public int getMaxAge() {\n                        return -1;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.getName()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                    public String getName() {\n                        return cookieName;\n                    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/before/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "after_path": "file_dataset/175_wildfly-security_wildfly-elytron_d7754f5a/after/tests/base/src/test/java/org/wildfly/security/http/impl/AbstractBaseHttpTest.java",
+        "symbol": "AbstractBaseHttpTest$TestingHttpServerRequest.TestingHttpServerRequest(String[],URI,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public TestingHttpServerRequest(String[] authorization, URI requestURI, String cookie) {\n            if (authorization != null) {\n                requestHeaders.put(AUTHORIZATION, Arrays.asList(authorization));\n            }\n            this.remoteUser = null;\n            this.requestURI = requestURI;\n            this.cookies = new ArrayList<>();\n            if (cookie != null) {\n                final String cookieName = cookie.substring(0, cookie.indexOf('='));\n                final String cookieValue = cookie.substring(cookie.indexOf('=') + 1);\n                cookies.add(new HttpServerCookie() {\n                    @Override\n                    public String getName() {\n                        return cookieName;\n                    }\n\n                    @Override\n                    public String getValue() {\n                        return cookieValue;\n                    }\n\n                    @Override\n                    public String getDomain() {\n                        return null;\n                    }\n\n                    @Override\n                    public int getMaxAge() {\n                        return -1;\n                    }\n\n                    @Override\n                    public String getPath() {\n                        return \"/\";\n                    }\n\n                    @Override\n                    public boolean isSecure() {\n                        return false;\n                    }\n\n                    @Override\n                    public int getVersion() {\n                        return 0;\n                    }\n\n                    @Override\n                    public boolean isHttpOnly() {\n                        return true;\n                    }\n                });\n            }\n        }",
+        "after_fix": "public TestingHttpServerRequest(String[] authorization, URI requestURI, String cookie) {\n            if (authorization != null) {\n                requestHeaders.put(AUTHORIZATION, Arrays.asList(authorization));\n            }\n            this.remoteUser = null;\n            this.requestURI = requestURI;\n            this.cookies = new ArrayList<>();\n            if (cookie != null) {\n                String[] cookiesArr = cookie.split(\";\");\n                if (cookiesArr.length == 0) {\n                    cookiesArr[0] = cookie;\n                }\n                for (int i = 0; i < cookiesArr.length; i++) {\n                    String[] cookiePair = cookiesArr[i].trim().split(\"=\");\n                    if (cookiePair.length == 2) {\n                        this.cookies.add(HttpServerCookie.getInstance(\n                                cookiePair[0], cookiePair[1], null, -1, \"/\", false, 0, true));\n                    }\n                }\n            }\n        }",
+        "source": "tree-sitter+gumtree"
+    }
+]

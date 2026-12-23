@@ -1,0 +1,13 @@
+{
+  "fix_commit": "60982ad0057b1701ed8297f28cad35d170686539",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java"
+    }
+  ]
+}

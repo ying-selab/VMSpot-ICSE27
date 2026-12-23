@@ -1,0 +1,29 @@
+{
+  "fix_commit": "1d6fbbce451d7b8f10d09da9d8c3ebb92835b567",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsCommon.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsEnvironmentUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsJobDsl.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsStep.java"
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+diff --git a/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/MySqlEventDeserializer.java b/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/MySqlEventDeserializer.java
+index a45300cfa47..80b44dc29c9 100644
+--- a/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/MySqlEventDeserializer.java
++++ b/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/MySqlEventDeserializer.java
+@@ -48,6 +48,8 @@
+ import java.util.Map;
+ import java.util.Optional;
+ 
++import static io.debezium.connector.AbstractSourceInfo.DATABASE_NAME_KEY;
++import static io.debezium.connector.AbstractSourceInfo.TABLE_NAME_KEY;
+ import static org.apache.flink.cdc.connectors.mysql.source.utils.RecordUtils.getHistoryRecord;
+ 
+ /** Event deserializer for {@link MySqlDataSource}. */
+@@ -146,8 +148,11 @@ protected boolean isSchemaChangeRecord(SourceRecord record) {
+ 
+     @Override
+     protected TableId getTableId(SourceRecord record) {
+-        String[] parts = record.topic().split("\\.");
+-        return TableId.tableId(parts[1], parts[2]);
++        Struct value = (Struct) record.value();
++        Struct source = value.getStruct(Envelope.FieldName.SOURCE);
++        String dbName = source.getString(DATABASE_NAME_KEY);
++        String tableName = source.getString(TABLE_NAME_KEY);
++        return TableId.tableId(dbName, tableName);
+     }
+ 
+     @Override
+diff --git a/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/reader/MySqlPipelineRecordEmitter.java b/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/reader/MySqlPipelineRecordEmitter.java
+index 007333b0745..649afb55cba 100644
+--- a/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/reader/MySqlPipelineRecordEmitter.java
++++ b/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/main/java/org/apache/flink/cdc/connectors/mysql/source/reader/MySqlPipelineRecordEmitter.java
+@@ -27,6 +27,7 @@
+ import org.apache.flink.cdc.connectors.mysql.source.config.MySqlSourceConfig;
+ import org.apache.flink.cdc.connectors.mysql.source.metrics.MySqlSourceReaderMetrics;
+ import org.apache.flink.cdc.connectors.mysql.source.split.MySqlSplitState;
++import org.apache.flink.cdc.connectors.mysql.source.utils.StatementUtils;
+ import org.apache.flink.cdc.connectors.mysql.table.StartupOptions;
+ import org.apache.flink.cdc.connectors.mysql.utils.MySqlTypeUtils;
+ import org.apache.flink.cdc.debezium.DebeziumDeserializationSchema;
+@@ -155,7 +156,7 @@ private Schema getSchema(JdbcConnection jdbc, TableId tableId) {
+ 
+     private String showCreateTable(JdbcConnection jdbc, TableId tableId) {
+         final String showCreateTableQuery =
+-                String.format("SHOW CREATE TABLE `%s`.`%s`", tableId.catalog(), tableId.table());
++                String.format("SHOW CREATE TABLE %s", StatementUtils.quote(tableId));
+         try {
+             return jdbc.queryAndMap(
+                     showCreateTableQuery,
+@@ -177,7 +178,7 @@ private String describeTable(JdbcConnection jdbc, TableId tableId) {
+         List<String> primaryKeys = new ArrayList<>();
+         try {
+             return jdbc.queryAndMap(
+-                    String.format("DESC `%s`.`%s`", tableId.catalog(), tableId.table()),
++                    String.format("DESC %s", StatementUtils.quote(tableId)),
+                     rs -> {
+                         while (rs.next()) {
+                             MySqlFieldDefinition meta = new MySqlFieldDefinition();
+diff --git a/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlPipelineITCase.java b/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlPipelineITCase.java
+index 2cc860bca9b..df5e930adb5 100644
+--- a/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlPipelineITCase.java
++++ b/flink-cdc-connect/flink-cdc-pipeline-connectors/flink-cdc-pipeline-connector-mysql/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlPipelineITCase.java
+@@ -45,6 +45,7 @@
+ import org.apache.flink.cdc.common.utils.Preconditions;
+ import org.apache.flink.cdc.connectors.mysql.factory.MySqlDataSourceFactory;
+ import org.apache.flink.cdc.connectors.mysql.source.config.MySqlSourceConfigFactory;
++import org.apache.flink.cdc.connectors.mysql.source.utils.StatementUtils;
+ import org.apache.flink.cdc.connectors.mysql.table.StartupOptions;
+ import org.apache.flink.cdc.connectors.mysql.testutils.MySqlContainer;
+ import org.apache.flink.cdc.connectors.mysql.testutils.MySqlVersion;
+@@ -254,6 +255,149 @@ void testInitialStartupMode() throws Exception {
+                 .isEqualTo(expectedBinlog);
+     }
+ 
++    @Test
++    void testSqlInjection() throws Exception {
++        inventoryDatabase.createAndInitialize();
++        env.setParallelism(1);
++        String sqlInjectionTable = "sqlInjection`; DROP TABLE important_data; --";
++        TableId tableId = TableId.tableId(inventoryDatabase.getDatabaseName(), sqlInjectionTable);
++        try (Connection connection = inventoryDatabase.getJdbcConnection();
++                Statement statement = connection.createStatement()) {
++            statement.execute(
++                    String.format(
++                            "CREATE TABLE %s.%s (  "
++                                    + "id INTEGER NOT NULL AUTO_INCREMENT PRIMARY KEY,\n"
++                                    + "  name VARCHAR(255) NOT NULL DEFAULT 'flink',\n"
++                                    + "  description VARCHAR(512),\n"
++                                    + "  weight FLOAT(6)"
++                                    + ");\n",
++                            StatementUtils.quote(inventoryDatabase.getDatabaseName()),
++                            StatementUtils.quote(sqlInjectionTable)));
++            statement.execute(
++                    String.format(
++                            "ALTER TABLE %s.%s AUTO_INCREMENT = 101;",
++                            StatementUtils.quote(inventoryDatabase.getDatabaseName()),
++                            StatementUtils.quote(sqlInjectionTable)));
++            statement.execute(
++                    String.format(
++                            "INSERT INTO %s.%s\n"
++                                    + "VALUES (default,\"scooter\",\"Small 2-wheel scooter\",3.14),\n"
++                                    + "       (default,\"car battery\",\"12V car battery\",8.1),\n"
++                                    + "       (default,\"12-pack drill bits\",\"12-pack of drill bits with sizes ranging from #40 to #3\",0.8),\n"
++                                    + "       (default,\"hammer\",\"12oz carpenter's hammer\",0.75),\n"
++                                    + "       (default,\"hammer\",\"14oz carpenter's hammer\",0.875),\n"
++                                    + "       (default,\"hammer\",\"16oz carpenter's hammer\",1.0),\n"
++                                    + "       (default,\"rocks\",\"box of assorted rocks\",5.3),\n"
++                                    + "       (default,\"jacket\",\"water resistent black wind breaker\",0.1),\n"
++                                    + "       (default,\"spare tire\",\"24 inch spare tire\",22.2);",
++                            StatementUtils.quote(inventoryDatabase.getDatabaseName()),
++                            StatementUtils.quote(sqlInjectionTable)));
++        }
++        MySqlSourceConfigFactory configFactory =
++                new MySqlSourceConfigFactory()
++                        .hostname(MYSQL8_CONTAINER.getHost())
++                        .port(MYSQL8_CONTAINER.getDatabasePort())
++                        .username(TEST_USER)
++                        .password(TEST_PASSWORD)
++                        .databaseList(inventoryDatabase.getDatabaseName())
++                        .tableList(inventoryDatabase.getDatabaseName() + "\\.sql.*")
++                        .startupOptions(StartupOptions.initial())
++                        .serverId(getServerId(env.getParallelism()))
++                        .serverTimeZone("UTC")
++                        .includeSchemaChanges(SCHEMA_CHANGE_ENABLED.defaultValue());
++
++        FlinkSourceProvider sourceProvider =
++                (FlinkSourceProvider) new MySqlDataSource(configFactory).getEventSourceProvider();
++        CloseableIterator<Event> events =
++                env.fromSource(
++                                sourceProvider.getSource(),
++                                WatermarkStrategy.noWatermarks(),
++                                MySqlDataSourceFactory.IDENTIFIER,
++                                new EventTypeInfo())
++                        .executeAndCollect();
++        Thread.sleep(10_000);
++        CreateTableEvent createTableEvent =
++                new CreateTableEvent(
++                        tableId,
++                        Schema.newBuilder()
++                                .physicalColumn("id", DataTypes.INT().notNull())
++                                .physicalColumn(
++                                        "name", DataTypes.VARCHAR(255).notNull(), null, "flink")
++                                .physicalColumn("description", DataTypes.VARCHAR(512))
++                                .physicalColumn("weight", DataTypes.FLOAT())
++                                .primaryKey(Collections.singletonList("id"))
++                                .build());
++
++        // generate snapshot data
++        List<Event> expectedSnapshot = getSnapshotExpected(tableId);
++
++        List<Event> expectedBinlog = new ArrayList<>();
++        try (Connection connection = inventoryDatabase.getJdbcConnection();
++                Statement statement = connection.createStatement()) {
++            statement.execute(
++                    String.format(
++                            "ALTER TABLE %s.%s ADD COLUMN `desc1` VARCHAR(45) NULL AFTER `weight`;",
++                            StatementUtils.quote(inventoryDatabase.getDatabaseName()),
++                            StatementUtils.quote(sqlInjectionTable)));
++            expectedBinlog.add(
++                    new AddColumnEvent(
++                            tableId,
++                            Collections.singletonList(
++                                    new AddColumnEvent.ColumnWithPosition(
++                                            Column.physicalColumn("desc1", DataTypes.VARCHAR(45)),
++                                            AddColumnEvent.ColumnPosition.AFTER,
++                                            "weight"))));
++            statement.execute(
++                    String.format(
++                            "INSERT INTO %s.%s\n"
++                                    + "VALUES (default,\"scooter\",\"Small 2-wheel scooter\",3.14, 1.1),\n"
++                                    + "       (default,\"car battery\",\"12V car battery\",8.1, 1.1);",
++                            StatementUtils.quote(inventoryDatabase.getDatabaseName()),
++                            StatementUtils.quote(sqlInjectionTable)));
++            RowType rowType =
++                    RowType.of(
++                            DataTypes.INT().notNull(),
++                            DataTypes.VARCHAR(255).notNull(),
++                            DataTypes.VARCHAR(512),
++                            DataTypes.FLOAT(),
++                            DataTypes.VARCHAR(45));
++            BinaryRecordDataGenerator generator = new BinaryRecordDataGenerator(rowType);
++            expectedBinlog.add(
++                    DataChangeEvent.insertEvent(
++                            tableId,
++                            generator.generate(
++                                    new Object[] {
++                                        110,
++                                        BinaryStringData.fromString("scooter"),
++                                        BinaryStringData.fromString("Small 2-wheel scooter"),
++                                        3.14f,
++                                        BinaryStringData.fromString("1.1")
++                                    })));
++            expectedBinlog.add(
++                    DataChangeEvent.insertEvent(
++                            tableId,
++                            generator.generate(
++                                    new Object[] {
++                                        111,
++                                        BinaryStringData.fromString("car battery"),
++                                        BinaryStringData.fromString("12V car battery"),
++                                        8.1f,
++                                        BinaryStringData.fromString("1.1")
++                                    })));
++        }
++
++        // In this configuration, several subtasks might emit their corresponding CreateTableEvent
++        // to downstream. Since it is not possible to predict how many CreateTableEvents should we
++        // expect, we simply filter them out from expected sets, and assert there's at least one.
++        List<Event> actual =
++                fetchResultsExcept(
++                        events, expectedSnapshot.size() + expectedBinlog.size(), createTableEvent);
++        assertThat(actual.subList(0, expectedSnapshot.size()))
++                .containsExactlyInAnyOrder(expectedSnapshot.toArray(new Event[0]));
++        assertThat(actual.subList(expectedSnapshot.size(), actual.size()))
++                .isEqualTo(expectedBinlog);
++    }
++
+     @Test
+     void testExcludeTables() throws Exception {
+         inventoryDatabase.createAndInitialize();
+diff --git a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-db2-cdc/src/main/java/org/apache/flink/cdc/connectors/db2/source/utils/Db2Utils.java b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-db2-cdc/src/main/java/org/apache/flink/cdc/connectors/db2/source/utils/Db2Utils.java
+index 2d08d7bff8f..34e328dadca 100644
+--- a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-db2-cdc/src/main/java/org/apache/flink/cdc/connectors/db2/source/utils/Db2Utils.java
++++ b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-db2-cdc/src/main/java/org/apache/flink/cdc/connectors/db2/source/utils/Db2Utils.java
+@@ -357,7 +357,7 @@ private static String quoteSchemaAndTable(TableId tableId) {
+     }
+ 
+     public static String quote(String dbOrTableName) {
+-        return "\"" + dbOrTableName + "\"";
++        return "\"" + dbOrTableName.replace("\"", "\"\"") + "\"";
+     }
+ 
+     public static String quote(TableId tableId) {
+diff --git a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/main/java/org/apache/flink/cdc/connectors/mysql/source/utils/StatementUtils.java b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/main/java/org/apache/flink/cdc/connectors/mysql/source/utils/StatementUtils.java
+index 6e621e0a5fb..e538c325d78 100644
+--- a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/main/java/org/apache/flink/cdc/connectors/mysql/source/utils/StatementUtils.java
++++ b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/main/java/org/apache/flink/cdc/connectors/mysql/source/utils/StatementUtils.java
+@@ -225,7 +225,7 @@ public static PreparedStatement readTableSplitDataStatement(
+     }
+ 
+     public static String quote(String dbOrTableName) {
+-        return "`" + dbOrTableName + "`";
++        return "`" + dbOrTableName.replace("`", "``") + "`";
+     }
+ 
+     public static String quote(TableId tableId) {
+diff --git a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlSourceITCase.java b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlSourceITCase.java
+index d53307d7c8e..3c7f9d141ea 100644
+--- a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlSourceITCase.java
++++ b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-mysql-cdc/src/test/java/org/apache/flink/cdc/connectors/mysql/source/MySqlSourceITCase.java
+@@ -24,6 +24,7 @@
+ import org.apache.flink.api.common.typeutils.TypeSerializer;
+ import org.apache.flink.cdc.connectors.mysql.debezium.DebeziumUtils;
+ import org.apache.flink.cdc.connectors.mysql.source.metrics.MySqlSourceReaderMetrics;
++import org.apache.flink.cdc.connectors.mysql.source.utils.StatementUtils;
+ import org.apache.flink.cdc.connectors.mysql.source.utils.hooks.SnapshotPhaseHook;
+ import org.apache.flink.cdc.connectors.mysql.source.utils.hooks.SnapshotPhaseHooks;
+ import org.apache.flink.cdc.connectors.mysql.table.MySqlDeserializationConverterFactory;
+@@ -928,6 +929,76 @@ void testSourceMetrics() throws Exception {
+         iterator.close();
+     }
+ 
++    @Test
++    void testSqlInjection() throws Exception {
++        customDatabase.createAndInitialize();
++        String sqlInjectionTable = "sqlInjection`; DROP TABLE important_data; --";
++        getConnection()
++                .execute(
++                        String.format(
++                                "CREATE TABLE %s.%s (\n"
++                                        + "    id INTEGER NOT NULL PRIMARY KEY,\n"
++                                        + "    name VARCHAR(255) NOT NULL DEFAULT 'flink',\n"
++                                        + "    address VARCHAR(1024),\n"
++                                        + "    phone_number VARCHAR(512),\n"
++                                        + "    email VARCHAR(255)\n"
++                                        + ");\n",
++                                StatementUtils.quote(customDatabase.getDatabaseName()),
++                                StatementUtils.quote(sqlInjectionTable)));
++        int numSnapshotRecordsExpected = 21;
++        for (int i = 0; i < numSnapshotRecordsExpected; i++) {
++            getConnection()
++                    .execute(
++                            String.format(
++                                    "INSERT INTO %s.%s VALUES (%s, 'flink', 'Shanghai', '123567891234', 'flink@apache.org');",
++                                    StatementUtils.quote(customDatabase.getDatabaseName()),
++                                    StatementUtils.quote(sqlInjectionTable),
++                                    i));
++        }
++        StreamExecutionEnvironment env = StreamExecutionEnvironment.getExecutionEnvironment();
++        env.setParallelism(1);
++        MySqlSource<String> source =
++                MySqlSource.<String>builder()
++                        .hostname(MYSQL_CONTAINER.getHost())
++                        .port(MYSQL_CONTAINER.getDatabasePort())
++                        .databaseList(customDatabase.getDatabaseName())
++                        .tableList(customDatabase.getDatabaseName() + "\\.sql.*")
++                        .username(customDatabase.getUsername())
++                        .password(customDatabase.getPassword())
++                        .deserializer(new StringDebeziumDeserializationSchema())
++                        .serverId(getServerId())
++                        .serverTimeZone("UTC")
++                        .build();
++        DataStreamSource<String> stream =
++                env.fromSource(source, WatermarkStrategy.noWatermarks(), "MySQL CDC Source");
++        CollectResultIterator<String> iterator = addCollector(env, stream);
++        JobClient jobClient = env.executeAsync();
++        iterator.setJobClient(jobClient);
++
++        int numSnapshotRecordsReceived = 0;
++        while (numSnapshotRecordsReceived < numSnapshotRecordsExpected && iterator.hasNext()) {
++            String record = iterator.next();
++            assertThat(record).contains("sqlInjection`; DROP TABLE important_data; --");
++            numSnapshotRecordsReceived++;
++        }
++        int numBinlogRecordsExpected = 21;
++        for (int i = 0; i < numBinlogRecordsExpected; i++) {
++            getConnection()
++                    .execute(
++                            String.format(
++                                    "INSERT INTO %s.%s VALUES (%s, 'flink', 'Shanghai', '123567891234', 'flink@apache.org');",
++                                    StatementUtils.quote(customDatabase.getDatabaseName()),
++                                    StatementUtils.quote(sqlInjectionTable),
++                                    numSnapshotRecordsReceived + i));
++        }
++        int numBinlogRecordsReceived = 0;
++        while (numBinlogRecordsReceived < numBinlogRecordsExpected && iterator.hasNext()) {
++            String record = iterator.next();
++            assertThat(record).contains("table=sqlInjection`; DROP TABLE important_data; --");
++            numBinlogRecordsReceived++;
++        }
++    }
++
+     private <T> CollectResultIterator<T> addCollector(
+             StreamExecutionEnvironment env, DataStream<T> stream) {
+         TypeSerializer<T> serializer =
+diff --git a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-oracle-cdc/src/main/java/org/apache/flink/cdc/connectors/oracle/source/utils/OracleUtils.java b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-oracle-cdc/src/main/java/org/apache/flink/cdc/connectors/oracle/source/utils/OracleUtils.java
+index 4f350874414..441028ed5bc 100644
+--- a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-oracle-cdc/src/main/java/org/apache/flink/cdc/connectors/oracle/source/utils/OracleUtils.java
++++ b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-oracle-cdc/src/main/java/org/apache/flink/cdc/connectors/oracle/source/utils/OracleUtils.java
+@@ -231,7 +231,7 @@ public static RedoLogOffset getRedoLogPosition(Map<String, ?> offset) {
+     }
+ 
+     public static String quote(String dbOrTableName) {
+-        return "\"" + dbOrTableName + "\"";
++        return "\"" + dbOrTableName.replace("\"", "\"\"") + "\"";
+     }
+ 
+     public static String quoteSchemaAndTable(TableId tableId) {
+diff --git a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-sqlserver-cdc/src/main/java/org/apache/flink/cdc/connectors/sqlserver/source/utils/SqlServerUtils.java b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-sqlserver-cdc/src/main/java/org/apache/flink/cdc/connectors/sqlserver/source/utils/SqlServerUtils.java
+index 1f13716597f..deca1e7b3b7 100644
+--- a/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-sqlserver-cdc/src/main/java/org/apache/flink/cdc/connectors/sqlserver/source/utils/SqlServerUtils.java
++++ b/flink-cdc-connect/flink-cdc-source-connectors/flink-connector-sqlserver-cdc/src/main/java/org/apache/flink/cdc/connectors/sqlserver/source/utils/SqlServerUtils.java
+@@ -366,7 +366,7 @@ private static String quoteSchemaAndTable(TableId tableId) {
+      *     href="https://learn.microsoft.com/en-us/sql/t-sql/functions/quotename-transact-sql">QUOTENAME</a>
+      */
+     public static String quote(String name) {
+-        return "[" + name + "]";
++        return "[" + name.replace("]", "]]") + "]";
+     }
+ 
+     public static String quote(TableId tableId) {

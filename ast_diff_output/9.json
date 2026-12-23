@@ -1,0 +1,280 @@
+[
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "VMGRAPI$DescriptorImpl.doTestConnection(String,Secret,String,boolean,Item)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@POST\r\n\t\tpublic FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\r\n\t\t\t\t@QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @AncestorInPath Item item) throws IOException,\r\n\t\t\t\tServletException {\r\n\r\n\t\t\tif (item == null) { // no context\r\n\t\t\t\treturn FormValidation.error(\"Current Jenkins user lacks context, so validation will not be carried out.\");\r\n\t\t\t}\r\n\t\t\titem.checkPermission(Item.CONFIGURE);\r\n\r\n\t\t\ttry {\r\n\t\t\t\tString tempPassword = vAPIPassword.getPlainText();\r\n\t\t\t\tUtils utils = new Utils();\r\n\t\t\t\tString output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, tempPassword);\r\n\t\t\t\tif (!output.startsWith(\"Failed\")) {\r\n\t\t\t\t\treturn FormValidation.ok(\"Success. \" + output);\r\n\t\t\t\t} else {\r\n\t\t\t\t\treturn FormValidation.error(output);\r\n\t\t\t\t}\r\n\t\t\t} catch (Exception e) {\r\n\t\t\t\treturn FormValidation.error(\"Client error : \" + e.getMessage());\r\n\t\t\t}\r\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "VMGRAPI$DescriptorImpl.doTestConnection(String,Secret,String,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\n\t\t\t\t@QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired) throws IOException,\n\t\t\t\tServletException {\n\t\t\ttry {\n\t\t\t\tString tempPassword = vAPIPassword.getPlainText();\n\t\t\t\tUtils utils = new Utils();\n\t\t\t\tString output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, tempPassword);\n\t\t\t\tif (!output.startsWith(\"Failed\")) {\n\t\t\t\t\treturn FormValidation.ok(\"Success. \" + output);\n\t\t\t\t} else {\n\t\t\t\t\treturn FormValidation.error(output);\n\t\t\t\t}\n\t\t\t} catch (Exception e) {\n\t\t\t\treturn FormValidation.error(\"Client error : \" + e.getMessage());\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "VMGRAPI$DescriptorImpl.@AncestorInPath",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@AncestorInPath",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "VMGRAPI$DescriptorImpl.@POST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "hudson.model.Item",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.Item",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "org.kohsuke.stapler.verb.POST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.verb.POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java",
+        "symbol": "org.kohsuke.stapler.AncestorInPath",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.AncestorInPath",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "symbol": "VMGRLaunch$DescriptorImpl.doTestArchiveUser(String,Secret,String,Item)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@POST\r\n        public FormValidation doTestArchiveUser(@QueryParameter(\"archiveUser\") final String archiveUser, @QueryParameter(\"archivePassword\") final Secret archivePassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @AncestorInPath Item item) throws IOException,\r\n                ServletException {\r\n            \r\n                if (item == null) { // no context\r\n                    return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                }\r\n                item.checkPermission(Item.CONFIGURE);\r\n\r\n                try {\r\n                    String tempPassword = archivePassword.getPlainText();\r\n                    Utils utils = new Utils();\r\n                    String output = utils.checkVAPIConnection(vAPIUrl, true, archiveUser, tempPassword);\r\n                    if (!output.startsWith(\"Failed\")) {\r\n                        return FormValidation.ok(\"Success. \" + output);\r\n                    } else {\r\n                        return FormValidation.error(output);\r\n                    }\r\n                } catch (Exception e) {\r\n                    return FormValidation.error(\"Client error : \" + e.getMessage());\r\n                }\r\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "symbol": "VMGRLaunch$DescriptorImpl.doTestArchiveUser(String,Secret,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public FormValidation doTestArchiveUser(@QueryParameter(\"archiveUser\") final String archiveUser, @QueryParameter(\"archivePassword\") final Secret archivePassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl) throws IOException,\n                ServletException {\n            \n                try {\n                    String tempPassword = archivePassword.getPlainText();\n                    Utils utils = new Utils();\n                    String output = utils.checkVAPIConnection(vAPIUrl, true, archiveUser, tempPassword);\n                    if (!output.startsWith(\"Failed\")) {\n                        return FormValidation.ok(\"Success. \" + output);\n                    } else {\n                        return FormValidation.error(output);\n                    }\n                } catch (Exception e) {\n                    return FormValidation.error(\"Client error : \" + e.getMessage());\n                }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "symbol": "VMGRLaunch$DescriptorImpl.@POST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "symbol": "org.kohsuke.stapler.verb.POST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.verb.POST",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "after_path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "symbol": "VMGRLaunch$DescriptorImpl.doTestExtraStaticAttr(String,Secret,String,boolean,String,String,String,Item)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public FormValidation doTestExtraStaticAttr(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @QueryParameter(\"staticAttributeList\") final String staticAttributeList,\n                @QueryParameter(\"credentialType\") final String credentialType, @QueryParameter(\"vAPICredentials\") final String vAPICredentials, @AncestorInPath Item item) throws IOException,\n                ServletException {\n            \n                try {\n                    String tempUser = vAPIUser;\n                    String tempPassword = vAPIPassword.getPlainText();           \n                    boolean foundMatchUserPassword = false;\n                    if (\"credential\".equals(credentialType)) {\n                        List<StandardUsernamePasswordCredentials> listOfC = CredentialsProvider.lookupCredentialsInItem(StandardUsernamePasswordCredentials.class, item, ACL.SYSTEM2, Collections.<DomainRequirement>emptyList());\n                        Iterator<StandardUsernamePasswordCredentials> cIterator = listOfC.iterator();\n                        StandardUsernamePasswordCredentials tmpHolder = null;\n                        while (cIterator.hasNext()) {\n                            tmpHolder = cIterator.next();\n                            if (vAPICredentials.equals(tmpHolder.getId())) {\n                                tempUser = tmpHolder.getUsername();\n                                tempPassword = tmpHolder.getPassword().getPlainText();\n                                foundMatchUserPassword = true;\n                                break;\n                            }\n\n                        }\n\n                    } else {\n                        foundMatchUserPassword = true;\n                    }\n\n                    if (foundMatchUserPassword) {\n                        Utils utils = new Utils();\n                        String output = utils.checkExtraStaticAttr(vAPIUrl, authRequired, tempUser, tempPassword, staticAttributeList);\n                        if (!output.startsWith(\"Failed\")) {\n                            return FormValidation.ok(\"Success. \" + output);\n                        } else {\n                            return FormValidation.error(output);\n                        }\n                    } else {\n                        return FormValidation.error(\"Could not extract the user/password from the supplied Credential object.  Object was not found within your Jenkins domain.\");\n                    }\n                } catch (Exception e) {\n                    return FormValidation.error(\"Client error : \" + e.getMessage());\n                }\n   \n        }",
+        "after_fix": "@POST\r\n        public FormValidation doTestExtraStaticAttr(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @QueryParameter(\"staticAttributeList\") final String staticAttributeList,\r\n                @QueryParameter(\"credentialType\") final String credentialType, @QueryParameter(\"vAPICredentials\") final String vAPICredentials, @AncestorInPath Item item) throws IOException,\r\n                ServletException {\r\n            \r\n                if (item == null) { // no context\r\n                    return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                }\r\n                item.checkPermission(Item.CONFIGURE);\r\n\r\n                try {\r\n                    String tempUser = vAPIUser;\r\n                    String tempPassword = vAPIPassword.getPlainText();           \r\n                    boolean foundMatchUserPassword = false;\r\n                    if (\"credential\".equals(credentialType)) {\r\n                        List<StandardUsernamePasswordCredentials> listOfC = CredentialsProvider.lookupCredentialsInItem(StandardUsernamePasswordCredentials.class, item, ACL.SYSTEM2, Collections.<DomainRequirement>emptyList());\r\n                        Iterator<StandardUsernamePasswordCredentials> cIterator = listOfC.iterator();\r\n                        StandardUsernamePasswordCredentials tmpHolder = null;\r\n                        while (cIterator.hasNext()) {\r\n                            tmpHolder = cIterator.next();\r\n                            if (vAPICredentials.equals(tmpHolder.getId())) {\r\n                                tempUser = tmpHolder.getUsername();\r\n                                tempPassword = tmpHolder.getPassword().getPlainText();\r\n                                foundMatchUserPassword = true;\r\n                                break;\r\n                            }\r\n\r\n                        }\r\n\r\n                    } else {\r\n                        foundMatchUserPassword = true;\r\n                    }\r\n\r\n                    if (foundMatchUserPassword) {\r\n                        Utils utils = new Utils();\r\n                        String output = utils.checkExtraStaticAttr(vAPIUrl, authRequired, tempUser, tempPassword, staticAttributeList);\r\n                        if (!output.startsWith(\"Failed\")) {\r\n                            return FormValidation.ok(\"Success. \" + output);\r\n                        } else {\r\n                            return FormValidation.error(output);\r\n                        }\r\n                    } else {\r\n                        return FormValidation.error(\"Could not extract the user/password from the supplied Credential object.  Object was not found within your Jenkins domain.\");\r\n                    }\r\n                } catch (Exception e) {\r\n                    return FormValidation.error(\"Client error : \" + e.getMessage());\r\n                }\r\n   \r\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "after_path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java",
+        "symbol": "VMGRLaunch$DescriptorImpl.doTestConnection(String,Secret,String,boolean,String,String,Item)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired,\n                @QueryParameter(\"credentialType\") final String credentialType, @QueryParameter(\"vAPICredentials\") final String vAPICredentials, @AncestorInPath Item item)\n                throws IOException, ServletException {\n                try {\n                    String tempUser = vAPIUser;\n                    String tempPassword = vAPIPassword.getPlainText();\n                    boolean foundMatchUserPassword = false;\n                    if (\"credential\".equals(credentialType)) {  \n                        List<StandardUsernamePasswordCredentials> listOfC = CredentialsProvider.lookupCredentialsInItem(StandardUsernamePasswordCredentials.class, item, ACL.SYSTEM2, Collections.<DomainRequirement>emptyList());\n                        Iterator<StandardUsernamePasswordCredentials> cIterator = listOfC.iterator();\n                        StandardUsernamePasswordCredentials tmpHolder = null;\n                        while (cIterator.hasNext()) {\n                            tmpHolder = cIterator.next();\n                            if (vAPICredentials.equals(tmpHolder.getId())) {\n                                tempUser = tmpHolder.getUsername();\n                                tempPassword = tmpHolder.getPassword().getPlainText();\n                                foundMatchUserPassword = true;\n                                break;\n                            }\n\n                        }\n\n                    } else {\n                        foundMatchUserPassword = true;\n                    }\n\n                    if (foundMatchUserPassword) {\n                        Utils utils = new Utils();\n                        String output = utils.checkVAPIConnection(vAPIUrl, authRequired, tempUser, tempPassword);\n                        if (!output.startsWith(\"Failed\")) {\n                            return FormValidation.ok(\"Success. \" + output);\n                        } else {\n                            return FormValidation.error(output);\n                        }\n                    } else {\n                        return FormValidation.error(\"Could not extract the user/password from the supplied Credential object.  Object was not found within your Jenkins domain.\");\n                    }\n                } catch (Exception e) {\n                    return FormValidation.error(\"Client error : \" + e.getMessage());\n                }\n        }",
+        "after_fix": "@POST\r\n        public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired,\r\n                @QueryParameter(\"credentialType\") final String credentialType, @QueryParameter(\"vAPICredentials\") final String vAPICredentials, @AncestorInPath Item item)\r\n                throws IOException, ServletException {\r\n\r\n                if (item == null) { // no context\r\n                    return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                }\r\n                item.checkPermission(Item.CONFIGURE);\r\n\r\n                try {\r\n                    String tempUser = vAPIUser;\r\n                    String tempPassword = vAPIPassword.getPlainText();\r\n                    boolean foundMatchUserPassword = false;\r\n                    if (\"credential\".equals(credentialType)) {  \r\n                        List<StandardUsernamePasswordCredentials> listOfC = CredentialsProvider.lookupCredentialsInItem(StandardUsernamePasswordCredentials.class, item, ACL.SYSTEM2, Collections.<DomainRequirement>emptyList());\r\n                        Iterator<StandardUsernamePasswordCredentials> cIterator = listOfC.iterator();\r\n                        StandardUsernamePasswordCredentials tmpHolder = null;\r\n                        while (cIterator.hasNext()) {\r\n                            tmpHolder = cIterator.next();\r\n                            if (vAPICredentials.equals(tmpHolder.getId())) {\r\n                                tempUser = tmpHolder.getUsername();\r\n                                tempPassword = tmpHolder.getPassword().getPlainText();\r\n                                foundMatchUserPassword = true;\r\n                                break;\r\n                            }\r\n\r\n                        }\r\n\r\n                    } else {\r\n                        foundMatchUserPassword = true;\r\n                    }\r\n\r\n                    if (foundMatchUserPassword) {\r\n                        Utils utils = new Utils();\r\n                        String output = utils.checkVAPIConnection(vAPIUrl, authRequired, tempUser, tempPassword);\r\n                        if (!output.startsWith(\"Failed\")) {\r\n                            return FormValidation.ok(\"Success. \" + output);\r\n                        } else {\r\n                            return FormValidation.error(output);\r\n                        }\r\n                    } else {\r\n                        return FormValidation.error(\"Could not extract the user/password from the supplied Credential object.  Object was not found within your Jenkins domain.\");\r\n                    }\r\n                } catch (Exception e) {\r\n                    return FormValidation.error(\"Client error : \" + e.getMessage());\r\n                }\r\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.doTestExtraStaticAttr(String,String,String,boolean,String,Item)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@POST\r\n        public FormValidation doTestExtraStaticAttr(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final String vAPIPassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @QueryParameter(\"staticAttributeList\") final String staticAttributeList, @AncestorInPath Item item) throws IOException,\r\n                ServletException {\r\n            \r\n                    if (item == null) { // no context\r\n                        return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                    }\r\n                    item.checkPermission(Item.CONFIGURE);\r\n                    \r\n                    try {\r\n\r\n                Utils utils = new Utils();\r\n                String output = utils.checkExtraStaticAttr(vAPIUrl, authRequired, vAPIUser, vAPIPassword, staticAttributeList);\r\n                if (!output.startsWith(\"Failed\")) {\r\n                    return FormValidation.ok(\"Success. \" + output);\r\n                } else {\r\n                    return FormValidation.error(output);\r\n                }\r\n            } catch (Exception e) {\r\n                return FormValidation.error(\"Client error : \" + e.getMessage());\r\n            }\r\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.doTestArchiveUser(String,String,String,Item)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@POST\r\n        public FormValidation doTestArchiveUser(@QueryParameter(\"archiveUser\") final String archiveUser, @QueryParameter(\"archivePassword\") final String archivePassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @AncestorInPath Item item) throws IOException,\r\n                ServletException {\r\n            \r\n                    if (item == null) { // no context\r\n                        return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                    }\r\n                    item.checkPermission(Item.CONFIGURE);\r\n\r\n                    try {\r\n\r\n                Utils utils = new Utils();\r\n                String output = utils.checkVAPIConnection(vAPIUrl, true, archiveUser, archivePassword);\r\n                if (!output.startsWith(\"Failed\")) {\r\n                    return FormValidation.ok(\"Success. \" + output);\r\n                } else {\r\n                    return FormValidation.error(output);\r\n                }\r\n            } catch (Exception e) {\r\n                return FormValidation.error(\"Client error : \" + e.getMessage());\r\n            }\r\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.doTestConnection(String,String,String,boolean,Item)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@POST\r\n        public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final String vAPIPassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @AncestorInPath Item item) throws IOException,\r\n                ServletException {\r\n            \r\n                    if (item == null) { // no context\r\n                        return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                    }\r\n                    item.checkPermission(Item.CONFIGURE);\r\n                    try {\r\n\r\n                Utils utils = new Utils();\r\n                String output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, vAPIPassword);\r\n                if (!output.startsWith(\"Failed\")) {\r\n                    return FormValidation.ok(\"Success. \" + output);\r\n                } else {\r\n                    return FormValidation.error(output);\r\n                }\r\n            } catch (Exception e) {\r\n                return FormValidation.error(\"Client error : \" + e.getMessage());\r\n            }\r\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.doTestArchiveUser(String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public FormValidation doTestArchiveUser(@QueryParameter(\"archiveUser\") final String archiveUser, @QueryParameter(\"archivePassword\") final String archivePassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl) throws IOException,\n                ServletException {\n            try {\n\n                Utils utils = new Utils();\n                String output = utils.checkVAPIConnection(vAPIUrl, true, archiveUser, archivePassword);\n                if (!output.startsWith(\"Failed\")) {\n                    return FormValidation.ok(\"Success. \" + output);\n                } else {\n                    return FormValidation.error(output);\n                }\n            } catch (Exception e) {\n                return FormValidation.error(\"Client error : \" + e.getMessage());\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.doTestConnection(String,String,String,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final String vAPIPassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired) throws IOException,\n                ServletException {\n            try {\n\n                Utils utils = new Utils();\n                String output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, vAPIPassword);\n                if (!output.startsWith(\"Failed\")) {\n                    return FormValidation.ok(\"Success. \" + output);\n                } else {\n                    return FormValidation.error(output);\n                }\n            } catch (Exception e) {\n                return FormValidation.error(\"Client error : \" + e.getMessage());\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.doTestExtraStaticAttr(String,String,String,boolean,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public FormValidation doTestExtraStaticAttr(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final String vAPIPassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @QueryParameter(\"staticAttributeList\") final String staticAttributeList) throws IOException,\n                ServletException {\n            try {\n\n                Utils utils = new Utils();\n                String output = utils.checkExtraStaticAttr(vAPIUrl, authRequired, vAPIUser, vAPIPassword, staticAttributeList);\n                if (!output.startsWith(\"Failed\")) {\n                    return FormValidation.ok(\"Success. \" + output);\n                } else {\n                    return FormValidation.error(output);\n                }\n            } catch (Exception e) {\n                return FormValidation.error(\"Client error : \" + e.getMessage());\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.@AncestorInPath",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@AncestorInPath",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "VMGRLaunchStep$DescriptorImpl.@POST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "hudson.model.Item",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.Item",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "org.kohsuke.stapler.verb.POST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.verb.POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java",
+        "symbol": "org.kohsuke.stapler.AncestorInPath",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.AncestorInPath",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java",
+        "symbol": "DSLPublisher$DescriptorImpl.@POST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java",
+        "symbol": "org.kohsuke.stapler.verb.POST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.verb.POST",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java",
+        "after_path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java",
+        "symbol": "DSLPublisher$DescriptorImpl.doTestConnection(String,Secret,String,boolean,String,String,Item)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired,\n                @QueryParameter(\"credentialType\") final String credentialType, @QueryParameter(\"vAPICredentials\") final String vAPICredentials, @AncestorInPath Item item)\n                throws IOException, ServletException {\n            try {\n\n                String tempUser = vAPIUser;\n                String tempPassword = vAPIPassword.getPlainText();;\n               \n\n                boolean foundMatchUserPassword = false;\n                if (\"credential\".equals(credentialType)) {\n                    List<StandardUsernamePasswordCredentials> listOfC = CredentialsProvider.lookupCredentialsInItem(StandardUsernamePasswordCredentials.class, item, ACL.SYSTEM2, Collections.<DomainRequirement>emptyList());\n                    Iterator<StandardUsernamePasswordCredentials> cIterator = listOfC.iterator();\n                    StandardUsernamePasswordCredentials tmpHolder = null;\n                    while (cIterator.hasNext()) {\n                        tmpHolder = cIterator.next();\n                        if (vAPICredentials.equals(tmpHolder.getId())) {\n                            tempUser = tmpHolder.getUsername();\n                            tempPassword = tmpHolder.getPassword().getPlainText();\n                            foundMatchUserPassword = true;\n                            break;\n                        }\n\n                    }\n\n                } else {\n                    foundMatchUserPassword = true;\n                }\n\n                if (foundMatchUserPassword) {\n                    Utils utils = new Utils();\n                    String output = utils.checkVAPIConnection(vAPIUrl, authRequired, tempUser, tempPassword);\n                    if (!output.startsWith(\"Failed\")) {\n                        return FormValidation.ok(\"Success. \" + output);\n                    } else {\n                        return FormValidation.error(output);\n                    }\n                } else {\n                    return FormValidation.error(\"Could not extract the user/password from the supplied Credential object.  Object was not found within your Jenkins domain.\");\n                }\n            } catch (Exception e) {\n                return FormValidation.error(\"Client error : \" + e.getMessage());\n            }\n        }",
+        "after_fix": "@POST\r\n        public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final Secret vAPIPassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired,\r\n                @QueryParameter(\"credentialType\") final String credentialType, @QueryParameter(\"vAPICredentials\") final String vAPICredentials, @AncestorInPath Item item)\r\n                throws IOException, ServletException {\r\n            \r\n                if (item == null) { // no context\r\n                    return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n                }\r\n                item.checkPermission(Item.CONFIGURE);\r\n            \r\n                try {\r\n\r\n                String tempUser = vAPIUser;\r\n                String tempPassword = vAPIPassword.getPlainText();;\r\n               \r\n\r\n                boolean foundMatchUserPassword = false;\r\n                if (\"credential\".equals(credentialType)) {\r\n                    List<StandardUsernamePasswordCredentials> listOfC = CredentialsProvider.lookupCredentialsInItem(StandardUsernamePasswordCredentials.class, item, ACL.SYSTEM2, Collections.<DomainRequirement>emptyList());\r\n                    Iterator<StandardUsernamePasswordCredentials> cIterator = listOfC.iterator();\r\n                    StandardUsernamePasswordCredentials tmpHolder = null;\r\n                    while (cIterator.hasNext()) {\r\n                        tmpHolder = cIterator.next();\r\n                        if (vAPICredentials.equals(tmpHolder.getId())) {\r\n                            tempUser = tmpHolder.getUsername();\r\n                            tempPassword = tmpHolder.getPassword().getPlainText();\r\n                            foundMatchUserPassword = true;\r\n                            break;\r\n                        }\r\n\r\n                    }\r\n\r\n                } else {\r\n                    foundMatchUserPassword = true;\r\n                }\r\n\r\n                if (foundMatchUserPassword) {\r\n                    Utils utils = new Utils();\r\n                    String output = utils.checkVAPIConnection(vAPIUrl, authRequired, tempUser, tempPassword);\r\n                    if (!output.startsWith(\"Failed\")) {\r\n                        return FormValidation.ok(\"Success. \" + output);\r\n                    } else {\r\n                        return FormValidation.error(output);\r\n                    }\r\n                } else {\r\n                    return FormValidation.error(\"Could not extract the user/password from the supplied Credential object.  Object was not found within your Jenkins domain.\");\r\n                }\r\n            } catch (Exception e) {\r\n                return FormValidation.error(\"Client error : \" + e.getMessage());\r\n            }\r\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "VMGRPostLaunchStep$DescriptorImpl.doTestConnection(String,String,String,boolean,Item)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@POST\r\n        public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final String vAPIPassword,\r\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired, @AncestorInPath Item item) throws IOException,\r\n                ServletException {\r\n            \r\n            if (item == null) { // no context\r\n                    return FormValidation.error(\"Current Jenkins user context is null, so validation will not be carried out.\");\r\n            }\r\n            item.checkPermission(Item.CONFIGURE);\r\n\r\n            try {\r\n\r\n                Utils utils = new Utils();\r\n                String output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, vAPIPassword);\r\n                if (!output.startsWith(\"Failed\")) {\r\n                    return FormValidation.ok(\"Success. \" + output);\r\n                } else {\r\n                    return FormValidation.error(output);\r\n                }\r\n            } catch (Exception e) {\r\n                return FormValidation.error(\"Client error : \" + e.getMessage());\r\n            }\r\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/before/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "VMGRPostLaunchStep$DescriptorImpl.doTestConnection(String,String,String,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public FormValidation doTestConnection(@QueryParameter(\"vAPIUser\") final String vAPIUser, @QueryParameter(\"vAPIPassword\") final String vAPIPassword,\n                @QueryParameter(\"vAPIUrl\") final String vAPIUrl, @QueryParameter(\"authRequired\") final boolean authRequired) throws IOException,\n                ServletException {\n            try {\n\n                Utils utils = new Utils();\n                String output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, vAPIPassword);\n                if (!output.startsWith(\"Failed\")) {\n                    return FormValidation.ok(\"Success. \" + output);\n                } else {\n                    return FormValidation.error(output);\n                }\n            } catch (Exception e) {\n                return FormValidation.error(\"Client error : \" + e.getMessage());\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "VMGRPostLaunchStep$DescriptorImpl.@AncestorInPath",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@AncestorInPath",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "VMGRPostLaunchStep$DescriptorImpl.@POST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "hudson.model.Item",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.Item",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "org.kohsuke.stapler.verb.POST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.verb.POST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/009_jenkinsci_vmanager-plugin_8804beaa/after/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java",
+        "symbol": "org.kohsuke.stapler.AncestorInPath",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.AncestorInPath",
+        "source": "tree-sitter"
+    }
+]

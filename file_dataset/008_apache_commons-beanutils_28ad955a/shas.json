@@ -1,0 +1,25 @@
+{
+  "fix_commit": "28ad955a1613ed5885870cc7da52093c1ce739dc",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/apache/commons/beanutils/PropertyUtilsBean.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/apache/commons/beanutils/SuppressPropertiesBeanIntrospector.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/apache/commons/beanutils/package-info.java"
+    },
+    {
+      "status": "A",
+      "path": "src/test/java/org/apache/commons/beanutils/TestEnum.java"
+    },
+    {
+      "status": "A",
+      "path": "src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java"
+    }
+  ]
+}

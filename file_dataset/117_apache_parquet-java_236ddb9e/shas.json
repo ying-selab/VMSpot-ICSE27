@@ -1,0 +1,41 @@
+{
+  "fix_commit": "236ddb9e592d5cecbea3a309ec55164975671f65",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java"
+    },
+    {
+      "status": "M",
+      "path": "parquet-avro/src/main/java/org/apache/parquet/avro/AvroParquetReader.java"
+    },
+    {
+      "status": "M",
+      "path": "parquet-avro/src/main/java/org/apache/parquet/avro/AvroReadSupport.java"
+    },
+    {
+      "status": "M",
+      "path": "parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordConverter.java"
+    },
+    {
+      "status": "M",
+      "path": "parquet-avro/src/main/java/org/apache/parquet/avro/AvroRecordMaterializer.java"
+    },
+    {
+      "status": "A",
+      "path": "parquet-avro/src/main/java/org/apache/parquet/avro/ReflectClassValidator.java"
+    },
+    {
+      "status": "D",
+      "path": "parquet-avro/src/test/java/org/apache/parquet/UntrustedStringableClass.java"
+    },
+    {
+      "status": "M",
+      "path": "parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java"
+    },
+    {
+      "status": "M",
+      "path": "parquet-avro/src/test/java/org/apache/parquet/avro/TestStringBehavior.java"
+    }
+  ]
+}

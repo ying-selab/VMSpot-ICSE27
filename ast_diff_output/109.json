@@ -1,0 +1,1448 @@
+[
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.tdbLocations(HttpAction,Graph)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static List<String> tdbLocations(HttpAction action, Graph configGraph) {\n        try ( QueryExec exec =  QueryExec.graph(configGraph).query(queryLocations).build() ) {\n            RowSet results = exec.select();\n            List<String> locations = new ArrayList<>();\n            results.forEach(b->{\n                Node loc = b.get(\"location\");\n                String location;\n                if ( loc.isURI() )\n                    location = loc.getURI();\n                else if ( Util.isSimpleString(loc) )\n                    location = G.asString(loc);\n                else {\n                    //action.log.warn(format(\"[%d] Database location is not a string nor a URI\", action.id));\n                    // No return\n                    ServletOps.errorBadRequest(\"TDB database location is not a string\");\n                    location = null;\n                }\n                locations.add(location);\n            });\n            return locations;\n        } catch (Exception ex) {\n            // No return\n            ServletOps.errorBadRequest(\"TDB database location can not be deterined\");\n            return null;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.isValidTDBLocation(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// This works for TDB1 as well.\n    private boolean isValidTDBLocation(String tdbLocation) {\n        Location location = Location.create(tdbLocation);\n        if ( location.isMem() )\n            return true;\n        String locationString = location.getDirectoryPath();\n        // No \"..\"\n        if (locationString.startsWith(\"..\") || locationString.contains(\"/..\") ) {\n            // That test was too strict.\n            List<String> components = FileOps.pathComponents(locationString);\n            if ( components.contains(\"..\") )\n                return false;\n        }\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.getOne(DatasetGraph,Node,Node,Node,Node)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// ---- Auxiliary functions\n\n    private static Quad getOne(DatasetGraph dsg, Node g, Node s, Node p, Node o) {\n        Iterator<Quad> iter = dsg.findNG(g, s, p, o);\n        if ( ! iter.hasNext() )\n            return null;\n        Quad q = iter.next();\n        if ( iter.hasNext() )\n            return null;\n        return q;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.isValidServiceName(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Check whether a service name is acceptable.\n     * A service name is used as a filesystem path component,\n     * except it may have a leading \"/\"., to store the database and the configuration.\n     * <p>\n     * The canonical name for a service (see {@link DataAccessPoint#canonical})\n     * starts with a \"/\" and this will be added if necessary.\n     */\n    private boolean isValidServiceName(String datasetPath) {\n        // Leading \"/\" is OK , nowhere else is.\n        int idx = datasetPath.indexOf('/', 1);\n        if ( idx > 0 )\n            return false;\n        // No slash, except maybe at the start so a meaningful use of .. can only be at the start.\n        if ( datasetPath.startsWith(\"/..\"))\n            return false;\n        // Character restrictions done by Validators.serviceName\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.queryLocations",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Query queryLocations = QueryFactory.create(queryStringLocations);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.queryStringLocations",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"removal\")\n    private static final String queryStringLocations =\n            \"PREFIX tdb1:   <\"+TDB1.namespace+\">\"+NL+\n            \"PREFIX tdb2:   <\"+TDB2.namespace+\">\"+NL+\n            \"\"\"\n            SELECT * {\n               ?x ( tdb2:location | tdb1:location) ?location\n            }\n            \"\"\" ;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.NL",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// ---- POST\n\n    private static final String NL = \"\\n\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.tDatabaseTDB",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final String tDatabaseTDB        = \"tdb\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.lock",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "// Sync lock.\n    private static final Object lock = new Object();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.shared.JenaException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.shared.JenaException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.util.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.query.QueryFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.query.QueryFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.sparql.exec.QueryExec",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.sparql.exec.QueryExec",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.dboe.base.file.Location",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.dboe.base.file.Location",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.rdf.model.impl.Util",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.rdf.model.impl.Util",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.graph.Graph",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.graph.Graph",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.server.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.fuseki.server.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.atlas.lib.NotImplemented",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.atlas.lib.NotImplemented",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.sparql.exec.RowSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.sparql.exec.RowSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.query.Query",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.query.Query",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.system.G",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.system.G",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.sparql.core.Quad",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.sparql.core.Quad",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.graph.Node",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.graph.Node",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.tdb1.TDB1",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.tdb1.TDB1",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.FusekiConfigException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.fuseki.FusekiConfigException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.tdb2.TDB2",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.tdb2.TDB2",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.metrics.MetricsProvider",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.fuseki.metrics.MetricsProvider",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.sparql.core.DatasetGraph",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.sparql.core.DatasetGraph",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.server.DataService",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.fuseki.server.DataService",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.server.DataAccessPoint",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.fuseki.server.DataAccessPoint",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.server.FusekiVocab",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.fuseki.server.FusekiVocab",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.system.DataUploader",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.fuseki.system.DataUploader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.util.HashMap",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.HashMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.atlas.lib.Lib.lowercase",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.atlas.lib.Lib.lowercase",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.io.OutputStream",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.OutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "org.apache.jena.fuseki.server.ServerConst",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.fuseki.server.ServerConst",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "java.util.UUID",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.UUID",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.execPostItem(HttpAction)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected JsonValue execPostItem(HttpAction action) {\n        // This used to be the state change function -- active/inactive.\n        // Leave the core of the operation - tests used it to ping for a database.\n        String name = getItemDatasetName(action);\n        if ( name == null )\n            name = \"''\";\n        action.log.info(format(\"[%d] POST dataset %s\", action.id, name));\n\n        // Not in the action - this not an ActionService.\n        DataAccessPoint dap = getItemDataAccessPoint(action, name);\n\n        if ( dap == null )\n            ServletOps.errorNotFound(\"Not found: dataset \"+name);\n        return null;\n    }",
+        "after_fix": "@Override\n    protected JsonValue execPostItem(HttpAction action) {\n        String name = getItemDatasetName(action);\n        if ( name == null )\n            name = \"''\";\n        action.log.info(format(\"[%d] POST dataset %s\", action.id, name));\n\n        // Not in the action - this not an ActionService.\n        DataAccessPoint dap = getItemDataAccessPoint(action, name);\n\n        if ( dap == null )\n            ServletOps.errorNotFound(\"Not found: dataset \"+name);\n\n        DataService dSrv = dap.getDataService();\n        if ( dSrv == null )\n            // If not set explicitly, take from DataAccessPoint\n            dSrv = action.getDataAccessPoint().getDataService();\n\n        String s = action.getRequestParameter(\"state\");\n        if ( s == null || s.isEmpty() )\n            ServletOps.errorBadRequest(\"No state change given\");\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.findService(Model)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Find the service resource. There must be only one in the configuration. */\n    private Statement findService(Model model) {\n        // Try to find by unique pServiceName (max backwards compatibility)\n        // then try to find by rdf:type fuseki:Service.\n\n        // JENA-1794\n        Statement stmt = getOne(model, null, pServiceName, null);\n        // null means 0 or many, not one.\n\n        if ( stmt == null ) {\n            // This calculates { ?x rdf:type fu:Service ; ?x fu:name ?name }\n            // One and only one service.\n            Statement stmt2 = getOne(model, null, RDF.type, FusekiVocab.fusekiService);\n            if ( stmt2 == null ) {\n                int count = model.listStatements(null, RDF.type, FusekiVocab.fusekiService).toList().size();\n                if ( count == 0 )\n                    ServletOps.errorBadRequest(\"No triple rdf:type fuseki:Service found\");\n                else\n                    ServletOps.errorBadRequest(\"Multiple Fuseki service descriptions\");\n            }\n            Statement stmt3 = getOne(model, stmt2.getSubject(), pServiceName, null);\n            if ( stmt3 == null ) {\n                StmtIterator sIter = model.listStatements(stmt2.getSubject(), pServiceName, (RDFNode)null );\n                if ( ! sIter.hasNext() )\n                    ServletOps.errorBadRequest(\"No name given in description of Fuseki service\");\n                sIter.next();\n                if ( sIter.hasNext() )\n                    ServletOps.errorBadRequest(\"Multiple names given in description of Fuseki service\");\n                throw new InternalErrorException(\"Inconsistent: getOne didn't fail the second time\");\n            }\n            stmt = stmt3;\n        }\n\n        if ( ! stmt.getObject().isLiteral() )\n            ServletOps.errorBadRequest(\"Found \"+FmtUtils.stringForRDFNode(stmt.getObject())+\" : Service names are strings, then used to build the external URI\");\n\n        return stmt;\n    }",
+        "after_fix": "/** Find the service resource. There must be only one in the configuration. */\n    private Statement findService(Model model) {\n        // Try to find by unique pServiceName (max backwards compatibility)\n        // then try to find by rdf:type fuseki:Service.\n\n        Statement stmt = getOne(model, null, pServiceName, null);\n        // null means 0 or many, not one.\n\n        if ( stmt == null ) {\n            // This calculates { ?x rdf:type fu:Service ; ?x fu:name ?name }\n            // One and only one service.\n            Statement stmt2 = getOne(model, null, RDF.type, FusekiVocab.fusekiService);\n            if ( stmt2 == null ) {\n                int count = model.listStatements(null, RDF.type, FusekiVocab.fusekiService).toList().size();\n                if ( count == 0 )\n                    ServletOps.errorBadRequest(\"No triple rdf:type fuseki:Service found\");\n                else\n                    ServletOps.errorBadRequest(\"Multiple Fuseki service descriptions\");\n            }\n            Statement stmt3 = getOne(model, stmt2.getSubject(), pServiceName, null);\n            if ( stmt3 == null ) {\n                StmtIterator sIter = model.listStatements(stmt2.getSubject(), pServiceName, (RDFNode)null );\n                if ( ! sIter.hasNext() )\n                    ServletOps.errorBadRequest(\"No name given in description of Fuseki service\");\n                sIter.next();\n                if ( sIter.hasNext() )\n                    ServletOps.errorBadRequest(\"Multiple names given in description of Fuseki service\");\n                throw new InternalErrorException(\"Inconsistent: getOne didn't fail the second time\");\n            }\n            stmt = stmt3;\n        }\n\n        if ( stmt == null )\n            return null;\n\n        if ( ! stmt.getObject().isLiteral() )\n            ServletOps.errorBadRequest(\"Found \"+FmtUtils.stringForRDFNode(stmt.getObject())+\" : Service names are strings, which are then used to build the external URI\");\n\n        return stmt;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.execPostContainer(HttpAction)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "// ---- POST\n\n    @Override\n    protected JsonValue execPostContainer(HttpAction action) {\n        UUID uuid = UUID.randomUUID();\n        DatasetDescriptionMap registry = new DatasetDescriptionMap();\n\n        ContentType ct = ActionLib.getContentType(action);\n\n        boolean hasParams = action.getRequestParameterNames().hasMoreElements();\n\n        if ( ct == null && ! hasParams )\n            ServletOps.errorBadRequest(\"Bad request - Content-Type or both parameters dbName and dbType required\");\n\n        boolean committed = false;\n        // Also acts as a concurrency lock\n        synchronized(lock) {\n            String systemFileCopy = null;\n            String configFile = null;\n\n            try {\n                // Where to build the templated service/database.\n                Model modelData = ModelFactory.createDefaultModel();\n                StreamRDF dest = StreamRDFLib.graph(modelData.getGraph());\n\n                if ( hasParams || WebContent.isHtmlForm(ct) )\n                    assemblerFromForm(action, dest);\n                else if ( WebContent.isMultiPartForm(ct) )\n                    assemblerFromUpload(action, dest);\n                else\n                    assemblerFromBody(action, dest);\n\n                // ----\n                // Keep a persistent copy immediately.  This is not used for\n                // anything other than being \"for the record\".\n                systemFileCopy = FusekiWebapp.dirSystemFileArea.resolve(uuid.toString()).toString();\n                try ( OutputStream outCopy = IO.openOutputFile(systemFileCopy) ) {\n                    RDFDataMgr.write(outCopy, modelData, Lang.TURTLE);\n                }\n\n                Model model = ModelFactory.createDefaultModel();\n                model.add(modelData);\n                // Add dataset and model declarations.\n                model = AssemblerUtils.prepareForAssembler(model);\n\n                // ----\n                // Process configuration.\n\n                // Returns the \"service fu:name NAME\" statement\n                Statement stmt = findService(model);\n\n                Resource subject = stmt.getSubject();\n                Literal object = stmt.getObject().asLiteral();\n\n                if ( object.getDatatype() != null && ! object.getDatatype().equals(XSDDatatype.XSDstring) )\n                    action.log.warn(format(\"[%d] Service name '%s' is not a string\", action.id, FmtUtils.stringForRDFNode(object)));\n\n                String datasetPath;\n                {   // Check the name provided.\n                    String datasetName = object.getLexicalForm();\n                    // This duplicates the code FusekiBuilder.buildDataAccessPoint to give better error messages and HTTP status code.\"\n\n                    // ---- Check and canonicalize name.\n                    if ( datasetName.isEmpty() )\n                        ServletOps.error(HttpSC.BAD_REQUEST_400, \"Empty dataset name\");\n                    if ( StringUtils.isBlank(datasetName) )\n                        ServletOps.error(HttpSC.BAD_REQUEST_400, format(\"Whitespace dataset name: '%s'\", datasetName));\n                    if ( datasetName.contains(\" \") )\n                        ServletOps.error(HttpSC.BAD_REQUEST_400, format(\"Bad dataset name (contains spaces) '%s'\",datasetName));\n                    if ( datasetName.equals(\"/\") )\n                        ServletOps.error(HttpSC.BAD_REQUEST_400, format(\"Bad dataset name '%s'\",datasetName));\n                    datasetPath = DataAccessPoint.canonical(datasetName);\n                    // ---- Check whether it already exists\n                    if ( action.getDataAccessPointRegistry().isRegistered(datasetPath) )\n                        // And abort.\n                        ServletOps.error(HttpSC.CONFLICT_409, \"Name already registered \"+datasetPath);\n                }\n\n                action.log.info(format(\"[%d] Create database : name = %s\", action.id, datasetPath));\n\n                configFile = FusekiWebapp.generateConfigurationFilename(datasetPath);\n                List<String> existing = FusekiWebapp.existingConfigurationFile(datasetPath);\n                if ( ! existing.isEmpty() )\n                    ServletOps.error(HttpSC.CONFLICT_409, \"Configuration file for '\"+datasetPath+\"' already exists\");\n\n                // Write to configuration directory.\n                try ( OutputStream outCopy = IO.openOutputFile(configFile) ) {\n                    RDFDataMgr.write(outCopy, modelData, Lang.TURTLE);\n                }\n\n                DataAccessPoint dataAccessPoint = FusekiConfig.buildDataAccessPoint(subject.getModel().getGraph(), subject.asNode(), registry);\n                if ( dataAccessPoint == null ) {\n                    FmtLog.error(action.log, \"Failed to build DataAccessPoint: datasetPath = %s; DataAccessPoint name = %s\", datasetPath, dataAccessPoint);\n                    ServletOps.errorBadRequest(\"Failed to build DataAccessPoint\");\n                    return null;\n                }\n                dataAccessPoint.getDataService().setEndpointProcessors(action.getOperationRegistry());\n                dataAccessPoint.getDataService().goActive();\n                if ( ! datasetPath.equals(dataAccessPoint.getName()) )\n                    FmtLog.warn(action.log, \"Inconsistent names: datasetPath = %s; DataAccessPoint name = %s\", datasetPath, dataAccessPoint);\n\n                action.getDataAccessPointRegistry().register(dataAccessPoint);\n                action.setResponseContentType(WebContent.contentTypeTextPlain);\n                ServletOps.success(action);\n\n                committed = true;\n\n            } catch (IOException ex) { IO.exception(ex); }\n            finally {\n                if ( ! committed ) {\n                    if ( systemFileCopy != null ) FileOps.deleteSilent(systemFileCopy);\n                    if ( configFile != null ) FileOps.deleteSilent(configFile);\n\n                }\n\n            }\n        }\n        return null;\n    }",
+        "after_fix": "// ---- POST\n\n    /** Create dataset */\n    @Override\n    protected JsonValue execPostContainer(HttpAction action) {\n        UUID uuid = UUID.randomUUID();\n\n        ContentType ct = ActionLib.getContentType(action);\n\n        boolean hasParams = action.getRequestParameterNames().hasMoreElements();\n\n        if ( ct == null && ! hasParams )\n            ServletOps.errorBadRequest(\"Bad request - Content-Type or both parameters dbName and dbType required\");\n\n        boolean succeeded = false;\n        // Used in clear-up.\n        String configFile = null;\n        String systemFileCopy = null;\n\n        DatasetDescriptionMap registry = new DatasetDescriptionMap();\n\n        synchronized (FusekiWebapp.systemLock) {\n            try {\n                // Get the request input.\n                Model modelFromRequest = ModelFactory.createDefaultModel();\n                StreamRDF dest = StreamRDFLib.graph(modelFromRequest.getGraph());\n\n                boolean templatedRequest = false;\n\n                try {\n                    if ( hasParams || WebContent.isHtmlForm(ct) ) {\n                        assemblerFromForm(action, dest);\n                        templatedRequest = true;\n                        // dbName, dbType\n                    } else if ( WebContent.isMultiPartForm(ct) ) {\n                        // Cannot be enabled.\n                        ServletOps.errorBadRequest(\"Service configuration from a multipart upload not supported\");\n                        //assemblerFromUpload(action, dest);\n                    } else {\n                        if ( ! FusekiWebapp.allowConfigFiles() )\n                            ServletOps.errorBadRequest(\"Service configuration from an upload file not supported\");\n                        assemblerFromBody(action, dest);\n                    }\n                } catch (RiotException ex) {\n                    ActionLib.consumeBody(action);\n                    action.log.warn(format(\"[%d] Failed to read configuration: %s\", action.id, ex.getMessage()));\n                    ServletOps.errorBadRequest(\"Failed to read configuration\");\n                }\n\n                // ----\n                // Add the dataset and graph wiring for assemblers\n                Model model = ModelFactory.createDefaultModel();\n                model.add(modelFromRequest);\n                model = AssemblerUtils.prepareForAssembler(model);\n\n                // ----\n                // Process configuration.\n                // Returns the \"service fu:name NAME\" statement\n                Statement stmt = findService(model);\n                if ( stmt == null ) {\n                    action.log.warn(format(\"[%d] No service name\", action.id));\n                    ServletOps.errorBadRequest(format(\"No service name\"));\n                }\n\n                Resource subject = stmt.getSubject();\n                Literal object = stmt.getObject().asLiteral();\n\n                if ( object.getDatatype() != null && ! object.getDatatype().equals(XSDDatatype.XSDstring) )\n                    action.log.warn(format(\"[%d] Service name '%s' is not a string\", action.id, FmtUtils.stringForRDFNode(object)));\n\n                final String datasetPath;\n                {\n                    String datasetName = object.getLexicalForm();\n                    // This duplicates the code FusekiBuilder.buildDataAccessPoint to give better error messages and HTTP status code.\"\n\n                    // ---- Check and canonicalize name.\n                    // Various explicit check for better error messages.\n\n                    if ( datasetName.isEmpty() ) {\n                        action.log.warn(format(\"[%d] Empty dataset name\", action.id));\n                        ServletOps.errorBadRequest(\"Empty dataset name\");\n                    }\n                    if ( StringUtils.isBlank(datasetName) ) {\n                        action.log.warn(format(\"[%d] Whitespace dataset name: '%s'\", action.id, datasetName));\n                        ServletOps.errorBadRequest(format(\"Whitespace dataset name: '%s'\", datasetName));\n                    }\n                    if ( datasetName.contains(\" \") ) {\n                        action.log.warn(format(\"[%d] Bad dataset name (contains spaces) '%s'\", action.id, datasetName));\n                        ServletOps.errorBadRequest(format(\"Bad dataset name (contains spaces) '%s'\", datasetName));\n                    }\n                    if ( datasetName.equals(\"/\") ) {\n                        action.log.warn(format(\"[%d] Bad dataset name '%s'\", action.id, datasetName));\n                        ServletOps.errorBadRequest(format(\"Bad dataset name '%s'\", datasetName));\n                    }\n\n                    // The service names must be a valid URI path\n                    try {\n                        ValidString validServiceName = Validators.serviceName(datasetName);\n                    } catch (FusekiConfigException ex) {\n                        action.log.warn(format(\"[%d] Invalid service name: '%s'\", action.id, datasetName));\n                        ServletOps.error(HttpSC.BAD_REQUEST_400, format(\"Invalid service name: '%s'\", datasetName));\n                    }\n\n                    // Canonical - starts with \"/\",does not end in \"/\"\n                    datasetPath = DataAccessPoint.canonical(datasetName);\n\n                    // For this operation, check additionally that the path does not go outside the expected file area.\n                    // This imposes the path component-only rule and does not allow \"..\"\n                    if ( ! isValidServiceName(datasetPath) ) {\n                        action.log.warn(format(\"[%d] Database service name not acceptable: '%s'\", action.id, datasetName));\n                        ServletOps.error(HttpSC.BAD_REQUEST_400, format(\"Database service name not acceptable: '%s'\", datasetName));\n                    }\n                }\n\n                // ---- Check whether it already exists\n                if ( action.getDataAccessPointRegistry().isRegistered(datasetPath) ) {\n                    action.log.warn(format(\"[%d] Name already registered '%s'\", action.id, datasetPath));\n                    ServletOps.error(HttpSC.CONFLICT_409, format(\"Name already registered '%s'\", datasetPath));\n                }\n\n                // -- Validate any TDB locations.\n                // If this is a templated request, there is no need to do this\n                // because the location is \"datasetPath\" which has been checked.\n                if ( ! templatedRequest ) {\n                    // -- Validate any TDB locations.\n                    // If this is a templated request, there is no need to do this because the location is \"datasetPath\"\n                    List<String> tdbLocations = tdbLocations(action, model.getGraph());\n                    for(String tdbLocation : tdbLocations ) {\n                        if ( ! isValidTDBLocation(tdbLocation) ) {\n                            action.log.warn(format(\"[%d] TDB database location not acceptable: '%s'\", action.id, tdbLocation));\n                            ServletOps.error(HttpSC.BAD_REQUEST_400, format(\"TDB database location not acceptable: '%s'\", tdbLocation));\n                        }\n                    }\n                }\n\n                // ----\n                // Keep a persistent copy with a globally unique name.\n                // This is not used for anything other than being \"for the record\".\n                systemFileCopy = FusekiWebapp.dirSystemFileArea.resolve(uuid.toString()).toString();\n                RDFWriter.source(model).lang(Lang.TURTLE).output(systemFileCopy);\n\n                // ----\n                action.log.info(format(\"[%d] Create database : name = %s\", action.id, datasetPath));\n\n                List<String> existing = FusekiWebapp.existingConfigurationFile(datasetPath);\n                if ( ! existing.isEmpty() )\n                    ServletOps.error(HttpSC.CONFLICT_409, \"Configuration file for '\"+datasetPath+\"' already exists\");\n\n                configFile = FusekiWebapp.generateConfigurationFilename(datasetPath);\n\n                // ---- Build the service\n                DataAccessPoint dataAccessPoint = FusekiConfig.buildDataAccessPoint(subject.getModel().getGraph(), subject.asNode(), registry);\n                if ( dataAccessPoint == null ) {\n                    FmtLog.error(action.log, \"Failed to build DataAccessPoint: datasetPath = %s; DataAccessPoint name = %s\", datasetPath, dataAccessPoint);\n                    ServletOps.errorBadRequest(\"Failed to build DataAccessPoint\");\n                    return null;\n                }\n                dataAccessPoint.getDataService().setEndpointProcessors(action.getOperationRegistry());\n\n                // Write to configuration directory.\n                RDFWriter.source(model).lang(Lang.TURTLE).output(configFile);\n\n                if ( ! datasetPath.equals(dataAccessPoint.getName()) )\n                    FmtLog.warn(action.log, \"Inconsistent names: datasetPath = %s; DataAccessPoint name = %s\", datasetPath, dataAccessPoint);\n\n                dataAccessPoint.getDataService().goActive();\n                succeeded = true;\n\n                // At this point, a server restarting will find the new service.\n                // This next line makes it dispatchable in this running server.\n                action.getDataAccessPointRegistry().register(dataAccessPoint);\n\n                // Add to metrics\n                MetricsProvider metricProvider = action.getMetricsProvider();\n                if ( metricProvider != null )\n                    action.getMetricsProvider().addDataAccessPointMetrics(dataAccessPoint);\n\n                action.setResponseContentType(WebContent.contentTypeTextPlain);\n                ServletOps.success(action);\n            } finally {\n                // Clear-up on failure.\n                if ( ! succeeded ) {\n                    if ( systemFileCopy != null ) FileOps.deleteSilent(systemFileCopy);\n                    if ( configFile != null ) FileOps.deleteSilent(configFile);\n                }\n            }\n            return null;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.assemblerFromUpload(HttpAction,StreamRDF)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void assemblerFromUpload(HttpAction action, StreamRDF dest) {\n        DataUploader.incomingData(action, dest);\n    }",
+        "after_fix": "private static void assemblerFromUpload(HttpAction action, StreamRDF dest) {\n        throw new NotImplemented();\n        //DataUploader.incomingData(action, dest);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.bodyAsGraph(HttpAction,StreamRDF)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void bodyAsGraph(HttpAction action, StreamRDF dest) {\n        HttpServletRequest request = action.getRequest();\n        String base = ActionLib.wholeRequestURL(request);\n        ContentType ct = FusekiNetLib.getContentType(request);\n        Lang lang = RDFLanguages.contentTypeToLang(ct.getContentTypeStr());\n        if ( lang == null ) {\n            ServletOps.errorBadRequest(\"Unknown content type for triples: \" + ct);\n            return;\n        }\n        dest.prefix(\"root\", base+\"#\");\n        ActionLib.parseOrError(action, dest, lang, base);\n    }",
+        "after_fix": "private static void bodyAsGraph(HttpAction action, StreamRDF dest) {\n        HttpServletRequest request = action.getRequest();\n        String base = ActionLib.wholeRequestURL(request);\n        ContentType ct = FusekiNetLib.getContentType(request);\n        Lang lang = RDFLanguages.contentTypeToLang(ct.getContentTypeStr());\n        if ( lang == null ) {\n            ServletOps.errorBadRequest(\"Unknown content type for triples: \" + ct);\n            return;\n        }\n        dest.prefix(\"root\", base+\"#\");\n        ActionLib.parse(action, dest, lang, base);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.assemblerFromForm(HttpAction,StreamRDF)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void assemblerFromForm(HttpAction action, StreamRDF dest) {\n        String x = action.getRequestQueryString();\n        String dbType = action.getRequestParameter(paramDatasetType);\n        String dbName = action.getRequestParameter(paramDatasetName);\n        if ( StringUtils.isBlank(dbType) || StringUtils.isBlank(dbName) )\n            ServletOps.errorBadRequest(\"Received HTML form.  Both parameters 'dbName' and 'dbType' required\");\n\n        Map<String, String> params = new HashMap<>();\n\n        if ( dbName.startsWith(\"/\") )\n            params.put(Template.NAME, dbName.substring(1));\n        else\n            params.put(Template.NAME, dbName);\n        FusekiWebapp.addGlobals(params);\n\n        //action.log.info(format(\"[%d] Create database : name = %s, type = %s\", action.id, dbName, dbType ));\n\n        String template = dbTypeToTemplate.get(lowercase(dbType));\n        if ( template == null )\n            ServletOps.errorBadRequest(format(\"dbType can be only '%s' ('%s','%s') or '%s'\", tDatabaseTDB, tDatabaseTDB1, tDatabaseTDB2, tDatabaseMem));\n\n        String syntax = TemplateFunctions.templateFile(template, params, Lang.TTL);\n        RDFParser.create().source(new StringReader(syntax)).base(\"http://base/\").lang(Lang.TTL).parse(dest);\n    }",
+        "after_fix": "private static void assemblerFromForm(HttpAction action, StreamRDF dest) {\n        String dbType = action.getRequestParameter(paramDatasetType);\n        String dbName = action.getRequestParameter(paramDatasetName);\n        // Test for null, empty or only whitespace.\n        if ( StringUtils.isBlank(dbType) || StringUtils.isBlank(dbName) ) {\n            action.log.warn(format(\"[%d] Both parameters 'dbName' and 'dbType' required and not be blank\", action.id));\n            ServletOps.errorBadRequest(\"Received HTML form. Both parameters 'dbName' and 'dbType' required\");\n        }\n\n        Map<String, String> params = new HashMap<>();\n        if ( dbName.startsWith(\"/\") )\n            params.put(Template.NAME, dbName.substring(1));\n        else\n            params.put(Template.NAME, dbName);\n        params.put(Template.NAME, dbName);\n        FusekiWebapp.addGlobals(params);\n\n        String template = dbTypeToTemplate.get(dbType.toLowerCase(Locale.ROOT));\n        if ( template == null ) {\n            List<String> keys = new ArrayList<>(dbTypeToTemplate.keySet());\n            Collections.sort(keys);\n            ServletOps.errorBadRequest(format(\"dbType can be only one of %s\", keys));\n        }\n\n        String instance = TemplateFunctions.templateFile(template, params, Lang.TTL);\n        RDFParser.create().source(new StringReader(instance)).base(\"http://base/\").lang(Lang.TTL).parse(dest);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.execDeleteItem(HttpAction)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "// ---- DELETE\n\n    @Override\n    protected void execDeleteItem(HttpAction action) {\n        // Does not exist?\n        String name = getItemDatasetName(action);\n        if ( name == null )\n            name = \"\";\n        action.log.info(format(\"[%d] DELETE dataset=%s\", action.id, name));\n\n        if ( ! action.getDataAccessPointRegistry().isRegistered(name) )\n            ServletOps.errorNotFound(\"No such dataset registered: \"+name);\n\n        boolean committed = false;\n        synchronized(lock) {\n            // Redo check inside transaction.\n            DataAccessPoint ref = action.getDataAccessPointRegistry().get(name);\n            if ( ref == null )\n                ServletOps.errorNotFound(\"No such dataset registered: \"+name);\n\n            // Get a reference before removing.\n            DataService dataService = ref.getDataService();\n            // ---- Make it invisible in this running server.\n            action.getDataAccessPointRegistry().remove(name);\n\n            // Find the configuration.\n            String filename = name.startsWith(\"/\") ? name.substring(1) : name;\n            List<String> configurationFiles = FusekiWebapp.existingConfigurationFile(filename);\n\n            if ( configurationFiles.isEmpty() ) {\n                // ---- Unmanaged\n                action.log.warn(format(\"[%d] Can't delete database configuration - not a managed database; dataset=%s\", action.id, name));\n//                ServletOps.errorOccurred(format(\"Can't delete database - not a managed configuration\", name));\n                committed = true;\n                ServletOps.success(action);\n                return;\n            }\n\n            if  ( configurationFiles.size() > 1 ) {\n                // -- This should not happen.\n                action.log.warn(format(\"[%d] There are %d configuration files, not one.\", action.id, configurationFiles.size()));\n                ServletOps.errorOccurred(format(\"There are %d configuration files, not one. Delete not performed; manual clean up of the filesystem needed.\",\n                                                configurationFiles.size()));\n                return;\n            }\n\n            // ---- Remove managed database.\n            String cfgPathname = configurationFiles.get(0);\n\n            // Delete configuration file.\n            // Once deleted, server restart will not have the database.\n            FileOps.deleteSilent(cfgPathname);\n\n            // Delete the database for real only when it is in the server \"run/databases\"\n            // area. Don't delete databases that reside elsewhere. We do delete the\n            // configuration file, so the databases will not be associated with the server\n            // anymore.\n\n            @SuppressWarnings(\"removal\")\n            boolean isTDB1 = org.apache.jena.tdb1.sys.TDBInternal.isTDB1(dataService.getDataset());\n            boolean isTDB2 = org.apache.jena.tdb2.sys.TDBInternal.isTDB2(dataService.getDataset());\n\n            // This occasionally fails in tests due to outstanding transactions.\n            // Unclear what's holding the transaction (maybe another test clearing up slowly).\n            try {\n                dataService.shutdown();\n            } catch (/*DBOE*/ Exception ex) { }\n            // JENA-1481: Really delete files.\n            if ( ( isTDB1 || isTDB2 ) ) {\n                // Delete databases created by the UI, or the admin operation, which are\n                // in predictable, unshared location on disk.\n                // There may not be any database files, the in-memory case.\n                Path pDatabase = FusekiWebapp.dirDatabases.resolve(filename);\n                if ( Files.exists(pDatabase)) {\n                    try {\n                        if ( Files.isSymbolicLink(pDatabase)) {\n                            action.log.info(format(\"[%d] Database is a symbolic link, not removing files %s\", action.id, pDatabase));\n                        } else {\n                            IO.deleteAll(pDatabase);\n                            action.log.info(format(\"[%d] Deleted database files %s\", action.id, pDatabase));\n                        }\n                    } catch (RuntimeIOException ex) {\n                        action.log.error(format(\"[%d] Error while deleting database files %s: %s\", action.id, pDatabase, ex.getMessage()), ex);\n                        // But we have managed to remove it from the running server, and removed its configuration, so declare victory.\n                    }\n                }\n            }\n            ServletOps.success(action);\n        }\n    }",
+        "after_fix": "// ---- DELETE\n\n    @Override\n    protected void execDeleteItem(HttpAction action) {\n        // Does not exist?\n        String name = getItemDatasetName(action);\n        if ( name == null )\n            name = \"\";\n        action.log.info(format(\"[%d] DELETE dataset=%s\", action.id, name));\n\n        if ( ! action.getDataAccessPointRegistry().isRegistered(name) )\n            ServletOps.errorNotFound(\"No such dataset registered: \"+name);\n\n        boolean succeeded = false;\n\n        synchronized(FusekiWebapp.systemLock) {\n            try {\n                // Redo check inside transaction.\n                DataAccessPoint ref = action.getDataAccessPointRegistry().get(name);\n                if ( ref == null )\n                    ServletOps.errorNotFound(\"No such dataset registered: \"+name);\n\n                // Get a reference before removing.\n                DataService dataService = ref.getDataService();\n\n                // Remove from the registry - operation dispatch will not find it any more.\n                action.getDataAccessPointRegistry().remove(name);\n\n                // Find the configuration.\n                List<String> configurationFiles = FusekiWebapp.existingConfigurationFile(name);\n\n                if ( configurationFiles.isEmpty() ) {\n                    // -- Unmanaged\n                    action.log.warn(format(\"[%d] Can't delete database configuration - not a managed database\", action.id, name));\n//                ServletOps.errorOccurred(format(\"Can't delete database - not a managed configuration\", name));\n                    succeeded = true;\n                    ServletOps.success(action);\n                    return;\n                }\n\n                if  ( configurationFiles.size() > 1 ) {\n                    // -- This should not happen.\n                    action.log.warn(format(\"[%d] There are %d configuration files, not one.\", action.id, configurationFiles.size()));\n                    ServletOps.errorOccurred(format(\"There are %d configuration files, not one. Delete not performed; manual clean up of the filesystem needed.\",\n                                                    configurationFiles.size()));\n                    return;\n                }\n\n                // -- Remove managed database.\n                String cfgPathname = configurationFiles.get(0);\n\n                // Delete configuration file.\n                // Once deleted, server restart will not have the database.\n                FileOps.deleteSilent(cfgPathname);\n\n                // Delete the database for real only if it is in the server\n                // \"run/databases\" area. Don't delete databases that reside\n                // elsewhere. We have already deleted the configuration file, so the\n                // databases will not be associated with the server anymore.\n\n                @SuppressWarnings(\"removal\")\n                boolean isTDB1 = org.apache.jena.tdb1.sys.TDBInternal.isTDB1(dataService.getDataset());\n                boolean isTDB2 = org.apache.jena.tdb2.sys.TDBInternal.isTDB2(dataService.getDataset());\n\n                try {\n                    dataService.shutdown();\n                } catch (JenaException ex) {\n                    return;\n                }\n                // JENA-1481: Really delete files.\n                if ( ( isTDB1 || isTDB2 ) ) {\n                    // Delete databases created by the UI, or the admin operation, which are\n                    // in predictable, unshared locations on disk.\n                    // There may not be any database files, the in-memory case.\n                    // (TDB supports an in-memory mode.)\n                    String filename = name.startsWith(\"/\") ? name.substring(1) : name;\n                    Path pDatabase = FusekiWebapp.dirDatabases.resolve(filename);\n                    if ( Files.exists(pDatabase)) {\n                        try {\n                            if ( Files.isSymbolicLink(pDatabase)) {\n                                action.log.info(format(\"[%d] Database is a symbolic link, not removing files\", action.id, pDatabase));\n                            } else {\n                                IO.deleteAll(pDatabase);\n                                action.log.info(format(\"[%d] Deleted database files %s\", action.id, pDatabase));\n                            }\n                        } catch (RuntimeIOException ex) {\n                            action.log.error(format(\"[%d] Error while deleting database files %s: %s\", action.id, pDatabase, ex.getMessage()), ex);\n                            // But we have managed to remove it from the running server, and removed its configuration, so declare victory.\n                        }\n                    }\n                }\n\n                succeeded = true;\n                ServletOps.success(action);\n            } finally {\n                // No clearup needed\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.dbTypeToTemplate",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static Map<String, String> dbTypeToTemplate = Map.of(\n            // Default TDB\n            tDatabaseTDB,  Template.templateTDB2_FN,\n            // Specific TDB\n            tDatabaseTDB1,  Template.templateTDB1_FN,\n            tDatabaseTDB2, Template.templateTDB2_FN,\n            // Transactional, in-memory\n            tDatabaseMem,  Template.templateTIM_MemFN);",
+        "after_fix": "private static Map<String, String> dbTypeToTemplate = new HashMap<>();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.tDatabaseTDB1",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final String tDatabaseTDB1       = \"tdb1\";",
+        "after_fix": "private static final String tDatabaseTDB1       = \"tdb\";",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java",
+        "symbol": "ActionDatasets.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"removal\")",
+        "after_fix": "@SuppressWarnings(\"removal\")",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "FusekiWebapp.allowConfigFiles()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Return whether to allow service configuration files to be uploaded as a file.\n     * See {@link ActionDatasets}.\n     */\n    public static boolean allowConfigFiles() {\n        String value = System.getProperty(allowConfigFileProperty);\n        if ( value != null )\n            return \"true\".equals(value);\n        return false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "FusekiWebapp.datasetNameToConfigurationFile(HttpAction,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * Dataset set name to configuration file name. Return a configuration file name -\n     * existing one or \".ttl\" form if new\n     */\n    public static String datasetNameToConfigurationFile(HttpAction action, String dsName) {\n        List<String> existing = existingConfigurationFile(dsName);\n        if ( ! existing.isEmpty() ) {\n            if ( existing.size() > 1 ) {\n                action.log.warn(format(\"[%d] Multiple existing configuration files for %s : %s\",\n                                       action.id, dsName, existing));\n                ServletOps.errorBadRequest(\"Multiple existing configuration files for \"+dsName);\n                return null;\n            }\n            return existing.get(0).toString();\n        }\n\n        return generateConfigurationFilename(dsName);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "FusekiWebapp.allowConfigFileProperty",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * Control whether to allow creating new dataservices by uploading a config file.\n     * See {@link ActionDatasets}.\n     *\n     */\n    public static final String allowConfigFileProperty = \"fuseki:allowAddByConfigFile\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "FusekiWebapp.systemLock",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Run-time lock for operations that change the server configuration (e..g adding and deleting data services)\n    public static final Object systemLock        = new Object();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "org.apache.jena.fuseki.mgt.ActionDatasets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.jena.fuseki.mgt.ActionDatasets",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "org.apache.jena.fuseki.servlets.HttpAction",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.jena.fuseki.servlets.HttpAction",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "java.lang.String.format",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.lang.String.format",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/109_apache_jena_03c52659/before/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "after_path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/main/java/org/apache/jena/fuseki/webapp/FusekiWebapp.java",
+        "symbol": "FusekiWebapp.existingConfigurationFile(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Return the filenames of all matching files in the configuration directory (absolute paths returned ). */\n    public static List<String> existingConfigurationFile(String baseFilename) {\n        try {\n            List<String> paths = new ArrayList<>();\n            try (DirectoryStream<Path> stream = Files.newDirectoryStream(FusekiWebapp.dirConfiguration, baseFilename+\".*\") ) {\n                stream.forEach((p)-> paths.add(FusekiWebapp.dirConfiguration.resolve(p).toString() ));\n            }\n            return paths;\n        } catch (IOException ex) {\n            throw new InternalErrorException(\"Failed to read configuration directory \"+FusekiWebapp.dirConfiguration);\n        }\n    }",
+        "after_fix": "/** Return the filenames of all matching files in the configuration directory (absolute paths returned ). */\n    public static List<String> existingConfigurationFile(String serviceName) {\n        String filename = DataAccessPoint.isCanonical(serviceName) ? serviceName.substring(1) : serviceName;\n        try {\n            List<String> paths = new ArrayList<>();\n            // This \".* is a file glob pattern, not a regular expression  - it looks for file extensions.\n            try (DirectoryStream<Path> stream = Files.newDirectoryStream(FusekiWebapp.dirConfiguration, filename+\".*\") ) {\n                stream.forEach((p)-> paths.add(FusekiWebapp.dirConfiguration.resolve(p).toString() ));\n            }\n            return paths;\n        } catch (IOException ex) {\n            throw new InternalErrorException(\"Failed to read configuration directory \"+FusekiWebapp.dirConfiguration);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_delete_dataset_2()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "// Try to add twice\n    @Test public void add_delete_dataset_2() {\n        checkNotThere(dsTest);\n\n        try {\n            Path f = Path.of(fileBase+\"config-ds-plain-1.ttl\");\n            {\n                httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets,\n                         WebContent.contentTypeTurtle+\"; charset=\"+WebContent.charsetUTF8,\n                         BodyPublishers.ofFile(f));\n            }\n            // Check exists.\n            checkExists(dsTest);\n            try {\n            } catch (HttpException ex) {\n                httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets,\n                         WebContent.contentTypeTurtle+\"; charset=\"+WebContent.charsetUTF8,\n                         BodyPublishers.ofFile(f));\n                assertEquals(HttpSC.CONFLICT_409, ex.getStatusCode());\n            }\n        } catch (IOException ex) { IO.exception(ex); return; }\n\n        // Check exists.\n        checkExists(dsTest);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.assumeNotWindows()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void assumeNotWindows() {\n        if (SystemUtils.IS_OS_WINDOWS)\n            throw new AssumptionViolatedException(\"Test may be unstable on Windows due to inability to delete memory-mapped files\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.execPostJSON(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static JsonValue execPostJSON(String url) {\n        try ( TypedInputStream in = httpPostStream(url, null, null, null) ) {\n            AssertExtra.assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            return JSON.parse(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.deleteDataset(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void deleteDataset(String name) {\n        httpDelete(ServerCtl.urlRoot()+\"$/\"+opDatasets+\"/\"+name);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.checkNotThere(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void checkNotThere(String name) {\n        String n = (name.startsWith(\"/\")) ? name.substring(1) : name;\n        // Check gone exists.\n        HttpTest.expect404(()->  adminPing(n) );\n        HttpTest.expect404(() -> askPing(n) );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.checkExistsNotActive(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void checkExistsNotActive(String name)  {\n        adminPing(name);\n        try { askPing(name);\n            fail(\"askPing did not cause an Http Exception\");\n        } catch ( HttpException ex ) {}\n        JsonValue v = getDatasetDescription(name);\n        assertFalse(v.getAsObject().get(\"ds.state\").getAsBoolean().value());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_delete_dataset_1()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "// Specific dataset\n    @Test public void add_delete_dataset_1() {\n        checkNotThere(dsTest);\n\n        addTestDataset();\n\n        // Check exists.\n        checkExists(dsTest);\n\n        // Remove it.\n        deleteDataset(dsTest);\n        checkNotThere(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.addTestDataset()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "// -- Add\n\n    private static void addTestDataset() {\n        addTestDataset(fileBase+\"config-ds-plain-1.ttl\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.addTestDataset(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void addTestDataset(String filename) {\n        try {\n            Path f = Path.of(filename);\n            BodyPublisher body = BodyPublishers.ofFile(f);\n            String ct = WebContent.contentTypeTurtle;\n            httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets, ct, body);\n        } catch (FileNotFoundException e) {\n            IO.exception(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_delete_dataset_6()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_delete_dataset_6() {\n        String testDB = dsTestTdb2a;\n        assumeNotWindows();\n\n        checkNotThere(testDB);\n\n        addTestDatasetTDB2(testDB);\n\n        // Check exists.\n        checkExists(testDB);\n\n        // Remove it.\n        deleteDataset(testDB);\n        checkNotThere(testDB);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.compact_02()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void compact_02() {\n        HttpTest.expect400(()->{\n            JsonValue v = httpPostRtnJSON(ServerCtl.urlRoot() + \"$/\" + opCompact + \"/noSuchDataset\");\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_error_2()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_error_2() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-2.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.stats_4()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void stats_4() {\n        JsonValue v = execPostJSON(ServerCtl.urlRoot()+\"$/\"+opStats);\n        checkJsonStatsAll(v);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.addTestDatasetInf()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void addTestDatasetInf() {\n        addTestDataset(fileBase+\"config-ds-inf.ttl\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.execGetJSON(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static JsonValue execGetJSON(String url) {\n        try ( TypedInputStream in = httpGet(url) ) {\n            AssertExtra.assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            return JSON.parse(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.stats_2()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void stats_2() {\n        addTestDataset();\n        JsonValue v = execGetJSON(ServerCtl.urlRoot()+\"$/\"+opStats+ServerCtl.datasetPath());\n        checkJsonStatsAll(v);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.stats_3()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void stats_3() {\n        addTestDataset();\n        HttpTest.expect404(()-> execGetJSON(ServerCtl.urlRoot()+\"$/\"+opStats+\"/DoesNotExist\"));\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_delete_dataset_5()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_delete_dataset_5() {\n        // New style operations : cause two fuseki:names\n        addTestDataset(fileBase+\"config-ds-plain-2.ttl\");\n        checkExists(\"test-ds2\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.checkJsonStatsCounters(JsonValue)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void checkJsonStatsCounters(JsonValue v) {\n        JsonObject obj = v.getAsObject();\n        assertTrue(obj.hasKey(\"Requests\"));\n        assertTrue(obj.hasKey(\"RequestsGood\"));\n        assertTrue(obj.hasKey(\"RequestsBad\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_error_4()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_error_4() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-4.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.stats_1()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "// ---- Server\n\n    // ---- Stats\n\n    @Test public void stats_1() {\n        JsonValue v = execGetJSON(ServerCtl.urlRoot()+\"$/\"+opStats);\n        checkJsonStatsAll(v);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_error_1()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_error_1() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-1.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.compact_01()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "// ---- Compact\n\n    @Test public void compact_01() {\n        assumeNotWindows();\n\n        String testDB = dsTestTdb2b;\n        try {\n            checkNotThere(testDB);\n            addTestDatasetTDB2(testDB);\n            checkExists(testDB);\n\n            String id = null;\n            try {\n                JsonValue v = httpPostRtnJSON(ServerCtl.urlRoot() + \"$/\" + opCompact + \"/\" + testDB);\n                id = v.getAsObject().getString(JsonConstCtl.taskId);\n            } finally {\n                waitForTasksToFinish(1000, 500, 20_000);\n            }\n            Assert.assertNotNull(id);\n            checkInTasks(id);\n\n            JsonValue task = getTask(id);\n            // ----\n            // The result assertion is throwing NPE occasionally on some heavily loaded CI servers.\n            // This may be because of server or test code encountering a very long wait.\n            // These next statements check the assumed structure of the return.\n            Assert.assertNotNull(\"Task value\", task);\n            JsonObject obj = task.getAsObject();\n            Assert.assertNotNull(\"Task.getAsObject()\", obj);\n            // Provoke code to get a stacktrace.\n            obj.getBoolean(JsonConstCtl.success);\n            // ----\n            // The assertion we really wanted to check.\n            // Check task success\n            Assert.assertTrue(\"Expected task to be marked as successful\", task.getAsObject().getBoolean(JsonConstCtl.success));\n        } finally {\n            deleteDataset(testDB);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.delete_dataset_1()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void delete_dataset_1() {\n        String name = \"NoSuchDataset\";\n        HttpTest.expect404( ()-> httpDelete(ServerCtl.urlRoot()+\"$/\"+opDatasets+\"/\"+name) );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.stats_5()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void stats_5() {\n        addTestDataset();\n        JsonValue v = execPostJSON(ServerCtl.urlRoot()+\"$/\"+opStats+ServerCtl.datasetPath());\n        checkJsonStatsAll(v);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_delete_dataset_4()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_delete_dataset_4() {\n        checkNotThere(dsTest);\n        checkNotThere(dsTestInf);\n        addTestDatasetInf();\n        checkNotThere(dsTest);\n        checkExists(dsTestInf);\n\n        deleteDataset(dsTestInf);\n        checkNotThere(dsTestInf);\n        addTestDatasetInf();\n        checkExists(dsTestInf);\n        deleteDataset(dsTestInf);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.checkJsonStatsOne(JsonValue)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void checkJsonStatsOne(JsonValue v) {\n        checkJsonStatsCounters(v);\n        JsonObject obj1 = v.getAsObject().get(\"endpoints\").getAsObject();\n        for ( String srvName : obj1.keys() ) {\n            JsonObject obj2 = obj1.get(srvName).getAsObject();\n            assertTrue(obj2.hasKey(\"description\"));\n            assertTrue(obj2.hasKey(\"operation\"));\n            checkJsonStatsCounters(obj2);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.checkJsonStatsAll(JsonValue)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void checkJsonStatsAll(JsonValue v) {\n        assertNotNull(v.getAsObject().get(\"datasets\"));\n        JsonObject a = v.getAsObject().get(\"datasets\").getAsObject();\n        for ( String dsname : a.keys() ) {\n            JsonValue obj = a.get(dsname).getAsObject();\n            checkJsonStatsOne(obj);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.addTestDatasetTDB2(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void addTestDatasetTDB2(String DBname) {\n        Objects.nonNull(DBname);\n        if ( DBname.equals(dsTestTdb2a) ) {\n            addTestDataset(fileBase+\"config-tdb2a.ttl\");\n            return;\n        }\n        if ( DBname.equals(dsTestTdb2b) ) {\n            addTestDataset(fileBase+\"config-tdb2b.ttl\");\n            return;\n        }\n        throw new IllegalArgumentException(\"No configuration for \"+DBname);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_delete_dataset_3()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_delete_dataset_3() {\n        checkNotThere(dsTest);\n        addTestDataset();\n        checkExists(dsTest);\n        deleteDataset(dsTest);\n        checkNotThere(dsTest);\n        addTestDataset();\n        checkExists(dsTest);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdmin.java",
+        "symbol": "TestWebappAdmin.add_error_3()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test public void add_error_3() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-3.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.list_datasets_4()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Specific dataset\n    @Test public void list_datasets_4() {\n        HttpTest.expect404( () -> getDatasetDescription(\"does-not-exist\") );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.askPing(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void askPing(String name) {\n        if ( name.startsWith(\"/\") )\n            name = name.substring(1);\n        try ( TypedInputStream in = httpGet(ServerCtl.urlRoot()+name+\"/sparql?query=ASK%7B%7D\") ) {\n            IO.skipToEnd(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.withFileEnabled(Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void withFileEnabled(Runnable action) {\n        System.setProperty(FusekiWebapp.allowConfigFileProperty, \"true\");\n        try {\n            action.run();\n        } finally {\n            System.getProperties().remove(FusekiWebapp.allowConfigFileProperty);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_TDB_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_dataset_TDB_1() {\n            String testDB = dsTestTdb2a;\n            assumeNotWindows();\n\n            checkNotThere(testDB);\n\n            addTestDatasetTDB2(testDB);\n\n            // Check exists.\n            checkExists(testDB);\n\n            // Remove it.\n            deleteDataset(testDB);\n            checkNotThere(testDB);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.isRunning(JsonObject)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isRunning(JsonObject taskObj) {\n       checkTask(taskObj);\n       return taskObj.hasKey(\"started\") &&  ! taskObj.hasKey(\"finished\");\n   }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkJsonStatsOne(JsonValue)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkJsonStatsOne(JsonValue v) {\n        checkJsonStatsCounters(v);\n        JsonObject obj1 = v.getAsObject().get(\"endpoints\").getAsObject();\n        for ( String srvName : obj1.keys() ) {\n            JsonObject obj2 = obj1.get(srvName).getAsObject();\n            assertTrue(obj2.hasKey(\"description\"));\n            assertTrue(obj2.hasKey(\"operation\"));\n            checkJsonStatsCounters(obj2);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.execPostJSON(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static JsonValue execPostJSON(String url) {\n        try ( TypedInputStream in = httpPostStream(url, null, null, null) ) {\n            AssertExtra.assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            return JSON.parse(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Try to add twice\n    @Test public void add_delete_dataset_2() {\n        checkNotThere(dsTest);\n\n        withFileEnabled(()->{\n            try {\n                Path f = Path.of(fileBase+\"config-ds-plain-1.ttl\");\n                {\n                    httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets,\n                             WebContent.contentTypeTurtle+\"; charset=\"+WebContent.charsetUTF8,\n                             BodyPublishers.ofFile(f));\n                }\n                // Check exists.\n                checkExists(dsTest);\n                try {\n                } catch (HttpException ex) {\n                    httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets,\n                             WebContent.contentTypeTurtle+\"; charset=\"+WebContent.charsetUTF8,\n                             BodyPublishers.ofFile(f));\n                    assertEquals(HttpSC.CONFLICT_409, ex.getStatusCode());\n                }\n            } catch (IOException ex) { IO.exception(ex); return; }\n        });\n        // Check exists.\n        checkExists(dsTest);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.create_backup_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void create_backup_2() {\n        HttpTest.expect400(()->{\n            JsonValue v = httpPostRtnJSON(ServerCtl.urlRoot() + \"$/\" + opBackup + \"/noSuchDataset\");\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.stats_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void stats_2() {\n        addTestDataset();\n        JsonValue v = execGetJSON(ServerCtl.urlRoot()+\"$/\"+opStats+ServerCtl.datasetPath());\n        checkJsonStatsAll(v);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.assertEqualsIgnoreCase(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Async task testing\n\n    private void assertEqualsIgnoreCase(String contenttypejson, String contentType) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.getDatasetDescription(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static JsonValue getDatasetDescription(String dsName) {\n        if ( dsName.startsWith(\"/\") )\n            dsName = dsName.substring(1);\n        try (TypedInputStream in = httpGet(ServerCtl.urlRoot() + \"$/\" + opDatasets + \"/\" + dsName)) {\n            AssertExtra.assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            JsonValue v = JSON.parse(in);\n            return v;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.addTestDataset()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// -- Add\n\n    private static void addTestDataset() {\n        addTestDataset(fileBase+\"config-ds-plain-1.ttl\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.waitForTasksToFinish(int,int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n    * Wait for tasks to all finish.\n    * Algorithm: wait for {@code pause}, then start polling for upto {@code maxWaitMillis}.\n    * Intervals in milliseconds.\n    * @param pauseMillis\n    * @param pollInterval\n    * @param maxWaitMillis\n    * @return\n    */\n   private static boolean waitForTasksToFinish(int pauseMillis, int pollInterval, int maxWaitMillis) {\n       // Wait for them to finish.\n       // Divide into chunks\n       if ( pauseMillis > 0 )\n           Lib.sleep(pauseMillis);\n       long start = System.currentTimeMillis();\n       long endTime = start + maxWaitMillis;\n       final int intervals = maxWaitMillis/pollInterval;\n       long now = start;\n       for (int i = 0 ; i < intervals ; i++ ) {\n           // May have waited (much) longer than the pollInterval : heavily loaded build systems.\n           if ( now-start > maxWaitMillis )\n               break;\n           List<String> x = runningTasks();\n           if ( x.isEmpty() )\n               return true;\n           Lib.sleep(pollInterval);\n           now = System.currentTimeMillis();\n       }\n       return false;\n   }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.create_backup_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// ---- Backup\n\n    @Test public void create_backup_1() {\n        String id = null;\n        try {\n            JsonValue v = httpPostRtnJSON(ServerCtl.urlRoot() + \"$/\" + opBackup + \"/\" + ServerCtl.datasetName());\n            id = v.getAsObject().getString(\"taskId\");\n        } finally {\n            waitForTasksToFinish(1000, 10, 20000);\n        }\n        Assert.assertNotNull(id);\n        checkInTasks(id);\n\n        // Check a backup was created\n        try ( TypedInputStream in = httpGet(ServerCtl.urlRoot()+\"$/\"+opListBackups) ) {\n            assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            JsonValue v = JSON.parseAny(in);\n            assertNotNull(v.getAsObject().get(\"backups\"));\n            JsonArray a = v.getAsObject().get(\"backups\").getAsArray();\n            Assert.assertEquals(1, a.size());\n        }\n\n        JsonValue task = getTask(id);\n        Assert.assertNotNull(id);\n        // Expect task success\n        Assert.assertTrue(\"Expected task to be marked as successful\", task.getAsObject().getBoolean(JsonConstCtl.success));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkTask(JsonValue)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkTask(JsonValue v) {\n        assertNotNull(v);\n        assertTrue(v.isObject());\n        //System.out.println(v);\n        JsonObject obj = v.getAsObject();\n        try {\n            assertTrue(obj.hasKey(\"task\"));\n            assertTrue(obj.hasKey(\"taskId\"));\n            // Not present until it runs : \"started\"\n        } catch (AssertionError ex) {\n            System.out.println(obj);\n            throw ex;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.noOverwriteExistingConfigFile()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void noOverwriteExistingConfigFile() throws IOException {\n        var workingDir = Paths.get(\"\").toAbsolutePath();\n        var path = workingDir.resolve(TS_FusekiWebapp.FusekiTestBase+\"/configuration/test-ds0-empty.ttl\");\n        var dbConfig = path.toFile();\n        dbConfig.createNewFile();\n        try {\n            // refresh the file system so that the file exists\n            dbConfig = path.toFile();\n            assertTrue (dbConfig.exists());\n            assertEquals(0, dbConfig.length());\n\n            // Try to override the file with a new configuration.\n            String ct = WebContent.contentTypeHTMLForm;\n            String body = \"dbName=test-ds0-empty&dbType=mem\";\n            HttpException ex = assertThrows(org.apache.jena.atlas.web.HttpException.class,\n                                            ()-> httpPost(ServerCtl.urlRoot()+\"$/\" + opDatasets, ct, body));\n            assertEquals(HttpSC.CONFLICT_409, ex.getStatusCode());\n            // refresh the file system\n            dbConfig = path.toFile();\n            assertTrue(dbConfig.exists());\n            assertEquals(\"File should be still empty\", 0, dbConfig.length());\n        }\n        finally {\n            // Clean up the file.\n            if (Files.exists(path)) {\n                Files.delete(path);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkJsonStatsAll(JsonValue)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkJsonStatsAll(JsonValue v) {\n        assertNotNull(v.getAsObject().get(\"datasets\"));\n        JsonObject a = v.getAsObject().get(\"datasets\").getAsObject();\n        for ( String dsname : a.keys() ) {\n            JsonValue obj = a.get(dsname).getAsObject();\n            checkJsonStatsOne(obj);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_error_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_error_1() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-1.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_error_3()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_error_3() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-3.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkInTasks(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkInTasks(String x) {\n       String url = ServerCtl.urlRoot()+\"$/tasks\";\n       JsonValue v = httpGetJson(url);\n       assertTrue(v.isArray());\n       JsonArray array = v.getAsArray();\n       int found = 0;\n       for ( int i = 0; i < array.size(); i++ ) {\n           JsonValue jv = array.get(i);\n           assertTrue(jv.isObject());\n           JsonObject obj = jv.getAsObject();\n           checkTask(obj);\n           if ( obj.getString(\"taskId\").equals(x) ) {\n               found++;\n           }\n        }\n       assertEquals(\"Occurrence of taskId count\", 1, found);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_dataset_blocked()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_blocked() {\n        // Do without enabling upload of configuration files - expected to fail\n        HttpException ex = assertThrows(HttpException.class, ()->addTestDatasetPerform(fileBase+\"config-ds-plain-1.ttl\"));\n        assertEquals(ex.getStatusCode(), HttpSC.BAD_REQUEST_400);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.getTask(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static JsonValue getTask(String taskId) {\n        String url = ServerCtl.urlRoot()+\"$/tasks/\"+taskId;\n        return httpGetJson(url);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.runningTasks(String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static List<String> runningTasks(String... x) {\n       String url = ServerCtl.urlRoot()+\"$/tasks\";\n       JsonValue v = httpGetJson(url);\n       assertTrue(v.isArray());\n       JsonArray array = v.getAsArray();\n       List<String> running = new ArrayList<>();\n       for ( int i = 0; i < array.size(); i++ ) {\n           JsonValue jv = array.get(i);\n           assertTrue(jv.isObject());\n           JsonObject obj = jv.getAsObject();\n           if ( isRunning(obj) )\n               running.add(obj.getString(\"taskId\"));\n       }\n       return running;\n   }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.addTestDatasetTDB2(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void addTestDatasetTDB2(String DBname) {\n        Objects.nonNull(DBname);\n        if ( DBname.equals(dsTestTdb2a) ) {\n            addTestDataset(fileBase+\"config-tdb2a.ttl\");\n            return;\n        }\n        if ( DBname.equals(dsTestTdb2b) ) {\n            addTestDataset(fileBase+\"config-tdb2b.ttl\");\n            return;\n        }\n        throw new IllegalArgumentException(\"No configuration for \"+DBname);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.list_datasets_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void list_datasets_2() {\n        try ( TypedInputStream in = httpGet(ServerCtl.urlRoot()+\"$/\"+opDatasets) ) {\n            assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            JsonValue v = JSON.parseAny(in);\n            assertNotNull(v.getAsObject().get(\"datasets\"));\n            checkJsonDatasetsAll(v);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_error_4()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_error_4() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-4.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_error_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_error_2() {\n        HttpTest.execWithHttpException(HttpSC.BAD_REQUEST_400,\n                                         ()-> addTestDataset(fileBase+\"config-ds-bad-name-2.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.list_datasets_5()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Specific dataset\n    @Test public void list_datasets_5() {\n        JsonValue v = getDatasetDescription(ServerCtl.datasetName());\n        checkJsonDatasetsOne(v.getAsObject());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.adminPing(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void adminPing(String name) {\n        try ( TypedInputStream in = httpGet(ServerCtl.urlRoot()+\"$/\"+opDatasets+\"/\"+name) ) {\n            IO.skipToEnd(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_TDB_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_dataset_TDB_2() {\n            // This has location \"--mem--\"\n            String testDB = dsTestTdb2b;\n            checkNotThere(testDB);\n            addTestDatasetTDB2(testDB);\n            // Check exists.\n            checkExists(testDB);\n            // Remove it.\n            deleteDataset(testDB);\n            checkNotThere(testDB);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.compact_01()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// ---- Compact\n\n    @Test public void compact_01() {\n        assumeNotWindows();\n\n        String testDB = dsTestTdb2b;\n        try {\n            checkNotThere(testDB);\n            addTestDatasetTDB2(testDB);\n            checkExists(testDB);\n\n            String id = null;\n            try {\n                JsonValue v = httpPostRtnJSON(ServerCtl.urlRoot() + \"$/\" + opCompact + \"/\" + testDB);\n                id = v.getAsObject().getString(JsonConstCtl.taskId);\n            } finally {\n                waitForTasksToFinish(1000, 500, 20_000);\n            }\n            Assert.assertNotNull(id);\n            checkInTasks(id);\n\n            JsonValue task = getTask(id);\n            // ----\n            // The result assertion is throwing NPE occasionally on some heavily loaded CI servers.\n            // This may be because of server or test code encountering a very long wait.\n            // These next statements check the assumed structure of the return.\n            Assert.assertNotNull(\"Task value\", task);\n            JsonObject obj = task.getAsObject();\n            Assert.assertNotNull(\"Task.getAsObject()\", obj);\n            // Provoke code to get a stacktrace.\n            obj.getBoolean(JsonConstCtl.success);\n            // ----\n            // The assertion we really wanted to check.\n            // Check task success\n            Assert.assertTrue(\"Expected task to be marked as successful\", task.getAsObject().getBoolean(JsonConstCtl.success));\n        } finally {\n            deleteDataset(testDB);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkJsonStatsCounters(JsonValue)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkJsonStatsCounters(JsonValue v) {\n        JsonObject obj = v.getAsObject();\n        assertTrue(obj.hasKey(\"Requests\"));\n        assertTrue(obj.hasKey(\"RequestsGood\"));\n        assertTrue(obj.hasKey(\"RequestsBad\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.deleteDataset(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void deleteDataset(String name) {\n        httpDelete(ServerCtl.urlRoot()+\"$/\"+opDatasets+\"/\"+name);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.stats_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void stats_1() {\n        JsonValue v = execGetJSON(ServerCtl.urlRoot()+\"$/\"+opStats);\n        checkJsonStatsAll(v);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.setLogging()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Before public void setLogging() {\n        LogCtl.setLevel(Fuseki.backupLogName, \"ERROR\");\n        LogCtl.setLevel(Fuseki.compactLogName,\"ERROR\");\n        LogCtl.setLevel(Fuseki.adminLogName,\"ERROR\");\n        Awaitility.setDefaultPollDelay(20,TimeUnit.MILLISECONDS);\n        Awaitility.setDefaultPollInterval(50,TimeUnit.MILLISECONDS);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkNotThere(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkNotThere(String name) {\n        String n = (name.startsWith(\"/\")) ? name.substring(1) : name;\n        // Check gone exists.\n        HttpTest.expect404(()->  adminPing(n) );\n        HttpTest.expect404(() -> askPing(n) );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkJsonDatasetsOne(JsonValue)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkJsonDatasetsOne(JsonValue v) {\n        assertTrue(v.isObject());\n        JsonObject obj = v.getAsObject();\n        assertNotNull(obj.get(\"ds.name\"));\n        assertNotNull(obj.get(\"ds.services\"));\n        assertNotNull(obj.get(\"ds.state\"));\n        assertTrue(obj.get(\"ds.services\").isArray());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.execGetJSON(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static JsonValue execGetJSON(String url) {\n        try ( TypedInputStream in = httpGet(url) ) {\n            AssertExtra.assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            return JSON.parse(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.stats_4()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void stats_4() {\n        JsonValue v = execPostJSON(ServerCtl.urlRoot()+\"$/\"+opStats);\n        checkJsonStatsAll(v);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.addTestDatasetPerform(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void addTestDatasetPerform(String filename) {\n        try {\n            Path f = Path.of(filename);\n            BodyPublisher body = BodyPublishers.ofFile(f);\n            String ct = WebContent.contentTypeTurtle;\n            httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets, ct, body);\n        } catch (FileNotFoundException e) {\n            IO.exception(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.stats_3()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void stats_3() {\n        addTestDataset();\n        HttpTest.expect404(()-> execGetJSON(ServerCtl.urlRoot()+\"$/\"+opStats+\"/DoesNotExist\"));\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.addTestDatasetInf()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void addTestDatasetInf() {\n        addTestDataset(fileBase+\"config-ds-inf.ttl\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.list_datasets_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// --- List all datasets\n\n    @Test public void list_datasets_1() {\n        try ( TypedInputStream in = httpGet(ServerCtl.urlRoot()+\"$/\"+opDatasets); ) {\n            IO.skipToEnd(in);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_4()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_dataset_4() {\n        checkNotThere(dsTest);\n        checkNotThere(dsTestInf);\n        addTestDatasetInf();\n        checkNotThere(dsTest);\n        checkExists(dsTestInf);\n\n        deleteDataset(dsTestInf);\n        checkNotThere(dsTestInf);\n        addTestDatasetInf();\n        checkExists(dsTestInf);\n        deleteDataset(dsTestInf);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.stats_5()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void stats_5() {\n        addTestDataset();\n        JsonValue v = execPostJSON(ServerCtl.urlRoot()+\"$/\"+opStats+ServerCtl.datasetPath());\n        checkJsonStatsAll(v);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkJsonDatasetsAll(JsonValue)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkJsonDatasetsAll(JsonValue v) {\n        assertNotNull(v.getAsObject().get(\"datasets\"));\n        JsonArray a = v.getAsObject().get(\"datasets\").getAsArray();\n        for ( JsonValue v2 : a )\n            checkJsonDatasetsOne(v2);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_3()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_dataset_3() {\n        checkNotThere(dsTest);\n        addTestDataset();\n        checkExists(dsTest);\n        deleteDataset(dsTest);\n        checkNotThere(dsTest);\n        addTestDataset();\n        checkExists(dsTest);\n        deleteDataset(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Specific dataset\n    @Test public void add_delete_dataset_1() {\n        checkNotThere(dsTest);\n\n        addTestDataset();\n\n        // Check exists.\n        checkExists(dsTest);\n\n        // Remove it.\n        deleteDataset(dsTest);\n        checkNotThere(dsTest);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_6()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_dataset_6() {\n        String testDB = dsTestTdb2a;\n        assumeNotWindows();\n\n        checkNotThere(testDB);\n\n        addTestDatasetTDB2(testDB);\n\n        // Check exists.\n        checkExists(testDB);\n\n        // Remove it.\n        deleteDataset(testDB);\n        checkNotThere(testDB);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.list_datasets_3()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Specific dataset\n    @Test public void list_datasets_3() {\n        checkExists(ServerCtl.datasetName());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.assumeNotWindows()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void assumeNotWindows() {\n        if (SystemUtils.IS_OS_WINDOWS)\n            throw new AssumptionViolatedException(\"Test may be unstable on Windows due to inability to delete memory-mapped files\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.addTestDataset(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void addTestDataset(String filename) {\n        withFileEnabled(()->{\n            addTestDatasetPerform(filename);\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.count(RDFConnection)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static int count(RDFConnection conn) {\n        try ( QueryExecution qExec = conn.query(\"SELECT (count(*) AS ?C) { ?s ?p ?o }\")) {\n            return qExec.execSelect().next().getLiteral(\"C\").getInt();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.delete_dataset_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void delete_dataset_1() {\n        String name = \"NoSuchDataset\";\n        HttpTest.expect404( ()-> httpDelete(ServerCtl.urlRoot()+\"$/\"+opDatasets+\"/\"+name) );\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.checkExists(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void checkExists(String name)  {\n        adminPing(name);\n        askPing(name);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.unsetLogging()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@After public void unsetLogging() {\n        LogCtl.setLevel(Fuseki.backupLogName, \"WARN\");\n        LogCtl.setLevel(Fuseki.compactLogName,\"WARN\");\n        LogCtl.setLevel(Fuseki.adminLogName,\"WARN\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.compact_02()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void compact_02() {\n        HttpTest.expect400(()->{\n            JsonValue v = httpPostRtnJSON(ServerCtl.urlRoot() + \"$/\" + opCompact + \"/noSuchDataset\");\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.add_delete_dataset_5()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_dataset_5() {\n        // New style operations : cause two fuseki:names\n        addTestDataset(fileBase+\"config-ds-plain-2.ttl\");\n        checkExists(\"test-ds2\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetFile.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetFile.list_backups_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void list_backups_1() {\n        try ( TypedInputStream in = httpGet(ServerCtl.urlRoot()+\"$/\"+opListBackups) ) {\n            assertEqualsIgnoreCase(WebContent.contentTypeJSON, in.getContentType());\n            JsonValue v = JSON.parseAny(in);\n            assertNotNull(v.getAsObject().get(\"backups\"));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_delete_tdb_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_tdb_1() {\n        if ( Sys.isWindows  )\n            return;\n        testAddDeleteAdd(\"db_add_delete_tdb_1\", \"tdb2\", false, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_delete_tdb_2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_delete_tdb_2() {\n        if ( Sys.isWindows  )\n            return;\n        String dbName = \"db_add_delete_tdb_2\";\n        testAddDeleteAdd(dbName, \"tdb2\", false, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.testAddDeleteAdd(String,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testAddDeleteAdd(String dbName, String dbType, boolean alreadyExists, boolean hasFiles) {\n        String datasetURL = ServerCtl.urlRoot()+dbName;\n        Params params = Params.create().add(\"dbName\", dbName).add(\"dbType\", dbType);\n\n        if ( alreadyExists )\n            assertTrue(exists(datasetURL));\n        else\n            assertFalse(exists(datasetURL));\n\n        // Use the template\n        HttpOp.httpPostForm(ServerCtl.urlRoot()+\"$/datasets\", params);\n\n        RDFConnection conn = RDFConnection.connect(ServerCtl.urlRoot()+dbName);\n        conn.update(\"INSERT DATA { <x:s> <x:p> 123 }\");\n        int x1 = count(conn);\n        assertEquals(1, x1);\n\n        Path pathDB = FusekiWebapp.dirDatabases.resolve(dbName);\n\n        if ( hasFiles )\n            assertTrue(Files.exists(pathDB));\n\n        HttpOp.httpDelete(ServerCtl.urlRoot()+\"$/datasets/\"+dbName);\n\n        assertFalse(exists(datasetURL));\n\n        //if ( hasFiles )\n        assertFalse(Files.exists(pathDB));\n\n        // Recreate : no contents.\n        HttpOp.httpPostForm(ServerCtl.urlRoot()+\"$/datasets\", params);\n        assertTrue(exists(datasetURL));\n        int x2 = count(conn);\n        assertEquals(0, x2);\n        if ( hasFiles )\n            assertTrue(Files.exists(pathDB));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.expect409(Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void expect409(Runnable runnable) {\n        expectFail(runnable, HttpSC.Code.CONFLICT);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_04()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_04() {\n        badAddDataserverRequest(\"\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.expect400(Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// -- From fusekiTestLib\n\n    public static void expect400(Runnable runnable) {\n        expectFail(runnable, HttpSC.Code.BAD_REQUEST);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.count(RDFConnection)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static int count(RDFConnection conn) {\n        try ( QueryExecution qExec = conn.query(\"SELECT (count(*) AS ?C) { ?s ?p ?o }\")) {\n            return qExec.execSelect().next().getLiteral(\"C\").getInt();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_01()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_01() {\n        testAddDataset(\"db_1\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_02()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_02() {\n        badAddDataserverRequest(\"bad_2 illegal\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_02()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_02() {\n        testAddDataset( \"/db_2\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.setLogging()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Before public void setLogging() {\n        LogCtl.setLevel(Fuseki.backupLogName, \"ERROR\");\n        LogCtl.setLevel(Fuseki.compactLogName,\"ERROR\");\n        LogCtl.setLevel(Fuseki.adminLogName,\"ERROR\");\n        Awaitility.setDefaultPollDelay(20,TimeUnit.MILLISECONDS);\n        Awaitility.setDefaultPollInterval(50,TimeUnit.MILLISECONDS);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_delete_mem_1()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// add-delete\n\n    @Test public void add_delete_mem_1() {\n        testAddDeleteAdd(\"db_add_delete_1\", \"mem\", false, false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.addTestDataset(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void addTestDataset(String filename) {\n        try {\n            Path f = Path.of(filename);\n            BodyPublisher body = BodyPublishers.ofFile(f);\n            String ct = WebContent.contentTypeTurtle;\n            httpPost(ServerCtl.urlRoot()+\"$/\"+opDatasets, ct, body);\n        } catch (FileNotFoundException e) {\n            IO.exception(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_05()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_05() {\n        badAddDataserverRequest(\"   \");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_03()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_03() {\n        badAddDataserverRequest(\"bad_3/path\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_09()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_09() {\n        badAddDataserverRequest(\"/../elsewhere\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.exists(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean exists(String url) {\n        try ( TypedInputStream in = HttpOp.httpGet(url) ) {\n            return true;\n        } catch (HttpException ex) {\n            if ( ex.getStatusCode() == HttpSC.NOT_FOUND_404 )\n                return false;\n            throw ex;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.expect404(Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void expect404(Runnable runnable) {\n        expectFail(runnable, HttpSC.Code.NOT_FOUND);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.testAddDataset(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Attempt to add a in-memory dataset. Used to test the name checking.\n    private void testAddDataset(String dbName) {\n        Params params = Params.create().add(\"dbName\", dbName).add(\"dbType\", \"mem\");\n        // Use the template\n        String actionURL = ServerCtl.urlRoot()+\"$/datasets\";\n        HttpOp.httpPostForm(actionURL, params);\n        String datasetURL = dbName.startsWith(\"/\")\n                ? ServerCtl.urlRoot()+(dbName.substring(1))\n                : ServerCtl.urlRoot()+dbName;\n        assertTrue(exists(datasetURL));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_07()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_07() {\n        badAddDataserverRequest(\"..\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.unsetLogging()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@After public void unsetLogging() {\n        LogCtl.setLevel(Fuseki.backupLogName, \"WARN\");\n        LogCtl.setLevel(Fuseki.compactLogName,\"WARN\");\n        LogCtl.setLevel(Fuseki.adminLogName,\"WARN\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.expect403(Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void expect403(Runnable runnable) {\n        expectFail(runnable, HttpSC.Code.FORBIDDEN);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_06()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_06() {\n        badAddDataserverRequest(\"bad_6_AB CD\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.badAddDataserverRequest(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void badAddDataserverRequest(String dbName) {\n        expect400(()->testAddDataset(dbName));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.expectFail(Runnable,Code)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void expectFail(Runnable runnable, Code code) {\n        if ( code == null || ( 200 <= code.getCode() && code.getCode() < 300 ) ) {\n            runnable.run();\n            return;\n        }\n        try {\n          runnable.run();\n          fail(\"Failed: Got no exception: Expected HttpException \"+code.getCode());\n      } catch (HttpException ex) {\n          if ( ex.getStatusCode() == code.getCode() )\n              return;\n          throw ex;\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_99()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// Do as a file - which is blocked.\n    @Test public void add_dataset_99() {\n        expect400(()->addTestDataset(fileBase+\"config-ds-plain-1.ttl\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.expect401(Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void expect401(Runnable runnable) {\n        expectFail(runnable, HttpSC.Code.UNAUTHORIZED);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_10()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_10() {\n        badAddDataserverRequest(\"//bad_10\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/109_apache_jena_03c52659/after/jena-fuseki2/jena-fuseki-webapp/src/test/java/org/apache/jena/fuseki/TestWebappAdminAddDeleteDatasetTemplate.java",
+        "symbol": "TestWebappAdminAddDeleteDatasetTemplate.add_dataset_bad_08()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test public void add_dataset_bad_08() {\n        badAddDataserverRequest(\"/..\");\n    }",
+        "source": "tree-sitter"
+    }
+]

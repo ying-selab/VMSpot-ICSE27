@@ -1,0 +1,45 @@
+{
+  "fix_commit": "9e25a740ba4837ef528c73b621259e840ef0db75",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/VMGRBuildArchiver.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStepImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLBuildAction.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLProjectAction.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/ReportBuildAction.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStepImpl.java"
+    }
+  ]
+}

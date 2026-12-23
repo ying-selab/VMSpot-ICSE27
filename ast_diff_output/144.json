@@ -1,0 +1,54 @@
+[
+    {
+        "path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/after/src/main/java/net/snowflake/client/jdbc/SnowflakeFileTransferAgent.java",
+        "symbol": "net.snowflake.client.util.SecretDetector",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import net.snowflake.client.util.SecretDetector",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/before/src/main/java/net/snowflake/client/jdbc/SnowflakeFileTransferAgent.java",
+        "after_path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/after/src/main/java/net/snowflake/client/jdbc/SnowflakeFileTransferAgent.java",
+        "symbol": "SnowflakeFileTransferAgent.parseCommandInGS(SFStatement,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * @return JSON doc containing the command options returned by GS\n   * @throws SnowflakeSQLException Will be thrown if parsing the command by GS fails\n   */\n  private static JsonNode parseCommandInGS(SFStatement statement, String command)\n      throws SnowflakeSQLException {\n    Object result = null;\n    // send the command to GS\n    try {\n      result =\n          statement.executeHelper(\n              command,\n              \"application/json\",\n              null, // bindValues\n              false, // describeOnly\n              false, // internal\n              false, // async\n              new ExecTimeTelemetryData()); // OOB telemetry timing queries\n    } catch (SFException ex) {\n      throw new SnowflakeSQLException(\n          ex.getQueryId(), ex, ex.getSqlState(), ex.getVendorCode(), ex.getParams());\n    }\n\n    JsonNode jsonNode = (JsonNode) result;\n    logger.debug(\"Response: {}\", jsonNode.toString());\n\n    SnowflakeUtil.checkErrorAndThrowException(jsonNode);\n    return jsonNode;\n  }",
+        "after_fix": "/**\n   * @return JSON doc containing the command options returned by GS\n   * @throws SnowflakeSQLException Will be thrown if parsing the command by GS fails\n   */\n  private static JsonNode parseCommandInGS(SFStatement statement, String command)\n      throws SnowflakeSQLException {\n    Object result = null;\n    // send the command to GS\n    try {\n      result =\n          statement.executeHelper(\n              command,\n              \"application/json\",\n              null, // bindValues\n              false, // describeOnly\n              false, // internal\n              false, // async\n              new ExecTimeTelemetryData()); // OOB telemetry timing queries\n    } catch (SFException ex) {\n      throw new SnowflakeSQLException(\n          ex.getQueryId(), ex, ex.getSqlState(), ex.getVendorCode(), ex.getParams());\n    }\n\n    JsonNode jsonNode = (JsonNode) result;\n\n    logger.debug(\"Response: {}\", SecretDetector.maskSecrets(jsonNode.toString()));\n\n    SnowflakeUtil.checkErrorAndThrowException(jsonNode);\n    return jsonNode;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/after/src/main/java/net/snowflake/client/util/SecretDetector.java",
+        "symbol": "SecretDetector.filterEncryptionMaterial(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Filter encryption material that may be buried inside a JSON string.\n   *\n   * @param message the message text which may contain encryption material\n   * @return Return filtered message\n   */\n  public static String filterEncryptionMaterial(String message) {\n    Matcher matcher =\n        ENCRYPTION_MATERIAL_PATTERN.matcher(\n            message.length() <= MAX_LENGTH ? message : message.substring(0, MAX_LENGTH));\n\n    if (matcher.find()) {\n      return matcher.replaceAll(\"\\\"encryptionMaterial\\\" : ****\");\n    }\n    return message;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/after/src/main/java/net/snowflake/client/util/SecretDetector.java",
+        "symbol": "SecretDetector.ENCRYPTION_MATERIAL_PATTERN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Pattern ENCRYPTION_MATERIAL_PATTERN =\n      Pattern.compile(\"\\\"encryptionMaterial\\\"\\\\s*:\\\\s*\\\\{.*?\\\\}\", Pattern.CASE_INSENSITIVE);",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/before/src/main/java/net/snowflake/client/util/SecretDetector.java",
+        "after_path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/after/src/main/java/net/snowflake/client/util/SecretDetector.java",
+        "symbol": "SecretDetector.maskSecrets(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Masks any secrets present in the input string. This currently checks for SAS tokens ({@link\n   * SecretDetector#maskSASToken(String)}) and AWS keys ({@link\n   * SecretDetector#maskAWSSecret(String)}.\n   *\n   * @param text Text which may contain secrets\n   * @return Masked string\n   */\n  public static String maskSecrets(String text) {\n    return filterAccessTokens(\n        filterConnectionTokens(\n            filterPassword(filterSASTokens(filterAWSKeys(filterOAuthTokens(text))))));\n  }",
+        "after_fix": "/**\n   * Masks any secrets present in the input string. This currently checks for SAS tokens ({@link\n   * SecretDetector#maskSASToken(String)}) and AWS keys ({@link\n   * SecretDetector#maskAWSSecret(String)}.\n   *\n   * @param text Text which may contain secrets\n   * @return Masked string\n   */\n  public static String maskSecrets(String text) {\n    return filterAccessTokens(\n        filterConnectionTokens(\n            filterPassword(\n                filterSASTokens(\n                    filterAWSKeys(filterOAuthTokens(filterEncryptionMaterial(text)))))));\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/144_snowflakedb_snowflake-jdbc_ef81582c/after/src/test/java/net/snowflake/client/util/SecretDetectorTest.java",
+        "symbol": "SecretDetectorTest.testEncryptionMaterialFilter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testEncryptionMaterialFilter() throws Exception {\n    String messageText =\n        \"{\\\"data\\\":\"\n            + \"{\\\"autoCompress\\\":true,\"\n            + \"\\\"overwrite\\\":false,\"\n            + \"\\\"clientShowEncryptionParameter\\\":true,\"\n            + \"\\\"encryptionMaterial\\\":{\\\"queryStageMasterKey\\\":\\\"asdfasdfasdfasdf==\\\",\\\"queryId\\\":\\\"01b6f5ba-0002-0181-0000-11111111da\\\",\\\"smkId\\\":1111},\"\n            + \"\\\"stageInfo\\\":{\\\"locationType\\\":\\\"AZURE\\\", \\\"region\\\":\\\"eastus2\\\"}\";\n\n    String filteredMessageText =\n        \"{\\\"data\\\":\"\n            + \"{\\\"autoCompress\\\":true,\"\n            + \"\\\"overwrite\\\":false,\"\n            + \"\\\"clientShowEncryptionParameter\\\":true,\"\n            + \"\\\"encryptionMaterial\\\" : ****,\"\n            + \"\\\"stageInfo\\\":{\\\"locationType\\\":\\\"AZURE\\\", \\\"region\\\":\\\"eastus2\\\"}\";\n\n    String result = SecretDetector.filterEncryptionMaterial(messageText);\n\n    assertEquals(filteredMessageText, result);\n  }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,102 @@
+diff --git a/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java b/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java
+index 0c4a43c479..90e129b7af 100644
+--- a/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java
++++ b/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java
+@@ -19,9 +19,9 @@
+ 
+ import javax.script.Bindings;
+ import javax.script.ScriptEngine;
+-import javax.script.ScriptEngineManager;
+ import javax.script.ScriptException;
+ 
++import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -100,7 +100,7 @@ public String getExpression() {
+      * @return
+      */
+     public Javascript validate() {
+-        ScriptEngine scriptEngine = new ScriptEngineManager().getEngineByName(ENGINE);
++        ScriptEngine scriptEngine = new NashornScriptEngineFactory().getScriptEngine("--no-java");
+         if (scriptEngine == null) {
+             LOGGER.error("missing " + ENGINE + " engine.  Ensure you are running supported JVM");
+             return this;
+@@ -128,7 +128,7 @@ public Javascript validate() {
+      */
+     public Object test(Map<String, Object> input) {
+ 
+-        ScriptEngine scriptEngine = new ScriptEngineManager().getEngineByName(ENGINE);
++        ScriptEngine scriptEngine = new NashornScriptEngineFactory().getScriptEngine("--no-java");
+         if (scriptEngine == null) {
+             LOGGER.error("missing " + ENGINE + " engine.  Ensure you are running supported JVM");
+             return this;
+diff --git a/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java b/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java
+index c77f3860d4..e9c345a514 100644
+--- a/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java
++++ b/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java
+@@ -14,7 +14,6 @@
+ 
+ import javax.script.Bindings;
+ import javax.script.ScriptEngine;
+-import javax.script.ScriptEngineManager;
+ import javax.script.ScriptException;
+ 
+ import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
+@@ -61,11 +60,11 @@ public static String getEnv(String name) {
+ 
+     public static void initEngine(boolean reInit) {
+         if (engine == null || reInit) {
++            NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
+             if ("true".equalsIgnoreCase(getEnv("CONDUCTOR_NASHORN_ES6_ENABLED"))) {
+-                NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
+-                engine = factory.getScriptEngine("--language=es6");
++                engine = factory.getScriptEngine("--language=es6", "--no-java");
+             } else {
+-                engine = new ScriptEngineManager().getEngineByName("Nashorn");
++                engine = factory.getScriptEngine("--no-java");
+             }
+         }
+         if (engine == null) {
+diff --git a/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java b/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java
+index d6d4af2ba5..ca394ed332 100644
+--- a/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java
++++ b/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java
+@@ -19,7 +19,6 @@
+ 
+ import javax.script.Bindings;
+ import javax.script.ScriptEngine;
+-import javax.script.ScriptEngineManager;
+ import javax.script.ScriptException;
+ 
+ import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory;
+@@ -103,11 +102,11 @@ public String getExpression() {
+      */
+     public Javascript validate() {
+         ScriptEngine scriptEngine;
++        NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
+         if ("true".equalsIgnoreCase(System.getenv("CONDUCTOR_NASHORN_ES6_ENABLED"))) {
+-            NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
+-            scriptEngine = factory.getScriptEngine("--language=es6");
++            scriptEngine = factory.getScriptEngine("--language=es6", "--no-java");
+         } else {
+-            scriptEngine = new ScriptEngineManager().getEngineByName("Nashorn");
++            scriptEngine = factory.getScriptEngine("--no-java");
+         }
+         if (scriptEngine == null) {
+             LOGGER.error("missing " + ENGINE + " engine.  Ensure you are running supported JVM");
+@@ -137,11 +136,11 @@ public Javascript validate() {
+     public Object test(Map<String, Object> input) {
+ 
+         ScriptEngine scriptEngine;
++        NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
+         if ("true".equalsIgnoreCase(System.getenv("CONDUCTOR_NASHORN_ES6_ENABLED"))) {
+-            NashornScriptEngineFactory factory = new NashornScriptEngineFactory();
+-            scriptEngine = factory.getScriptEngine("--language=es6");
++            scriptEngine = factory.getScriptEngine("--language=es6", "--no-java");
+         } else {
+-            scriptEngine = new ScriptEngineManager().getEngineByName("Nashorn");
++            scriptEngine = factory.getScriptEngine("--no-java");
+         }
+         if (scriptEngine == null) {
+             LOGGER.error("missing " + ENGINE + " engine.  Ensure you are running supported JVM");

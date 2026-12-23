@@ -1,0 +1,25 @@
+{
+  "fix_commit": "8804beaacb7f00968e53ccede9ccdee731170828",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java"
+    }
+  ]
+}

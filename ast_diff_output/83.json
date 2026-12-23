@@ -1,0 +1,78 @@
+[
+    {
+        "path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java",
+        "symbol": "PDFExportJob.cleanup()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void cleanup()\n    {\n        // Avoid saving sensitive information along with the PDF export job status. This information is not needed\n        // anymore after the PDF export job is done (whether the PDF is generated client-side or server-side).\n        getRequest().getContext().keySet().removeAll(List.of(\"request.session\", \"request.headers\", \"request.cookies\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java",
+        "symbol": "PDFExportJob.exportAsPDF()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void exportAsPDF() throws Exception\n    {\n        if (!this.request.getDocuments().isEmpty()) {\n            this.requiredSkinExtensionsRecorder.start();\n            render(this.request.getDocuments());\n            if (!this.status.isCanceled()) {\n                this.status.setRequiredSkinExtensions(this.requiredSkinExtensionsRecorder.stop());\n            }\n\n            if (this.request.isServerSide() && !this.status.isCanceled()) {\n                saveAsPDF();\n                this.status.getDocumentRenderingResults().clear();\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/before/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java",
+        "after_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java",
+        "symbol": "PDFExportJob.runInternal()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void runInternal() throws Exception\n    {\n        if (!this.request.getDocuments().isEmpty()) {\n            this.requiredSkinExtensionsRecorder.start();\n            render(this.request.getDocuments());\n            if (!this.status.isCanceled()) {\n                this.status.setRequiredSkinExtensions(this.requiredSkinExtensionsRecorder.stop());\n            }\n\n            if (this.request.isServerSide() && !this.status.isCanceled()) {\n                saveAsPDF();\n                this.status.getDocumentRenderingResults().clear();\n            }\n        }\n    }",
+        "after_fix": "@Override\n    protected void runInternal() throws Exception\n    {\n        try {\n            exportAsPDF();\n        } finally {\n            cleanup();\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/before/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java",
+        "after_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/main/java/org/xwiki/export/pdf/internal/job/PDFExportJob.java",
+        "symbol": "PDFExportJob.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/before/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "after_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "symbol": "PDFExportJobTest.runWithContentSizeLimitExceeded()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void runWithContentSizeLimitExceeded() throws Exception\n    {\n        DocumentRenderingResult largeResult = new DocumentRenderingResult(this.secondPageReference,\n            new XDOM(Collections.singletonList(new WordBlock(\"second\"))), StringUtils.repeat('x', 1000));\n        when(this.documentRenderer.render(this.secondPageReference, this.rendererParameters)).thenReturn(largeResult);\n\n        this.pdfExportJob.initialize(this.request);\n        try {\n            this.pdfExportJob.runInternal();\n            fail();\n        } catch (Exception e) {\n            assertEquals(\n                \"The content size exceeds the configured 1KB limit. Wiki administrators can increase\"\n                    + \" or disable this limit from the PDF Export administration section or from XWiki properties.\",\n                e.getMessage());\n        }\n    }",
+        "after_fix": "@Test\n    void runWithContentSizeLimitExceeded() throws Exception\n    {\n        DocumentRenderingResult largeResult = new DocumentRenderingResult(this.secondPageReference,\n            new XDOM(Collections.singletonList(new WordBlock(\"second\"))), StringUtils.repeat('x', 1000));\n        when(this.documentRenderer.render(this.secondPageReference, this.rendererParameters)).thenReturn(largeResult);\n\n        this.request.getContext().put(\"request.cookies\", \"cookies\");\n        this.request.getContext().put(\"request.foo\", \"bar\");\n        this.pdfExportJob.initialize(this.request);\n        try {\n            this.pdfExportJob.runInternal();\n            fail();\n        } catch (Exception e) {\n            assertEquals(\n                \"The content size exceeds the configured 1KB limit. Wiki administrators can increase\"\n                    + \" or disable this limit from the PDF Export administration section or from XWiki properties.\",\n                e.getMessage());\n        }\n\n        assertFalse(this.request.getContext().containsKey(\"request.cookies\"));\n        assertEquals(\"bar\", this.request.getContext().get(\"request.foo\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/before/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "after_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "symbol": "PDFExportJobTest.runServerSide()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void runServerSide() throws Exception\n    {\n        when(this.requiredSkinExtensionsRecorder.stop()).thenReturn(\"required skin extensions\");\n\n        URL printPreviewURL = new URL(\"http://www.xwiki.org\");\n        when(this.printPreviewURLBuilder.getPrintPreviewURL(this.request)).thenReturn(printPreviewURL);\n\n        InputStream pdfContent = mock(InputStream.class);\n        when(this.pdfPrinter.print(printPreviewURL)).thenReturn(pdfContent);\n\n        this.request.setServerSide(true);\n        this.pdfExportJob.initialize(this.request);\n        this.pdfExportJob.runInternal();\n\n        verify(this.requiredSkinExtensionsRecorder).start();\n\n        PDFExportJobStatus jobStatus = this.pdfExportJob.getStatus();\n        assertEquals(\"required skin extensions\", jobStatus.getRequiredSkinExtensions());\n        assertEquals(0, jobStatus.getDocumentRenderingResults().size());\n\n        TemporaryResourceReference pdfFileReference = jobStatus.getPDFFileReference();\n        verify(this.temporaryResourceStore).createTemporaryFile(pdfFileReference, pdfContent);\n    }",
+        "after_fix": "@Test\n    void runServerSide() throws Exception\n    {\n        when(this.requiredSkinExtensionsRecorder.stop()).thenReturn(\"required skin extensions\");\n\n        URL printPreviewURL = new URL(\"http://www.xwiki.org\");\n        when(this.printPreviewURLBuilder.getPrintPreviewURL(this.request)).thenReturn(printPreviewURL);\n\n        InputStream pdfContent = mock(InputStream.class);\n        when(this.pdfPrinter.print(printPreviewURL)).thenReturn(pdfContent);\n\n        this.request.setServerSide(true);\n        this.request.getContext().put(\"request.session\", \"session\");\n        this.pdfExportJob.initialize(this.request);\n        this.pdfExportJob.runInternal();\n\n        verify(this.requiredSkinExtensionsRecorder).start();\n\n        PDFExportJobStatus jobStatus = this.pdfExportJob.getStatus();\n        assertEquals(\"required skin extensions\", jobStatus.getRequiredSkinExtensions());\n        assertEquals(0, jobStatus.getDocumentRenderingResults().size());\n\n        TemporaryResourceReference pdfFileReference = jobStatus.getPDFFileReference();\n        verify(this.temporaryResourceStore).createTemporaryFile(pdfFileReference, pdfContent);\n\n        assertFalse(this.request.getContext().containsKey(\"request.session\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/before/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "after_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "symbol": "PDFExportJobTest.runClientSide()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void runClientSide() throws Exception\n    {\n        this.pdfExportJob.initialize(this.request);\n        this.pdfExportJob.runInternal();\n\n        PDFExportJobStatus jobStatus = this.pdfExportJob.getStatus();\n        assertNull(jobStatus.getPDFFileReference());\n\n        verify(this.temporaryResourceStore, never()).createTemporaryFile(any(TemporaryResourceReference.class),\n            any(InputStream.class));\n\n        List<DocumentRenderingResult> renderingResults = jobStatus.getDocumentRenderingResults();\n        assertEquals(2, renderingResults.size());\n        assertSame(this.firstPageRendering, renderingResults.get(0));\n        assertSame(this.secondPageRendering, renderingResults.get(1));\n    }",
+        "after_fix": "@Test\n    void runClientSide() throws Exception\n    {\n        this.request.getContext().put(\"request.headers\", \"headers\");\n        this.pdfExportJob.initialize(this.request);\n        this.pdfExportJob.runInternal();\n\n        PDFExportJobStatus jobStatus = this.pdfExportJob.getStatus();\n        assertNull(jobStatus.getPDFFileReference());\n\n        verify(this.temporaryResourceStore, never()).createTemporaryFile(any(TemporaryResourceReference.class),\n            any(InputStream.class));\n\n        List<DocumentRenderingResult> renderingResults = jobStatus.getDocumentRenderingResults();\n        assertEquals(2, renderingResults.size());\n        assertSame(this.firstPageRendering, renderingResults.get(0));\n        assertSame(this.secondPageRendering, renderingResults.get(1));\n\n        assertFalse(this.request.getContext().containsKey(\"request.headers\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/before/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "after_path": "file_dataset/083_xwiki_xwiki-platform_60982ad0/after/xwiki-platform-core/xwiki-platform-export/xwiki-platform-export-pdf/xwiki-platform-export-pdf-api/src/test/java/org/xwiki/export/pdf/internal/job/PDFExportJobTest.java",
+        "symbol": "PDFExportJobTest.runWithoutDocuments()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void runWithoutDocuments() throws Exception\n    {\n        this.request.setDocuments(Collections.emptyList());\n        this.pdfExportJob.initialize(this.request);\n        this.pdfExportJob.runInternal();\n\n        PDFExportJobStatus jobStatus = this.pdfExportJob.getStatus();\n        assertNull(jobStatus.getPDFFileReference());\n        assertNull(jobStatus.getRequiredSkinExtensions());\n        assertEquals(0, jobStatus.getDocumentRenderingResults().size());\n    }",
+        "after_fix": "@Test\n    void runWithoutDocuments() throws Exception\n    {\n        this.request.getContext().put(\"request.cookies\", \"cookies\");\n        this.request.setDocuments(Collections.emptyList());\n        this.pdfExportJob.initialize(this.request);\n        this.pdfExportJob.runInternal();\n\n        PDFExportJobStatus jobStatus = this.pdfExportJob.getStatus();\n        assertNull(jobStatus.getPDFFileReference());\n        assertNull(jobStatus.getRequiredSkinExtensions());\n        assertEquals(0, jobStatus.getDocumentRenderingResults().size());\n\n        assertFalse(this.request.getContext().containsKey(\"request.cookies\"));\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

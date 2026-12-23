@@ -1,0 +1,94 @@
+[
+    {
+        "before_path": "file_dataset/008_apache_commons-beanutils_28ad955a/before/src/main/java/org/apache/commons/beanutils/PropertyUtilsBean.java",
+        "after_path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/main/java/org/apache/commons/beanutils/PropertyUtilsBean.java",
+        "symbol": "PropertyUtilsBean.resetBeanIntrospectors()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Resets the {@link BeanIntrospector} objects registered at this instance. After this method was called, only the default {@code BeanIntrospector} is\n     * registered.\n     *\n     * @since 1.9\n     */\n    public final void resetBeanIntrospectors() {\n        introspectors.clear();\n        introspectors.add(DefaultBeanIntrospector.INSTANCE);\n        introspectors.add(SuppressPropertiesBeanIntrospector.SUPPRESS_CLASS);\n    }",
+        "after_fix": "/**\n     * Resets the {@link BeanIntrospector} objects registered at this instance. After this method was called, only the default {@code BeanIntrospector} is\n     * registered.\n     *\n     * @since 1.9\n     */\n    public final void resetBeanIntrospectors() {\n        introspectors.clear();\n        introspectors.add(DefaultBeanIntrospector.INSTANCE);\n        introspectors.add(SuppressPropertiesBeanIntrospector.SUPPRESS_CLASS);\n        introspectors.add(SuppressPropertiesBeanIntrospector.SUPPRESS_DECLARING_CLASS);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/main/java/org/apache/commons/beanutils/SuppressPropertiesBeanIntrospector.java",
+        "symbol": "SuppressPropertiesBeanIntrospector.SUPPRESS_DECLARING_CLASS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * A specialized instance which is configured to suppress the special {@code class} properties of Java beans. Unintended access to the call for\n     * {@code declaringClass} (which is common to all Java {@code enum}) can be a security risk because it also allows access to the class loader. Adding this\n     * instance as {@code BeanIntrospector} to an instance of {@code PropertyUtilsBean} suppresses the {@code class} property; it can then no longer be\n     * accessed.\n     *\n     * @since 1.11.0\n     */\n    public static final SuppressPropertiesBeanIntrospector SUPPRESS_DECLARING_CLASS = new SuppressPropertiesBeanIntrospector(\n            Collections.singleton(\"declaringClass\"));",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/008_apache_commons-beanutils_28ad955a/before/src/main/java/org/apache/commons/beanutils/SuppressPropertiesBeanIntrospector.java",
+        "after_path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/main/java/org/apache/commons/beanutils/SuppressPropertiesBeanIntrospector.java",
+        "symbol": "SuppressPropertiesBeanIntrospector.SUPPRESS_CLASS",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "/**\n     * A specialized instance which is configured to suppress the special {@code class}\n     * properties of Java beans. Unintended access to the property {@code class} (which is\n     * common to all Java objects) can be a security risk because it also allows access to\n     * the class loader. Adding this instance as {@code BeanIntrospector} to an instance\n     * of {@code PropertyUtilsBean} suppresses the {@code class} property; it can then no\n     * longer be accessed.\n     */\n    public static final SuppressPropertiesBeanIntrospector SUPPRESS_CLASS =\n            new SuppressPropertiesBeanIntrospector(Collections.singleton(\"class\"));",
+        "after_fix": "/**\n     * A specialized instance which is configured to suppress the special {@code class} properties of Java beans. Unintended access to the property\n     * {@code class} (which is common to all Java objects) can be a security risk because it also allows access to the class loader. Adding this instance as\n     * {@code BeanIntrospector} to an instance of {@code PropertyUtilsBean} suppresses the {@code class} property; it can then no longer be accessed.\n     */\n    public static final SuppressPropertiesBeanIntrospector SUPPRESS_CLASS = new SuppressPropertiesBeanIntrospector(Collections.singleton(\"class\"));",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest$Fixture.getName()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String getName() {\n            return name;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest$Fixture.setName(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void setName(final String name) {\n            this.name = name;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest.testAllowAccessToClassPropertyFromBeanUtilsBean()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Allow opt-out to make your app less secure but allow access to \"declaringClass\".\n     */\n    @Test\n    public void testAllowAccessToClassPropertyFromBeanUtilsBean() throws ReflectiveOperationException {\n        final BeanUtilsBean bub = new BeanUtilsBean();\n        final PropertyUtilsBean propertyUtilsBean = bub.getPropertyUtils();\n        propertyUtilsBean.removeBeanIntrospector(SuppressPropertiesBeanIntrospector.SUPPRESS_DECLARING_CLASS);\n        final Fixture fixture = new Fixture();\n        final String string = bub.getProperty(fixture, \"testEnum.declaringClass\");\n        assertEquals(\"class \" + TestEnum.class.getName(), string);\n        final Class<TestEnum> teClass = assertInstanceOf(Class.class, propertyUtilsBean.getNestedProperty(fixture, \"testEnum.declaringClass\"));\n        final ClassLoader classLoader = teClass.getClassLoader();\n        assertNotNull(classLoader);\n        assertNotNull(bub.getProperty(fixture, \"testEnum.declaringClass.classLoader\"));\n        assertInstanceOf(ClassLoader.class, propertyUtilsBean.getNestedProperty(fixture, \"testEnum.declaringClass.classLoader\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest.testSuppressClassPropertyByDefaultFromBeanUtilsBean()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * By default opt-in to security that does not allow access to \"declaringClass\".\n     */\n    @Test\n    public void testSuppressClassPropertyByDefaultFromBeanUtilsBean() throws ReflectiveOperationException {\n        final Fixture fixture = new Fixture();\n        final BeanUtilsBean bub = new BeanUtilsBean();\n        assertThrows(NoSuchMethodException.class, () -> bub.getProperty(fixture, \"testEnum.declaringClass.classLoader\"));\n        assertThrows(NoSuchMethodException.class, () -> bub.getPropertyUtils().getNestedProperty(fixture, \"testEnum.declaringClass.classLoader\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest.testSuppressClassPropertyByDefaultFromPropertyUtilsBean()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * By default opt-in to security that does not allow access to \"declaringClass\".\n     */\n    @Test\n    public void testSuppressClassPropertyByDefaultFromPropertyUtilsBean() throws ReflectiveOperationException {\n        final Fixture fixture = new Fixture();\n        final PropertyUtilsBean propertyUtilsBean = new PropertyUtilsBean();\n        assertThrows(NoSuchMethodException.class, () -> propertyUtilsBean.getNestedProperty(fixture, \"testEnum.declaringClass.classLoader\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest$Fixture.setTestEnum(TestEnum)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void setTestEnum(final TestEnum day) {\n            this.testEnum = day;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest$Fixture.getTestEnum()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public TestEnum getTestEnum() {\n            return testEnum;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/008_apache_commons-beanutils_28ad955a/after/src/test/java/org/apache/commons/beanutils/bugs/EnumDeclaringClassTest.java",
+        "symbol": "EnumDeclaringClassTest.testAllowAccessToClassPropertyFromPropertyUtilsBean()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Allow opt-out to make your app less secure but allow access to \"declaringClass\".\n     */\n    @Test\n    public void testAllowAccessToClassPropertyFromPropertyUtilsBean() throws ReflectiveOperationException {\n        final PropertyUtilsBean propertyUtilsBean = new PropertyUtilsBean();\n        propertyUtilsBean.removeBeanIntrospector(SuppressPropertiesBeanIntrospector.SUPPRESS_DECLARING_CLASS);\n        final Fixture fixture = new Fixture();\n        final Object cls = propertyUtilsBean.getNestedProperty(fixture, \"testEnum.declaringClass\");\n        final Class<TestEnum> teClass = assertInstanceOf(Class.class, cls);\n        final ClassLoader classLoader = teClass.getClassLoader();\n        assertNotNull(classLoader);\n        assertInstanceOf(ClassLoader.class, propertyUtilsBean.getNestedProperty(fixture, \"testEnum.declaringClass.classLoader\"));\n    }",
+        "source": "tree-sitter"
+    }
+]

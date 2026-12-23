@@ -1,0 +1,21 @@
+{
+  "fix_commit": "e7961c62afd6230f206154991549e6543786e485",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/EscapeToolTest.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java"
+    }
+  ]
+}

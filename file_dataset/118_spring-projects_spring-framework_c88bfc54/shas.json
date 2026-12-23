@@ -1,0 +1,17 @@
+{
+  "fix_commit": "c88bfc54c9256e3c07511aa303be2b136c03e0e2",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-websocket/src/test/java/org/springframework/web/socket/config/annotation/WebSocketMessageBrokerConfigurationSupportTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-websocket/src/test/java/org/springframework/web/socket/messaging/StompWebSocketIntegrationTests.java"
+    }
+  ]
+}

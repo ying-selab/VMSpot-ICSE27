@@ -1,0 +1,1065 @@
+diff --git a/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java b/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java
+index e61b68dbaf8f..42f98351cf40 100644
+--- a/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java
++++ b/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java
+@@ -61,6 +61,7 @@
+ import org.glassfish.jersey.media.multipart.MultiPartFeature;
+ import org.glassfish.jersey.server.ServerProperties;
+ import org.jdbi.v3.core.Jdbi;
++import org.jdbi.v3.core.statement.SqlStatements;
+ import org.jdbi.v3.sqlobject.SqlObjects;
+ import org.openmetadata.schema.api.security.AuthenticationConfiguration;
+ import org.openmetadata.schema.api.security.AuthorizerConfiguration;
+@@ -394,6 +395,7 @@ private Jdbi createAndSetupJDBI(Environment environment, DataSourceFactory dbFac
+     jdbiInstance
+         .getConfig(SqlObjects.class)
+         .setSqlLocator(new ConnectionAwareAnnotationSqlLocator(dbFactory.getDriverClass()));
++    jdbiInstance.getConfig(SqlStatements.class).setUnusedBindingAllowed(true);
+ 
+     return jdbiInstance;
+   }
+diff --git a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java
+index cede449665ae..01a9e98d3329 100644
+--- a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java
++++ b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java
+@@ -497,7 +497,7 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+       }
+ 
+       String sqlCondition = String.format("%s AND er.toId is NULL", condition);
+-      return listBefore(getTableName(), sqlCondition, limit, before);
++      return listBefore(getTableName(), filter.getQueryParams(), sqlCondition, limit, before);
+     }
+ 
+     @Override
+@@ -511,7 +511,7 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+ 
+       String sqlCondition = String.format("%s AND er.toId is NULL", condition);
+ 
+-      return listAfter(getTableName(), sqlCondition, limit, after);
++      return listAfter(getTableName(), filter.getQueryParams(), sqlCondition, limit, after);
+     }
+ 
+     @Override
+@@ -524,7 +524,7 @@ default int listCount(ListFilter filter) {
+       }
+ 
+       String sqlCondition = String.format("%s AND er.toId is NULL", condition);
+-      return listCount(getTableName(), getNameHashColumn(), sqlCondition);
++      return listCount(getTableName(), getNameHashColumn(), filter.getQueryParams(), sqlCondition);
+     }
+ 
+     @SqlQuery(
+@@ -543,6 +543,7 @@ default int listCount(ListFilter filter) {
+                 + ") last_rows_subquery ORDER BY name")
+     List<String> listBefore(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("sqlCondition") String sqlCondition,
+         @Bind("limit") int limit,
+         @Bind("before") String before);
+@@ -561,6 +562,7 @@ List<String> listBefore(
+                 + "LIMIT :limit")
+     List<String> listAfter(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("sqlCondition") String sqlCondition,
+         @Bind("limit") int limit,
+         @Bind("after") String after);
+@@ -588,6 +590,7 @@ List<String> listAfter(
+     int listCount(
+         @Define("table") String table,
+         @Define("nameHashColumn") String nameHashColumn,
++        @BindMap Map<String, ?> params,
+         @Define("sqlCondition") String mysqlCond);
+   }
+ 
+@@ -1854,13 +1857,15 @@ default int listCount(ListFilter filter) {
+       String directChildrenOf = filter.getQueryParam("directChildrenOf");
+ 
+       if (!nullOrEmpty(directChildrenOf)) {
++        filter.queryParams.put(
++            "directChildrenOfHash", FullyQualifiedName.buildHash(directChildrenOf));
+         condition =
+             String.format(
+-                " %s AND fqnHash = CONCAT('%s', '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\"', name, '\"') ELSE name END))  ",
+-                condition, FullyQualifiedName.buildHash(directChildrenOf));
++                " %s AND fqnHash = CONCAT(:directChildrenOfHash, '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\"', name, '\"') ELSE name END))  ",
++                condition);
+       }
+ 
+-      return listCount(getTableName(), getNameHashColumn(), condition);
++      return listCount(getTableName(), getNameHashColumn(), filter.getQueryParams(), condition);
+     }
+ 
+     @Override
+@@ -1869,13 +1874,15 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+       String directChildrenOf = filter.getQueryParam("directChildrenOf");
+ 
+       if (!nullOrEmpty(directChildrenOf)) {
++        filter.queryParams.put(
++            "directChildrenOfHash", FullyQualifiedName.buildHash(directChildrenOf));
+         condition =
+             String.format(
+-                " %s AND fqnHash = CONCAT('%s', '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\"', name, '\"') ELSE name END))  ",
+-                condition, FullyQualifiedName.buildHash(directChildrenOf));
++                " %s AND fqnHash = CONCAT(:directChildrenOfHash, '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\"', name, '\"') ELSE name END))  ",
++                condition);
+       }
+ 
+-      return listBefore(getTableName(), condition, limit, before);
++      return listBefore(getTableName(), filter.getQueryParams(), condition, limit, before);
+     }
+ 
+     @Override
+@@ -1884,13 +1891,15 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+       String directChildrenOf = filter.getQueryParam("directChildrenOf");
+ 
+       if (!nullOrEmpty(directChildrenOf)) {
++        filter.queryParams.put(
++            "directChildrenOfHash", FullyQualifiedName.buildHash(directChildrenOf));
+         condition =
+             String.format(
+-                " %s AND fqnHash = CONCAT('%s', '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\"', name, '\"') ELSE name END))  ",
+-                condition, FullyQualifiedName.buildHash(directChildrenOf));
++                " %s AND fqnHash = CONCAT(:directChildrenOfHash, '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\"', name, '\"') ELSE name END))  ",
++                condition);
+       }
+ 
+-      return listAfter(getTableName(), condition, limit, after);
++      return listAfter(getTableName(), filter.getQueryParams(), condition, limit, after);
+     }
+ 
+     @SqlQuery("select fqnhash FROM glossary_term_entity where fqnhash LIKE CONCAT(:fqnhash, '.%')")
+@@ -2149,11 +2158,17 @@ default int listCount(ListFilter filter) {
+             String.format("%s %s", mySqlCondition, filter.getCondition(getTableName()));
+         postgresCondition =
+             String.format("%s %s", postgresCondition, filter.getCondition(getTableName()));
+-        return listCount(getTableName(), getNameHashColumn(), mySqlCondition, postgresCondition);
++        return listCount(
++            getTableName(),
++            getNameHashColumn(),
++            filter.getQueryParams(),
++            mySqlCondition,
++            postgresCondition);
+       }
+ 
+       String condition = filter.getCondition(getTableName());
+-      return listCount(getTableName(), getNameHashColumn(), condition, condition);
++      return listCount(
++          getTableName(), getNameHashColumn(), filter.getQueryParams(), condition, condition);
+     }
+ 
+     @Override
+@@ -2171,10 +2186,17 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+             String.format("%s %s", mySqlCondition, filter.getCondition(getTableName()));
+         postgresCondition =
+             String.format("%s %s", postgresCondition, filter.getCondition(getTableName()));
+-        return listBefore(getTableName(), mySqlCondition, postgresCondition, limit, before);
++        return listBefore(
++            getTableName(),
++            filter.getQueryParams(),
++            mySqlCondition,
++            postgresCondition,
++            limit,
++            before);
+       }
+       String condition = filter.getCondition(getTableName());
+-      return listBefore(getTableName(), condition, condition, limit, before);
++      return listBefore(
++          getTableName(), filter.getQueryParams(), condition, condition, limit, before);
+     }
+ 
+     @Override
+@@ -2192,10 +2214,16 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+             String.format("%s %s", mySqlCondition, filter.getCondition(getTableName()));
+         postgresCondition =
+             String.format("%s %s", postgresCondition, filter.getCondition(getTableName()));
+-        return listAfter(getTableName(), mySqlCondition, postgresCondition, limit, after);
++        return listAfter(
++            getTableName(),
++            filter.getQueryParams(),
++            mySqlCondition,
++            postgresCondition,
++            limit,
++            after);
+       }
+       String condition = filter.getCondition(getTableName());
+-      return listAfter(getTableName(), condition, condition, limit, after);
++      return listAfter(getTableName(), filter.getQueryParams(), condition, condition, limit, after);
+     }
+   }
+ 
+@@ -2395,7 +2423,12 @@ default int listCount(ListFilter filter) {
+ 
+       mySqlCondition = String.format("%s %s", mySqlCondition, filter.getCondition("tag"));
+       postgresCondition = String.format("%s %s", postgresCondition, filter.getCondition("tag"));
+-      return listCount(getTableName(), getNameHashColumn(), mySqlCondition, postgresCondition);
++      return listCount(
++          getTableName(),
++          getNameHashColumn(),
++          filter.getQueryParams(),
++          mySqlCondition,
++          postgresCondition);
+     }
+ 
+     @Override
+@@ -2433,7 +2466,13 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+       mySqlCondition = String.format("%s %s", mySqlCondition, filter.getCondition("tag"));
+       postgresCondition = String.format("%s %s", postgresCondition, filter.getCondition("tag"));
+ 
+-      return listBefore(getTableName(), mySqlCondition, postgresCondition, limit, before);
++      return listBefore(
++          getTableName(),
++          filter.getQueryParams(),
++          mySqlCondition,
++          postgresCondition,
++          limit,
++          before);
+     }
+ 
+     @Override
+@@ -2470,7 +2509,8 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+ 
+       mySqlCondition = String.format("%s %s", mySqlCondition, filter.getCondition("tag"));
+       postgresCondition = String.format("%s %s", postgresCondition, filter.getCondition("tag"));
+-      return listAfter(getTableName(), mySqlCondition, postgresCondition, limit, after);
++      return listAfter(
++          getTableName(), filter.getQueryParams(), mySqlCondition, postgresCondition, limit, after);
+     }
+   }
+ 
+@@ -2853,13 +2893,18 @@ default int listCount(ListFilter filter) {
+       if (isJoinable != null) {
+         mySqlCondition =
+             String.format(
+-                "%s AND JSON_EXTRACT(json, '$.isJoinable') = %s ", mySqlCondition, isJoinable);
++                "%s AND JSON_EXTRACT(json, '$.isJoinable') = :isJoinable ", mySqlCondition);
+         postgresCondition =
+             String.format(
+-                "%s AND ((json#>'{isJoinable}')::boolean)  = %s ", postgresCondition, isJoinable);
++                "%s AND ((json#>'{isJoinable}')::boolean)  = :isJoinable ", postgresCondition);
+       }
+ 
+-      return listCount(getTableName(), getNameHashColumn(), mySqlCondition, postgresCondition);
++      return listCount(
++          getTableName(),
++          getNameHashColumn(),
++          filter.getQueryParams(),
++          mySqlCondition,
++          postgresCondition);
+     }
+ 
+     @Override
+@@ -2888,15 +2933,21 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+       if (isJoinable != null) {
+         mySqlCondition =
+             String.format(
+-                "%s AND JSON_EXTRACT(json, '$.isJoinable') = %s ", mySqlCondition, isJoinable);
++                "%s AND JSON_EXTRACT(json, '$.isJoinable') = :isJoinable ", mySqlCondition);
+         postgresCondition =
+             String.format(
+-                "%s AND ((json#>'{isJoinable}')::boolean)  = %s ", postgresCondition, isJoinable);
++                "%s AND ((json#>'{isJoinable}')::boolean)  = :isJoinable ", postgresCondition);
+       }
+ 
+       // Quoted name is stored in fullyQualifiedName column and not in the name column
+       before = FullyQualifiedName.unquoteName(before);
+-      return listBefore(getTableName(), mySqlCondition, postgresCondition, limit, before);
++      return listBefore(
++          getTableName(),
++          filter.getQueryParams(),
++          mySqlCondition,
++          postgresCondition,
++          limit,
++          before);
+     }
+ 
+     @Override
+@@ -2933,7 +2984,8 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+ 
+       // Quoted name is stored in fullyQualifiedName column and not in the name column
+       after = FullyQualifiedName.unquoteName(after);
+-      return listAfter(getTableName(), mySqlCondition, postgresCondition, limit, after);
++      return listAfter(
++          getTableName(), filter.getQueryParams(), mySqlCondition, postgresCondition, limit, after);
+     }
+ 
+     default List<String> listTeamsUnderOrganization(UUID teamId) {
+@@ -3503,27 +3555,29 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+       psqlCondition.append(String.format("%s ", condition));
+ 
+       if (testPlatform != null) {
+-        mysqlCondition.append(
+-            String.format(
+-                "AND json_extract(json, '$.testPlatforms') LIKE '%%%s%%' ", testPlatform));
+-        psqlCondition.append(
+-            String.format("AND json->>'testPlatforms' LIKE '%%%s%%' ", testPlatform));
++        filter.queryParams.put("testPlatformLike", String.format("%%%s%%", testPlatform));
++        mysqlCondition.append("AND json_extract(json, '$.testPlatforms') LIKE :testPlatformLike ");
++        psqlCondition.append("AND json->>'testPlatforms' LIKE :testPlatformLike ");
+       }
+ 
+       if (entityType != null) {
+-        mysqlCondition.append(String.format("AND entityType='%s' ", entityType));
+-        psqlCondition.append(String.format("AND entityType='%s' ", entityType));
++        mysqlCondition.append("AND entityType=:entityType ");
++        psqlCondition.append("AND entityType=:entityType ");
+       }
+ 
+       if (supportedDataType != null) {
+-        mysqlCondition.append(
+-            String.format("AND supported_data_types LIKE '%%%s%%' ", supportedDataType));
+-        String psqlStr = String.format("AND supported_data_types @> '`%s`' ", supportedDataType);
+-        psqlCondition.append(psqlStr.replace('`', '"'));
++        filter.queryParams.put("supportedDataTypeLike", String.format("%%%s%%", supportedDataType));
++        mysqlCondition.append("AND supported_data_types LIKE :supportedDataTypeLike");
++        psqlCondition.append("AND supported_data_types @> :supportedDataTypeLike ");
+       }
+ 
+       return listBefore(
+-          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, before);
++          getTableName(),
++          filter.getQueryParams(),
++          mysqlCondition.toString(),
++          psqlCondition.toString(),
++          limit,
++          before);
+     }
+ 
+     @Override
+@@ -3544,27 +3598,29 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+       psqlCondition.append(String.format("%s ", condition));
+ 
+       if (testPlatform != null) {
+-        mysqlCondition.append(
+-            String.format(
+-                "AND json_extract(json, '$.testPlatforms') LIKE '%%%s%%' ", testPlatform));
+-        psqlCondition.append(
+-            String.format("AND json->>'testPlatforms' LIKE '%%%s%%' ", testPlatform));
++        filter.queryParams.put("testPlatformLike", String.format("%%%s%%", testPlatform));
++        mysqlCondition.append("AND json_extract(json, '$.testPlatforms') LIKE :testPlatformLike ");
++        psqlCondition.append("AND json->>'testPlatforms' LIKE :testPlatformLike ");
+       }
+ 
+       if (entityType != null) {
+-        mysqlCondition.append(String.format("AND entityType='%s' ", entityType));
+-        psqlCondition.append(String.format("AND entityType='%s' ", entityType));
++        mysqlCondition.append("AND entityType = :entityType ");
++        psqlCondition.append("AND entityType = :entityType ");
+       }
+ 
+       if (supportedDataType != null) {
+-        mysqlCondition.append(
+-            String.format("AND supported_data_types LIKE '%%%s%%' ", supportedDataType));
+-        String psqlStr = String.format("AND supported_data_types @> '`%s`' ", supportedDataType);
+-        psqlCondition.append(psqlStr.replace('`', '"'));
++        filter.queryParams.put("supportedDataTypeLike", String.format("%%%s%%", supportedDataType));
++        mysqlCondition.append("AND supported_data_types LIKE :supportedDataTypeLike");
++        psqlCondition.append("AND supported_data_types @> :supportedDataTypeLike ");
+       }
+ 
+       return listAfter(
+-          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, after);
++          getTableName(),
++          filter.getQueryParams(),
++          mysqlCondition.toString(),
++          psqlCondition.toString(),
++          limit,
++          after);
+     }
+ 
+     @Override
+@@ -3585,26 +3641,27 @@ default int listCount(ListFilter filter) {
+       psqlCondition.append(String.format("%s ", condition));
+ 
+       if (testPlatform != null) {
+-        mysqlCondition.append(
+-            String.format(
+-                "AND json_extract(json, '$.testPlatforms') LIKE '%%%s%%' ", testPlatform));
+-        psqlCondition.append(
+-            String.format("AND json->>'testPlatforms' LIKE '%%%s%%' ", testPlatform));
++        filter.queryParams.put("testPlatformLike", String.format("%%%s%%", testPlatform));
++        mysqlCondition.append("AND json_extract(json, '$.testPlatforms') LIKE :testPlatformLike ");
++        psqlCondition.append("AND json->>'testPlatforms' LIKE :testPlatformLike ");
+       }
+ 
+       if (entityType != null) {
+-        mysqlCondition.append(String.format("AND entityType='%s' ", entityType));
+-        psqlCondition.append(String.format("AND entityType='%s' ", entityType));
++        mysqlCondition.append("AND entityType=:entityType ");
++        psqlCondition.append("AND entityType=:entityType ");
+       }
+ 
+       if (supportedDataType != null) {
+-        mysqlCondition.append(
+-            String.format("AND supported_data_types LIKE '%%%s%%' ", supportedDataType));
+-        String psqlStr = String.format("AND supported_data_types @> '`%s`' ", supportedDataType);
+-        psqlCondition.append(psqlStr.replace('`', '"'));
++        filter.queryParams.put("supportedDataTypeLike", String.format("%%%s%%", supportedDataType));
++        mysqlCondition.append("AND supported_data_types LIKE :supportedDataTypeLike");
++        psqlCondition.append("AND supported_data_types @> :supportedDataTypeLike ");
+       }
+       return listCount(
+-          getTableName(), getNameHashColumn(), mysqlCondition.toString(), psqlCondition.toString());
++          getTableName(),
++          filter.getQueryParams(),
++          getNameHashColumn(),
++          mysqlCondition.toString(),
++          psqlCondition.toString());
+     }
+ 
+     @ConnectionAwareSqlQuery(
+@@ -3627,6 +3684,7 @@ default int listCount(ListFilter filter) {
+         connectionType = POSTGRES)
+     List<String> listBefore(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("mysqlCond") String mysqlCond,
+         @Define("psqlCond") String psqlCond,
+         @Bind("limit") int limit,
+@@ -3640,6 +3698,7 @@ List<String> listBefore(
+         connectionType = POSTGRES)
+     List<String> listAfter(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("mysqlCond") String mysqlCond,
+         @Define("psqlCond") String psqlCond,
+         @Bind("limit") int limit,
+@@ -3653,6 +3712,7 @@ List<String> listAfter(
+         connectionType = POSTGRES)
+     int listCount(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("nameHashColumn") String nameHashColumn,
+         @Define("mysqlCond") String mysqlCond,
+         @Define("psqlCond") String psqlCond);
+@@ -3975,12 +4035,14 @@ default String getTimeSeriesTableName() {
+             + "<outerCond> AND ranked.row_num = 1 LIMIT :limit OFFSET :offset")
+     List<String> listWithOffset(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("cond") String cond,
+         @Define("partition") String partition,
+         @Bind("limit") int limit,
+         @Bind("offset") int offset,
+         @Bind("startTs") Long startTs,
+         @Bind("endTs") Long endTs,
++        @BindMap Map<String, ?> outerParams,
+         @Define("outerCond") String outerFilter);
+ 
+     @Override
+@@ -4001,16 +4063,24 @@ default List<String> listWithOffset(
+ 
+         return listWithOffset(
+             getTimeSeriesTableName(),
++            filter.getQueryParams(),
+             filter.getCondition(),
+             getPartitionFieldName(),
+             limit,
+             offset,
+             startTs,
+             endTs,
++            filter.getQueryParams(),
+             outerFilter.getCondition());
+       }
+       return listWithOffset(
+-          getTimeSeriesTableName(), filter.getCondition(), limit, offset, startTs, endTs);
++          getTimeSeriesTableName(),
++          filter.getQueryParams(),
++          filter.getCondition(),
++          limit,
++          offset,
++          startTs,
++          endTs);
+     }
+   }
+ 
+@@ -4273,15 +4343,15 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+       sqlCondition.append(String.format("%s ", condition));
+ 
+       if (workflowType != null) {
+-        sqlCondition.append(String.format("AND workflowType='%s' ", workflowType));
++        sqlCondition.append("AND workflowType=:workflowType ");
+       }
+ 
+       if (status != null) {
+-        sqlCondition.append(String.format("AND status='%s' ", status));
++        sqlCondition.append("AND status=:status ");
+       }
+ 
+       return listBefore(
+-          getTableName(), getNameHashColumn(), sqlCondition.toString(), limit, before);
++          getTableName(), filter.getQueryParams(), sqlCondition.toString(), limit, before);
+     }
+ 
+     @Override
+@@ -4298,14 +4368,15 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+       sqlCondition.append(String.format("%s ", condition));
+ 
+       if (workflowType != null) {
+-        sqlCondition.append(String.format("AND workflowType='%s' ", workflowType));
++        sqlCondition.append("AND workflowType=:workflowType ");
+       }
+ 
+       if (status != null) {
+-        sqlCondition.append(String.format("AND status='%s' ", status));
++        sqlCondition.append("AND status=:status ");
+       }
+ 
+-      return listAfter(getTableName(), getNameHashColumn(), sqlCondition.toString(), limit, after);
++      return listAfter(
++          getTableName(), filter.getQueryParams(), sqlCondition.toString(), limit, after);
+     }
+ 
+     @Override
+@@ -4322,14 +4393,14 @@ default int listCount(ListFilter filter) {
+       sqlCondition.append(String.format("%s ", condition));
+ 
+       if (workflowType != null) {
+-        sqlCondition.append(String.format("AND workflowType='%s' ", workflowType));
++        sqlCondition.append("AND workflowType=:workflowType ");
+       }
+ 
+       if (status != null) {
+-        sqlCondition.append(String.format("AND status='%s' ", status));
++        sqlCondition.append("AND status=:status ");
+       }
+ 
+-      return listCount(getTableName(), sqlCondition.toString());
++      return listCount(getTableName(), filter.getQueryParams(), sqlCondition.toString());
+     }
+ 
+     @SqlQuery(
+@@ -4342,6 +4413,7 @@ default int listCount(ListFilter filter) {
+                 + ") last_rows_subquery ORDER BY name")
+     List<String> listBefore(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("sqlCondition") String sqlCondition,
+         @Bind("limit") int limit,
+         @Bind("before") String before);
+@@ -4351,12 +4423,16 @@ List<String> listBefore(
+             "SELECT json FROM <table> <sqlCondition> AND name > :after ORDER BY name LIMIT :limit")
+     List<String> listAfter(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("sqlCondition") String sqlCondition,
+         @Bind("limit") int limit,
+         @Bind("after") String after);
+ 
+     @SqlQuery(value = "SELECT count(*) FROM <table> <sqlCondition>")
+-    int listCount(@Define("table") String table, @Define("sqlCondition") String sqlCondition);
++    int listCount(
++        @Define("table") String table,
++        @BindMap Map<String, ?> params,
++        @Define("sqlCondition") String sqlCondition);
+   }
+ 
+   interface DataModelDAO extends EntityDAO<DashboardDataModel> {
+@@ -4413,21 +4489,25 @@ default List<String> listBefore(ListFilter filter, int limit, String before) {
+ 
+       if (fqnPrefix != null) {
+         String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);
++        filter.queryParams.put("fqnPrefixHash", fqnPrefixHash);
+         String fqnCond =
+-            String.format(
+-                " AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)",
+-                fqnPrefixHash);
++            " AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)";
+         mysqlCondition.append(fqnCond);
+         psqlCondition.append(fqnCond);
+       }
+ 
+       if (entityType != null) {
+-        mysqlCondition.append(String.format(" AND entityType='%s' ", entityType));
+-        psqlCondition.append(String.format(" AND entityType='%s' ", entityType));
++        mysqlCondition.append(" AND entityType=:entityType ");
++        psqlCondition.append(" AND entityType=:entityType ");
+       }
+ 
+       return listBefore(
+-          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, before);
++          getTableName(),
++          filter.getQueryParams(),
++          mysqlCondition.toString(),
++          psqlCondition.toString(),
++          limit,
++          before);
+     }
+ 
+     @Override
+@@ -4447,19 +4527,24 @@ default List<String> listAfter(ListFilter filter, int limit, String after) {
+ 
+       if (fqnPrefix != null) {
+         String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);
++        filter.queryParams.put("fqnPrefixHash", fqnPrefixHash);
+         String fqnCond =
+-            String.format(
+-                " AND (fqnHash LIKE '%s' OR fqnHash='%s')", fqnPrefixHash + ".%", fqnPrefixHash);
++            " AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)";
+         mysqlCondition.append(fqnCond);
+         psqlCondition.append(fqnCond);
+       }
+       if (entityType != null) {
+-        mysqlCondition.append(String.format(" AND entityType='%s' ", entityType));
+-        psqlCondition.append(String.format(" AND entityType='%s' ", entityType));
++        mysqlCondition.append(" AND entityType=:entityType ");
++        psqlCondition.append(" AND entityType=:entityType ");
+       }
+ 
+       return listAfter(
+-          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, after);
++          getTableName(),
++          filter.getQueryParams(),
++          mysqlCondition.toString(),
++          psqlCondition.toString(),
++          limit,
++          after);
+     }
+ 
+     @Override
+@@ -4479,20 +4564,24 @@ default int listCount(ListFilter filter) {
+ 
+       if (fqnPrefix != null) {
+         String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);
++        filter.queryParams.put("fqnPrefixHash", fqnPrefixHash);
+         String fqnCond =
+-            String.format(
+-                " AND (fqnHash LIKE '%s' OR fqnHash='%s')", fqnPrefixHash + ".%", fqnPrefixHash);
++            " AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)";
+         mysqlCondition.append(fqnCond);
+         psqlCondition.append(fqnCond);
+       }
+ 
+       if (entityType != null) {
+-        mysqlCondition.append(String.format(" AND entityType='%s' ", entityType));
+-        psqlCondition.append(String.format(" AND entityType='%s' ", entityType));
++        mysqlCondition.append(" AND entityType=:entityType ");
++        psqlCondition.append(" AND entityType=:entityType ");
+       }
+ 
+       return listCount(
+-          getTableName(), getNameHashColumn(), mysqlCondition.toString(), psqlCondition.toString());
++          getTableName(),
++          getNameHashColumn(),
++          filter.getQueryParams(),
++          mysqlCondition.toString(),
++          psqlCondition.toString());
+     }
+ 
+     @ConnectionAwareSqlQuery(
+@@ -4515,6 +4604,7 @@ default int listCount(ListFilter filter) {
+         connectionType = POSTGRES)
+     List<String> listBefore(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("mysqlCond") String mysqlCond,
+         @Define("psqlCond") String psqlCond,
+         @Bind("limit") int limit,
+@@ -4528,6 +4618,7 @@ List<String> listBefore(
+         connectionType = POSTGRES)
+     List<String> listAfter(
+         @Define("table") String table,
++        @BindMap Map<String, ?> params,
+         @Define("mysqlCond") String mysqlCond,
+         @Define("psqlCond") String psqlCond,
+         @Bind("limit") int limit,
+diff --git a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java
+index 8749654944dd..cd4d94a5ee0c 100644
+--- a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java
++++ b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java
+@@ -20,9 +20,11 @@
+ import static org.openmetadata.service.jdbi3.locator.ConnectionType.POSTGRES;
+ 
+ import java.util.List;
++import java.util.Map;
+ import java.util.UUID;
+ import lombok.SneakyThrows;
+ import org.jdbi.v3.sqlobject.customizer.Bind;
++import org.jdbi.v3.sqlobject.customizer.BindMap;
+ import org.jdbi.v3.sqlobject.customizer.Define;
+ import org.jdbi.v3.sqlobject.statement.SqlQuery;
+ import org.jdbi.v3.sqlobject.statement.SqlUpdate;
+@@ -137,6 +139,7 @@ String findByName(
+   int listCount(
+       @Define("table") String table,
+       @Define("nameHashColumn") String nameHashColumn,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond);
+ 
+   @ConnectionAwareSqlQuery(
+@@ -148,6 +151,7 @@ int listCount(
+   int listCount(
+       @Define("table") String table,
+       @Define("nameHashColumn") String nameHashColumn,
++      @BindMap Map<String, ?> params,
+       @Define("mysqlCond") String mysqlCond,
+       @Define("postgresCond") String postgresCond);
+ 
+@@ -177,6 +181,7 @@ int listCount(
+       connectionType = POSTGRES)
+   List<String> listBefore(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("mysqlCond") String mysqlCond,
+       @Define("postgresCond") String postgresCond,
+       @Bind("limit") int limit,
+@@ -198,6 +203,7 @@ List<String> listBefore(
+       connectionType = POSTGRES)
+   List<String> listAfter(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("mysqlCond") String mysqlCond,
+       @Define("postgresCond") String postgresCond,
+       @Bind("limit") int limit,
+@@ -292,6 +298,7 @@ List<String> listAfter(
+           + ") last_rows_subquery ORDER BY name")
+   List<String> listBefore(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("limit") int limit,
+       @Bind("before") String before);
+@@ -299,6 +306,7 @@ List<String> listBefore(
+   @SqlQuery("SELECT json FROM <table> <cond> AND name > :after ORDER BY name LIMIT :limit")
+   List<String> listAfter(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("limit") int limit,
+       @Bind("after") String after);
+@@ -317,6 +325,7 @@ List<String> migrationListAfterWithOffset(
+   @SqlQuery("SELECT json FROM <table> <cond> AND ORDER BY name LIMIT :limit OFFSET :offset")
+   List<String> listAfter(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("limit") int limit,
+       @Bind("offset") int offset);
+@@ -419,7 +428,8 @@ default T jsonToEntity(String json, Object identity) {
+   }
+ 
+   default int listCount(ListFilter filter) {
+-    return listCount(getTableName(), getNameHashColumn(), filter.getCondition());
++    return listCount(
++        getTableName(), getNameHashColumn(), filter.getQueryParams(), filter.getCondition());
+   }
+ 
+   default int listTotalCount() {
+@@ -429,13 +439,14 @@ default int listTotalCount() {
+   default List<String> listBefore(ListFilter filter, int limit, String before) {
+     // Quoted name is stored in fullyQualifiedName column and not in the name column
+     before = FullyQualifiedName.unquoteName(before);
+-    return listBefore(getTableName(), filter.getCondition(), limit, before);
++    return listBefore(
++        getTableName(), filter.getQueryParams(), filter.getCondition(), limit, before);
+   }
+ 
+   default List<String> listAfter(ListFilter filter, int limit, String after) {
+     // Quoted name is stored in fullyQualifiedName column and not in the name column
+     after = FullyQualifiedName.unquoteName(after);
+-    return listAfter(getTableName(), filter.getCondition(), limit, after);
++    return listAfter(getTableName(), filter.getQueryParams(), filter.getCondition(), limit, after);
+   }
+ 
+   default List<String> listAfterWithOffset(int limit, int offset) {
+@@ -449,7 +460,7 @@ default List<String> migrationListAfterWithOffset(int limit, String nameHashColu
+   }
+ 
+   default List<String> listAfter(ListFilter filter, int limit, int offset) {
+-    return listAfter(getTableName(), filter.getCondition(), limit, offset);
++    return listAfter(getTableName(), filter.getQueryParams(), filter.getCondition(), limit, offset);
+   }
+ 
+   default void exists(UUID id) {
+diff --git a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java
+index 73f0abb668bf..884287995370 100644
+--- a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java
++++ b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java
+@@ -6,11 +6,13 @@
+ import java.sql.ResultSet;
+ import java.sql.SQLException;
+ import java.util.List;
++import java.util.Map;
+ import java.util.UUID;
+ import org.jdbi.v3.core.mapper.RowMapper;
+ import org.jdbi.v3.core.statement.StatementContext;
+ import org.jdbi.v3.sqlobject.config.RegisterRowMapper;
+ import org.jdbi.v3.sqlobject.customizer.Bind;
++import org.jdbi.v3.sqlobject.customizer.BindMap;
+ import org.jdbi.v3.sqlobject.customizer.Define;
+ import org.jdbi.v3.sqlobject.statement.SqlQuery;
+ import org.jdbi.v3.sqlobject.statement.SqlUpdate;
+@@ -119,6 +121,7 @@ default void update(String json, UUID id) {
+       "SELECT json FROM <table> <cond> " + "ORDER BY timestamp DESC LIMIT :limit OFFSET :offset")
+   List<String> listWithOffset(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("limit") int limit,
+       @Bind("offset") int offset);
+@@ -129,6 +132,7 @@ List<String> listWithOffset(
+           + "ORDER BY timestamp DESC LIMIT :limit OFFSET :offset")
+   List<String> listWithOffset(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("limit") int limit,
+       @Bind("offset") int offset,
+@@ -163,11 +167,18 @@ default List<String> listWithOffset(
+             startTs,
+             endTs)
+         : listWithOffset(
+-            getTimeSeriesTableName(), filter.getCondition(), limit, offset, startTs, endTs);
++            getTimeSeriesTableName(),
++            filter.getQueryParams(),
++            filter.getCondition(),
++            limit,
++            offset,
++            startTs,
++            endTs);
+   }
+ 
+   default List<String> listWithOffset(ListFilter filter, int limit, int offset) {
+-    return listWithOffset(getTimeSeriesTableName(), filter.getCondition(), limit, offset);
++    return listWithOffset(
++        getTimeSeriesTableName(), filter.getQueryParams(), filter.getCondition(), limit, offset);
+   }
+ 
+   @ConnectionAwareSqlUpdate(
+@@ -204,10 +215,11 @@ default String getExtension(String entityId, String extension) {
+   }
+ 
+   @SqlQuery("SELECT count(*) FROM <table> <cond>")
+-  int listCount(@Define("table") String table, @Define("cond") String cond);
++  int listCount(
++      @Define("table") String table, @BindMap Map<String, ?> params, @Define("cond") String cond);
+ 
+   default int listCount(ListFilter filter) {
+-    return listCount(getTimeSeriesTableName(), filter.getCondition());
++    return listCount(getTimeSeriesTableName(), filter.getQueryParams(), filter.getCondition());
+   }
+ 
+   default int listCount() {
+@@ -217,6 +229,7 @@ default int listCount() {
+   @SqlQuery("SELECT count(*) FROM <table> <cond> AND timestamp BETWEEN :startTs AND :endTs")
+   int listCount(
+       @Define("table") String table,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("startTs") Long startTs,
+       @Bind("endTs") Long endTs);
+@@ -229,6 +242,7 @@ int listCount(
+   int listCount(
+       @Define("table") String table,
+       @Define("partition") String partition,
++      @BindMap Map<String, ?> params,
+       @Define("cond") String cond,
+       @Bind("startTs") Long startTs,
+       @Bind("endTs") Long endTs);
+@@ -238,10 +252,16 @@ default int listCount(ListFilter filter, Long startTs, Long endTs, boolean lates
+         ? listCount(
+             getTimeSeriesTableName(),
+             getPartitionFieldName(),
++            filter.getQueryParams(),
+             filter.getCondition(),
+             startTs,
+             endTs)
+-        : listCount(getTimeSeriesTableName(), filter.getCondition(), startTs, endTs);
++        : listCount(
++            getTimeSeriesTableName(),
++            filter.getQueryParams(),
++            filter.getCondition(),
++            startTs,
++            endTs);
+   }
+ 
+   @SqlQuery("SELECT json FROM <table> WHERE id = :id")
+diff --git a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java
+index f5908bba5960..d8de0a2fcf5a 100644
+--- a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java
++++ b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java
+@@ -9,7 +9,7 @@
+ @Getter
+ public abstract class Filter<T extends Filter<T>> {
+   protected Include include;
+-  protected final Map<String, String> queryParams = new HashMap<>();
++  @Getter protected final Map<String, String> queryParams = new HashMap<>();
+ 
+   public T addQueryParam(String name, String value) {
+     queryParams.put(name, value);
+diff --git a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java
+index 383da5dcf6fe..653e188f0421 100644
+--- a/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java
++++ b/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java
+@@ -72,60 +72,54 @@ private String getTestCaseResolutionStatusType() {
+ 
+   public String getIncludeCondition(String tableName) {
+     String columnName = tableName == null ? "deleted" : tableName + ".deleted";
+-    if (include == Include.NON_DELETED) {
+-      return columnName + " = FALSE";
+-    }
+-    if (include == Include.DELETED) {
+-      return columnName + " = TRUE";
++    if (include == Include.NON_DELETED || include == Include.DELETED) {
++      return columnName + String.format(" =%s", include == Include.NON_DELETED ? "FALSE" : "TRUE");
+     }
+     return "";
+   }
+ 
+   public String getDatabaseCondition(String tableName) {
+     String database = queryParams.get("database");
+-    return database == null ? "" : getFqnPrefixCondition(tableName, database);
++    return database == null ? "" : getFqnPrefixCondition(tableName, database, "database");
+   }
+ 
+   public String getDatabaseSchemaCondition(String tableName) {
+     String databaseSchema = queryParams.get("databaseSchema");
+-    return databaseSchema == null ? "" : getFqnPrefixCondition(tableName, databaseSchema);
++    return databaseSchema == null
++        ? ""
++        : getFqnPrefixCondition(tableName, databaseSchema, "databaseSchema");
+   }
+ 
+   public String getServiceCondition(String tableName) {
+     String service = queryParams.get("service");
+     return service == null
+         ? ""
+-        : getFqnPrefixCondition(tableName, EntityInterfaceUtil.quoteName(service));
++        : getFqnPrefixCondition(tableName, EntityInterfaceUtil.quoteName(service), "service");
+   }
+ 
+   public String getTestSuiteFQNCondition() {
+     String testSuiteName = queryParams.get("testSuite");
+-    return testSuiteName == null
+-        ? ""
+-        : String.format(
+-            "fqnHash LIKE '%s%s%%'", FullyQualifiedName.buildHash(testSuiteName), Entity.SEPARATOR);
++    return testSuiteName == null ? "" : getFqnPrefixCondition(null, testSuiteName, "testSuite");
+   }
+ 
+   private String getDomainCondition() {
+     String domainId = getQueryParam("domainId");
+     return domainId == null
+         ? ""
+-        : String.format(
+-            "(id in (SELECT toId FROM entity_relationship WHERE fromEntity='domain' AND fromId='%s' AND "
+-                + "relation=10))",
+-            domainId);
++        : "(id in (SELECT toId FROM entity_relationship WHERE fromEntity='domain' AND fromId=:domainId AND "
++            + "relation=10))";
+   }
+ 
+   private String getEntityFQNHashCondition() {
+     String entityFQN = getQueryParam("entityFQNHash");
+     return entityFQN == null
+         ? ""
+-        : String.format("entityFQNHash = '%s'", FullyQualifiedName.buildHash(entityFQN));
++        : String.format("entityFQNHash = :entityFQNHash", FullyQualifiedName.buildHash(entityFQN));
+   }
+ 
+   public String getParentCondition(String tableName) {
+     String parentFqn = queryParams.get("parent");
+-    return parentFqn == null ? "" : getFqnPrefixCondition(tableName, parentFqn);
++    return parentFqn == null ? "" : getFqnPrefixCondition(tableName, parentFqn, "parent");
+   }
+ 
+   public String getDisabledCondition() {
+@@ -178,7 +172,7 @@ public String getApplicationTypeCondition() {
+     if (applicationType == null) {
+       return "";
+     }
+-    return String.format("(appType = '%s')", applicationType);
++    return "(appType = :applicationType)";
+   }
+ 
+   private String getTestCaseCondition() {
+@@ -191,6 +185,9 @@ private String getTestCaseCondition() {
+     String type = getQueryParam("testCaseType");
+ 
+     if (entityFQN != null) {
++      // EntityLink gets validated in the resource layer
++      // EntityLink entityLinkParsed = EntityLink.parse(entityLink);
++      // filter.addQueryParam("entityFQN", entityLinkParsed.getFullyQualifiedFieldValue());
+       conditions.add(
+           includeAllTests
+               ? String.format(
+@@ -202,12 +199,12 @@ private String getTestCaseCondition() {
+     if (testSuiteId != null) {
+       conditions.add(
+           String.format(
+-              "id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND toEntity='%s' AND relation=%d AND fromEntity='%s')",
+-              testSuiteId, Entity.TEST_CASE, Relationship.CONTAINS.ordinal(), Entity.TEST_SUITE));
++              "id IN (SELECT toId FROM entity_relationship WHERE fromId=:testSuiteId AND toEntity='%s' AND relation=%d AND fromEntity='%s')",
++              Entity.TEST_CASE, Relationship.CONTAINS.ordinal(), Entity.TEST_SUITE));
+     }
+ 
+     if (status != null) {
+-      conditions.add(String.format("status = '%s'", status));
++      conditions.add("status = :testCaseStatus");
+     }
+ 
+     if (type != null) {
+@@ -251,20 +248,21 @@ private String getTestSuiteTypeCondition(String tableName) {
+     };
+   }
+ 
+-  private String getFqnPrefixCondition(String tableName, String fqnPrefix) {
++  private String getFqnPrefixCondition(String tableName, String fqnPrefix, String paramName) {
++    String databaseFqnHash =
++        String.format("%s%s%%", FullyQualifiedName.buildHash(fqnPrefix), Entity.SEPARATOR);
++    queryParams.put(paramName + "Hash", databaseFqnHash);
+     return tableName == null
+-        ? String.format(
+-            "fqnHash LIKE '%s%s%%'", FullyQualifiedName.buildHash(fqnPrefix), Entity.SEPARATOR)
+-        : String.format(
+-            "%s.fqnHash LIKE '%s%s%%'",
+-            tableName, FullyQualifiedName.buildHash(fqnPrefix), Entity.SEPARATOR);
++        ? String.format("fqnHash LIKE :%s", paramName + "Hash")
++        : String.format("%s.fqnHash LIKE :%s", tableName, paramName + "Hash");
+   }
+ 
+   private String getWebhookTypePrefixCondition(String tableName, String typePrefix) {
+-    typePrefix = escape(typePrefix);
++    typePrefix = String.format("%s%%", escape(typePrefix));
++    queryParams.put("typePrefix", typePrefix);
+     return tableName == null
+-        ? String.format("webhookType LIKE '%s%%'", typePrefix)
+-        : String.format("%s.webhookType LIKE '%s%%'", tableName, typePrefix);
++        ? "webhookType LIKE :typePrefix"
++        : tableName + ".webhookType LIKE typePrefix";
+   }
+ 
+   private String getPipelineTypePrefixCondition(String tableName, String pipelineType) {
+@@ -289,10 +287,11 @@ private String getInConditionFromString(String condition) {
+   }
+ 
+   private String getCategoryPrefixCondition(String tableName, String category) {
+-    category = escape(category);
++    category = String.format("%s%%", escape(category));
++    queryParams.put("escapedCategory", category);
+     return tableName == null
+-        ? String.format("category LIKE '%s%s%%'", category, "")
+-        : String.format("%s.category LIKE '%s%s%%'", tableName, category, "");
++        ? "category LIKE :escapedCategory"
++        : String.format(tableName + ".category LIKE :escapedCategory");
+   }
+ 
+   private String getStatusPrefixCondition(String tableName, String statusPrefix) {
+@@ -303,11 +302,13 @@ private String getStatusPrefixCondition(String tableName, String statusPrefix) {
+         String format = "\"" + s + "\"";
+         condition.add(format);
+       }
+-      return "status in (" + String.join(",", condition) + ")";
++      queryParams.put("statusList", String.join(",", condition));
++      return "status in (:statusList)";
+     }
++    queryParams.put("statusPrefix", String.format("%s%%", statusPrefix));
+     return tableName == null
+-        ? String.format("status LIKE '%s%s%%'", statusPrefix, "")
+-        : String.format("%s.status LIKE '%s%s%%'", tableName, statusPrefix, "");
++        ? "status LIKE :statusPrefix"
++        : tableName + ".status LIKE :statusPrefix";
+   }
+ 
+   protected String addCondition(List<String> conditions) {

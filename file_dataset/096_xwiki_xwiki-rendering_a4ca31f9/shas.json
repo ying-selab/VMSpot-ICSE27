@@ -1,0 +1,29 @@
+{
+  "fix_commit": "a4ca31f99f524b9456c64150d6f375984aa81ea7",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/XHTMLParser.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XHTMLXWikiGeneratorListener.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiCommentHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiReferenceTagHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml/src/main/java/org/xwiki/rendering/internal/parser/xhtml/wikimodel/XWikiWikiReference.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-rendering-syntaxes/xwiki-rendering-syntax-xhtml5/src/main/java/org/xwiki/rendering/internal/parser/xhtml5/XHTML5Parser.java"
+    }
+  ]
+}

@@ -1,0 +1,1307 @@
+diff --git a/dspace-api/src/main/java/org/dspace/administer/RegistryImporter.java b/dspace-api/src/main/java/org/dspace/administer/RegistryImporter.java
+index 27a653421312..c74e56bce890 100644
+--- a/dspace-api/src/main/java/org/dspace/administer/RegistryImporter.java
++++ b/dspace-api/src/main/java/org/dspace/administer/RegistryImporter.java
+@@ -10,7 +10,6 @@
+ import java.io.File;
+ import java.io.IOException;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ import javax.xml.transform.TransformerException;
+ import javax.xml.xpath.XPath;
+@@ -18,6 +17,7 @@
+ import javax.xml.xpath.XPathExpressionException;
+ import javax.xml.xpath.XPathFactory;
+ 
++import org.dspace.app.util.XMLUtils;
+ import org.w3c.dom.Document;
+ import org.w3c.dom.Node;
+ import org.w3c.dom.NodeList;
+@@ -49,8 +49,9 @@ private RegistryImporter() { }
+      */
+     public static Document loadXML(String filename)
+         throws IOException, ParserConfigurationException, SAXException {
+-        DocumentBuilder builder = DocumentBuilderFactory.newInstance()
+-                                                        .newDocumentBuilder();
++        // This XML builder will *not* disable external entities as XML
++        // registries are considered trusted content
++        DocumentBuilder builder = XMLUtils.getTrustedDocumentBuilder();
+ 
+         Document document = builder.parse(new File(filename));
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/administer/RegistryLoader.java b/dspace-api/src/main/java/org/dspace/administer/RegistryLoader.java
+index d503bfc00b7f..8bb72e18521e 100644
+--- a/dspace-api/src/main/java/org/dspace/administer/RegistryLoader.java
++++ b/dspace-api/src/main/java/org/dspace/administer/RegistryLoader.java
+@@ -13,7 +13,6 @@
+ import java.util.ArrayList;
+ import java.util.Arrays;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ import javax.xml.transform.TransformerException;
+ import javax.xml.xpath.XPath;
+@@ -29,6 +28,7 @@
+ import org.apache.commons.cli.ParseException;
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.BitstreamFormat;
+ import org.dspace.content.factory.ContentServiceFactory;
+@@ -266,8 +266,9 @@ private static void loadFormat(Context context, Node node)
+      */
+     private static Document loadXML(String filename) throws IOException,
+         ParserConfigurationException, SAXException {
+-        DocumentBuilder builder = DocumentBuilderFactory.newInstance()
+-                                                        .newDocumentBuilder();
++        // This XML builder will *not* disable external entities as XML
++        // registries are considered trusted content
++        DocumentBuilder builder = XMLUtils.getTrustedDocumentBuilder();
+ 
+         return builder.parse(new File(filename));
+     }
+@@ -351,4 +352,4 @@ private static String[] getRepeatedElementData(Node parentElement,
+ 
+         return data;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/dspace-api/src/main/java/org/dspace/administer/StructBuilder.java b/dspace-api/src/main/java/org/dspace/administer/StructBuilder.java
+index 8bbcfe0ff753..f2577a37b176 100644
+--- a/dspace-api/src/main/java/org/dspace/administer/StructBuilder.java
++++ b/dspace-api/src/main/java/org/dspace/administer/StructBuilder.java
+@@ -27,7 +27,6 @@
+ import java.util.List;
+ import java.util.Map;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ import javax.xml.transform.TransformerException;
+ import javax.xml.xpath.XPath;
+@@ -43,6 +42,7 @@
+ import org.apache.commons.cli.Options;
+ import org.apache.commons.cli.ParseException;
+ import org.apache.commons.lang3.StringUtils;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.Collection;
+ import org.dspace.content.Community;
+@@ -613,8 +613,8 @@ private static String validateCollections(NodeList collections, int level)
+      */
+     private static org.w3c.dom.Document loadXML(InputStream input)
+         throws IOException, ParserConfigurationException, SAXException {
+-        DocumentBuilder builder = DocumentBuilderFactory.newInstance()
+-                                                        .newDocumentBuilder();
++        // This builder factory does not disable external DTD, entities, etc.
++        DocumentBuilder builder = XMLUtils.getTrustedDocumentBuilder();
+ 
+         org.w3c.dom.Document document = builder.parse(input);
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java b/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java
+index 5b862a6e041e..e79d0c8667a3 100644
+--- a/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java
+@@ -29,6 +29,7 @@
+ import java.io.OutputStream;
+ import java.io.PrintWriter;
+ import java.net.URL;
++import java.nio.file.Path;
+ import java.sql.SQLException;
+ import java.time.Instant;
+ import java.time.LocalDateTime;
+@@ -48,7 +49,6 @@
+ import java.util.zip.ZipEntry;
+ import java.util.zip.ZipFile;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ import javax.xml.transform.TransformerException;
+ import javax.xml.xpath.XPath;
+@@ -68,6 +68,7 @@
+ import org.dspace.app.itemimport.service.ItemImportService;
+ import org.dspace.app.util.LocalSchemaFilenameFilter;
+ import org.dspace.app.util.RelationshipUtils;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.authorize.ResourcePolicy;
+ import org.dspace.authorize.service.AuthorizeService;
+@@ -180,6 +181,8 @@ public class ItemImportServiceImpl implements ItemImportService, InitializingBea
+     @Autowired(required = true)
+     protected MetadataValueService metadataValueService;
+ 
++    protected DocumentBuilder builder;
++
+     protected String tempWorkDir;
+ 
+     protected boolean isTest = false;
+@@ -743,15 +746,22 @@ protected Item addItem(Context c, List<Collection> mycollections, String path,
+             myitem = wi.getItem();
+         }
+ 
++        // normalize and validate path to make sure itemname doesn't contain path traversal
++        Path itemPath = new File(path + File.separatorChar + itemname + File.separatorChar)
++            .toPath().normalize();
++        if (!itemPath.startsWith(path)) {
++            throw new IOException("Illegal item metadata path: '" + itemPath);
++        }
++        // Normalization chops off the last separator, and we need to put it back
++        String itemPathDir = itemPath.toString() + File.separatorChar;
++
+         // now fill out dublin core for item
+-        loadMetadata(c, myitem, path + File.separatorChar + itemname
+-            + File.separatorChar);
++        loadMetadata(c, myitem, itemPathDir);
+ 
+         // and the bitstreams from the contents file
+         // process contents file, add bistreams and bundles, return any
+         // non-standard permissions
+-        List<String> options = processContentsFile(c, myitem, path
+-            + File.separatorChar + itemname, "contents");
++        List<String> options = processContentsFile(c, myitem, itemPathDir, "contents");
+ 
+         if (useWorkflow) {
+             // don't process handle file
+@@ -769,8 +779,7 @@ protected Item addItem(Context c, List<Collection> mycollections, String path,
+             }
+         } else {
+             // only process handle file if not using workflow system
+-            String myhandle = processHandleFile(c, myitem, path
+-                + File.separatorChar + itemname, "handle");
++            String myhandle = processHandleFile(c, myitem, itemPathDir, "handle");
+ 
+             // put item in system
+             if (!isTest) {
+@@ -1889,9 +1898,7 @@ protected String getStringValue(Node node) {
+      */
+     protected Document loadXML(String filename) throws IOException,
+         ParserConfigurationException, SAXException {
+-        DocumentBuilder builder = DocumentBuilderFactory.newInstance()
+-                                                        .newDocumentBuilder();
+-
++        DocumentBuilder builder = XMLUtils.getDocumentBuilder();
+         return builder.parse(new File(filename));
+     }
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/app/itemupdate/ItemArchive.java b/dspace-api/src/main/java/org/dspace/app/itemupdate/ItemArchive.java
+index a3dead0574f9..efff52df89fb 100644
+--- a/dspace-api/src/main/java/org/dspace/app/itemupdate/ItemArchive.java
++++ b/dspace-api/src/main/java/org/dspace/app/itemupdate/ItemArchive.java
+@@ -23,8 +23,6 @@
+ import java.util.Iterator;
+ import java.util.List;
+ import java.util.UUID;
+-import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ import javax.xml.transform.Transformer;
+ import javax.xml.transform.TransformerConfigurationException;
+@@ -33,6 +31,7 @@
+ 
+ import org.apache.logging.log4j.Logger;
+ import org.dspace.app.util.LocalSchemaFilenameFilter;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.DSpaceObject;
+ import org.dspace.content.Item;
+@@ -52,7 +51,6 @@ public class ItemArchive {
+ 
+     public static final String DUBLIN_CORE_XML = "dublin_core.xml";
+ 
+-    protected static DocumentBuilder builder = null;
+     protected Transformer transformer = null;
+ 
+     protected List<DtoMetadata> dtomList = null;
+@@ -95,14 +93,14 @@ public static ItemArchive create(Context context, File dir, String itemField)
+         InputStream is = null;
+         try {
+             is = new FileInputStream(new File(dir, DUBLIN_CORE_XML));
+-            itarch.dtomList = MetadataUtilities.loadDublinCore(getDocumentBuilder(), is);
++            itarch.dtomList = MetadataUtilities.loadDublinCore(XMLUtils.getDocumentBuilder(), is);
+ 
+             //The code to search for local schema files was copied from org.dspace.app.itemimport
+             // .ItemImportServiceImpl.java
+             File file[] = dir.listFiles(new LocalSchemaFilenameFilter());
+             for (int i = 0; i < file.length; i++) {
+                 is = new FileInputStream(file[i]);
+-                itarch.dtomList.addAll(MetadataUtilities.loadDublinCore(getDocumentBuilder(), is));
++                itarch.dtomList.addAll(MetadataUtilities.loadDublinCore(XMLUtils.getDocumentBuilder(), is));
+             }
+         } finally {
+             if (is != null) {
+@@ -126,14 +124,6 @@ public static ItemArchive create(Context context, File dir, String itemField)
+         return itarch;
+     }
+ 
+-    protected static DocumentBuilder getDocumentBuilder()
+-        throws ParserConfigurationException {
+-        if (builder == null) {
+-            builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+-        }
+-        return builder;
+-    }
+-
+     /**
+      * Getter for Transformer
+      *
+@@ -318,7 +308,7 @@ public void writeUndo(File undoDir)
+ 
+         try {
+             out = new FileOutputStream(new File(dir, "dublin_core.xml"));
+-            Document doc = MetadataUtilities.writeDublinCore(getDocumentBuilder(), undoDtomList);
++            Document doc = MetadataUtilities.writeDublinCore(XMLUtils.getDocumentBuilder(), undoDtomList);
+             MetadataUtilities.writeDocument(doc, getTransformer(), out);
+ 
+             // if undo has delete bitstream
+diff --git a/dspace-api/src/main/java/org/dspace/app/launcher/ScriptLauncher.java b/dspace-api/src/main/java/org/dspace/app/launcher/ScriptLauncher.java
+index 89a416bfa883..ab8807c2cae3 100644
+--- a/dspace-api/src/main/java/org/dspace/app/launcher/ScriptLauncher.java
++++ b/dspace-api/src/main/java/org/dspace/app/launcher/ScriptLauncher.java
+@@ -19,6 +19,7 @@
+ import org.apache.commons.cli.ParseException;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.core.Context;
+ import org.dspace.scripts.DSpaceRunnable;
+ import org.dspace.scripts.DSpaceRunnable.StepResult;
+@@ -314,7 +315,7 @@ public static Document getConfig(DSpaceKernelImpl kernelImpl) {
+         String config = kernelImpl.getConfigurationService().getProperty("dspace.dir") +
+             System.getProperty("file.separator") + "config" +
+             System.getProperty("file.separator") + "launcher.xml";
+-        SAXBuilder saxBuilder = new SAXBuilder();
++        SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+         Document doc = null;
+         try {
+             doc = saxBuilder.build(config);
+diff --git a/dspace-api/src/main/java/org/dspace/app/sfx/SFXFileReaderServiceImpl.java b/dspace-api/src/main/java/org/dspace/app/sfx/SFXFileReaderServiceImpl.java
+index 184f00a53e59..d3b447374a2c 100644
+--- a/dspace-api/src/main/java/org/dspace/app/sfx/SFXFileReaderServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/app/sfx/SFXFileReaderServiceImpl.java
+@@ -18,6 +18,7 @@
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.Logger;
+ import org.dspace.app.sfx.service.SFXFileReaderService;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.DCPersonName;
+ import org.dspace.content.Item;
+ import org.dspace.content.MetadataValue;
+@@ -79,9 +80,9 @@ public Document parseFile(String fileName) {
+         log.info("Parsing XML file... " + fileName);
+         DocumentBuilder docBuilder;
+         Document doc = null;
+-        DocumentBuilderFactory docBuilderFactory = DocumentBuilderFactory.newInstance();
+-        docBuilderFactory.setIgnoringElementContentWhitespace(true);
+         try {
++            DocumentBuilderFactory docBuilderFactory = XMLUtils.getDocumentBuilderFactory();
++            docBuilderFactory.setIgnoringElementContentWhitespace(true);
+             docBuilder = docBuilderFactory.newDocumentBuilder();
+         } catch (ParserConfigurationException e) {
+             log.error("Wrong parser configuration: " + e.getMessage());
+diff --git a/dspace-api/src/main/java/org/dspace/app/util/DCInputsReader.java b/dspace-api/src/main/java/org/dspace/app/util/DCInputsReader.java
+index c77c3bf10e08..7c0ad4830f13 100644
+--- a/dspace-api/src/main/java/org/dspace/app/util/DCInputsReader.java
++++ b/dspace-api/src/main/java/org/dspace/app/util/DCInputsReader.java
+@@ -15,7 +15,6 @@
+ import java.util.List;
+ import java.util.Map;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.FactoryConfigurationError;
+ 
+ import org.apache.commons.lang3.StringUtils;
+@@ -118,15 +117,17 @@ private void buildInputs(String fileName)
+         formDefns = new HashMap<String, List<List<Map<String, String>>>>();
+         valuePairs = new HashMap<String, List<String>>();
+ 
+-        String uri = "file:" + new File(fileName).getAbsolutePath();
++        File inputFile = new File(fileName);
++        String inputFileDir = inputFile.toPath().normalize().getParent().toString();
+ 
+-        try {
+-            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+-            factory.setValidating(false);
+-            factory.setIgnoringComments(true);
+-            factory.setIgnoringElementContentWhitespace(true);
++        String uri = "file:" + inputFile.getAbsolutePath();
+ 
+-            DocumentBuilder db = factory.newDocumentBuilder();
++        try {
++            // This document builder will *not* disable external
++            // entities as they can be useful in managing large forms, but
++            // it will restrict them to be within the directory that the
++            // current input form XML file exists (or a sub-directory)
++            DocumentBuilder db = XMLUtils.getTrustedDocumentBuilder(inputFileDir);
+             Document doc = db.parse(uri);
+             doNodes(doc);
+             checkValues();
+diff --git a/dspace-api/src/main/java/org/dspace/app/util/InitializeEntities.java b/dspace-api/src/main/java/org/dspace/app/util/InitializeEntities.java
+index e53d29ecfb79..acc360bbc39c 100644
+--- a/dspace-api/src/main/java/org/dspace/app/util/InitializeEntities.java
++++ b/dspace-api/src/main/java/org/dspace/app/util/InitializeEntities.java
+@@ -11,7 +11,6 @@
+ import java.io.IOException;
+ import java.sql.SQLException;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ 
+ import org.apache.commons.cli.CommandLine;
+@@ -139,8 +138,9 @@ private void run(String fileLocation) throws SQLException, AuthorizeException {
+     private void parseXMLToRelations(Context context, String fileLocation) throws AuthorizeException {
+         try {
+             File fXmlFile = new File(fileLocation);
+-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
++            // This XML builder will allow external entities, so the relationship types XML should
++            // be considered trusted by administrators
++            DocumentBuilder dBuilder = XMLUtils.getTrustedDocumentBuilder();
+             Document doc = dBuilder.parse(fXmlFile);
+ 
+             doc.getDocumentElement().normalize();
+diff --git a/dspace-api/src/main/java/org/dspace/app/util/SubmissionConfigReader.java b/dspace-api/src/main/java/org/dspace/app/util/SubmissionConfigReader.java
+index 0f8f7456801f..4a35f05f0949 100644
+--- a/dspace-api/src/main/java/org/dspace/app/util/SubmissionConfigReader.java
++++ b/dspace-api/src/main/java/org/dspace/app/util/SubmissionConfigReader.java
+@@ -16,7 +16,6 @@
+ import java.util.List;
+ import java.util.Map;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.FactoryConfigurationError;
+ 
+ import org.apache.commons.lang3.StringUtils;
+@@ -170,13 +169,10 @@ private void buildInputs(String fileName) throws SubmissionConfigReaderException
+         String uri = "file:" + new File(fileName).getAbsolutePath();
+ 
+         try {
+-            DocumentBuilderFactory factory = DocumentBuilderFactory
+-                .newInstance();
+-            factory.setValidating(false);
+-            factory.setIgnoringComments(true);
+-            factory.setIgnoringElementContentWhitespace(true);
+-
+-            DocumentBuilder db = factory.newDocumentBuilder();
++            // This document builder factory will *not* disable external
++            // entities as they can be useful in managing large forms, but
++            // it will restrict them to the config dir containing submission definitions
++            DocumentBuilder db = XMLUtils.getTrustedDocumentBuilder(configDir);
+             Document doc = db.parse(uri);
+             doNodes(doc);
+         } catch (FactoryConfigurationError fe) {
+@@ -732,4 +728,4 @@ public List<Collection> getCollectionsBySubmissionConfig(Context context, String
+         }
+         return results;
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/dspace-api/src/main/java/org/dspace/app/util/XMLUtils.java b/dspace-api/src/main/java/org/dspace/app/util/XMLUtils.java
+index c39d0d26fd5e..6b419a0485e8 100644
+--- a/dspace-api/src/main/java/org/dspace/app/util/XMLUtils.java
++++ b/dspace-api/src/main/java/org/dspace/app/util/XMLUtils.java
+@@ -7,12 +7,26 @@
+  */
+ package org.dspace.app.util;
+ 
++import java.io.File;
++import java.io.FileInputStream;
++import java.io.IOException;
++import java.nio.file.Path;
++import java.nio.file.Paths;
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.List;
++import javax.xml.parsers.DocumentBuilder;
++import javax.xml.parsers.DocumentBuilderFactory;
++import javax.xml.parsers.ParserConfigurationException;
++import javax.xml.stream.XMLInputFactory;
+ 
+ import org.apache.commons.lang3.StringUtils;
++import org.jdom2.input.SAXBuilder;
+ import org.w3c.dom.Element;
+ import org.w3c.dom.NodeList;
++import org.xml.sax.EntityResolver;
++import org.xml.sax.InputSource;
++import org.xml.sax.SAXException;
+ 
+ /**
+  * Simple class to read information from small XML using DOM manipulation
+@@ -161,4 +175,195 @@ public static List<String[]> getElementValueArrayList(Element rootElement,
+         }
+         return result;
+     }
++
++    /**
++     * Initialize and return a javax DocumentBuilderFactory with NO security
++     * applied. This is intended only for internal, administrative/configuration
++     * use where external entities and other dangerous features are actually
++     * purposefully included.
++     * The method here is tiny, but may be expanded with other features like
++     * whitespace handling, and calling this method name helps to document
++     * the fact that the caller knows it is trusting the XML source / factory.
++     *
++     * @return document builder factory to generate new builders
++     * @throws ParserConfigurationException
++     */
++    public static DocumentBuilderFactory getTrustedDocumentBuilderFactory()
++            throws ParserConfigurationException {
++        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
++        return factory;
++    }
++
++    /**
++     * Initialize and return the javax DocumentBuilderFactory with some basic security
++     * applied to avoid XXE attacks and other unwanted content inclusion
++     * @return document builder factory to generate new builders
++     * @throws ParserConfigurationException
++     */
++    public static DocumentBuilderFactory getDocumentBuilderFactory()
++            throws ParserConfigurationException {
++        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
++        // No DOCTYPE / DTDs
++        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
++        // No external general entities
++        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
++        // No external parameter entities
++        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
++        // No external DTDs
++        factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
++        // Even if entities somehow get defined, they will not be expanded
++        factory.setExpandEntityReferences(false);
++        // Disable "XInclude" markup processing
++        factory.setXIncludeAware(false);
++
++        return factory;
++    }
++
++    /**
++     * Initialize and return a javax DocumentBuilder with less security
++     * applied. This is intended only for internal, administrative/configuration
++     * use where external entities and other dangerous features are actually
++     * purposefully included, but are only allowed from specified paths, e.g.
++     * dspace.dir or some other path specified by the java caller.
++     * The method here is tiny, but may be expanded with other features like
++     * whitespace handling, and calling this method name helps to document
++     * the fact that the caller knows it is trusting the XML source / builder
++     * <p>
++     * If no allowedPaths are passed, then all external entities are rejected
++     *
++     * @return document builder with no security features set
++     * @throws ParserConfigurationException if the builder can not be configured
++     */
++    public static DocumentBuilder getTrustedDocumentBuilder(String... allowedPaths)
++            throws ParserConfigurationException {
++        DocumentBuilderFactory factory = getTrustedDocumentBuilderFactory();
++        factory.setValidating(false);
++        factory.setIgnoringComments(true);
++        factory.setIgnoringElementContentWhitespace(true);
++        DocumentBuilder builder = factory.newDocumentBuilder();
++        builder.setEntityResolver(new PathRestrictedEntityResolver(allowedPaths));
++        return factory.newDocumentBuilder();
++    }
++
++    /**
++     * Initialize and return the javax DocumentBuilder with some basic security applied
++     * to avoid XXE attacks and other unwanted content inclusion
++     * @return document builder for use in XML parsing
++     * @throws ParserConfigurationException if the builder can not be configured
++     */
++    public static DocumentBuilder getDocumentBuilder()
++            throws ParserConfigurationException {
++        return getDocumentBuilderFactory().newDocumentBuilder();
++    }
++
++    /**
++     * Initialize and return the SAX document builder with some basic security applied
++     * to avoid XXE attacks and other unwanted content inclusion
++     * @return SAX document builder for use in XML parsing
++     */
++    public static SAXBuilder getSAXBuilder() {
++        return getSAXBuilder(false);
++    }
++
++    /**
++     * Initialize and return the SAX document builder with some basic security applied
++     * to avoid XXE attacks and other unwanted content inclusion
++     * @param validate whether to use JDOM XSD validation
++     * @return SAX document builder for use in XML parsing
++     */
++    public static SAXBuilder getSAXBuilder(boolean validate) {
++        SAXBuilder saxBuilder = new SAXBuilder();
++        if (validate) {
++            saxBuilder.setValidation(true);
++        }
++        // No DOCTYPE / DTDs
++        saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
++        // No external general entities
++        saxBuilder.setFeature("http://xml.org/sax/features/external-general-entities", false);
++        // No external parameter entities
++        saxBuilder.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
++        // No external DTDs
++        saxBuilder.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
++        // Don't expand entities
++        saxBuilder.setExpandEntities(false);
++
++        return saxBuilder;
++    }
++
++    /**
++     * Initialize and return the Java XML Input Factory with some basic security applied
++     * to avoid XXE attacks and other unwanted content inclusion
++     * @return XML input factory for use in XML parsing
++     */
++    public static XMLInputFactory getXMLInputFactory() {
++        XMLInputFactory xmlInputFactory = XMLInputFactory.newFactory();
++        xmlInputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
++
++        return xmlInputFactory;
++    }
++
++    /**
++     * This entity resolver accepts one or more path strings in its
++     * constructor and throws a SAXException if the entity systemID
++     * is not within the allowed path (or a subdirectory).
++     * If no parameters are passed, then this effectively disallows
++     * any external entity resolution.
++     */
++    public static class PathRestrictedEntityResolver implements EntityResolver {
++        private final List<String> allowedBasePaths;
++
++        public PathRestrictedEntityResolver(String... allowedBasePaths) {
++            this.allowedBasePaths = Arrays.asList(allowedBasePaths);
++        }
++
++        @Override
++        public InputSource resolveEntity(String publicId, String systemId)
++                throws SAXException, IOException {
++
++            if (systemId == null) {
++                return null;
++            }
++
++            String filePath;
++            if (systemId.startsWith("file://")) {
++                filePath = systemId.substring(7);
++            } else if (systemId.startsWith("file:")) {
++                filePath = systemId.substring(5);
++            } else if (!systemId.contains("://")) {
++                filePath = systemId;
++            } else {
++                throw new SAXException("External resources not allowed: " + systemId +
++                        ". Only local file paths are permitted.");
++            }
++
++            Path resolvedPath;
++            try {
++                resolvedPath = Paths.get(filePath).toAbsolutePath().normalize();
++            } catch (Exception e) {
++                throw new SAXException("Invalid path: " + systemId, e);
++            }
++
++            boolean isAllowed = false;
++            for (String basePath : allowedBasePaths) {
++                Path allowedPath = Paths.get(basePath).toAbsolutePath().normalize();
++                if (resolvedPath.startsWith(allowedPath)) {
++                    isAllowed = true;
++                    break;
++                }
++            }
++
++            if (!isAllowed) {
++                throw new SAXException("Access denied to path: " + resolvedPath);
++            }
++
++            File file = resolvedPath.toFile();
++            if (!file.exists() || !file.canRead()) {
++                throw new SAXException("File not found or not readable: " + resolvedPath);
++            }
++
++            return new InputSource(new FileInputStream(file));
++        }
++    }
++
++
+ }
+diff --git a/dspace-api/src/main/java/org/dspace/content/crosswalk/METSDisseminationCrosswalk.java b/dspace-api/src/main/java/org/dspace/content/crosswalk/METSDisseminationCrosswalk.java
+index b8a4a8aef390..5ceacc933e4c 100644
+--- a/dspace-api/src/main/java/org/dspace/content/crosswalk/METSDisseminationCrosswalk.java
++++ b/dspace-api/src/main/java/org/dspace/content/crosswalk/METSDisseminationCrosswalk.java
+@@ -14,6 +14,7 @@
+ import java.util.List;
+ 
+ import org.apache.commons.lang3.ArrayUtils;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.DSpaceObject;
+ import org.dspace.content.packager.PackageDisseminator;
+@@ -129,7 +130,7 @@ public Element disseminateElement(Context context, DSpaceObject dso)
+ 
+             try {
+                 //Return just the root Element of the METS file
+-                SAXBuilder builder = new SAXBuilder();
++                SAXBuilder builder = XMLUtils.getSAXBuilder();
+                 Document metsDocument = builder.build(tempFile);
+                 return metsDocument.getRootElement();
+             } catch (JDOMException je) {
+diff --git a/dspace-api/src/main/java/org/dspace/content/crosswalk/MODSDisseminationCrosswalk.java b/dspace-api/src/main/java/org/dspace/content/crosswalk/MODSDisseminationCrosswalk.java
+index 6315f73a7c4a..3b12c5a63ccf 100644
+--- a/dspace-api/src/main/java/org/dspace/content/crosswalk/MODSDisseminationCrosswalk.java
++++ b/dspace-api/src/main/java/org/dspace/content/crosswalk/MODSDisseminationCrosswalk.java
+@@ -22,6 +22,7 @@
+ import org.apache.commons.lang3.ArrayUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.Collection;
+ import org.dspace.content.Community;
+@@ -144,7 +145,7 @@ public static String[] getPluginNames() {
+         MODS_NS.getURI() + " " + MODS_XSD;
+ 
+     private static final XMLOutputter outputUgly = new XMLOutputter();
+-    private static final SAXBuilder builder = new SAXBuilder();
++    private static final SAXBuilder builder = XMLUtils.getSAXBuilder();
+ 
+     private Map<String, modsTriple> modsMap = null;
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/content/crosswalk/QDCCrosswalk.java b/dspace-api/src/main/java/org/dspace/content/crosswalk/QDCCrosswalk.java
+index fa582fd62f50..43b88209764e 100644
+--- a/dspace-api/src/main/java/org/dspace/content/crosswalk/QDCCrosswalk.java
++++ b/dspace-api/src/main/java/org/dspace/content/crosswalk/QDCCrosswalk.java
+@@ -22,6 +22,7 @@
+ import org.apache.commons.lang3.ArrayUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.DSpaceObject;
+ import org.dspace.content.Item;
+@@ -125,7 +126,7 @@ public class QDCCrosswalk extends SelfNamedPlugin
+     // XML schemaLocation fragment for this crosswalk, from config.
+     private String schemaLocation = null;
+ 
+-    private static final SAXBuilder builder = new SAXBuilder();
++    private static final SAXBuilder builder = XMLUtils.getSAXBuilder();
+ 
+     protected ItemService itemService = ContentServiceFactory.getInstance().getItemService();
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/content/crosswalk/RoleCrosswalk.java b/dspace-api/src/main/java/org/dspace/content/crosswalk/RoleCrosswalk.java
+index 2c763036ce33..8d5bf49902cc 100644
+--- a/dspace-api/src/main/java/org/dspace/content/crosswalk/RoleCrosswalk.java
++++ b/dspace-api/src/main/java/org/dspace/content/crosswalk/RoleCrosswalk.java
+@@ -13,6 +13,7 @@
+ import java.sql.SQLException;
+ import java.util.List;
+ 
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.DSpaceObject;
+ import org.dspace.content.packager.PackageDisseminator;
+@@ -208,7 +209,7 @@ public Element disseminateElement(Context context, DSpaceObject dso)
+ 
+             try {
+                 //Try to parse our XML results (which were disseminated by the Packager)
+-                SAXBuilder builder = new SAXBuilder();
++                SAXBuilder builder = XMLUtils.getSAXBuilder();
+                 Document xmlDocument = builder.build(tempFile);
+                 //If XML parsed successfully, return root element of doc
+                 if (xmlDocument != null && xmlDocument.hasRootElement()) {
+diff --git a/dspace-api/src/main/java/org/dspace/content/crosswalk/XSLTIngestionCrosswalk.java b/dspace-api/src/main/java/org/dspace/content/crosswalk/XSLTIngestionCrosswalk.java
+index 63ef5f7336c7..b07b2b2228e4 100644
+--- a/dspace-api/src/main/java/org/dspace/content/crosswalk/XSLTIngestionCrosswalk.java
++++ b/dspace-api/src/main/java/org/dspace/content/crosswalk/XSLTIngestionCrosswalk.java
+@@ -18,6 +18,7 @@
+ 
+ import org.apache.commons.lang3.ArrayUtils;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.Collection;
+ import org.dspace.content.Community;
+@@ -297,7 +298,7 @@ public static void main(String[] argv) throws Exception {
+                 "Failed to initialize transformer, probably error loading stylesheet.");
+         }
+ 
+-        SAXBuilder builder = new SAXBuilder();
++        SAXBuilder builder = XMLUtils.getSAXBuilder();
+         Document inDoc = builder.build(new FileInputStream(argv[i + 1]));
+         XMLOutputter outputter = new XMLOutputter(Format.getPrettyFormat());
+         List dimList;
+diff --git a/dspace-api/src/main/java/org/dspace/content/packager/METSManifest.java b/dspace-api/src/main/java/org/dspace/content/packager/METSManifest.java
+index 3399bdf0f07e..a1ed3c124374 100644
+--- a/dspace-api/src/main/java/org/dspace/content/packager/METSManifest.java
++++ b/dspace-api/src/main/java/org/dspace/content/packager/METSManifest.java
+@@ -20,6 +20,7 @@
+ import org.apache.commons.codec.binary.Base64;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.Bitstream;
+ import org.dspace.content.Bundle;
+@@ -265,12 +266,13 @@ protected METSManifest(SAXBuilder builder, Element mets, String configName) {
+     public static METSManifest create(InputStream is, boolean validate, String configName)
+         throws IOException,
+         MetadataValidationException {
+-        SAXBuilder builder = new SAXBuilder(validate);
+ 
++        SAXBuilder builder = XMLUtils.getSAXBuilder();
+         builder.setIgnoringElementContentWhitespace(true);
+ 
+         // Set validation feature
+         if (validate) {
++            builder.setValidation(true);
+             builder.setFeature("http://apache.org/xml/features/validation/schema", true);
+ 
+             // Tell the parser where local copies of schemas are, to speed up
+@@ -278,10 +280,6 @@ public static METSManifest create(InputStream is, boolean validate, String confi
+             if (localSchemas.length() > 0) {
+                 builder.setProperty("http://apache.org/xml/properties/schema/external-schemaLocation", localSchemas);
+             }
+-        } else {
+-            // disallow DTD parsing to ensure no XXE attacks can occur.
+-            // See https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+-            builder.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+         }
+ 
+         // Parse the METS file
+diff --git a/dspace-api/src/main/java/org/dspace/content/packager/RoleIngester.java b/dspace-api/src/main/java/org/dspace/content/packager/RoleIngester.java
+index ca27abe20614..a0ac43282c32 100644
+--- a/dspace-api/src/main/java/org/dspace/content/packager/RoleIngester.java
++++ b/dspace-api/src/main/java/org/dspace/content/packager/RoleIngester.java
+@@ -21,6 +21,7 @@
+ import org.apache.commons.codec.DecoderException;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.Collection;
+ import org.dspace.content.Community;
+@@ -385,7 +386,7 @@ public void ingestStream(Context context, DSpaceObject parent,
+         Document document;
+ 
+         try {
+-            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
++            DocumentBuilderFactory dbf = XMLUtils.getDocumentBuilderFactory();
+             dbf.setIgnoringComments(true);
+             dbf.setCoalescing(true);
+             DocumentBuilder db = dbf.newDocumentBuilder();
+@@ -419,7 +420,7 @@ public DSpaceObject ingest(Context context, DSpaceObject parent,
+         Document document;
+ 
+         try {
+-            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
++            DocumentBuilderFactory dbf = XMLUtils.getDocumentBuilderFactory();
+             dbf.setIgnoringComments(true);
+             dbf.setCoalescing(true);
+             DocumentBuilder db = dbf.newDocumentBuilder();
+diff --git a/dspace-api/src/main/java/org/dspace/ctask/general/MetadataWebService.java b/dspace-api/src/main/java/org/dspace/ctask/general/MetadataWebService.java
+index fc62d7a4b23f..1b618ad31fb7 100644
+--- a/dspace-api/src/main/java/org/dspace/ctask/general/MetadataWebService.java
++++ b/dspace-api/src/main/java/org/dspace/ctask/general/MetadataWebService.java
+@@ -37,6 +37,7 @@
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ import org.dspace.app.client.DSpaceHttpClientFactory;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.DSpaceObject;
+ import org.dspace.content.Item;
+@@ -176,7 +177,7 @@ public void init(Curator curator, String taskId) throws IOException {
+         fieldSeparator = (fldSep != null) ? fldSep : " ";
+         urlTemplate = taskProperty("template");
+         templateParam = urlTemplate.substring(urlTemplate.indexOf("{") + 1,
+-                                              urlTemplate.indexOf("}"));
++                urlTemplate.indexOf("}"));
+         String[] parsed = parseTransform(templateParam);
+         lookupField = parsed[0];
+         lookupTransform = parsed[1];
+@@ -204,13 +205,9 @@ public void init(Curator curator, String taskId) throws IOException {
+             }
+         }
+         // initialize response document parser
+-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+-        factory.setNamespaceAware(true);
+         try {
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            // See https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html
+-            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+-            factory.setXIncludeAware(false);
++            DocumentBuilderFactory factory = XMLUtils.getDocumentBuilderFactory();
++            factory.setNamespaceAware(true);
+             docBuilder = factory.newDocumentBuilder();
+         } catch (ParserConfigurationException pcE) {
+             log.error("caught exception: " + pcE);
+diff --git a/dspace-api/src/main/java/org/dspace/external/provider/orcid/xml/Converter.java b/dspace-api/src/main/java/org/dspace/external/provider/orcid/xml/Converter.java
+index 578db6c56749..ab641c00042b 100644
+--- a/dspace-api/src/main/java/org/dspace/external/provider/orcid/xml/Converter.java
++++ b/dspace-api/src/main/java/org/dspace/external/provider/orcid/xml/Converter.java
+@@ -16,6 +16,7 @@
+ import jakarta.xml.bind.JAXBContext;
+ import jakarta.xml.bind.JAXBException;
+ import jakarta.xml.bind.Unmarshaller;
++import org.dspace.app.util.XMLUtils;
+ import org.xml.sax.SAXException;
+ 
+ /**
+@@ -31,9 +32,7 @@ public abstract class Converter<T> {
+ 
+     protected Object unmarshall(InputStream input, Class<?> type) throws SAXException, URISyntaxException {
+         try {
+-            XMLInputFactory xmlInputFactory = XMLInputFactory.newFactory();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            xmlInputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
++            XMLInputFactory xmlInputFactory = XMLUtils.getXMLInputFactory();
+             XMLStreamReader xmlStreamReader = xmlInputFactory.createXMLStreamReader(input);
+ 
+             JAXBContext context = JAXBContext.newInstance(type);
+diff --git a/dspace-api/src/main/java/org/dspace/identifier/doi/DataCiteConnector.java b/dspace-api/src/main/java/org/dspace/identifier/doi/DataCiteConnector.java
+index 368662026ade..580fe5ab2f01 100644
+--- a/dspace-api/src/main/java/org/dspace/identifier/doi/DataCiteConnector.java
++++ b/dspace-api/src/main/java/org/dspace/identifier/doi/DataCiteConnector.java
+@@ -40,6 +40,7 @@
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ import org.dspace.app.client.DSpaceHttpClientFactory;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.authorize.AuthorizeException;
+ import org.dspace.content.DSpaceObject;
+ import org.dspace.content.crosswalk.CrosswalkException;
+@@ -829,7 +830,7 @@ protected String extractAlternateIdentifier(Context context, String content)
+         }
+ 
+         // parse the XML
+-        SAXBuilder saxBuilder = new SAXBuilder();
++        SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+         Document doc = null;
+         try {
+             doc = saxBuilder.build(new ByteArrayInputStream(content.getBytes("UTF-8")));
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/arxiv/service/ArXivImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/arxiv/service/ArXivImportMetadataSourceServiceImpl.java
+index 660e0c9754bd..a790c6a9a544 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/arxiv/service/ArXivImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/arxiv/service/ArXivImportMetadataSourceServiceImpl.java
+@@ -22,6 +22,7 @@
+ import jakarta.ws.rs.core.MediaType;
+ import jakarta.ws.rs.core.Response;
+ import org.apache.commons.lang3.StringUtils;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -218,7 +219,7 @@ public Integer call() throws Exception {
+             if (response.getStatus() == 200) {
+                 String responseString = response.readEntity(String.class);
+ 
+-                SAXBuilder saxBuilder = new SAXBuilder();
++                SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+                 Document document = saxBuilder.build(new StringReader(responseString));
+                 Element root = document.getRootElement();
+ 
+@@ -399,7 +400,7 @@ private String getQuery(Query query) {
+     private List<Element> splitToRecords(String recordsSrc) {
+ 
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/cinii/CiniiImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/cinii/CiniiImportMetadataSourceServiceImpl.java
+index 82a4b2d77968..41c80ab7fe64 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/cinii/CiniiImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/cinii/CiniiImportMetadataSourceServiceImpl.java
+@@ -26,6 +26,7 @@
+ import org.apache.http.client.utils.URIBuilder;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -301,9 +302,7 @@ protected List<ImportRecord> search(String id, String appId)
+ 
+     private List<Element> splitToRecords(String recordsSrc) {
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+             return root.getChildren();
+@@ -356,9 +355,7 @@ private List<String> getCiniiIds(String appId, Integer maxResult, String author,
+             Map<String, Map<String, String>> params = new HashMap<String, Map<String,String>>();
+             String response = liveImportClient.executeHttpGetRequest(1000, uriBuilder.toString(), params);
+             int url_len = this.url.length() - 1;
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(response));
+             Element root = document.getRootElement();
+             List<Namespace> namespaces = Arrays.asList(
+@@ -420,9 +417,7 @@ private Integer countCiniiElement(String appId, Integer maxResult, String author
+             Map<String, Map<String, String>> params = new HashMap<String, Map<String,String>>();
+             String response = liveImportClient.executeHttpGetRequest(1000, uriBuilder.toString(), params);
+ 
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(response));
+             Element root = document.getRootElement();
+             List<Namespace> namespaces = Arrays
+@@ -449,4 +444,4 @@ private MetadatumDTO createIdentifier(String id) {
+         return metadatumDTO;
+     }
+ 
+-}
+\ No newline at end of file
++}
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/crossref/CrossRefAbstractProcessor.java b/dspace-api/src/main/java/org/dspace/importer/external/crossref/CrossRefAbstractProcessor.java
+index 1b6da9d37b16..99f1ee37a54e 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/crossref/CrossRefAbstractProcessor.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/crossref/CrossRefAbstractProcessor.java
+@@ -12,7 +12,6 @@
+ import java.util.ArrayList;
+ import java.util.Collection;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ 
+ import com.fasterxml.jackson.core.JsonProcessingException;
+@@ -21,6 +20,7 @@
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.importer.external.metadatamapping.contributor.JsonPathMetadataProcessor;
+ import org.w3c.dom.Document;
+ import org.w3c.dom.Node;
+@@ -64,10 +64,9 @@ private String prettifyAbstract(String abstractValue) {
+         }
+ 
+         String xmlString = "<root>" + abstractValue + "</root>";
+-        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+         Document xmlDoc;
+         try {
+-            DocumentBuilder builder = factory.newDocumentBuilder();
++            DocumentBuilder builder = XMLUtils.getDocumentBuilder();
+             InputSource is = new InputSource(new StringReader(xmlString));
+             xmlDoc = builder.parse(is);
+         } catch (SAXException | IOException | ParserConfigurationException e) {
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/epo/service/EpoImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/epo/service/EpoImportMetadataSourceServiceImpl.java
+index 70f726c5f9e5..1e10fdf1d235 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/epo/service/EpoImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/epo/service/EpoImportMetadataSourceServiceImpl.java
+@@ -32,6 +32,7 @@
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
+ import org.apache.xerces.impl.dv.util.Base64;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -397,9 +398,11 @@ private Integer countDocument(String bearer, String query) {
+ 
+             String response = liveImportClient.executeHttpGetRequest(1000, uriBuilder.toString(), params);
+ 
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
++            // To properly parse EPO responses, we must allow DOCTYPEs overall. But, we can still apply all the
++            // other default XXE protections, including disabling external entities and entity expansion.
++            // NOTE: we only need to allow DOCTYPEs for this initial API call. All other calls have them disabled.
++            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+             Document document = saxBuilder.build(new StringReader(response));
+             Element root = document.getRootElement();
+ 
+@@ -436,9 +439,7 @@ private List<EpoDocumentId> searchDocumentIds(String bearer, String query, int s
+ 
+             String response = liveImportClient.executeHttpGetRequest(1000, uriBuilder.toString(), params);
+ 
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(response));
+             Element root = document.getRootElement();
+ 
+@@ -489,9 +490,7 @@ private List<ImportRecord> searchDocument(String bearer, String id, String docTy
+ 
+     private List<Element> splitToRecords(String recordsSrc) {
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+             List<Namespace> namespaces = Arrays.asList(Namespace.getNamespace("ns", "http://www.epo.org/exchange"));
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/openaire/service/OpenAireImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/openaire/service/OpenAireImportMetadataSourceServiceImpl.java
+index 7fb5f27354f7..ea5b7a67617c 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/openaire/service/OpenAireImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/openaire/service/OpenAireImportMetadataSourceServiceImpl.java
+@@ -20,6 +20,7 @@
+ import jakarta.ws.rs.client.Invocation;
+ import jakarta.ws.rs.client.WebTarget;
+ import jakarta.ws.rs.core.Response;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -248,7 +249,7 @@ public Integer call() throws Exception {
+             if (response.getStatus() == 200) {
+                 String responseString = response.readEntity(String.class);
+ 
+-                SAXBuilder saxBuilder = new SAXBuilder();
++                SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+                 Document document = saxBuilder.build(new StringReader(responseString));
+                 Element root = document.getRootElement();
+ 
+@@ -330,7 +331,7 @@ private ImportRecord filterMultipleTitles(ImportRecord transformSourceRecords) {
+     private List<Element> splitToRecords(String recordsSrc) {
+ 
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/pubmed/service/PubmedImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/pubmed/service/PubmedImportMetadataSourceServiceImpl.java
+index 1523c2c6bcb8..55bbaf59f8ad 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/pubmed/service/PubmedImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/pubmed/service/PubmedImportMetadataSourceServiceImpl.java
+@@ -25,6 +25,7 @@
+ import com.google.common.io.CharStreams;
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.http.client.utils.URIBuilder;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -234,11 +235,10 @@ private String getSingleElementValue(String src, String elementName) {
+         String value = null;
+ 
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // Disallow external entities & entity expansion to protect against XXE attacks
+-            // (NOTE: We receive errors if we disable all DTDs for PubMed, so this is the best we can do)
+-            saxBuilder.setFeature("http://xml.org/sax/features/external-general-entities", false);
+-            saxBuilder.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
++            // To properly parse PubMed responses, we must allow DOCTYPEs overall. But, we can still apply all the
++            // other default XXE protections, including disabling external entities and entity expansion.
++            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+             Document document = saxBuilder.build(new StringReader(src));
+             Element root = document.getRootElement();
+ 
+@@ -355,12 +355,10 @@ public Collection<ImportRecord> call() throws Exception {
+ 
+     private List<Element> splitToRecords(String recordsSrc) {
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // Disallow external entities & entity expansion to protect against XXE attacks
+-            // (NOTE: We receive errors if we disable all DTDs for PubMed, so this is the best we can do)
+-            saxBuilder.setFeature("http://xml.org/sax/features/external-general-entities", false);
+-            saxBuilder.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+-            saxBuilder.setExpandEntities(false);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
++            // To properly parse PubMed responses, we must allow DOCTYPEs overall. But, we can still apply all the
++            // other default XXE protections, including disabling external entities and entity expansion.
++            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+ 
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/pubmedeurope/PubmedEuropeMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/pubmedeurope/PubmedEuropeMetadataSourceServiceImpl.java
+index 7cd297eb2815..24f40339ddec 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/pubmedeurope/PubmedEuropeMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/pubmedeurope/PubmedEuropeMetadataSourceServiceImpl.java
+@@ -24,6 +24,7 @@
+ import org.apache.http.client.utils.URIBuilder;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -292,9 +293,7 @@ public Integer count(String query) throws URISyntaxException, ClientProtocolExce
+             Map<String, Map<String, String>> params = new HashMap<String, Map<String,String>>();
+             String response = liveImportClient.executeHttpGetRequest(1000, buildURI(1, query), params);
+ 
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(response));
+             Element root = document.getRootElement();
+             Element element = root.getChild("hitCount");
+@@ -365,9 +364,7 @@ public List<ImportRecord> search(String query, Integer size, Integer start) thro
+                 String response = liveImportClient.executeHttpGetRequest(1000, uriBuilder.toString(), params);
+                 String cursorMark = StringUtils.EMPTY;
+                 if (StringUtils.isNotBlank(response)) {
+-                    SAXBuilder saxBuilder = new SAXBuilder();
+-                    // disallow DTD parsing to ensure no XXE attacks can occur
+-                    saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++                    SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+                     Document document = saxBuilder.build(new StringReader(response));
+                     XPathFactory xpfac = XPathFactory.instance();
+                     XPathExpression<Element> xPath = xpfac.compile("//responseWrapper/resultList/result",
+@@ -419,4 +416,4 @@ public void setUrl(String url) {
+         this.url = url;
+     }
+ 
+-}
+\ No newline at end of file
++}
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/scopus/service/ScopusImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/scopus/service/ScopusImportMetadataSourceServiceImpl.java
+index a3f74694becf..22e3534ca89f 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/scopus/service/ScopusImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/scopus/service/ScopusImportMetadataSourceServiceImpl.java
+@@ -26,6 +26,7 @@
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -208,9 +209,7 @@ public Integer call() throws Exception {
+                     return 0;
+                 }
+ 
+-                SAXBuilder saxBuilder = new SAXBuilder();
+-                // disallow DTD parsing to ensure no XXE attacks can occur
+-                saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++                SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+                 Document document = saxBuilder.build(new StringReader(response));
+                 Element root = document.getRootElement();
+ 
+@@ -397,9 +396,7 @@ private Map<String, String> getRequestParameters(String query, String viewMode,
+ 
+     private List<Element> splitToRecords(String recordsSrc) {
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+             String totalResults = root.getChildText("totalResults", Namespace.getNamespace("http://a9.com/-/spec/opensearch/1.1/"));
+diff --git a/dspace-api/src/main/java/org/dspace/importer/external/wos/service/WOSImportMetadataSourceServiceImpl.java b/dspace-api/src/main/java/org/dspace/importer/external/wos/service/WOSImportMetadataSourceServiceImpl.java
+index 9bffa2a84a19..2ac63d50513f 100644
+--- a/dspace-api/src/main/java/org/dspace/importer/external/wos/service/WOSImportMetadataSourceServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/importer/external/wos/service/WOSImportMetadataSourceServiceImpl.java
+@@ -26,6 +26,7 @@
+ import org.apache.commons.lang3.StringUtils;
+ import org.apache.logging.log4j.LogManager;
+ import org.apache.logging.log4j.Logger;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.content.Item;
+ import org.dspace.importer.external.datamodel.ImportRecord;
+ import org.dspace.importer.external.datamodel.Query;
+@@ -145,9 +146,7 @@ public Integer call() throws Exception {
+                 params.put(HEADER_PARAMETERS, getRequestParameters());
+                 String response = liveImportClient.executeHttpGetRequest(timeout, url, params);
+ 
+-                SAXBuilder saxBuilder = new SAXBuilder();
+-                // disallow DTD parsing to ensure no XXE attacks can occur
+-                saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++                SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+                 Document document = saxBuilder.build(new StringReader(response));
+                 Element root = document.getRootElement();
+                 XPathExpression<Element> xpath = XPathFactory.instance().compile("//*[@name=\"RecordsFound\"]",
+@@ -288,9 +287,7 @@ private boolean isIsi(String query) {
+ 
+     private List<Element> splitToRecords(String recordsSrc) {
+         try {
+-            SAXBuilder saxBuilder = new SAXBuilder();
+-            // disallow DTD parsing to ensure no XXE attacks can occur
+-            saxBuilder.setFeature("http://apache.org/xml/features/disallow-doctype-decl",true);
++            SAXBuilder saxBuilder = XMLUtils.getSAXBuilder();
+             Document document = saxBuilder.build(new StringReader(recordsSrc));
+             Element root = document.getRootElement();
+             String cData = XPathFactory.instance().compile("//*[@name=\"Records\"]",
+@@ -332,4 +329,4 @@ public void setApiKey(String apiKey) {
+         this.apiKey = apiKey;
+     }
+ 
+-}
+\ No newline at end of file
++}
+diff --git a/dspace-api/src/main/java/org/dspace/license/CCLicenseConnectorServiceImpl.java b/dspace-api/src/main/java/org/dspace/license/CCLicenseConnectorServiceImpl.java
+index 1d777a2e13c8..3c9088bda5df 100644
+--- a/dspace-api/src/main/java/org/dspace/license/CCLicenseConnectorServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/license/CCLicenseConnectorServiceImpl.java
+@@ -28,6 +28,7 @@
+ import org.apache.http.util.EntityUtils;
+ import org.apache.logging.log4j.Logger;
+ import org.dspace.app.client.DSpaceHttpClientFactory;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.services.ConfigurationService;
+ import org.jdom2.Attribute;
+ import org.jdom2.Document;
+@@ -50,7 +51,7 @@ public class CCLicenseConnectorServiceImpl implements CCLicenseConnectorService,
+     private Logger log = org.apache.logging.log4j.LogManager.getLogger(CCLicenseConnectorServiceImpl.class);
+ 
+     private CloseableHttpClient client;
+-    protected SAXBuilder parser = new SAXBuilder();
++    protected SAXBuilder parser = XMLUtils.getSAXBuilder();
+ 
+     private String postArgument = "answers";
+     private String postAnswerFormat =
+diff --git a/dspace-api/src/main/java/org/dspace/orcid/client/OrcidClientImpl.java b/dspace-api/src/main/java/org/dspace/orcid/client/OrcidClientImpl.java
+index c872f5c6ff0d..aa8065778077 100644
+--- a/dspace-api/src/main/java/org/dspace/orcid/client/OrcidClientImpl.java
++++ b/dspace-api/src/main/java/org/dspace/orcid/client/OrcidClientImpl.java
+@@ -43,6 +43,7 @@
+ import org.apache.http.impl.client.CloseableHttpClient;
+ import org.apache.http.message.BasicNameValuePair;
+ import org.dspace.app.client.DSpaceHttpClientFactory;
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.orcid.OrcidToken;
+ import org.dspace.orcid.exception.OrcidClientException;
+ import org.dspace.orcid.model.OrcidEntityType;
+@@ -351,8 +352,7 @@ private String marshall(Object object) throws JAXBException {
+     @SuppressWarnings("unchecked")
+     private <T> T unmarshall(HttpEntity entity, Class<T> clazz) throws Exception {
+         JAXBContext jaxbContext = JAXBContext.newInstance(clazz);
+-        XMLInputFactory xmlInputFactory = XMLInputFactory.newFactory();
+-        xmlInputFactory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
++        XMLInputFactory xmlInputFactory = XMLUtils.getXMLInputFactory();
+         XMLStreamReader xmlStreamReader = xmlInputFactory.createXMLStreamReader(entity.getContent());
+         Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+         return (T) unmarshaller.unmarshal(xmlStreamReader);
+diff --git a/dspace-api/src/main/java/org/dspace/vocabulary/ControlledVocabulary.java b/dspace-api/src/main/java/org/dspace/vocabulary/ControlledVocabulary.java
+index 7f2bdc6ef771..bd19a1254fe3 100644
+--- a/dspace-api/src/main/java/org/dspace/vocabulary/ControlledVocabulary.java
++++ b/dspace-api/src/main/java/org/dspace/vocabulary/ControlledVocabulary.java
+@@ -12,7 +12,6 @@
+ import java.util.ArrayList;
+ import java.util.List;
+ import javax.xml.parsers.DocumentBuilder;
+-import javax.xml.parsers.DocumentBuilderFactory;
+ import javax.xml.parsers.ParserConfigurationException;
+ import javax.xml.transform.TransformerException;
+ import javax.xml.xpath.XPath;
+@@ -20,6 +19,7 @@
+ import javax.xml.xpath.XPathExpressionException;
+ import javax.xml.xpath.XPathFactory;
+ 
++import org.dspace.app.util.XMLUtils;
+ import org.dspace.services.ConfigurationService;
+ import org.dspace.services.factory.DSpaceServicesFactory;
+ import org.w3c.dom.Document;
+@@ -71,7 +71,7 @@ public static ControlledVocabulary loadVocabulary(String fileName)
+ 
+         File controlledVocFile = new File(filePath.toString());
+         if (controlledVocFile.exists()) {
+-            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
++            DocumentBuilder builder = XMLUtils.getDocumentBuilder();
+             Document document = builder.parse(controlledVocFile);
+             XPath xPath = XPathFactory.newInstance().newXPath();
+             Node node = (Node) xPath.compile("node").evaluate(document, XPathConstants.NODE);

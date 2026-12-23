@@ -1,0 +1,13 @@
+{
+  "fix_commit": "6462ef9a11980e168c21d90bbc7245c728fd1a7a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "netty/src/main/java/io/grpc/netty/NettyServerHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "netty/src/test/java/io/grpc/netty/NettyServerHandlerTest.java"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "fix_commit": "32b0b4d9c21adf474be9b63530b073b85ffbb65b",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/io/github/bonigarcia/wdm/WebDriverManager.java"
+    }
+  ]
+}

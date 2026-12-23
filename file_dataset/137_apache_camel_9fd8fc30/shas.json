@@ -1,0 +1,9 @@
+{
+  "fix_commit": "9fd8fc30dbd98511a1faa0cbcf39ef5aeec88a64",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "components/camel-undertow/src/main/java/org/apache/camel/component/undertow/UndertowHeaderFilterStrategy.java"
+    }
+  ]
+}

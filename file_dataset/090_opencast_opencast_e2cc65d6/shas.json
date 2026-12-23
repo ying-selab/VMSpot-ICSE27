@@ -1,0 +1,9 @@
+{
+  "fix_commit": "e2cc65d6fbe052ebb71d9f6b583bb54b181af009",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "modules/user-interface-configuration/src/main/java/org/opencastproject/uiconfig/UIConfigRest.java"
+    }
+  ]
+}

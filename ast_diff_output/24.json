@@ -1,0 +1,90 @@
+[
+    {
+        "path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/main/java/com/fasterxml/jackson/core/JsonLocation.java",
+        "symbol": "JsonLocation._truncate(CharSequence,int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String _truncate(CharSequence cs, int start, int length) {\n        final int fullLength = cs.length();\n        start = Math.min(start, fullLength);\n        length = Math.min(Math.min(length, fullLength - start),\n                MAX_CONTENT_SNIPPET);\n        return cs.subSequence(start, start+length).toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/main/java/com/fasterxml/jackson/core/JsonLocation.java",
+        "symbol": "JsonLocation._truncate(char[],int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String _truncate(char[] cs, int start, int length) {\n        final int fullLength = cs.length;\n        start = Math.min(start, fullLength);\n        length = Math.min(Math.min(length, fullLength - start),\n                MAX_CONTENT_SNIPPET);\n        return new String(cs, start, length);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/main/java/com/fasterxml/jackson/core/JsonLocation.java",
+        "symbol": "JsonLocation._truncate(byte[],int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String _truncate(byte[] b, int start, int length) {\n        final int fullLength = b.length;\n        start = Math.min(start, fullLength);\n        length = Math.min(Math.min(length, fullLength - start),\n                MAX_CONTENT_SNIPPET);\n        return new String(b, start, length, Charset.forName(\"UTF-8\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/before/src/main/java/com/fasterxml/jackson/core/JsonLocation.java",
+        "after_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/main/java/com/fasterxml/jackson/core/JsonLocation.java",
+        "symbol": "JsonLocation._appendSourceDesc(StringBuilder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected StringBuilder _appendSourceDesc(StringBuilder sb)\n    {\n        final Object srcRef = _contentReference.getRawContent();\n\n        if (srcRef == null) {\n            sb.append(\"UNKNOWN\");\n            return sb;\n        }\n        // First, figure out what name to use as source type\n        Class<?> srcType = (srcRef instanceof Class<?>) ?\n                ((Class<?>) srcRef) : srcRef.getClass();\n        String tn = srcType.getName();\n        // standard JDK types without package\n        if (tn.startsWith(\"java.\")) {\n            tn = srcType.getSimpleName();\n        } else if (srcRef instanceof byte[]) { // then some other special cases\n            tn = \"byte[]\";\n        } else if (srcRef instanceof char[]) {\n            tn = \"char[]\";\n        }\n        sb.append('(').append(tn).append(')');\n\n        // and then, include (part of) contents for selected types\n        // (never for binary-format data)\n        if (_contentReference.hasTextualContent()) {\n            int len;\n            String charStr = \" chars\";\n    \n            if (srcRef instanceof CharSequence) {\n                CharSequence cs = (CharSequence) srcRef;\n                len = cs.length();\n                len -= _append(sb, cs.subSequence(0, Math.min(len, MAX_CONTENT_SNIPPET)).toString());\n            } else if (srcRef instanceof char[]) {\n                char[] ch = (char[]) srcRef;\n                len = ch.length;\n                len -= _append(sb, new String(ch, 0, Math.min(len, MAX_CONTENT_SNIPPET)));\n            } else if (srcRef instanceof byte[]) {\n                byte[] b = (byte[]) srcRef;\n                int maxLen = Math.min(b.length, MAX_CONTENT_SNIPPET);\n                _append(sb, new String(b, 0, maxLen, Charset.forName(\"UTF-8\")));\n                len = b.length - maxLen;\n                charStr = \" bytes\";\n            } else {\n                len = 0;\n            }\n            if (len > 0) {\n                sb.append(\"[truncated \").append(len).append(charStr).append(']');\n            }\n        } else {\n            \n        }\n        return sb;\n    }",
+        "after_fix": "protected StringBuilder _appendSourceDesc(StringBuilder sb)\n    {\n        final Object srcRef = _contentReference.getRawContent();\n\n        if (srcRef == null) {\n            sb.append(\"UNKNOWN\");\n            return sb;\n        }\n        // First, figure out what name to use as source type\n        Class<?> srcType = (srcRef instanceof Class<?>) ?\n                ((Class<?>) srcRef) : srcRef.getClass();\n        String tn = srcType.getName();\n        // standard JDK types without package\n        if (tn.startsWith(\"java.\")) {\n            tn = srcType.getSimpleName();\n        } else if (srcRef instanceof byte[]) { // then some other special cases\n            tn = \"byte[]\";\n        } else if (srcRef instanceof char[]) {\n            tn = \"char[]\";\n        }\n        sb.append('(').append(tn).append(')');\n\n        // and then, include (part of) contents for selected types\n        // (never for binary-format data)\n        if (_contentReference.hasTextualContent()) {\n            // First, retrieve declared offset+length for content; handle\n            // negative markers (can't do more for general case)\n            int offset, length;\n            offset = _contentReference.contentOffset();\n            if (offset < 0) {\n                offset = 0;\n                length = 0;\n            } else {\n                length = Math.max(0, _contentReference.contentLength());\n            }\n\n            String unitStr = \" chars\";\n            String trimmed;\n\n            if (srcRef instanceof CharSequence) {\n                trimmed = _truncate((CharSequence) srcRef, offset, length);\n            } else if (srcRef instanceof char[]) {\n                trimmed = _truncate((char[]) srcRef, offset, length);\n            } else if (srcRef instanceof byte[]) {\n                trimmed = _truncate((byte[]) srcRef, offset, length);\n                unitStr = \" bytes\";\n            } else {\n                trimmed = null;\n            }\n            if (trimmed != null) {\n                _append(sb, trimmed);\n                final int truncLen = length - trimmed.length();\n                if (truncLen > 0) {\n                    sb.append(\"[truncated \").append(truncLen).append(unitStr).append(']');\n                }\n            }\n        } else {\n            // What should we do with binary content?\n        }\n        return sb;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/before/src/main/java/com/fasterxml/jackson/core/json/JsonGeneratorImpl.java",
+        "after_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/main/java/com/fasterxml/jackson/core/json/JsonGeneratorImpl.java",
+        "symbol": "JsonGeneratorImpl._ioContext",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "/*\n    /**********************************************************\n    /* Configuration, basic I/O\n    /**********************************************************\n     */\n\n    final protected IOContext _ioContext;",
+        "after_fix": "/*\n    /**********************************************************\n    /* Configuration, basic I/O\n    /**********************************************************\n     */\n\n    protected final IOContext _ioContext;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/before/src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+        "after_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java",
+        "symbol": "ReaderBasedJsonParser.ReaderBasedJsonParser(IOContext,int,Reader,ObjectCodec,CharsToNameCanonicalizer,char[],int,int,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/*\n    /**********************************************************\n    /* Life-cycle\n    /**********************************************************\n     */\n\n    /**\n     * Constructor called when caller wants to provide input buffer directly\n     * (or needs to, in case of bootstrapping having read some of contents)\n     * and it may or may not be recyclable use standard recycle context.\n     *\n     * @param ctxt I/O context to use\n     * @param features Standard stream read features enabled\n     * @param r Reader used for reading actual content, if any; {@code null} if none\n     * @param codec {@code ObjectCodec} to delegate object deserialization to\n     * @param st Name canonicalizer to use\n     * @param inputBuffer Input buffer to read initial content from (before Reader)\n     * @param start Pointer in {@code inputBuffer} that has the first content character to decode\n     * @param end Pointer past the last content character in {@code inputBuffer}\n     * @param bufferRecyclable Whether {@code inputBuffer} passed is managed by Jackson core\n     *    (and thereby needs recycling)\n     *\n     * @since 2.4\n     */\n    public ReaderBasedJsonParser(IOContext ctxt, int features, Reader r,\n            ObjectCodec codec, CharsToNameCanonicalizer st,\n            char[] inputBuffer, int start, int end,\n            boolean bufferRecyclable)\n    {\n        super(ctxt, features);\n        _reader = r;\n        _inputBuffer = inputBuffer;\n        _inputPtr = start;\n        _inputEnd = end;\n        _objectCodec = codec;\n        _symbols = st;\n        _hashSeed = st.hashSeed();\n        _bufferRecyclable = bufferRecyclable;\n    }",
+        "after_fix": "/*\n    /**********************************************************\n    /* Life-cycle\n    /**********************************************************\n     */\n\n    /**\n     * Constructor called when caller wants to provide input buffer directly\n     * (or needs to, in case of bootstrapping having read some of contents)\n     * and it may or may not be recyclable use standard recycle context.\n     *\n     * @param ctxt I/O context to use\n     * @param features Standard stream read features enabled\n     * @param r Reader used for reading actual content, if any; {@code null} if none\n     * @param codec {@code ObjectCodec} to delegate object deserialization to\n     * @param st Name canonicalizer to use\n     * @param inputBuffer Input buffer to read initial content from (before Reader)\n     * @param start Pointer in {@code inputBuffer} that has the first content character to decode\n     * @param end Pointer past the last content character in {@code inputBuffer}\n     * @param bufferRecyclable Whether {@code inputBuffer} passed is managed by Jackson core\n     *    (and thereby needs recycling)\n     *\n     * @since 2.4\n     */\n    public ReaderBasedJsonParser(IOContext ctxt, int features, Reader r,\n            ObjectCodec codec, CharsToNameCanonicalizer st,\n            char[] inputBuffer, int start, int end,\n            boolean bufferRecyclable)\n    {\n        super(ctxt, features);\n        _reader = r;\n        _objectCodec = codec;\n        _inputBuffer = inputBuffer;\n        _inputPtr = start;\n        _inputEnd = end;\n        _currInputRowStart = start;\n        // If we have offset, need to omit that from byte offset, so:\n        _currInputProcessed = -start;\n        _symbols = st;\n        _hashSeed = st.hashSeed();\n        _bufferRecyclable = bufferRecyclable;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/test/java/com/fasterxml/jackson/core/BaseTest.java",
+        "symbol": "BaseTest.a2q(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected static String a2q(String json) {\n        return json.replace(\"'\", \"\\\"\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/before/src/test/java/com/fasterxml/jackson/core/BaseTest.java",
+        "after_path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/test/java/com/fasterxml/jackson/core/BaseTest.java",
+        "symbol": "BaseTest.aposToQuotes(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected static String aposToQuotes(String json) {\n        return json.replace(\"'\", \"\\\"\");\n    }",
+        "after_fix": "protected static String aposToQuotes(String json) {\n        return a2q(json);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/test/java/com/fasterxml/jackson/core/TestExceptions.java",
+        "symbol": "TestExceptions.testContentSnippetWithOffset()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void testContentSnippetWithOffset() throws Exception\n    {\n        JsonParser p;\n        final String json = a2q(\"{'k1':'v1'}\\n[broken]\\n\");\n        final byte[] jsonB = utf8Bytes(json);\n        final int lfIndex = json.indexOf(\"\\n\");\n        final int start = lfIndex+1;\n        final int len = json.length() - start;\n\n        p = JSON_F.createParser(jsonB, start, len);\n        // for byte-based, will be after character that follows token:\n        // (and alas cannot be easily fixed)\n        _testContentSnippetWithOffset(p, 9, \"(byte[])\\\"[broken]\\n\\\"\");\n        p.close();\n\n        final char[] jsonC = json.toCharArray();\n        p = JSON_F.createParser(jsonC, start, len);\n        // for char-based we get true offset at end of token\n        _testContentSnippetWithOffset(p, 8, \"(char[])\\\"[broken]\\n\\\"\");\n        p.close();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/024_FasterXML_jackson-core_a6c29768/after/src/test/java/com/fasterxml/jackson/core/TestExceptions.java",
+        "symbol": "TestExceptions._testContentSnippetWithOffset(JsonParser,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void _testContentSnippetWithOffset(final JsonParser p,\n            int expColumn, String expContent) throws Exception\n    {\n        assertToken(JsonToken.START_ARRAY, p.nextToken());\n        try {\n            p.nextToken();\n            fail(\"Should not pass\");\n        } catch (StreamReadException e) {\n            verifyException(e, \"Unrecognized token 'broken'\");\n            JsonLocation loc = e.getLocation();\n            assertEquals(1, loc.getLineNr());\n            assertEquals(expColumn, loc.getColumnNr());\n            final String srcDesc = loc.sourceDescription();\n\n            assertEquals(expContent, srcDesc);\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

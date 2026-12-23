@@ -1,0 +1,29 @@
+{
+  "fix_commit": "743ebf8696ffa55161ed2c5ecf26b09f69e6bcf1",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-oldcore/src/test/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtilsTest.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/BaseSearchResult.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/ModificationsResourceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageHistoryResourceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageTranslationHistoryResourceImpl.java"
+    }
+  ]
+}

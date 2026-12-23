@@ -1,0 +1,246 @@
+[
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/auth/Permission.java",
+        "symbol": "Permission.INVALID_FOR_SYSTEM_KEYSPACES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * Set of Permissions which may never be granted on any system keyspace, or table in a system keyspace, to any role.\n     * (Only SELECT, DESCRIBE and ALTER may ever be granted).\n     */\n    public static final Set<Permission> INVALID_FOR_SYSTEM_KEYSPACES =\n            Sets.immutableEnumSet(EnumSet.complementOf(EnumSet.of(Permission.SELECT, Permission.DESCRIBE, Permission.ALTER)));",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/auth/Resources.java",
+        "symbol": "Resources.chain(IResource,Predicate<IResource>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Construct a chain of resource parents starting with the resource and ending with the root. Only resources which\n     * satisfy the supplied predicate will be included.\n     *\n     * @param resource The starting point.\n     * @param filter can be used to omit specific resources from the chain\n     * @return list of resource in the chain form start to the root.\n     */\n    public static List<? extends IResource> chain(IResource resource, Predicate<IResource> filter)\n    {\n\n        List<IResource> chain = new ArrayList<>(4);\n        while (true)\n        {\n            if (filter.test(resource))\n                chain.add(resource);\n            if (!resource.hasParent())\n                break;\n            resource = resource.getParent();\n        }\n        return chain;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/auth/Resources.java",
+        "symbol": "java.util.function.Predicate",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.function.Predicate",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/149_apache_cassandra_066c489d/before/src/java/org/apache/cassandra/auth/Resources.java",
+        "after_path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/auth/Resources.java",
+        "symbol": "Resources.chain(IResource)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Construct a chain of resource parents starting with the resource and ending with the root.\n     *\n     * @param resource The staring point.\n     * @return list of resource in the chain form start to the root.\n     */\n    public static List<? extends IResource> chain(IResource resource)\n    {\n        List<IResource> chain = new ArrayList<IResource>();\n        while (true)\n        {\n           chain.add(resource);\n           if (!resource.hasParent())\n               break;\n           resource = resource.getParent();\n        }\n        return chain;\n    }",
+        "after_fix": "/**\n     * Construct a chain of resource parents starting with the resource and ending with the root.\n     *\n     * @param resource The starting point.\n     * @return list of resource in the chain form start to the root.\n     */\n    public static List<? extends IResource> chain(IResource resource)\n    {\n        return chain(resource, (r) -> true);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/cql3/statements/GrantPermissionsStatement.java",
+        "symbol": "GrantPermissionsStatement.validate(ClientState)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void validate(ClientState state) throws RequestValidationException\n    {\n        super.validate(state);\n        if (resource instanceof DataResource)\n        {\n            DataResource data = (DataResource) resource;\n            // Only a subset of permissions can be granted on system keyspaces\n            if (!data.isRootLevel()\n                && SchemaConstants.isNonVirtualSystemKeyspace(data.getKeyspace())\n                && !Collections.disjoint(permissions, Permission.INVALID_FOR_SYSTEM_KEYSPACES))\n            {\n                throw new UnauthorizedException(\"Granting permissions on system keyspaces is strictly limited, \" +\n                                                \"this operation is not permitted\");\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/cql3/statements/GrantPermissionsStatement.java",
+        "symbol": "org.apache.cassandra.exceptions.UnauthorizedException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.cassandra.exceptions.UnauthorizedException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/cql3/statements/GrantPermissionsStatement.java",
+        "symbol": "java.util.Collections",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Collections",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/cql3/statements/GrantPermissionsStatement.java",
+        "symbol": "org.apache.cassandra.schema.SchemaConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.cassandra.schema.SchemaConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/cql3/statements/GrantPermissionsStatement.java",
+        "symbol": "org.apache.cassandra.auth.DataResource",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.cassandra.auth.DataResource",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/schema/SchemaConstants.java",
+        "symbol": "SchemaConstants.isNonVirtualSystemKeyspace(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * @return whether or not the keyspace is a non-virtual, system keyspace\n     */\n    public static boolean isNonVirtualSystemKeyspace(String keyspaceName)\n    {\n        final String lowercaseKeyspaceName = keyspaceName.toLowerCase();\n        return LOCAL_SYSTEM_KEYSPACE_NAMES.contains(lowercaseKeyspaceName)\n               || REPLICATED_SYSTEM_KEYSPACE_NAMES.contains(lowercaseKeyspaceName);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "ClientState.ensurePermissionOnResourceChain(Permission,List<? extends IResource>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void ensurePermissionOnResourceChain(Permission perm, List<? extends IResource> resources)\n    {\n        IResource resource = resources.get(0);\n        for (IResource r : resources)\n            if (authorize(r).contains(perm))\n                return;\n\n        throw new UnauthorizedException(String.format(\"User %s has no %s permission on %s or any of its parents\",\n                                                      user.getName(),\n                                                      perm,\n                                                      resource));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "org.apache.cassandra.tracing.TraceKeyspace",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.cassandra.tracing.TraceKeyspace",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "com.google.common.collect.ImmutableSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.google.common.collect.ImmutableSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/before/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/149_apache_cassandra_066c489d/before/src/java/org/apache/cassandra/service/ClientState.java",
+        "after_path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "ClientState.ensurePermissionOnResourceChain(Permission,IResource)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void ensurePermissionOnResourceChain(Permission perm, IResource resource)\n    {\n        for (IResource r : Resources.chain(resource))\n            if (authorize(r).contains(perm))\n                return;\n\n        throw new UnauthorizedException(String.format(\"User %s has no %s permission on %s or any of its parents\",\n                                                      user.getName(),\n                                                      perm,\n                                                      resource));\n    }",
+        "after_fix": "private void ensurePermissionOnResourceChain(Permission perm, IResource resource)\n    {\n        ensurePermissionOnResourceChain(perm, Resources.chain(resource));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/149_apache_cassandra_066c489d/before/src/java/org/apache/cassandra/service/ClientState.java",
+        "after_path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "ClientState.ensurePermission(Permission,IResource)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void ensurePermission(Permission perm, IResource resource)\n    {\n        if (!DatabaseDescriptor.getAuthorizer().requireAuthorization())\n            return;\n\n        // Access to built in functions is unrestricted\n        if(resource instanceof FunctionResource && resource.hasParent())\n            if (((FunctionResource)resource).getKeyspace().equals(SchemaConstants.SYSTEM_KEYSPACE_NAME))\n                return;\n\n        ensurePermissionOnResourceChain(perm, resource);\n    }",
+        "after_fix": "public void ensurePermission(Permission perm, IResource resource)\n    {\n        if (!DatabaseDescriptor.getAuthorizer().requireAuthorization())\n            return;\n\n        // Access to built in functions is unrestricted\n        if(resource instanceof FunctionResource && resource.hasParent())\n            if (((FunctionResource)resource).getKeyspace().equals(SchemaConstants.SYSTEM_KEYSPACE_NAME))\n                return;\n\n        if (resource instanceof DataResource && !(user.isSuper() || user.isSystem()))\n        {\n            DataResource dataResource = (DataResource)resource;\n            if (!dataResource.isRootLevel())\n            {\n                String keyspace = dataResource.getKeyspace();\n                // A user may have permissions granted on ALL KEYSPACES, but this should exclude system keyspaces. Any\n                // permission on those keyspaces or their tables must be granted to the user either explicitly or\n                // transitively. The set of grantable permissions for system keyspaces is further limited,\n                // see the Permission enum for details.\n                if (SchemaConstants.isSystemKeyspace(keyspace))\n                {\n                    ensurePermissionOnResourceChain(perm, Resources.chain(dataResource, IResource::hasParent));\n                    return;\n                }\n            }\n        }\n\n        ensurePermissionOnResourceChain(perm, resource);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/149_apache_cassandra_066c489d/before/src/java/org/apache/cassandra/service/ClientState.java",
+        "after_path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "ClientState.READABLE_SYSTEM_RESOURCES",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final Set<IResource> READABLE_SYSTEM_RESOURCES = new HashSet<>();",
+        "after_fix": "public static final ImmutableSet<IResource> READABLE_SYSTEM_RESOURCES;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/149_apache_cassandra_066c489d/before/src/java/org/apache/cassandra/service/ClientState.java",
+        "after_path": "file_dataset/149_apache_cassandra_066c489d/after/src/java/org/apache/cassandra/service/ClientState.java",
+        "symbol": "ClientState.PROTECTED_AUTH_RESOURCES",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final Set<IResource> PROTECTED_AUTH_RESOURCES = new HashSet<>();",
+        "after_fix": "public static final ImmutableSet<IResource> PROTECTED_AUTH_RESOURCES;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.testGrantOnAllKeyspaces()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testGrantOnAllKeyspaces() throws Throwable\n    {\n        // Granting either specific or ALL permissions on ALL KEYSPACES is allowed, however these permissions are\n        // effective for non-system keyspaces only. If for any reason it is necessary to modify permissions on\n        // on a system keyspace, it must be done using keyspace specific grant statements.\n        Session superuser = session(SUPERUSER);\n        superuser.execute(String.format(\"CREATE ROLE %s WITH LOGIN = TRUE AND password='%s'\", user, pass));\n        superuser.execute(String.format(\"ALTER KEYSPACE %s WITH replication = {'class': 'SimpleStrategy', 'replication_factor': '1'}\", SchemaConstants.TRACE_KEYSPACE_NAME));\n        superuser.execute(\"CREATE KEYSPACE user_keyspace WITH replication = {'class': 'SimpleStrategy', 'replication_factor': '1'}\");\n        superuser.execute(\"CREATE TABLE user_keyspace.t1 (k int PRIMARY KEY)\");\n\n        Session nonsuperuser = session(USER);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table user_keyspace.t1> or any of its parents\",\n                                \"INSERT INTO user_keyspace.t1 (k) VALUES (0)\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table system.local> or any of its parents\",\n                                \"INSERT INTO system.local(key) VALUES ('invalid')\");\n\n        superuser.execute(format(\"GRANT MODIFY ON ALL KEYSPACES TO %s\", user));\n        // User now has write permission on non-system keyspaces only\n        nonsuperuser.execute(\"INSERT INTO user_keyspace.t1 (k) VALUES (0)\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table system.local> or any of its parents\",\n                                \"INSERT INTO system.local(key) VALUES ('invalid')\");\n\n        // A non-superuser only has read access to a pre-defined set of system tables and all system_schema/traces\n        // tables and granting ALL permissions on ALL keyspaces also does not affect this.\n        maybeReadSystemTables(nonsuperuser, false);\n        superuser.execute(format(\"GRANT ALL PERMISSIONS ON ALL KEYSPACES TO %s\", user));\n        maybeReadSystemTables(nonsuperuser, false);\n\n        // A superuser can still read system tables\n        maybeReadSystemTables(superuser, true);\n        // and also write to them, though this is still strongly discouraged\n        superuser.execute(\"INSERT INTO system.peers(peer, data_center) VALUES ('127.0.100.100', 'invalid_dc')\");\n\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@After\n    public void tearDown() throws Throwable\n    {\n        session(SUPERUSER).execute(\"DROP ROLE \" + user);\n        Roles.clearCache();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.testGrantedKeyspace()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testGrantedKeyspace() throws Throwable\n    {\n        Session superuser = session(SUPERUSER);\n        superuser.execute(String.format(\"CREATE ROLE %s WITH LOGIN = TRUE AND password='%s'\", user, pass));\n        superuser.execute(\"GRANT CREATE ON KEYSPACE \" + KEYSPACE_PER_TEST + \" TO \" + user);\n        String table = KEYSPACE_PER_TEST + '.' + createTable(KEYSPACE_PER_TEST, \"CREATE TABLE %s (pk int, ck int, val int, val_2 text, PRIMARY KEY (pk, ck))\");\n        String index = KEYSPACE_PER_TEST + \".idx_01\";\n        createIndex(KEYSPACE_PER_TEST, \"CREATE INDEX idx_01 ON %s (val_2)\");\n        String type = KEYSPACE_PER_TEST + '.' + createType(KEYSPACE_PER_TEST, \"CREATE TYPE %s (a int, b text)\");\n        String mv = KEYSPACE_PER_TEST + \".ks_mv_01\";\n        superuser.execute(\"CREATE MATERIALIZED VIEW \" + mv + \" AS SELECT * FROM \" + table + \" WHERE val IS NOT NULL AND pk IS NOT NULL AND ck IS NOT NULL PRIMARY KEY (val, pk, ck)\");\n\n        Session nonsuperuser = session(USER);\n        // ALTER and DROP tables created by somebody else\n        // Spin assert for effective auth changes.\n        final String spinAssertTable = table;\n        Util.spinAssertEquals(false, () -> {\n            try\n            {\n                assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + spinAssertTable + \"> or any of its parents\",\n                                        formatQuery(KEYSPACE_PER_TEST, \"INSERT INTO %s (pk, ck, val, val_2) VALUES (1, 1, 1, '1')\"));\n            }\n            catch(Throwable e)\n            {\n                return true;\n            }\n            return false;\n        }, 10);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"UPDATE %s SET val = 1 WHERE pk = 1 AND ck = 1\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"DELETE FROM %s WHERE pk = 1 AND ck = 2\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no SELECT permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"SELECT * FROM %s WHERE pk = 1 AND ck = 1\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no SELECT permission on <table \" + table + \"> or any of its parents\",\n                                \"SELECT * FROM \" + mv + \" WHERE val = 1 AND pk = 1 AND ck = 1\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"TRUNCATE TABLE %s\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"ALTER TABLE %s ADD val_3 int\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no DROP permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"DROP TABLE %s\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <keyspace \" + KEYSPACE_PER_TEST + \"> or any of its parents\",\n                                \"ALTER TYPE \" + type + \" ADD c bigint\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no DROP permission on <keyspace \" + KEYSPACE_PER_TEST + \"> or any of its parents\",\n                                \"DROP TYPE \" + type);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <table \" + table + \"> or any of its parents\",\n                                \"DROP MATERIALIZED VIEW \" + mv);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <table \" + table + \"> or any of its parents\",\n                                \"DROP INDEX \" + index);\n\n        superuser.execute(\"GRANT ALTER ON KEYSPACE \" + KEYSPACE_PER_TEST + \" TO \" + user);\n        superuser.execute(\"GRANT DROP ON KEYSPACE \" + KEYSPACE_PER_TEST + \" TO \" + user);\n        superuser.execute(\"GRANT SELECT ON KEYSPACE \" + KEYSPACE_PER_TEST + \" TO \" + user);\n        superuser.execute(\"GRANT MODIFY ON KEYSPACE \" + KEYSPACE_PER_TEST + \" TO \" + user);\n        // Spin assert for effective auth changes.\n        Util.spinAssertEquals(false, () -> {\n            try\n            {\n                nonsuperuser.execute(\"ALTER KEYSPACE \" + KEYSPACE_PER_TEST + \" WITH replication = {'class': 'SimpleStrategy', 'replication_factor': '1'}\");\n            }\n            catch(Throwable e)\n            {\n                return true;\n            }\n            return false;\n        }, 10);\n\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"INSERT INTO %s (pk, ck, val, val_2) VALUES (1, 1, 1, '1')\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"UPDATE %s SET val = 1 WHERE pk = 1 AND ck = 1\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"DELETE FROM %s WHERE pk = 1 AND ck = 2\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"SELECT * FROM %s WHERE pk = 1 AND ck = 1\"));\n        nonsuperuser.execute(\"SELECT * FROM \" + mv + \" WHERE val = 1 AND pk = 1\");\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"TRUNCATE TABLE %s\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"ALTER TABLE %s ADD val_3 int\"));\n        nonsuperuser.execute(\"DROP MATERIALIZED VIEW \" + mv);\n        nonsuperuser.execute(\"DROP INDEX \" + index);\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"DROP TABLE %s\"));\n        nonsuperuser.execute(\"ALTER TYPE \" + type + \" ADD c bigint\");\n        nonsuperuser.execute(\"DROP TYPE \" + type);\n\n        // calling creatTableName to create a new table name that will be used by the formatQuery\n        table = createTableName();\n        type = KEYSPACE_PER_TEST + \".\" + createTypeName();\n        mv = KEYSPACE_PER_TEST + \".ks_mv_02\";\n        nonsuperuser.execute(\"CREATE TYPE \" + type + \" (a int, b text)\");\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"CREATE TABLE %s (pk int, ck int, val int, val_2 text, PRIMARY KEY (pk, ck))\"));\n        nonsuperuser.execute(\"CREATE MATERIALIZED VIEW \" + mv + \" AS SELECT * FROM \" + table + \" WHERE val IS NOT NULL AND pk IS NOT NULL AND ck IS NOT NULL PRIMARY KEY (val, pk, ck)\");\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"INSERT INTO %s (pk, ck, val, val_2) VALUES (1, 1, 1, '1')\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"UPDATE %s SET val = 1 WHERE pk = 1 AND ck = 1\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"DELETE FROM %s WHERE pk = 1 AND ck = 2\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"SELECT * FROM %s WHERE pk = 1 AND ck = 1\"));\n        nonsuperuser.execute(\"SELECT * FROM \" + mv + \" WHERE val = 1 AND pk = 1\");\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"TRUNCATE TABLE %s\"));\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"ALTER TABLE %s ADD val_3 int\"));\n        nonsuperuser.execute(\"DROP MATERIALIZED VIEW \" + mv);\n        nonsuperuser.execute(formatQuery(KEYSPACE_PER_TEST, \"DROP TABLE %s\"));\n        nonsuperuser.execute(\"ALTER TYPE \" + type + \" ADD c bigint\");\n        nonsuperuser.execute(\"DROP TYPE \" + type);\n\n        superuser.execute(\"REVOKE ALTER ON KEYSPACE \" + KEYSPACE_PER_TEST + \" FROM \" + user);\n        superuser.execute(\"REVOKE DROP ON KEYSPACE \" + KEYSPACE_PER_TEST + \" FROM \" + user);\n        superuser.execute(\"REVOKE SELECT ON KEYSPACE \" + KEYSPACE_PER_TEST + \" FROM \" + user);\n        superuser.execute(\"REVOKE MODIFY ON KEYSPACE \" + KEYSPACE_PER_TEST + \" FROM \" + user);\n\n        table = KEYSPACE_PER_TEST + \".\" + createTable(KEYSPACE_PER_TEST, \"CREATE TABLE %s (pk int, ck int, val int, val_2 text, PRIMARY KEY (pk, ck))\");\n        type = KEYSPACE_PER_TEST + \".\" + createType(KEYSPACE_PER_TEST, \"CREATE TYPE %s (a int, b text)\");\n        index = KEYSPACE_PER_TEST + \".idx_02\";\n        createIndex(KEYSPACE_PER_TEST, \"CREATE INDEX idx_02 ON %s (val_2)\");\n        mv = KEYSPACE_PER_TEST + \".ks_mv_03\";\n        superuser.execute(\"CREATE MATERIALIZED VIEW \" + mv + \" AS SELECT * FROM \" + table + \" WHERE val IS NOT NULL AND pk IS NOT NULL AND ck IS NOT NULL PRIMARY KEY (val, pk, ck)\");\n\n        // Spin assert for effective auth changes.\n        final String spinAssertTable2 = table;\n        Util.spinAssertEquals(false, () -> {\n            try\n            {\n                assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + spinAssertTable2 + \"> or any of its parents\",\n                                        \"INSERT INTO \" + spinAssertTable2 + \" (pk, ck, val, val_2) VALUES (1, 1, 1, '1')\");\n            }\n            catch(Throwable e)\n            {\n                return true;\n            }\n            return false;\n        }, 10);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + table + \"> or any of its parents\",\n                                \"UPDATE \" + table + \" SET val = 1 WHERE pk = 1 AND ck = 1\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + table + \"> or any of its parents\",\n                                \"DELETE FROM \" + table + \" WHERE pk = 1 AND ck = 2\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no SELECT permission on <table \" + table + \"> or any of its parents\",\n                                \"SELECT * FROM \" + table + \" WHERE pk = 1 AND ck = 1\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no SELECT permission on <table \" + table + \"> or any of its parents\",\n                                \"SELECT * FROM \" + mv + \" WHERE val = 1 AND pk = 1 AND ck = 1\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no MODIFY permission on <table \" + table + \"> or any of its parents\",\n                                \"TRUNCATE TABLE \" + table);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"ALTER TABLE \" + table + \" ADD val_3 int\"));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no DROP permission on <table \" + table + \"> or any of its parents\",\n                                formatQuery(KEYSPACE_PER_TEST, \"DROP TABLE \" + table));\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <keyspace \" + KEYSPACE_PER_TEST + \"> or any of its parents\",\n                                \"ALTER TYPE \" + type + \" ADD c bigint\");\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no DROP permission on <keyspace \" + KEYSPACE_PER_TEST + \"> or any of its parents\",\n                                \"DROP TYPE \" + type);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <table \" + table + \"> or any of its parents\",\n                                \"DROP MATERIALIZED VIEW \" + mv);\n        assertUnauthorizedQuery(nonsuperuser, \"User user has no ALTER permission on <table \" + table + \"> or any of its parents\",\n                                \"DROP INDEX \" + index);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.assertUnauthorizedQuery(Session,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void assertUnauthorizedQuery(Session session, String errorMessage, String query) throws Throwable\n    {\n        try\n        {\n            session.execute(query);\n            Assert.fail(\"Query should be invalid but no error was thrown. Query is: \" + query);\n        }\n        catch (Exception e)\n        {\n            if (!UnauthorizedException.class.isAssignableFrom(e.getClass()))\n            {\n                Assert.fail(\"Query should be invalid but wrong error was thrown. \" +\n                            \"Expected: \" + UnauthorizedException.class.getName() + \", got: \" + e.getClass().getName() + \". \" +\n                            \"Query is: \" + query);\n            }\n            if (errorMessage != null)\n            {\n                assertMessageContains(errorMessage, e);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.session(Pair<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Session session(Pair<String, String> credentials)\n    {\n        Cluster cluster = Cluster.builder()\n                                 .addContactPoints(nativeAddr)\n                                 .withClusterName(\"Test Cluster \" + counter++)\n                                 .withPort(nativePort)\n                                 .withAuthProvider(new PlainTextAuthProvider(credentials.left, credentials.right))\n                                 .build();\n\n        return cluster.connect();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.maybeReadSystemTables(Session,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void maybeReadSystemTables(Session session, boolean isSuper) throws Throwable\n    {\n        Set<String> readableKeyspaces = new HashSet<>(Arrays.asList(SchemaConstants.SCHEMA_KEYSPACE_NAME, SchemaConstants.TRACE_KEYSPACE_NAME));\n        Set<String> readableSystemTables = new HashSet<>(Arrays.asList(SystemKeyspace.LOCAL,\n                                                                       SystemKeyspace.PEERS_V2,\n                                                                       SystemKeyspace.LEGACY_PEERS,\n                                                                       SystemKeyspace.LEGACY_SIZE_ESTIMATES,\n                                                                       SystemKeyspace.TABLE_ESTIMATES));\n\n        for (String keyspace : Iterables.concat(LOCAL_SYSTEM_KEYSPACE_NAMES, REPLICATED_SYSTEM_KEYSPACE_NAMES))\n        {\n            for (TableMetadata table : Schema.instance.getKeyspaceMetadata(keyspace).tables)\n            {\n                if (isSuper || (readableKeyspaces.contains(keyspace) || (keyspace.equals(SchemaConstants.SYSTEM_KEYSPACE_NAME) && readableSystemTables.contains(table.name))))\n                {\n                    session.execute(format(\"SELECT * FROM %s.\\\"%s\\\" LIMIT 1\", table.keyspace, table.name));\n                }\n                else\n                {\n                    assertUnauthorizedQuery(session, format(\"User %s has no SELECT permission on %s or any of its parents\", user, DataResource.table(table.keyspace, table.name)),\n                                            format(\"SELECT * FROM %s.\\\"%s\\\" LIMIT 1\", table.keyspace, table.name));\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.maybeRejectGrant(Session,Permission,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void maybeRejectGrant(Session session, Permission p, String errorResponse, String grant) throws Throwable\n    {\n        if (Permission.INVALID_FOR_SYSTEM_KEYSPACES.contains(p))\n            assertUnauthorizedQuery(session, errorResponse, grant);\n        else\n            session.execute(grant);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.testSpecificGrantsOnSystemKeyspaces()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSpecificGrantsOnSystemKeyspaces() throws Throwable\n    {\n        // Granting specific permissions on system keyspaces should not be allowed if those permissions include any from\n        // the denylist Permission.INVALID_FOR_SYSTEM_KEYSPACES. By this definition, GRANT ALL on any system keyspace,\n        // or a table within one, should be rejected.\n        Session superuser = session(SUPERUSER);\n        superuser.execute(\"CREATE ROLE '\" + user + \"'\");\n        String responseMsg = \"Granting permissions on system keyspaces is strictly limited, this operation is not permitted\";\n        for (String keyspace : Iterables.concat(LOCAL_SYSTEM_KEYSPACE_NAMES, REPLICATED_SYSTEM_KEYSPACE_NAMES))\n        {\n            assertUnauthorizedQuery(superuser, responseMsg, format(\"GRANT ALL PERMISSIONS ON KEYSPACE %s TO %s\", keyspace, user));\n            DataResource keyspaceResource = DataResource.keyspace(keyspace);\n            for (Permission p : keyspaceResource.applicablePermissions())\n                maybeRejectGrant(superuser, p, responseMsg, format(\"GRANT %s ON KEYSPACE %s TO %s\", p.name(), keyspace, user));\n\n            for (TableMetadata table : Schema.instance.getKeyspaceMetadata(keyspace).tables)\n            {\n                DataResource tableResource = DataResource.table(keyspace, table.name);\n                assertUnauthorizedQuery(superuser, responseMsg, format(\"GRANT ALL PERMISSIONS ON %s.\\\"%s\\\" TO %s\", table.keyspace, table.name, user));\n                for (Permission p : tableResource.applicablePermissions())\n                    maybeRejectGrant(superuser, p, responseMsg, format(\"GRANT %s ON %s.\\\"%s\\\" TO %s\", p.name(), table.keyspace, table.name, user));\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java",
+        "symbol": "GrantAndRevokeTest.setUpClass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeClass\n    public static void setUpClass()\n    {\n        DatabaseDescriptor.setAuthenticator(new PasswordAuthenticator());\n        DatabaseDescriptor.setAuthorizer(new CassandraAuthorizer());\n        DatabaseDescriptor.setRoleManager(new CassandraRoleManager());\n        DatabaseDescriptor.setPermissionsValidity(0);\n        CQLTester.setUpClass();\n        requireNetworkWithoutDriver();\n        DatabaseDescriptor.getRoleManager().setup();\n        DatabaseDescriptor.getAuthenticator().setup();\n        DatabaseDescriptor.getAuthorizer().setup();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/149_apache_cassandra_066c489d/before/test/unit/org/apache/cassandra/cql3/CQLTester.java",
+        "after_path": "file_dataset/149_apache_cassandra_066c489d/after/test/unit/org/apache/cassandra/cql3/CQLTester.java",
+        "symbol": "CQLTester.assertMessageContains(String,Exception)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Asserts that the message of the specified exception contains the specified text.\n     *\n     * @param text the text that the exception message must contains\n     * @param e the exception to check\n     */\n    private static void assertMessageContains(String text, Exception e)\n    {\n        Assert.assertTrue(\"Expected error message to contain '\" + text + \"', but got '\" + e.getMessage() + \"'\",\n                e.getMessage().contains(text));\n    }",
+        "after_fix": "/**\n     * Asserts that the message of the specified exception contains the specified text.\n     *\n     * @param text the text that the exception message must contains\n     * @param e the exception to check\n     */\n    protected static void assertMessageContains(String text, Exception e)\n    {\n        Assert.assertTrue(\"Expected error message to contain '\" + text + \"', but got '\" + e.getMessage() + \"'\",\n                e.getMessage().contains(text));\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

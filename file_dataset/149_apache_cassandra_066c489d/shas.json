@@ -1,0 +1,33 @@
+{
+  "fix_commit": "066c489d764d54fc574d77c9006eb9d6399d4e93",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/java/org/apache/cassandra/auth/Permission.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java/org/apache/cassandra/auth/Resources.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java/org/apache/cassandra/cql3/statements/GrantPermissionsStatement.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java/org/apache/cassandra/schema/SchemaConstants.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java/org/apache/cassandra/service/ClientState.java"
+    },
+    {
+      "status": "A",
+      "path": "test/unit/org/apache/cassandra/auth/GrantAndRevokeTest.java"
+    },
+    {
+      "status": "M",
+      "path": "test/unit/org/apache/cassandra/cql3/CQLTester.java"
+    }
+  ]
+}

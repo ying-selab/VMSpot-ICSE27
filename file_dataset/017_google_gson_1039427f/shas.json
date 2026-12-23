@@ -1,0 +1,33 @@
+{
+  "fix_commit": "1039427ff0100293dd3cf967a53a55282c0fef6b",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "gson/src/main/java/com/google/gson/internal/bind/JsonTreeReader.java"
+    },
+    {
+      "status": "M",
+      "path": "gson/src/main/java/com/google/gson/stream/JsonReader.java"
+    },
+    {
+      "status": "M",
+      "path": "gson/src/test/java/com/google/gson/JsonParserTest.java"
+    },
+    {
+      "status": "M",
+      "path": "gson/src/test/java/com/google/gson/ObjectTypeAdapterTest.java"
+    },
+    {
+      "status": "M",
+      "path": "gson/src/test/java/com/google/gson/functional/ObjectTest.java"
+    },
+    {
+      "status": "M",
+      "path": "gson/src/test/java/com/google/gson/internal/bind/JsonTreeReaderTest.java"
+    },
+    {
+      "status": "M",
+      "path": "gson/src/test/java/com/google/gson/stream/JsonReaderTest.java"
+    }
+  ]
+}

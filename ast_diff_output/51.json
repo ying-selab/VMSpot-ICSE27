@@ -1,0 +1,38 @@
+[
+    {
+        "path": "file_dataset/051_apache_kylin_4e6a5acd/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "org.apache.kylin.common.util.EncryptUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.util.EncryptUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/051_apache_kylin_4e6a5acd/before/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "after_path": "file_dataset/051_apache_kylin_4e6a5acd/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "NBasicController.encodeHost(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String encodeHost(String host) {\n        try {\n            if (StringUtils.isBlank(host)) {\n                return host;\n            }\n            host = host.trim();\n            if (!host.toLowerCase().startsWith(\"http\")) {\n                host = \"http://\" + host;\n            }\n            return Base64.encodeBase64String(host.getBytes(Charset.defaultCharset()));\n        } catch (Exception e) {\n            logger.error(\"Failed to encode host, will use the original host name\");\n        }\n        return host;\n    }",
+        "after_fix": "public String encodeHost(String host) {\n        try {\n            if (StringUtils.isBlank(host)) {\n                return host;\n            }\n            host = host.trim();\n            if (!host.toLowerCase().startsWith(\"http\")) {\n                host = \"http://\" + host;\n            }\n            return Base64.encodeBase64String(EncryptUtil.encrypt(host).getBytes(Charset.defaultCharset()));\n        } catch (Exception e) {\n            logger.error(\"Failed to encode host, will use the original host name\");\n        }\n        return host;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/051_apache_kylin_4e6a5acd/before/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "after_path": "file_dataset/051_apache_kylin_4e6a5acd/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "NBasicController.decodeHost(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String decodeHost(String host) {\n        try {\n            if (StringUtils.isBlank(host) || host.startsWith(\"http://\")) {\n                return host;\n            }\n            return new String(Base64.decodeBase64(host), Charset.defaultCharset());\n        } catch (Exception e) {\n            logger.error(\"Failed to decode host, will use the original host name\");\n        }\n        return host;\n    }",
+        "after_fix": "public String decodeHost(String host) {\n        try {\n            if (StringUtils.isBlank(host) || host.startsWith(\"http://\")) {\n                return host;\n            }\n            String decryptValue = EncryptUtil.decrypt(new String(Base64.decodeBase64(host), Charset.defaultCharset()));\n            return StringUtils.isBlank(decryptValue) ? host : decryptValue;\n        } catch (Exception e) {\n            logger.error(\"Failed to decode host, will use the original host name\");\n        }\n        return host;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/051_apache_kylin_4e6a5acd/after/src/common-server/src/test/java/org/apache/kylin/rest/controller/NBasicControllerTest.java",
+        "symbol": "NBasicControllerTest.testEncodeAndDecodeHost()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEncodeAndDecodeHost() {\n        Assert.assertTrue(nBasicController.encodeHost(\"\").isEmpty());\n        String host = \"localhost:7070\";\n        String encodeHost = nBasicController.encodeHost(host);\n        Assert.assertNotNull(encodeHost);\n        Assert.assertNotEquals(host, encodeHost);\n        String decodeHost = nBasicController.decodeHost(encodeHost);\n        Assert.assertEquals(\"http://\" + host, decodeHost);\n        Assert.assertEquals(\"ip\", nBasicController.decodeHost(\"ip\"));\n    }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,9 @@
+{
+  "fix_commit": "ef5e9b6b743f1a8406c1867cb8657ce25b8ab4fd",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "cli/src/main/java/org/infinispan/cli/impl/CliRuntimeRunner.java"
+    }
+  ]
+}

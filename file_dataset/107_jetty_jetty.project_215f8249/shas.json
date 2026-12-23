@@ -1,0 +1,25 @@
+{
+  "fix_commit": "215f82495475d0d360daa7992927daef2eccf5e2",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/BodyParser.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/HeaderParser.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/Parser.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/parser/WindowUpdateBodyParser.java"
+    }
+  ]
+}

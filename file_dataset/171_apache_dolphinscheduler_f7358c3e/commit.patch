@@ -1,0 +1,37 @@
+diff --git a/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/main/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSender.java b/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/main/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSender.java
+index f78c6f5749f6..a18adb2c7e2a 100644
+--- a/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/main/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSender.java
++++ b/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/main/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSender.java
+@@ -69,6 +69,11 @@ private AlertResult executeShellScript(String title, String content) {
+             alertResult.setMessage("shell script not support windows os");
+             return alertResult;
+         }
++        if (!scriptPath.endsWith(".sh")) {
++            alertResult.setMessage("shell script is invalid, only support .sh file");
++            return alertResult;
++        }
++
+         // validate script path in case of injections
+         File shellScriptFile = new File(scriptPath);
+         // validate existence
+diff --git a/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/test/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSenderTest.java b/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/test/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSenderTest.java
+index 33a32919f7d2..32e996f5e887 100644
+--- a/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/test/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSenderTest.java
++++ b/dolphinscheduler-alert/dolphinscheduler-alert-plugins/dolphinscheduler-alert-script/src/test/java/org/apache/dolphinscheduler/plugin/alert/script/ScriptSenderTest.java
+@@ -79,6 +79,16 @@ public void testPathNPE() {
+         Assertions.assertEquals("false", alertResult.getStatus());
+     }
+ 
++    @Test
++    public void testPathError() {
++        scriptConfig.put(ScriptParamsConstants.NAME_SCRIPT_PATH, "/usr/sbin/abc");
++        ScriptSender scriptSender = new ScriptSender(scriptConfig);
++        AlertResult alertResult;
++        alertResult = scriptSender.sendScriptAlert("test path NPE", "test content");
++        Assertions.assertEquals("false", alertResult.getStatus());
++        Assertions.assertTrue(alertResult.getMessage().contains("shell script is invalid, only support .sh file"));
++    }
++
+     @Test
+     public void testTypeIsError() {
+         scriptConfig.put(ScriptParamsConstants.NAME_SCRIPT_TYPE, null);

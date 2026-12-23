@@ -1,0 +1,37 @@
+{
+  "fix_commit": "3e13562cf36d7407813eae464e0f4b598de15692",
+  "changed_files": [
+    {
+      "status": "A",
+      "path": "modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/Pac4jSession.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/SessionStoreImpl.java"
+    },
+    {
+      "status": "A",
+      "path": "modules/jooby-pac4j/src/main/java/io/jooby/internal/pac4j/UntrustedSessionDataDetector.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jModule.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jOptions.java"
+    },
+    {
+      "status": "A",
+      "path": "modules/jooby-pac4j/src/main/java/io/jooby/pac4j/Pac4jUntrustedDataFound.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/jooby-pac4j/src/main/java/module-info.java"
+    },
+    {
+      "status": "A",
+      "path": "tests/src/test/java/io/jooby/i3633/Issue3633.java"
+    }
+  ]
+}

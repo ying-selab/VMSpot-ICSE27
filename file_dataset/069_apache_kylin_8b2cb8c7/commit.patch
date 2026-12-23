@@ -1,0 +1,64 @@
+diff --git a/src/common-server/src/main/java/org/apache/kylin/rest/config/SecurityConfig.java b/src/common-server/src/main/java/org/apache/kylin/rest/config/SecurityConfig.java
+index 04f07ee12ce..d78b11bc4ce 100644
+--- a/src/common-server/src/main/java/org/apache/kylin/rest/config/SecurityConfig.java
++++ b/src/common-server/src/main/java/org/apache/kylin/rest/config/SecurityConfig.java
+@@ -74,7 +74,7 @@ protected void configure(HttpSecurity http) throws Exception {
+         http.authorizeRequests()
+                 .antMatchers("/api/streaming_jobs/spark", "/api/streaming_jobs/stats",
+                 "/api/streaming_jobs/dataflow/**", "/api/epoch/maintenance_mode", "/api/health", "/api/health/**",
+-                "/api/prometheus", "/api/monitor/spark/prometheus", "/api/user/update_user", "/api/metastore/cleanup",
++                "/api/prometheus", "/api/monitor/spark/prometheus", "/api/metastore/cleanup",
+                 "/api/metastore/cleanup_storage", "/api/epoch", "/api/broadcast/**", "/api/config/is_cloud",
+                 "/api/system/license/file", "/api/system/license/content", "/api/system/license/trial",
+                 "/api/system/license", "/api/system/diag/progress", "/api/system/roll_event_log",
+diff --git a/src/core-common/src/main/java/org/apache/kylin/tool/restclient/RestClient.java b/src/core-common/src/main/java/org/apache/kylin/tool/restclient/RestClient.java
+index d146830b1ee..63269f17820 100644
+--- a/src/core-common/src/main/java/org/apache/kylin/tool/restclient/RestClient.java
++++ b/src/core-common/src/main/java/org/apache/kylin/tool/restclient/RestClient.java
+@@ -160,27 +160,6 @@ public HttpResponse query(String sql, String project) throws IOException {
+         return client.execute(post);
+     }
+ 
+-    public HttpResponse updateUser(Object object) throws IOException {
+-        String url = baseUrl + "/user/update_user";
+-        HttpPost post = newPost(url);
+-        post.addHeader(ROUTED, "true");
+-        String jsonMsg = JsonUtil.writeValueAsIndentString(object);
+-        post.setEntity(new StringEntity(jsonMsg, "UTF-8"));
+-        HttpResponse response = null;
+-        try {
+-            response = client.execute(post);
+-            if (response.getStatusLine().getStatusCode() != HttpStatus.SC_OK) {
+-                String msg = EntityUtils.toString(response.getEntity());
+-                logger.error("Invalid response {} with update user {}\n{}", response.getStatusLine().getStatusCode(),
+-                        url, msg);
+-            }
+-        } finally {
+-            cleanup(post, response);
+-            tryCatchUp();
+-        }
+-        return response;
+-    }
+-
+     public HttpResponse updateSourceUsage() throws IOException {
+         String url = baseUrl + "/broadcast/capacity/refresh_all";
+         HttpPut put = newPut(url);
+diff --git a/src/metadata-server/src/main/java/org/apache/kylin/rest/controller/NUserController.java b/src/metadata-server/src/main/java/org/apache/kylin/rest/controller/NUserController.java
+index 43d8cefc1f1..822b7776326 100644
+--- a/src/metadata-server/src/main/java/org/apache/kylin/rest/controller/NUserController.java
++++ b/src/metadata-server/src/main/java/org/apache/kylin/rest/controller/NUserController.java
+@@ -522,14 +522,6 @@ public EnvelopeResponse<UserDetails> authenticate() {
+         return response;
+     }
+ 
+-    @ApiOperation(value = "updateUser", tags = { "MID" })
+-    @PostMapping(value = "/update_user")
+-    @ResponseBody
+-    public EnvelopeResponse<UserDetails> updateUserWithoutAuth(@RequestBody ManagedUser user) {
+-        userService.updateUser(user);
+-        return new EnvelopeResponse<>(KylinException.CODE_SUCCESS, null, "");
+-    }
+-
+     @ApiOperation(value = "authentication", tags = { "MID" })
+     @GetMapping(value = "/authentication", produces = { HTTP_VND_APACHE_KYLIN_JSON,
+             HTTP_VND_APACHE_KYLIN_V4_PUBLIC_JSON })

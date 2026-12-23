@@ -1,0 +1,17 @@
+{
+  "fix_commit": "bde070104b1de01f4a6458dca6d9e0880a0e3c04",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java"
+    },
+    {
+      "status": "M",
+      "path": "kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+    {
+        "before_path": "file_dataset/022_eclipse-jgit_jgit_07d00f6d/before/org.eclipse.jgit/src/org/eclipse/jgit/gitrepo/ManifestParser.java",
+        "after_path": "file_dataset/022_eclipse-jgit_jgit_07d00f6d/after/org.eclipse.jgit/src/org/eclipse/jgit/gitrepo/ManifestParser.java",
+        "symbol": "ManifestParser.read(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n\t * Read the xml file.\n\t *\n\t * @param inputStream\n\t *            a {@link java.io.InputStream} object.\n\t * @throws java.io.IOException\n\t *             if an IO error occurred\n\t */\n\tpublic void read(InputStream inputStream) throws IOException {\n\t\txmlInRead++;\n\t\tfinal XMLReader xr;\n\t\ttry {\n\t\t\txr = SAXParserFactory.newInstance().newSAXParser().getXMLReader();\n\t\t} catch (SAXException | ParserConfigurationException e) {\n\t\t\tthrow new IOException(JGitText.get().noXMLParserAvailable, e);\n\t\t}\n\t\txr.setContentHandler(this);\n\t\ttry {\n\t\t\txr.parse(new InputSource(inputStream));\n\t\t} catch (SAXException e) {\n\t\t\tthrow new IOException(RepoText.get().errorParsingManifestFile, e);\n\t\t}\n\t}",
+        "after_fix": "/**\n\t * Read the xml file.\n\t *\n\t * @param inputStream\n\t *            a {@link java.io.InputStream} object.\n\t * @throws java.io.IOException\n\t *             if an IO error occurred\n\t */\n\tpublic void read(InputStream inputStream) throws IOException {\n\t\txmlInRead++;\n\t\tfinal XMLReader xr;\n\t\ttry {\n\t\t\tSAXParserFactory spf = SAXParserFactory.newInstance();\n\t\t\tspf.setFeature(\n\t\t\t\t\t\"http://xml.org/sax/features/external-general-entities\", //$NON-NLS-1$\n\t\t\t\t\tfalse);\n\t\t\tspf.setFeature(\n\t\t\t\t\t\"http://xml.org/sax/features/external-parameter-entities\", //$NON-NLS-1$\n\t\t\t\t\tfalse);\n\t\t\tspf.setFeature(\n\t\t\t\t\t\"http://apache.org/xml/features/disallow-doctype-decl\", //$NON-NLS-1$\n\t\t\t\t\ttrue);\n\t\t\txr = spf.newSAXParser().getXMLReader();\n\t\t} catch (SAXException | ParserConfigurationException e) {\n\t\t\tthrow new IOException(JGitText.get().noXMLParserAvailable, e);\n\t\t}\n\t\txr.setContentHandler(this);\n\t\ttry {\n\t\t\txr.parse(new InputSource(inputStream));\n\t\t} catch (SAXException e) {\n\t\t\tthrow new IOException(RepoText.get().errorParsingManifestFile, e);\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/022_eclipse-jgit_jgit_07d00f6d/after/org.eclipse.jgit.test/tst/org/eclipse/jgit/gitrepo/ManifestParserTest.java",
+        "symbol": "ManifestParserTest.testXXE()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void testXXE() throws Exception {\n\t\tFile externalEntity = File.createTempFile(\"injected\", \"xml\");\n\t\texternalEntity.deleteOnExit();\n\t\tFiles.write(externalEntity.toPath(),\n\t\t\t\t\"<evil>injected xml</evil>\"\n\t\t\t\t\t\t.getBytes(UTF_8),\n\t\t\t\tStandardOpenOption.WRITE);\n\t\tString baseUrl = \"https://git.google.com/\";\n\t\tStringBuilder xmlContent = new StringBuilder();\n\t\txmlContent.append(\"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n\")\n\t\t\t\t.append(\"<!DOCTYPE booo [ <!ENTITY foobar SYSTEM \\\"\")\n\t\t\t\t.append(externalEntity.getPath()).append(\"\\\"> ]>\\n\")\n\t\t\t\t.append(\"<manifest>\")\n\t\t\t\t.append(\"<remote name=\\\"remote1\\\" fetch=\\\".\\\" />\")\n\t\t\t\t.append(\"<default revision=\\\"master\\\" remote=\\\"remote1\\\" />\")\n\t\t\t\t.append(\"&foobar;\")\n\t\t\t\t.append(\"<project path=\\\"foo\\\" name=\\\"foo\\\" groups=\\\"a,test\\\" />\")\n\t\t\t\t.append(\"</manifest>\");\n\n\t\tIOException e = assertThrows(IOException.class,\n\t\t\t\t() -> new ManifestParser(null, null, \"master\", baseUrl, null,\n\t\t\t\t\t\tnull)\n\t\t\t\t\t\t.read(new ByteArrayInputStream(\n\t\t\t\t\t\t\t\txmlContent.toString().getBytes(UTF_8))));\n\t\tassertTrue(e.getCause().getMessage().contains(\"DOCTYPE\"));\n\t}",
+        "source": "tree-sitter"
+    }
+]

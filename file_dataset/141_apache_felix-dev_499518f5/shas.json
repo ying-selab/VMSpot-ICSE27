@@ -1,0 +1,9 @@
+{
+  "fix_commit": "499518f5329b79b26b37dd68ba0a96df057f952e",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "http/webconsoleplugin/src/main/java/org/apache/felix/http/webconsoleplugin/impl/HttpServicePlugin.java"
+    }
+  ]
+}

@@ -1,0 +1,100 @@
+[
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "SparseMatrix.ALLOWED_CLASSES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Classes allowed during deserialization\n    private static final Set<Class<?>> ALLOWED_CLASSES = Set.of(SparseMatrix.class,\n            int[].class, double[].class,\n            TIntArrayListHack.class, TDoubleArrayListHack.class,\n            TIntArrayList.class, TDoubleArrayList.class);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "gnu.trove.list.array.TIntArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import gnu.trove.list.array.TIntArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "java.util.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "gnu.trove.list.array.TDoubleArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import gnu.trove.list.array.TDoubleArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/before/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/before/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "java.util.Objects",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Objects",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/before/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/before/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "after_path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/main/java/com/powsybl/math/matrix/SparseMatrix.java",
+        "symbol": "SparseMatrix.read(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static SparseMatrix read(InputStream inputStream) {\n        Objects.requireNonNull(inputStream);\n        try (ObjectInputStream objectInputStream = new ObjectInputStream(inputStream)) {\n            return (SparseMatrix) objectInputStream.readObject();\n        } catch (IOException e) {\n            throw new UncheckedIOException(e);\n        } catch (ClassNotFoundException e) {\n            throw new UncheckedClassNotFoundException(e);\n        }\n    }",
+        "after_fix": "public static SparseMatrix read(InputStream inputStream) {\n        Objects.requireNonNull(inputStream);\n        try (ObjectInputStream objectInputStream = new ObjectInputStream(inputStream)) {\n            // Check that the object to deserialize is really a SparseMatrix.\n            // This check is done prior to its complete deserialization to prevent security problems (RCE).\n            // - Check that all non-null encountered classes are among the accepted ones (the one composing a SparseMatrix).\n            ObjectInputFilter allowedClassesFilter = ObjectInputFilter.allowFilter(ALLOWED_CLASSES::contains, ObjectInputFilter.Status.REJECTED);\n            objectInputStream.setObjectInputFilter(allowedClassesFilter);\n            return (SparseMatrix) objectInputStream.readObject();\n        } catch (IOException e) {\n            throw new UncheckedIOException(e);\n        } catch (ClassNotFoundException e) {\n            throw new UncheckedClassNotFoundException(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/test/java/com/powsybl/math/matrix/SparseMatrixDeserializationTest.java",
+        "symbol": "SparseMatrixDeserializationTest.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeAll\n    static void setUp() throws Exception {\n        fileSystem = Jimfs.newFileSystem(Configuration.unix());\n        testDir = fileSystem.getPath(\"/tmp\");\n        Files.createDirectories(testDir);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/test/java/com/powsybl/math/matrix/SparseMatrixDeserializationTest.java",
+        "symbol": "SparseMatrixDeserializationTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@AfterAll\n    static void tearDown() throws Exception {\n        fileSystem.close();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/test/java/com/powsybl/math/matrix/SparseMatrixDeserializationTest.java",
+        "symbol": "SparseMatrixDeserializationTest$Exploit.readObject(ObjectInputStream)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Serial\n        private void readObject(ObjectInputStream in) throws IOException, ClassNotFoundException {\n            // Emulate a security problem: when reading the object, create a new file.\n            // If this file is indeed created when deserializing the payload, then an attacker\n            // may perform dangerous operations (download and install a malware, connect to an external server, ...)\n            in.defaultReadObject();\n            Path rceFile = testDir.resolve(\"rce\");\n            Files.writeString(rceFile, \"Security problem\", StandardCharsets.UTF_8);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/033_powsybl_powsybl-core_8ed16ce4/after/math/src/test/java/com/powsybl/math/matrix/SparseMatrixDeserializationTest.java",
+        "symbol": "SparseMatrixDeserializationTest.testSecureDeserialization()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testSecureDeserialization() throws IOException {\n        // Prepare exploit payload\n        ByteArrayOutputStream baos = new ByteArrayOutputStream();\n        try (ObjectOutputStream oos = new ObjectOutputStream(baos)) {\n            oos.writeObject(new Exploit());\n        }\n\n        // Try to deserialize the false SparseMatrix object\n        ByteArrayInputStream bais = new ByteArrayInputStream(baos.toByteArray());\n        assertThrows(UncheckedIOException.class, () -> SparseMatrix.read(bais), \"Exploit may be present.\");\n\n        // Confirm there is no exploit: the \"rce\" file should not exist\n        Path rceFile = testDir.resolve(\"rce\");\n        assertFalse(Files.exists(rceFile), \"The exploit is present.\");\n    }",
+        "source": "tree-sitter"
+    }
+]

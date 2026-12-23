@@ -1,0 +1,41 @@
+diff --git a/java/org/apache/catalina/connector/Request.java b/java/org/apache/catalina/connector/Request.java
+index c3afae0eeb88..94d518d341f8 100644
+--- a/java/org/apache/catalina/connector/Request.java
++++ b/java/org/apache/catalina/connector/Request.java
+@@ -517,7 +517,7 @@ public void recycle() {
+     }
+ 
+ 
+-    protected void recycleSessionInfo() {
++    public void recycleSessionInfo() {
+         if (session != null) {
+             try {
+                 session.endAccess();
+diff --git a/java/org/apache/catalina/valves/rewrite/RewriteValve.java b/java/org/apache/catalina/valves/rewrite/RewriteValve.java
+index 8c4375c18c36..2c79aefc2f1f 100644
+--- a/java/org/apache/catalina/valves/rewrite/RewriteValve.java
++++ b/java/org/apache/catalina/valves/rewrite/RewriteValve.java
+@@ -462,11 +462,13 @@ public void invoke(Request request, Response response) throws IOException, Servl
+                     if (context && urlStringEncoded.charAt(0) == '/' && !UriUtil.hasScheme(urlStringEncoded)) {
+                         urlStringEncoded.insert(0, request.getContext().getEncodedPath());
+                     }
++                    String redirectPath;
+                     if (rule.isNoescape()) {
+-                        response.sendRedirect(UDecoder.URLDecode(urlStringEncoded.toString(), uriCharset));
++                        redirectPath = UDecoder.URLDecode(urlStringEncoded.toString(), uriCharset);
+                     } else {
+-                        response.sendRedirect(urlStringEncoded.toString());
++                        redirectPath = urlStringEncoded.toString();
+                     }
++                    response.sendRedirect(response.encodeRedirectURL(redirectPath));
+                     response.setStatus(rule.getRedirectCode());
+                     done = true;
+                     break;
+@@ -578,6 +580,7 @@ public void invoke(Request request, Response response) throws IOException, Servl
+                         chunk.append(host.toString());
+                     }
+                     request.getMappingData().recycle();
++                    request.recycleSessionInfo();
+                     // Reinvoke the whole request recursively
+                     Connector connector = request.getConnector();
+                     try {

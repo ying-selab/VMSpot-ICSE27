@@ -1,0 +1,13 @@
+{
+  "fix_commit": "31bc13d3cd6f550ec83473d0f8666cd3ebf50f10",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "graylog2-server/src/main/java/org/graylog2/inputs/transports/netty/HttpHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "graylog2-server/src/test/java/org/graylog2/inputs/transports/netty/HttpHandlerTest.java"
+    }
+  ]
+}

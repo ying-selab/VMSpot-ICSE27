@@ -1,0 +1,988 @@
+[
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java",
+        "symbol": "org.jdbi.v3.core.statement.SqlStatements",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jdbi.v3.core.statement.SqlStatements",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java",
+        "symbol": "OpenMetadataApplication.createAndSetupJDBI(Environment,DataSourceFactory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Jdbi createAndSetupJDBI(Environment environment, DataSourceFactory dbFactory) {\n    // Check for db auth providers.\n    DatabaseAuthenticationProviderFactory.get(dbFactory.getUrl())\n        .ifPresent(\n            databaseAuthenticationProvider -> {\n              String token =\n                  databaseAuthenticationProvider.authenticate(\n                      dbFactory.getUrl(), dbFactory.getUser(), dbFactory.getPassword());\n              dbFactory.setPassword(token);\n            });\n\n    Jdbi jdbiInstance = new JdbiFactory().build(environment, dbFactory, \"database\");\n    jdbiInstance.setSqlLogger(new OMSqlLogger());\n    // Set the Database type for choosing correct queries from annotations\n    jdbiInstance\n        .getConfig(SqlObjects.class)\n        .setSqlLocator(new ConnectionAwareAnnotationSqlLocator(dbFactory.getDriverClass()));\n\n    return jdbiInstance;\n  }",
+        "after_fix": "private Jdbi createAndSetupJDBI(Environment environment, DataSourceFactory dbFactory) {\n    // Check for db auth providers.\n    DatabaseAuthenticationProviderFactory.get(dbFactory.getUrl())\n        .ifPresent(\n            databaseAuthenticationProvider -> {\n              String token =\n                  databaseAuthenticationProvider.authenticate(\n                      dbFactory.getUrl(), dbFactory.getUser(), dbFactory.getPassword());\n              dbFactory.setPassword(token);\n            });\n\n    Jdbi jdbiInstance = new JdbiFactory().build(environment, dbFactory, \"database\");\n    jdbiInstance.setSqlLogger(new OMSqlLogger());\n    // Set the Database type for choosing correct queries from annotations\n    jdbiInstance\n        .getConfig(SqlObjects.class)\n        .setSqlLocator(new ConnectionAwareAnnotationSqlLocator(dbFactory.getDriverClass()));\n    jdbiInstance.getConfig(SqlStatements.class).setUnusedBindingAllowed(true);\n\n    return jdbiInstance;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listAfter(String,Map<String, ?>,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT ce.json FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition> AND \"\n                + \"name > :after \"\n                + \"ORDER BY name \"\n                + \"LIMIT :limit\")\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listBefore(String,Map<String, ?>,String,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <mysqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <psqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = POSTGRES)\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listAfter(String,Map<String, ?>,String,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <mysqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <psqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = POSTGRES)\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listBefore(String,Map<String, ?>,String,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <mysqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <psqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = POSTGRES)\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listAfter(String,Map<String, ?>,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT json FROM <table> <sqlCondition> AND name > :after ORDER BY name LIMIT :limit\")\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listBefore(String,Map<String, ?>,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <sqlCondition> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\")\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listBefore(String,Map<String, ?>,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, ce.json FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\")\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listCount(String,Map<String, ?>,String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n        value = \"SELECT count(<nameHashColumn>) FROM <table> <mysqlCond>\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value = \"SELECT count(*) FROM <table> <psqlCond>\",\n        connectionType = POSTGRES)\n    int listCount(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"nameHashColumn\") String nameHashColumn,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listAfter(String,Map<String, ?>,String,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <mysqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <psqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = POSTGRES)\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listCount(String,Map<String, ?>,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(value = \"SELECT count(*) FROM <table> <sqlCondition>\")\n    int listCount(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"sqlCondition\") String sqlCondition);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listCount(String,String,Map<String, ?>,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n        value =\n            \"SELECT count(<nameHashColumn>) FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition>\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value =\n            \"SELECT count(*) FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition>\",\n        connectionType = POSTGRES)\n    int listCount(\n        @Define(\"table\") String table,\n        @Define(\"nameHashColumn\") String nameHashColumn,\n        @BindMap Map<String, ?> params,\n        @Define(\"sqlCondition\") String mysqlCond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestCaseResolutionStatusTimeSeriesDAO.listWithOffset(String,Map<String, ?>,String,String,int,int,Long,Long,Map<String, ?>,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n        \"SELECT json FROM \"\n            + \"(SELECT id, json, testCaseResolutionStatusType, assignee, ROW_NUMBER() OVER(PARTITION BY <partition> ORDER BY timestamp DESC) AS row_num \"\n            + \"FROM <table> <cond> \"\n            + \"AND timestamp BETWEEN :startTs AND :endTs \"\n            + \"ORDER BY timestamp DESC) ranked \"\n            + \"<outerCond> AND ranked.row_num = 1 LIMIT :limit OFFSET :offset\")\n    List<String> listWithOffset(\n        @Define(\"table\") String table,\n        @BindMap Map<String, ?> params,\n        @Define(\"cond\") String cond,\n        @Define(\"partition\") String partition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"offset\") int offset,\n        @Bind(\"startTs\") Long startTs,\n        @Bind(\"endTs\") Long endTs,\n        @BindMap Map<String, ?> outerParams,\n        @Define(\"outerCond\") String outerFilter);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listCount(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(value = \"SELECT count(*) FROM <table> <sqlCondition>\")\n    int listCount(@Define(\"table\") String table, @Define(\"sqlCondition\") String sqlCondition);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestCaseResolutionStatusTimeSeriesDAO.listWithOffset(String,String,String,int,int,Long,Long,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n        \"SELECT json FROM \"\n            + \"(SELECT id, json, testCaseResolutionStatusType, assignee, ROW_NUMBER() OVER(PARTITION BY <partition> ORDER BY timestamp DESC) AS row_num \"\n            + \"FROM <table> <cond> \"\n            + \"AND timestamp BETWEEN :startTs AND :endTs \"\n            + \"ORDER BY timestamp DESC) ranked \"\n            + \"<outerCond> AND ranked.row_num = 1 LIMIT :limit OFFSET :offset\")\n    List<String> listWithOffset(\n        @Define(\"table\") String table,\n        @Define(\"cond\") String cond,\n        @Define(\"partition\") String partition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"offset\") int offset,\n        @Bind(\"startTs\") Long startTs,\n        @Bind(\"endTs\") Long endTs,\n        @Define(\"outerCond\") String outerFilter);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listBefore(String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, ce.json FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\")\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listCount(String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n        value =\n            \"SELECT count(<nameHashColumn>) FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition>\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value =\n            \"SELECT count(*) FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition>\",\n        connectionType = POSTGRES)\n    int listCount(\n        @Define(\"table\") String table,\n        @Define(\"nameHashColumn\") String nameHashColumn,\n        @Define(\"sqlCondition\") String mysqlCond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listAfter(String,String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <mysqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <psqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = POSTGRES)\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listBefore(String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <sqlCondition> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\")\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listAfter(String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT ce.json FROM <table> ce \"\n                + \"LEFT JOIN (\"\n                + \"  SELECT toId FROM entity_relationship \"\n                + \"  WHERE fromEntity = 'container' AND toEntity = 'container' AND relation = 0 \"\n                + \") er \"\n                + \"on ce.id = er.toId \"\n                + \"<sqlCondition> AND \"\n                + \"name > :after \"\n                + \"ORDER BY name \"\n                + \"LIMIT :limit\")\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listBefore(String,String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <mysqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <psqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = POSTGRES)\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listAfter(String,String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <mysqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value = \"SELECT json FROM <table> <psqlCond> AND name > :after ORDER BY name LIMIT :limit\",\n        connectionType = POSTGRES)\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listAfter(String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n        value =\n            \"SELECT json FROM <table> <sqlCondition> AND name > :after ORDER BY name LIMIT :limit\")\n    List<String> listAfter(\n        @Define(\"table\") String table,\n        @Define(\"sqlCondition\") String sqlCondition,\n        @Bind(\"limit\") int limit,\n        @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listBefore(String,String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <mysqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value =\n            \"SELECT json FROM (\"\n                + \"SELECT name, json FROM <table> <psqlCond> AND \"\n                + \"name < :before \"\n                + \"ORDER BY name DESC \"\n                + \"LIMIT :limit\"\n                + \") last_rows_subquery ORDER BY name\",\n        connectionType = POSTGRES)\n    List<String> listBefore(\n        @Define(\"table\") String table,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond,\n        @Bind(\"limit\") int limit,\n        @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listCount(String,String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n        value = \"SELECT count(<nameHashColumn>) FROM <table> <mysqlCond>\",\n        connectionType = MYSQL)\n    @ConnectionAwareSqlQuery(\n        value = \"SELECT count(*) FROM <table> <psqlCond>\",\n        connectionType = POSTGRES)\n    int listCount(\n        @Define(\"table\") String table,\n        @Define(\"nameHashColumn\") String nameHashColumn,\n        @Define(\"mysqlCond\") String mysqlCond,\n        @Define(\"psqlCond\") String psqlCond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestCaseResolutionStatusTimeSeriesDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String testPlatform = filter.getQueryParam(\"testPlatform\");\n      String supportedDataType = filter.getQueryParam(\"supportedDataType\");\n      String condition = filter.getCondition();\n\n      if (entityType == null && testPlatform == null && supportedDataType == null) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n\n      mysqlCondition.append(String.format(\"%s \", condition));\n      psqlCondition.append(String.format(\"%s \", condition));\n\n      if (testPlatform != null) {\n        mysqlCondition.append(\n            String.format(\n                \"AND json_extract(json, '$.testPlatforms') LIKE '%%%s%%' \", testPlatform));\n        psqlCondition.append(\n            String.format(\"AND json->>'testPlatforms' LIKE '%%%s%%' \", testPlatform));\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(String.format(\"AND entityType='%s' \", entityType));\n        psqlCondition.append(String.format(\"AND entityType='%s' \", entityType));\n      }\n\n      if (supportedDataType != null) {\n        mysqlCondition.append(\n            String.format(\"AND supported_data_types LIKE '%%%s%%' \", supportedDataType));\n        String psqlStr = String.format(\"AND supported_data_types @> '`%s`' \", supportedDataType);\n        psqlCondition.append(psqlStr.replace('`', '\"'));\n      }\n\n      return listAfter(\n          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String testPlatform = filter.getQueryParam(\"testPlatform\");\n      String supportedDataType = filter.getQueryParam(\"supportedDataType\");\n      String condition = filter.getCondition();\n\n      if (entityType == null && testPlatform == null && supportedDataType == null) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n\n      mysqlCondition.append(String.format(\"%s \", condition));\n      psqlCondition.append(String.format(\"%s \", condition));\n\n      if (testPlatform != null) {\n        filter.queryParams.put(\"testPlatformLike\", String.format(\"%%%s%%\", testPlatform));\n        mysqlCondition.append(\"AND json_extract(json, '$.testPlatforms') LIKE :testPlatformLike \");\n        psqlCondition.append(\"AND json->>'testPlatforms' LIKE :testPlatformLike \");\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(\"AND entityType = :entityType \");\n        psqlCondition.append(\"AND entityType = :entityType \");\n      }\n\n      if (supportedDataType != null) {\n        filter.queryParams.put(\"supportedDataTypeLike\", String.format(\"%%%s%%\", supportedDataType));\n        mysqlCondition.append(\"AND supported_data_types LIKE :supportedDataTypeLike\");\n        psqlCondition.append(\"AND supported_data_types @> :supportedDataTypeLike \");\n      }\n\n      return listAfter(\n          getTableName(),\n          filter.getQueryParams(),\n          mysqlCondition.toString(),\n          psqlCondition.toString(),\n          limit,\n          after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$GlossaryTermDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String condition = filter.getCondition();\n      String directChildrenOf = filter.getQueryParam(\"directChildrenOf\");\n\n      if (!nullOrEmpty(directChildrenOf)) {\n        condition =\n            String.format(\n                \" %s AND fqnHash = CONCAT('%s', '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\\\"', name, '\\\"') ELSE name END))  \",\n                condition, FullyQualifiedName.buildHash(directChildrenOf));\n      }\n\n      return listBefore(getTableName(), condition, limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String condition = filter.getCondition();\n      String directChildrenOf = filter.getQueryParam(\"directChildrenOf\");\n\n      if (!nullOrEmpty(directChildrenOf)) {\n        filter.queryParams.put(\n            \"directChildrenOfHash\", FullyQualifiedName.buildHash(directChildrenOf));\n        condition =\n            String.format(\n                \" %s AND fqnHash = CONCAT(:directChildrenOfHash, '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\\\"', name, '\\\"') ELSE name END))  \",\n                condition);\n      }\n\n      return listBefore(getTableName(), filter.getQueryParams(), condition, limit, before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TableDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String includeEmptyTestSuite = filter.getQueryParam(\"includeEmptyTestSuite\");\n      if (includeEmptyTestSuite != null && !Boolean.parseBoolean(includeEmptyTestSuite)) {\n        String condition =\n            String.format(\n                \"INNER JOIN entity_relationship er ON %s.id=er.fromId AND er.relation=%s AND er.toEntity='%s'\",\n                getTableName(), CONTAINS.ordinal(), Entity.TEST_SUITE);\n        String mySqlCondition = condition;\n        String postgresCondition = condition;\n\n        mySqlCondition =\n            String.format(\"%s %s\", mySqlCondition, filter.getCondition(getTableName()));\n        postgresCondition =\n            String.format(\"%s %s\", postgresCondition, filter.getCondition(getTableName()));\n        return listAfter(getTableName(), mySqlCondition, postgresCondition, limit, after);\n      }\n      String condition = filter.getCondition(getTableName());\n      return listAfter(getTableName(), condition, condition, limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String includeEmptyTestSuite = filter.getQueryParam(\"includeEmptyTestSuite\");\n      if (includeEmptyTestSuite != null && !Boolean.parseBoolean(includeEmptyTestSuite)) {\n        String condition =\n            String.format(\n                \"INNER JOIN entity_relationship er ON %s.id=er.fromId AND er.relation=%s AND er.toEntity='%s'\",\n                getTableName(), CONTAINS.ordinal(), Entity.TEST_SUITE);\n        String mySqlCondition = condition;\n        String postgresCondition = condition;\n\n        mySqlCondition =\n            String.format(\"%s %s\", mySqlCondition, filter.getCondition(getTableName()));\n        postgresCondition =\n            String.format(\"%s %s\", postgresCondition, filter.getCondition(getTableName()));\n        return listAfter(\n            getTableName(),\n            filter.getQueryParams(),\n            mySqlCondition,\n            postgresCondition,\n            limit,\n            after);\n      }\n      String condition = filter.getCondition(getTableName());\n      return listAfter(getTableName(), filter.getQueryParams(), condition, condition, limit, after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      boolean root = Boolean.parseBoolean(filter.getQueryParam(\"root\"));\n      String condition = filter.getCondition();\n\n      if (!root) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      String sqlCondition = String.format(\"%s AND er.toId is NULL\", condition);\n\n      return listAfter(getTableName(), sqlCondition, limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      boolean root = Boolean.parseBoolean(filter.getQueryParam(\"root\"));\n      String condition = filter.getCondition();\n\n      if (!root) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      String sqlCondition = String.format(\"%s AND er.toId is NULL\", condition);\n\n      return listAfter(getTableName(), filter.getQueryParams(), sqlCondition, limit, after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TableDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String includeEmptyTestSuite = filter.getQueryParam(\"includeEmptyTestSuite\");\n      if (includeEmptyTestSuite != null && !Boolean.parseBoolean(includeEmptyTestSuite)) {\n        String condition =\n            String.format(\n                \"INNER JOIN entity_relationship er ON %s.id=er.fromId AND er.relation=%s AND er.toEntity='%s'\",\n                getTableName(), CONTAINS.ordinal(), Entity.TEST_SUITE);\n        String mySqlCondition = condition;\n        String postgresCondition = condition;\n\n        mySqlCondition =\n            String.format(\"%s %s\", mySqlCondition, filter.getCondition(getTableName()));\n        postgresCondition =\n            String.format(\"%s %s\", postgresCondition, filter.getCondition(getTableName()));\n        return listCount(getTableName(), getNameHashColumn(), mySqlCondition, postgresCondition);\n      }\n\n      String condition = filter.getCondition(getTableName());\n      return listCount(getTableName(), getNameHashColumn(), condition, condition);\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String includeEmptyTestSuite = filter.getQueryParam(\"includeEmptyTestSuite\");\n      if (includeEmptyTestSuite != null && !Boolean.parseBoolean(includeEmptyTestSuite)) {\n        String condition =\n            String.format(\n                \"INNER JOIN entity_relationship er ON %s.id=er.fromId AND er.relation=%s AND er.toEntity='%s'\",\n                getTableName(), CONTAINS.ordinal(), Entity.TEST_SUITE);\n        String mySqlCondition = condition;\n        String postgresCondition = condition;\n\n        mySqlCondition =\n            String.format(\"%s %s\", mySqlCondition, filter.getCondition(getTableName()));\n        postgresCondition =\n            String.format(\"%s %s\", postgresCondition, filter.getCondition(getTableName()));\n        return listCount(\n            getTableName(),\n            getNameHashColumn(),\n            filter.getQueryParams(),\n            mySqlCondition,\n            postgresCondition);\n      }\n\n      String condition = filter.getCondition(getTableName());\n      return listCount(\n          getTableName(), getNameHashColumn(), filter.getQueryParams(), condition, condition);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String testPlatform = filter.getQueryParam(\"testPlatform\");\n      String supportedDataType = filter.getQueryParam(\"supportedDataType\");\n      String condition = filter.getCondition();\n\n      if (entityType == null && testPlatform == null && supportedDataType == null) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n\n      mysqlCondition.append(String.format(\"%s \", condition));\n      psqlCondition.append(String.format(\"%s \", condition));\n\n      if (testPlatform != null) {\n        mysqlCondition.append(\n            String.format(\n                \"AND json_extract(json, '$.testPlatforms') LIKE '%%%s%%' \", testPlatform));\n        psqlCondition.append(\n            String.format(\"AND json->>'testPlatforms' LIKE '%%%s%%' \", testPlatform));\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(String.format(\"AND entityType='%s' \", entityType));\n        psqlCondition.append(String.format(\"AND entityType='%s' \", entityType));\n      }\n\n      if (supportedDataType != null) {\n        mysqlCondition.append(\n            String.format(\"AND supported_data_types LIKE '%%%s%%' \", supportedDataType));\n        String psqlStr = String.format(\"AND supported_data_types @> '`%s`' \", supportedDataType);\n        psqlCondition.append(psqlStr.replace('`', '\"'));\n      }\n\n      return listBefore(\n          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String testPlatform = filter.getQueryParam(\"testPlatform\");\n      String supportedDataType = filter.getQueryParam(\"supportedDataType\");\n      String condition = filter.getCondition();\n\n      if (entityType == null && testPlatform == null && supportedDataType == null) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n\n      mysqlCondition.append(String.format(\"%s \", condition));\n      psqlCondition.append(String.format(\"%s \", condition));\n\n      if (testPlatform != null) {\n        filter.queryParams.put(\"testPlatformLike\", String.format(\"%%%s%%\", testPlatform));\n        mysqlCondition.append(\"AND json_extract(json, '$.testPlatforms') LIKE :testPlatformLike \");\n        psqlCondition.append(\"AND json->>'testPlatforms' LIKE :testPlatformLike \");\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(\"AND entityType=:entityType \");\n        psqlCondition.append(\"AND entityType=:entityType \");\n      }\n\n      if (supportedDataType != null) {\n        filter.queryParams.put(\"supportedDataTypeLike\", String.format(\"%%%s%%\", supportedDataType));\n        mysqlCondition.append(\"AND supported_data_types LIKE :supportedDataTypeLike\");\n        psqlCondition.append(\"AND supported_data_types @> :supportedDataTypeLike \");\n      }\n\n      return listBefore(\n          getTableName(),\n          filter.getQueryParams(),\n          mysqlCondition.toString(),\n          psqlCondition.toString(),\n          limit,\n          before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TagDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      boolean disabled = Boolean.parseBoolean(filter.getQueryParam(\"classification.disabled\"));\n      String condition =\n          String.format(\n              \"INNER JOIN entity_relationship er ON tag.id=er.toId AND er.relation=%s AND er.fromEntity='%s'  \"\n                  + \"INNER JOIN classification c on er.fromId=c.id\",\n              CONTAINS.ordinal(), Entity.CLASSIFICATION);\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n\n      if (disabled) {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = TRUE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = TRUE)\",\n                postgresCondition);\n      } else {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = FALSE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = FALSE)\",\n                postgresCondition);\n      }\n\n      mySqlCondition = String.format(\"%s %s\", mySqlCondition, filter.getCondition(\"tag\"));\n      postgresCondition = String.format(\"%s %s\", postgresCondition, filter.getCondition(\"tag\"));\n      return listCount(getTableName(), getNameHashColumn(), mySqlCondition, postgresCondition);\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      boolean disabled = Boolean.parseBoolean(filter.getQueryParam(\"classification.disabled\"));\n      String condition =\n          String.format(\n              \"INNER JOIN entity_relationship er ON tag.id=er.toId AND er.relation=%s AND er.fromEntity='%s'  \"\n                  + \"INNER JOIN classification c on er.fromId=c.id\",\n              CONTAINS.ordinal(), Entity.CLASSIFICATION);\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n\n      if (disabled) {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = TRUE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = TRUE)\",\n                postgresCondition);\n      } else {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = FALSE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = FALSE)\",\n                postgresCondition);\n      }\n\n      mySqlCondition = String.format(\"%s %s\", mySqlCondition, filter.getCondition(\"tag\"));\n      postgresCondition = String.format(\"%s %s\", postgresCondition, filter.getCondition(\"tag\"));\n      return listCount(\n          getTableName(),\n          getNameHashColumn(),\n          filter.getQueryParams(),\n          mySqlCondition,\n          postgresCondition);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TagDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      boolean disabled = Boolean.parseBoolean(filter.getQueryParam(\"classification.disabled\"));\n      String condition =\n          String.format(\n              \"INNER JOIN entity_relationship er ON tag.id=er.toId AND er.relation=%s AND er.fromEntity='%s'  \"\n                  + \"INNER JOIN classification c on er.fromId=c.id\",\n              CONTAINS.ordinal(), Entity.CLASSIFICATION);\n\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n\n      if (disabled) {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = TRUE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean) = TRUE)\",\n                postgresCondition);\n      } else {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = FALSE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = FALSE)\",\n                postgresCondition);\n      }\n\n      mySqlCondition = String.format(\"%s %s\", mySqlCondition, filter.getCondition(\"tag\"));\n      postgresCondition = String.format(\"%s %s\", postgresCondition, filter.getCondition(\"tag\"));\n\n      return listBefore(getTableName(), mySqlCondition, postgresCondition, limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      boolean disabled = Boolean.parseBoolean(filter.getQueryParam(\"classification.disabled\"));\n      String condition =\n          String.format(\n              \"INNER JOIN entity_relationship er ON tag.id=er.toId AND er.relation=%s AND er.fromEntity='%s'  \"\n                  + \"INNER JOIN classification c on er.fromId=c.id\",\n              CONTAINS.ordinal(), Entity.CLASSIFICATION);\n\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n\n      if (disabled) {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = TRUE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean) = TRUE)\",\n                postgresCondition);\n      } else {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = FALSE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = FALSE)\",\n                postgresCondition);\n      }\n\n      mySqlCondition = String.format(\"%s %s\", mySqlCondition, filter.getCondition(\"tag\"));\n      postgresCondition = String.format(\"%s %s\", postgresCondition, filter.getCondition(\"tag\"));\n\n      return listBefore(\n          getTableName(),\n          filter.getQueryParams(),\n          mySqlCondition,\n          postgresCondition,\n          limit,\n          before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestCaseResolutionStatusTimeSeriesDAO.listWithOffset(ListFilter,int,int,Long,Long,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listWithOffset(\n        ListFilter filter, int limit, int offset, Long startTs, Long endTs, boolean latest) {\n      if (latest) {\n        // When fetching latest, we need to apply Assignee and Status filters on the outer query\n        // i.e. after we have fetched the latest records for each testCaseFQNHash\n        // We'll first get the values, remove then from `filter` and then create `outerFilter`\n        String testCaseResolutionStatusType = filter.getQueryParam(\"testCaseResolutionStatusType\");\n        filter.removeQueryParam(\"testCaseResolutionStatusType\");\n        String assignee = filter.getQueryParam(\"assignee\");\n        filter.removeQueryParam(\"assignee\");\n\n        ListFilter outerFilter = new ListFilter(null);\n        outerFilter.addQueryParam(\"testCaseResolutionStatusType\", testCaseResolutionStatusType);\n        outerFilter.addQueryParam(\"assignee\", assignee);\n\n        return listWithOffset(\n            getTimeSeriesTableName(),\n            filter.getCondition(),\n            getPartitionFieldName(),\n            limit,\n            offset,\n            startTs,\n            endTs,\n            outerFilter.getCondition());\n      }\n      return listWithOffset(\n          getTimeSeriesTableName(), filter.getCondition(), limit, offset, startTs, endTs);\n    }",
+        "after_fix": "@Override\n    default List<String> listWithOffset(\n        ListFilter filter, int limit, int offset, Long startTs, Long endTs, boolean latest) {\n      if (latest) {\n        // When fetching latest, we need to apply Assignee and Status filters on the outer query\n        // i.e. after we have fetched the latest records for each testCaseFQNHash\n        // We'll first get the values, remove then from `filter` and then create `outerFilter`\n        String testCaseResolutionStatusType = filter.getQueryParam(\"testCaseResolutionStatusType\");\n        filter.removeQueryParam(\"testCaseResolutionStatusType\");\n        String assignee = filter.getQueryParam(\"assignee\");\n        filter.removeQueryParam(\"assignee\");\n\n        ListFilter outerFilter = new ListFilter(null);\n        outerFilter.addQueryParam(\"testCaseResolutionStatusType\", testCaseResolutionStatusType);\n        outerFilter.addQueryParam(\"assignee\", assignee);\n\n        return listWithOffset(\n            getTimeSeriesTableName(),\n            filter.getQueryParams(),\n            filter.getCondition(),\n            getPartitionFieldName(),\n            limit,\n            offset,\n            startTs,\n            endTs,\n            filter.getQueryParams(),\n            outerFilter.getCondition());\n      }\n      return listWithOffset(\n          getTimeSeriesTableName(),\n          filter.getQueryParams(),\n          filter.getCondition(),\n          limit,\n          offset,\n          startTs,\n          endTs);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String workflowType = filter.getQueryParam(\"workflowType\");\n      String status = filter.getQueryParam(\"status\");\n      String condition = filter.getCondition();\n\n      if (workflowType == null && status == null) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      StringBuilder sqlCondition = new StringBuilder();\n      sqlCondition.append(String.format(\"%s \", condition));\n\n      if (workflowType != null) {\n        sqlCondition.append(String.format(\"AND workflowType='%s' \", workflowType));\n      }\n\n      if (status != null) {\n        sqlCondition.append(String.format(\"AND status='%s' \", status));\n      }\n\n      return listCount(getTableName(), sqlCondition.toString());\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String workflowType = filter.getQueryParam(\"workflowType\");\n      String status = filter.getQueryParam(\"status\");\n      String condition = filter.getCondition();\n\n      if (workflowType == null && status == null) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      StringBuilder sqlCondition = new StringBuilder();\n      sqlCondition.append(String.format(\"%s \", condition));\n\n      if (workflowType != null) {\n        sqlCondition.append(\"AND workflowType=:workflowType \");\n      }\n\n      if (status != null) {\n        sqlCondition.append(\"AND status=:status \");\n      }\n\n      return listCount(getTableName(), filter.getQueryParams(), sqlCondition.toString());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      boolean root = Boolean.parseBoolean(filter.getQueryParam(\"root\"));\n      String condition = filter.getCondition();\n\n      if (!root) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      String sqlCondition = String.format(\"%s AND er.toId is NULL\", condition);\n      return listCount(getTableName(), getNameHashColumn(), sqlCondition);\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      boolean root = Boolean.parseBoolean(filter.getQueryParam(\"root\"));\n      String condition = filter.getCondition();\n\n      if (!root) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      String sqlCondition = String.format(\"%s AND er.toId is NULL\", condition);\n      return listCount(getTableName(), getNameHashColumn(), filter.getQueryParams(), sqlCondition);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String fqnPrefix = filter.getQueryParam(\"fqnPrefix\");\n      String cond = filter.getCondition();\n\n      if (entityType == null && fqnPrefix == null) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n      mysqlCondition.append(cond);\n      psqlCondition.append(cond);\n\n      if (fqnPrefix != null) {\n        String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);\n        String fqnCond =\n            String.format(\n                \" AND (fqnHash LIKE '%s' OR fqnHash='%s')\", fqnPrefixHash + \".%\", fqnPrefixHash);\n        mysqlCondition.append(fqnCond);\n        psqlCondition.append(fqnCond);\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(String.format(\" AND entityType='%s' \", entityType));\n        psqlCondition.append(String.format(\" AND entityType='%s' \", entityType));\n      }\n\n      return listCount(\n          getTableName(), getNameHashColumn(), mysqlCondition.toString(), psqlCondition.toString());\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String fqnPrefix = filter.getQueryParam(\"fqnPrefix\");\n      String cond = filter.getCondition();\n\n      if (entityType == null && fqnPrefix == null) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n      mysqlCondition.append(cond);\n      psqlCondition.append(cond);\n\n      if (fqnPrefix != null) {\n        String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);\n        filter.queryParams.put(\"fqnPrefixHash\", fqnPrefixHash);\n        String fqnCond =\n            \" AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)\";\n        mysqlCondition.append(fqnCond);\n        psqlCondition.append(fqnCond);\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(\" AND entityType=:entityType \");\n        psqlCondition.append(\" AND entityType=:entityType \");\n      }\n\n      return listCount(\n          getTableName(),\n          getNameHashColumn(),\n          filter.getQueryParams(),\n          mysqlCondition.toString(),\n          psqlCondition.toString());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String fqnPrefix = filter.getQueryParam(\"fqnPrefix\");\n      String cond = filter.getCondition();\n\n      if (entityType == null && fqnPrefix == null) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n      mysqlCondition.append(cond);\n      psqlCondition.append(cond);\n\n      if (fqnPrefix != null) {\n        String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);\n        String fqnCond =\n            String.format(\n                \" AND (fqnHash LIKE '%s' OR fqnHash='%s')\", fqnPrefixHash + \".%\", fqnPrefixHash);\n        mysqlCondition.append(fqnCond);\n        psqlCondition.append(fqnCond);\n      }\n      if (entityType != null) {\n        mysqlCondition.append(String.format(\" AND entityType='%s' \", entityType));\n        psqlCondition.append(String.format(\" AND entityType='%s' \", entityType));\n      }\n\n      return listAfter(\n          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String fqnPrefix = filter.getQueryParam(\"fqnPrefix\");\n      String cond = filter.getCondition();\n\n      if (entityType == null && fqnPrefix == null) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n      mysqlCondition.append(cond);\n      psqlCondition.append(cond);\n\n      if (fqnPrefix != null) {\n        String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);\n        filter.queryParams.put(\"fqnPrefixHash\", fqnPrefixHash);\n        String fqnCond =\n            \" AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)\";\n        mysqlCondition.append(fqnCond);\n        psqlCondition.append(fqnCond);\n      }\n      if (entityType != null) {\n        mysqlCondition.append(\" AND entityType=:entityType \");\n        psqlCondition.append(\" AND entityType=:entityType \");\n      }\n\n      return listAfter(\n          getTableName(),\n          filter.getQueryParams(),\n          mysqlCondition.toString(),\n          psqlCondition.toString(),\n          limit,\n          after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$DocStoreDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String fqnPrefix = filter.getQueryParam(\"fqnPrefix\");\n      String cond = filter.getCondition();\n      if (entityType == null && fqnPrefix == null) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n      mysqlCondition.append(cond);\n      psqlCondition.append(cond);\n\n      if (fqnPrefix != null) {\n        String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);\n        String fqnCond =\n            String.format(\n                \" AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)\",\n                fqnPrefixHash);\n        mysqlCondition.append(fqnCond);\n        psqlCondition.append(fqnCond);\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(String.format(\" AND entityType='%s' \", entityType));\n        psqlCondition.append(String.format(\" AND entityType='%s' \", entityType));\n      }\n\n      return listBefore(\n          getTableName(), mysqlCondition.toString(), psqlCondition.toString(), limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String fqnPrefix = filter.getQueryParam(\"fqnPrefix\");\n      String cond = filter.getCondition();\n      if (entityType == null && fqnPrefix == null) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n      mysqlCondition.append(cond);\n      psqlCondition.append(cond);\n\n      if (fqnPrefix != null) {\n        String fqnPrefixHash = FullyQualifiedName.buildHash(fqnPrefix);\n        filter.queryParams.put(\"fqnPrefixHash\", fqnPrefixHash);\n        String fqnCond =\n            \" AND (fqnHash LIKE CONCAT(:fqnPrefixHash, '.%') OR fqnHash=:fqnPrefixHash)\";\n        mysqlCondition.append(fqnCond);\n        psqlCondition.append(fqnCond);\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(\" AND entityType=:entityType \");\n        psqlCondition.append(\" AND entityType=:entityType \");\n      }\n\n      return listBefore(\n          getTableName(),\n          filter.getQueryParams(),\n          mysqlCondition.toString(),\n          psqlCondition.toString(),\n          limit,\n          before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TagDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      boolean disabled = Boolean.parseBoolean(filter.getQueryParam(\"classification.disabled\"));\n      String condition =\n          String.format(\n              \"INNER JOIN entity_relationship er ON tag.id=er.toId AND er.relation=%s AND er.fromEntity='%s'  \"\n                  + \"INNER JOIN classification c on er.fromId=c.id\",\n              CONTAINS.ordinal(), Entity.CLASSIFICATION);\n\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n\n      if (disabled) {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = TRUE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean) = TRUE)\",\n                postgresCondition);\n      } else {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = FALSE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = FALSE)\",\n                postgresCondition);\n      }\n\n      mySqlCondition = String.format(\"%s %s\", mySqlCondition, filter.getCondition(\"tag\"));\n      postgresCondition = String.format(\"%s %s\", postgresCondition, filter.getCondition(\"tag\"));\n      return listAfter(getTableName(), mySqlCondition, postgresCondition, limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      boolean disabled = Boolean.parseBoolean(filter.getQueryParam(\"classification.disabled\"));\n      String condition =\n          String.format(\n              \"INNER JOIN entity_relationship er ON tag.id=er.toId AND er.relation=%s AND er.fromEntity='%s'  \"\n                  + \"INNER JOIN classification c on er.fromId=c.id\",\n              CONTAINS.ordinal(), Entity.CLASSIFICATION);\n\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n\n      if (disabled) {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = TRUE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean) = TRUE)\",\n                postgresCondition);\n      } else {\n        mySqlCondition =\n            String.format(\n                \"%s AND (JSON_EXTRACT(c.json, '$.disabled') IS NULL OR JSON_EXTRACT(c.json, '$.disabled') = FALSE)\",\n                mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((c.json#>'{disabled}') IS NULL OR ((c.json#>'{disabled}')::boolean)  = FALSE)\",\n                postgresCondition);\n      }\n\n      mySqlCondition = String.format(\"%s %s\", mySqlCondition, filter.getCondition(\"tag\"));\n      postgresCondition = String.format(\"%s %s\", postgresCondition, filter.getCondition(\"tag\"));\n      return listAfter(\n          getTableName(), filter.getQueryParams(), mySqlCondition, postgresCondition, limit, after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String workflowType = filter.getQueryParam(\"workflowType\");\n      String status = filter.getQueryParam(\"status\");\n      String condition = filter.getCondition();\n\n      if (workflowType == null && status == null) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      StringBuilder sqlCondition = new StringBuilder();\n      sqlCondition.append(String.format(\"%s \", condition));\n\n      if (workflowType != null) {\n        sqlCondition.append(String.format(\"AND workflowType='%s' \", workflowType));\n      }\n\n      if (status != null) {\n        sqlCondition.append(String.format(\"AND status='%s' \", status));\n      }\n\n      return listAfter(getTableName(), getNameHashColumn(), sqlCondition.toString(), limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String workflowType = filter.getQueryParam(\"workflowType\");\n      String status = filter.getQueryParam(\"status\");\n      String condition = filter.getCondition();\n\n      if (workflowType == null && status == null) {\n        return EntityDAO.super.listAfter(filter, limit, after);\n      }\n\n      StringBuilder sqlCondition = new StringBuilder();\n      sqlCondition.append(String.format(\"%s \", condition));\n\n      if (workflowType != null) {\n        sqlCondition.append(\"AND workflowType=:workflowType \");\n      }\n\n      if (status != null) {\n        sqlCondition.append(\"AND status=:status \");\n      }\n\n      return listAfter(\n          getTableName(), filter.getQueryParams(), sqlCondition.toString(), limit, after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TestDefinitionDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String testPlatform = filter.getQueryParam(\"testPlatform\");\n      String supportedDataType = filter.getQueryParam(\"supportedDataType\");\n      String condition = filter.getCondition();\n\n      if (entityType == null && testPlatform == null && supportedDataType == null) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n\n      mysqlCondition.append(String.format(\"%s \", condition));\n      psqlCondition.append(String.format(\"%s \", condition));\n\n      if (testPlatform != null) {\n        mysqlCondition.append(\n            String.format(\n                \"AND json_extract(json, '$.testPlatforms') LIKE '%%%s%%' \", testPlatform));\n        psqlCondition.append(\n            String.format(\"AND json->>'testPlatforms' LIKE '%%%s%%' \", testPlatform));\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(String.format(\"AND entityType='%s' \", entityType));\n        psqlCondition.append(String.format(\"AND entityType='%s' \", entityType));\n      }\n\n      if (supportedDataType != null) {\n        mysqlCondition.append(\n            String.format(\"AND supported_data_types LIKE '%%%s%%' \", supportedDataType));\n        String psqlStr = String.format(\"AND supported_data_types @> '`%s`' \", supportedDataType);\n        psqlCondition.append(psqlStr.replace('`', '\"'));\n      }\n      return listCount(\n          getTableName(), getNameHashColumn(), mysqlCondition.toString(), psqlCondition.toString());\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String entityType = filter.getQueryParam(\"entityType\");\n      String testPlatform = filter.getQueryParam(\"testPlatform\");\n      String supportedDataType = filter.getQueryParam(\"supportedDataType\");\n      String condition = filter.getCondition();\n\n      if (entityType == null && testPlatform == null && supportedDataType == null) {\n        return EntityDAO.super.listCount(filter);\n      }\n\n      StringBuilder mysqlCondition = new StringBuilder();\n      StringBuilder psqlCondition = new StringBuilder();\n\n      mysqlCondition.append(String.format(\"%s \", condition));\n      psqlCondition.append(String.format(\"%s \", condition));\n\n      if (testPlatform != null) {\n        filter.queryParams.put(\"testPlatformLike\", String.format(\"%%%s%%\", testPlatform));\n        mysqlCondition.append(\"AND json_extract(json, '$.testPlatforms') LIKE :testPlatformLike \");\n        psqlCondition.append(\"AND json->>'testPlatforms' LIKE :testPlatformLike \");\n      }\n\n      if (entityType != null) {\n        mysqlCondition.append(\"AND entityType=:entityType \");\n        psqlCondition.append(\"AND entityType=:entityType \");\n      }\n\n      if (supportedDataType != null) {\n        filter.queryParams.put(\"supportedDataTypeLike\", String.format(\"%%%s%%\", supportedDataType));\n        mysqlCondition.append(\"AND supported_data_types LIKE :supportedDataTypeLike\");\n        psqlCondition.append(\"AND supported_data_types @> :supportedDataTypeLike \");\n      }\n      return listCount(\n          getTableName(),\n          filter.getQueryParams(),\n          getNameHashColumn(),\n          mysqlCondition.toString(),\n          psqlCondition.toString());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$GlossaryTermDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String condition = filter.getCondition();\n      String directChildrenOf = filter.getQueryParam(\"directChildrenOf\");\n\n      if (!nullOrEmpty(directChildrenOf)) {\n        condition =\n            String.format(\n                \" %s AND fqnHash = CONCAT('%s', '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\\\"', name, '\\\"') ELSE name END))  \",\n                condition, FullyQualifiedName.buildHash(directChildrenOf));\n      }\n\n      return listAfter(getTableName(), condition, limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String condition = filter.getCondition();\n      String directChildrenOf = filter.getQueryParam(\"directChildrenOf\");\n\n      if (!nullOrEmpty(directChildrenOf)) {\n        filter.queryParams.put(\n            \"directChildrenOfHash\", FullyQualifiedName.buildHash(directChildrenOf));\n        condition =\n            String.format(\n                \" %s AND fqnHash = CONCAT(:directChildrenOfHash, '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\\\"', name, '\\\"') ELSE name END))  \",\n                condition);\n      }\n\n      return listAfter(getTableName(), filter.getQueryParams(), condition, limit, after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TeamDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String parentTeam = filter.getQueryParam(\"parentTeam\");\n      String isJoinable = filter.getQueryParam(\"isJoinable\");\n      String condition = filter.getCondition();\n      if (parentTeam != null) {\n        // validate parent team\n        Team team = findEntityByName(parentTeam);\n        if (ORGANIZATION_NAME.equals(team.getName())) {\n          // All the parentless teams should come under \"organization\" team\n          condition =\n              String.format(\n                  \"%s AND id NOT IN ( (SELECT '%s') UNION (SELECT toId FROM entity_relationship WHERE fromId!='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d) )\",\n                  condition, team.getId(), team.getId(), Relationship.PARENT_OF.ordinal());\n        } else {\n          condition =\n              String.format(\n                  \"%s AND id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d)\",\n                  condition, team.getId(), Relationship.PARENT_OF.ordinal());\n        }\n      }\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n      if (isJoinable != null) {\n        mySqlCondition =\n            String.format(\n                \"%s AND JSON_EXTRACT(json, '$.isJoinable') = %s \", mySqlCondition, isJoinable);\n        postgresCondition =\n            String.format(\n                \"%s AND ((json#>'{isJoinable}')::boolean)  = %s \", postgresCondition, isJoinable);\n      }\n\n      // Quoted name is stored in fullyQualifiedName column and not in the name column\n      before = FullyQualifiedName.unquoteName(before);\n      return listBefore(getTableName(), mySqlCondition, postgresCondition, limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String parentTeam = filter.getQueryParam(\"parentTeam\");\n      String isJoinable = filter.getQueryParam(\"isJoinable\");\n      String condition = filter.getCondition();\n      if (parentTeam != null) {\n        // validate parent team\n        Team team = findEntityByName(parentTeam);\n        if (ORGANIZATION_NAME.equals(team.getName())) {\n          // All the parentless teams should come under \"organization\" team\n          condition =\n              String.format(\n                  \"%s AND id NOT IN ( (SELECT '%s') UNION (SELECT toId FROM entity_relationship WHERE fromId!='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d) )\",\n                  condition, team.getId(), team.getId(), Relationship.PARENT_OF.ordinal());\n        } else {\n          condition =\n              String.format(\n                  \"%s AND id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d)\",\n                  condition, team.getId(), Relationship.PARENT_OF.ordinal());\n        }\n      }\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n      if (isJoinable != null) {\n        mySqlCondition =\n            String.format(\n                \"%s AND JSON_EXTRACT(json, '$.isJoinable') = :isJoinable \", mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((json#>'{isJoinable}')::boolean)  = :isJoinable \", postgresCondition);\n      }\n\n      // Quoted name is stored in fullyQualifiedName column and not in the name column\n      before = FullyQualifiedName.unquoteName(before);\n      return listBefore(\n          getTableName(),\n          filter.getQueryParams(),\n          mySqlCondition,\n          postgresCondition,\n          limit,\n          before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TeamDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String parentTeam = filter.getQueryParam(\"parentTeam\");\n      String isJoinable = filter.getQueryParam(\"isJoinable\");\n      String condition = filter.getCondition();\n      if (parentTeam != null) {\n        // validate parent team\n        Team team = findEntityByName(parentTeam, filter.getInclude());\n        if (ORGANIZATION_NAME.equals(team.getName())) {\n          // All the teams without parents should come under \"organization\" team\n          condition =\n              String.format(\n                  \"%s AND id NOT IN ( (SELECT '%s') UNION (SELECT toId FROM entity_relationship WHERE fromId!='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d) )\",\n                  condition, team.getId(), team.getId(), Relationship.PARENT_OF.ordinal());\n        } else {\n          condition =\n              String.format(\n                  \"%s AND id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d)\",\n                  condition, team.getId(), Relationship.PARENT_OF.ordinal());\n        }\n      }\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n      if (isJoinable != null) {\n        mySqlCondition =\n            String.format(\n                \"%s AND JSON_EXTRACT(json, '$.isJoinable') = %s \", mySqlCondition, isJoinable);\n        postgresCondition =\n            String.format(\n                \"%s AND ((json#>'{isJoinable}')::boolean)  = %s \", postgresCondition, isJoinable);\n      }\n\n      return listCount(getTableName(), getNameHashColumn(), mySqlCondition, postgresCondition);\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String parentTeam = filter.getQueryParam(\"parentTeam\");\n      String isJoinable = filter.getQueryParam(\"isJoinable\");\n      String condition = filter.getCondition();\n      if (parentTeam != null) {\n        // validate parent team\n        Team team = findEntityByName(parentTeam, filter.getInclude());\n        if (ORGANIZATION_NAME.equals(team.getName())) {\n          // All the teams without parents should come under \"organization\" team\n          condition =\n              String.format(\n                  \"%s AND id NOT IN ( (SELECT '%s') UNION (SELECT toId FROM entity_relationship WHERE fromId!='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d) )\",\n                  condition, team.getId(), team.getId(), Relationship.PARENT_OF.ordinal());\n        } else {\n          condition =\n              String.format(\n                  \"%s AND id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d)\",\n                  condition, team.getId(), Relationship.PARENT_OF.ordinal());\n        }\n      }\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n      if (isJoinable != null) {\n        mySqlCondition =\n            String.format(\n                \"%s AND JSON_EXTRACT(json, '$.isJoinable') = :isJoinable \", mySqlCondition);\n        postgresCondition =\n            String.format(\n                \"%s AND ((json#>'{isJoinable}')::boolean)  = :isJoinable \", postgresCondition);\n      }\n\n      return listCount(\n          getTableName(),\n          getNameHashColumn(),\n          filter.getQueryParams(),\n          mySqlCondition,\n          postgresCondition);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TableDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String includeEmptyTestSuite = filter.getQueryParam(\"includeEmptyTestSuite\");\n      if (includeEmptyTestSuite != null && !Boolean.parseBoolean(includeEmptyTestSuite)) {\n        String condition =\n            String.format(\n                \"INNER JOIN entity_relationship er ON %s.id=er.fromId AND er.relation=%s AND er.toEntity='%s'\",\n                getTableName(), CONTAINS.ordinal(), Entity.TEST_SUITE);\n        String mySqlCondition = condition;\n        String postgresCondition = condition;\n\n        mySqlCondition =\n            String.format(\"%s %s\", mySqlCondition, filter.getCondition(getTableName()));\n        postgresCondition =\n            String.format(\"%s %s\", postgresCondition, filter.getCondition(getTableName()));\n        return listBefore(getTableName(), mySqlCondition, postgresCondition, limit, before);\n      }\n      String condition = filter.getCondition(getTableName());\n      return listBefore(getTableName(), condition, condition, limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String includeEmptyTestSuite = filter.getQueryParam(\"includeEmptyTestSuite\");\n      if (includeEmptyTestSuite != null && !Boolean.parseBoolean(includeEmptyTestSuite)) {\n        String condition =\n            String.format(\n                \"INNER JOIN entity_relationship er ON %s.id=er.fromId AND er.relation=%s AND er.toEntity='%s'\",\n                getTableName(), CONTAINS.ordinal(), Entity.TEST_SUITE);\n        String mySqlCondition = condition;\n        String postgresCondition = condition;\n\n        mySqlCondition =\n            String.format(\"%s %s\", mySqlCondition, filter.getCondition(getTableName()));\n        postgresCondition =\n            String.format(\"%s %s\", postgresCondition, filter.getCondition(getTableName()));\n        return listBefore(\n            getTableName(),\n            filter.getQueryParams(),\n            mySqlCondition,\n            postgresCondition,\n            limit,\n            before);\n      }\n      String condition = filter.getCondition(getTableName());\n      return listBefore(\n          getTableName(), filter.getQueryParams(), condition, condition, limit, before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$TeamDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String parentTeam = filter.getQueryParam(\"parentTeam\");\n      String isJoinable = filter.getQueryParam(\"isJoinable\");\n      String condition = filter.getCondition();\n      if (parentTeam != null) {\n        // validate parent team\n        Team team = findEntityByName(parentTeam, filter.getInclude());\n        if (ORGANIZATION_NAME.equals(team.getName())) {\n          // All the parentless teams should come under \"organization\" team\n          condition =\n              String.format(\n                  \"%s AND id NOT IN ( (SELECT '%s') UNION (SELECT toId FROM entity_relationship WHERE fromId!='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d) )\",\n                  condition, team.getId(), team.getId(), Relationship.PARENT_OF.ordinal());\n        } else {\n          condition =\n              String.format(\n                  \"%s AND id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d)\",\n                  condition, team.getId(), Relationship.PARENT_OF.ordinal());\n        }\n      }\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n      if (isJoinable != null) {\n        mySqlCondition =\n            String.format(\n                \"%s AND JSON_EXTRACT(json, '$.isJoinable') = %s \", mySqlCondition, isJoinable);\n        postgresCondition =\n            String.format(\n                \"%s AND ((json#>'{isJoinable}')::boolean)  = %s \", postgresCondition, isJoinable);\n      }\n\n      // Quoted name is stored in fullyQualifiedName column and not in the name column\n      after = FullyQualifiedName.unquoteName(after);\n      return listAfter(getTableName(), mySqlCondition, postgresCondition, limit, after);\n    }",
+        "after_fix": "@Override\n    default List<String> listAfter(ListFilter filter, int limit, String after) {\n      String parentTeam = filter.getQueryParam(\"parentTeam\");\n      String isJoinable = filter.getQueryParam(\"isJoinable\");\n      String condition = filter.getCondition();\n      if (parentTeam != null) {\n        // validate parent team\n        Team team = findEntityByName(parentTeam, filter.getInclude());\n        if (ORGANIZATION_NAME.equals(team.getName())) {\n          // All the parentless teams should come under \"organization\" team\n          condition =\n              String.format(\n                  \"%s AND id NOT IN ( (SELECT '%s') UNION (SELECT toId FROM entity_relationship WHERE fromId!='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d) )\",\n                  condition, team.getId(), team.getId(), Relationship.PARENT_OF.ordinal());\n        } else {\n          condition =\n              String.format(\n                  \"%s AND id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND fromEntity='team' AND toEntity='team' AND relation=%d)\",\n                  condition, team.getId(), Relationship.PARENT_OF.ordinal());\n        }\n      }\n      String mySqlCondition = condition;\n      String postgresCondition = condition;\n      if (isJoinable != null) {\n        mySqlCondition =\n            String.format(\n                \"%s AND JSON_EXTRACT(json, '$.isJoinable') = %s \", mySqlCondition, isJoinable);\n        postgresCondition =\n            String.format(\n                \"%s AND ((json#>'{isJoinable}')::boolean)  = %s \", postgresCondition, isJoinable);\n      }\n\n      // Quoted name is stored in fullyQualifiedName column and not in the name column\n      after = FullyQualifiedName.unquoteName(after);\n      return listAfter(\n          getTableName(), filter.getQueryParams(), mySqlCondition, postgresCondition, limit, after);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$WorkflowDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String workflowType = filter.getQueryParam(\"workflowType\");\n      String status = filter.getQueryParam(\"status\");\n      String condition = filter.getCondition();\n\n      if (workflowType == null && status == null) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      StringBuilder sqlCondition = new StringBuilder();\n      sqlCondition.append(String.format(\"%s \", condition));\n\n      if (workflowType != null) {\n        sqlCondition.append(String.format(\"AND workflowType='%s' \", workflowType));\n      }\n\n      if (status != null) {\n        sqlCondition.append(String.format(\"AND status='%s' \", status));\n      }\n\n      return listBefore(\n          getTableName(), getNameHashColumn(), sqlCondition.toString(), limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      String workflowType = filter.getQueryParam(\"workflowType\");\n      String status = filter.getQueryParam(\"status\");\n      String condition = filter.getCondition();\n\n      if (workflowType == null && status == null) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      StringBuilder sqlCondition = new StringBuilder();\n      sqlCondition.append(String.format(\"%s \", condition));\n\n      if (workflowType != null) {\n        sqlCondition.append(\"AND workflowType=:workflowType \");\n      }\n\n      if (status != null) {\n        sqlCondition.append(\"AND status=:status \");\n      }\n\n      return listBefore(\n          getTableName(), filter.getQueryParams(), sqlCondition.toString(), limit, before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$GlossaryTermDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String condition = filter.getCondition();\n      String directChildrenOf = filter.getQueryParam(\"directChildrenOf\");\n\n      if (!nullOrEmpty(directChildrenOf)) {\n        condition =\n            String.format(\n                \" %s AND fqnHash = CONCAT('%s', '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\\\"', name, '\\\"') ELSE name END))  \",\n                condition, FullyQualifiedName.buildHash(directChildrenOf));\n      }\n\n      return listCount(getTableName(), getNameHashColumn(), condition);\n    }",
+        "after_fix": "@Override\n    default int listCount(ListFilter filter) {\n      String condition = filter.getCondition();\n      String directChildrenOf = filter.getQueryParam(\"directChildrenOf\");\n\n      if (!nullOrEmpty(directChildrenOf)) {\n        filter.queryParams.put(\n            \"directChildrenOfHash\", FullyQualifiedName.buildHash(directChildrenOf));\n        condition =\n            String.format(\n                \" %s AND fqnHash = CONCAT(:directChildrenOfHash, '.', MD5(CASE WHEN name LIKE '%%.%%' THEN CONCAT('\\\"', name, '\\\"') ELSE name END))  \",\n                condition);\n      }\n\n      return listCount(getTableName(), getNameHashColumn(), filter.getQueryParams(), condition);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java",
+        "symbol": "CollectionDAO$ContainerDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      boolean root = Boolean.parseBoolean(filter.getQueryParam(\"root\"));\n      String condition = filter.getCondition();\n\n      // By default, root will be false. We won't filter the results then\n      if (!root) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      String sqlCondition = String.format(\"%s AND er.toId is NULL\", condition);\n      return listBefore(getTableName(), sqlCondition, limit, before);\n    }",
+        "after_fix": "@Override\n    default List<String> listBefore(ListFilter filter, int limit, String before) {\n      boolean root = Boolean.parseBoolean(filter.getQueryParam(\"root\"));\n      String condition = filter.getCondition();\n\n      // By default, root will be false. We won't filter the results then\n      if (!root) {\n        return EntityDAO.super.listBefore(filter, limit, before);\n      }\n\n      String sqlCondition = String.format(\"%s AND er.toId is NULL\", condition);\n      return listBefore(getTableName(), filter.getQueryParams(), sqlCondition, limit, before);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(String,Map<String, ?>,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\"SELECT json FROM <table> <cond> AND name > :after ORDER BY name LIMIT :limit\")\n  List<String> listAfter(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listCount(String,String,Map<String, ?>,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\"SELECT count(<nameHashColumn>) FROM <table> <cond>\")\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"nameHashColumn\") String nameHashColumn,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listBefore(String,Map<String, ?>,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n      \"SELECT json FROM (\"\n          + \"SELECT name, json FROM <table> <cond> AND \"\n          + \"name < :before \"\n          + // Pagination by entity fullyQualifiedName or name (when entity does not have fqn)\n          \"ORDER BY name DESC \"\n          + // Pagination ordering by entity fullyQualifiedName or name (when entity does not have\n          // fqn)\n          \"LIMIT :limit\"\n          + \") last_rows_subquery ORDER BY name\")\n  List<String> listBefore(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(String,Map<String, ?>,String,int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\"SELECT json FROM <table> <cond> AND ORDER BY name LIMIT :limit OFFSET :offset\")\n  List<String> listAfter(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"offset\") int offset);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listCount(String,String,Map<String, ?>,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n      value = \"SELECT count(<nameHashColumn>) FROM <table> <mysqlCond>\",\n      connectionType = MYSQL)\n  @ConnectionAwareSqlQuery(\n      value = \"SELECT count(*) FROM <table> <postgresCond>\",\n      connectionType = POSTGRES)\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"nameHashColumn\") String nameHashColumn,\n      @BindMap Map<String, ?> params,\n      @Define(\"mysqlCond\") String mysqlCond,\n      @Define(\"postgresCond\") String postgresCond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(String,Map<String, ?>,String,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n      value =\n          \"SELECT <table>.json FROM <table> <mysqlCond> AND \"\n              + \"<table>.name > :after \"\n              + \"ORDER BY <table>.name \"\n              + \"LIMIT :limit\",\n      connectionType = MYSQL)\n  @ConnectionAwareSqlQuery(\n      value =\n          \"SELECT <table>.json FROM <table> <postgresCond> AND \"\n              + \"<table>.name > :after \"\n              + \"ORDER BY <table>.name \"\n              + \"LIMIT :limit\",\n      connectionType = POSTGRES)\n  List<String> listAfter(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"mysqlCond\") String mysqlCond,\n      @Define(\"postgresCond\") String postgresCond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listBefore(String,Map<String, ?>,String,String,int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConnectionAwareSqlQuery(\n      value =\n          \"SELECT json FROM (\"\n              + \"SELECT <table>.name, <table>.json FROM <table> <mysqlCond> AND \"\n              + \"<table>.name < :before \"\n              + // Pagination by entity fullyQualifiedName or name (when entity does not have fqn)\n              \"ORDER BY <table>.name DESC \"\n              + // Pagination ordering by entity fullyQualifiedName or name (when entity does not\n              // have fqn)\n              \"LIMIT :limit\"\n              + \") last_rows_subquery ORDER BY name\",\n      connectionType = MYSQL)\n  @ConnectionAwareSqlQuery(\n      value =\n          \"SELECT json FROM (\"\n              + \"SELECT <table>.name, <table>.json FROM <table> <postgresCond> AND \"\n              + \"<table>.name < :before \"\n              + // Pagination by entity fullyQualifiedName or name (when entity does not have fqn)\n              \"ORDER BY <table>.name DESC \"\n              + // Pagination ordering by entity fullyQualifiedName or name (when entity does not\n              // have fqn)\n              \"LIMIT :limit\"\n              + \") last_rows_subquery ORDER BY name\",\n      connectionType = POSTGRES)\n  List<String> listBefore(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"mysqlCond\") String mysqlCond,\n      @Define(\"postgresCond\") String postgresCond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(String,String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n      value =\n          \"SELECT <table>.json FROM <table> <mysqlCond> AND \"\n              + \"<table>.name > :after \"\n              + \"ORDER BY <table>.name \"\n              + \"LIMIT :limit\",\n      connectionType = MYSQL)\n  @ConnectionAwareSqlQuery(\n      value =\n          \"SELECT <table>.json FROM <table> <postgresCond> AND \"\n              + \"<table>.name > :after \"\n              + \"ORDER BY <table>.name \"\n              + \"LIMIT :limit\",\n      connectionType = POSTGRES)\n  List<String> listAfter(\n      @Define(\"table\") String table,\n      @Define(\"mysqlCond\") String mysqlCond,\n      @Define(\"postgresCond\") String postgresCond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listCount(String,String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n      value = \"SELECT count(<nameHashColumn>) FROM <table> <mysqlCond>\",\n      connectionType = MYSQL)\n  @ConnectionAwareSqlQuery(\n      value = \"SELECT count(*) FROM <table> <postgresCond>\",\n      connectionType = POSTGRES)\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"nameHashColumn\") String nameHashColumn,\n      @Define(\"mysqlCond\") String mysqlCond,\n      @Define(\"postgresCond\") String postgresCond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(String,String,int,int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\"SELECT json FROM <table> <cond> AND ORDER BY name LIMIT :limit OFFSET :offset\")\n  List<String> listAfter(\n      @Define(\"table\") String table,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"offset\") int offset);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listCount(String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\"SELECT count(<nameHashColumn>) FROM <table> <cond>\")\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"nameHashColumn\") String nameHashColumn,\n      @Define(\"cond\") String cond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\"SELECT json FROM <table> <cond> AND name > :after ORDER BY name LIMIT :limit\")\n  List<String> listAfter(\n      @Define(\"table\") String table,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"after\") String after);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listBefore(String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n      \"SELECT json FROM (\"\n          + \"SELECT name, json FROM <table> <cond> AND \"\n          + \"name < :before \"\n          + // Pagination by entity fullyQualifiedName or name (when entity does not have fqn)\n          \"ORDER BY name DESC \"\n          + // Pagination ordering by entity fullyQualifiedName or name (when entity does not have\n          // fqn)\n          \"LIMIT :limit\"\n          + \") last_rows_subquery ORDER BY name\")\n  List<String> listBefore(\n      @Define(\"table\") String table,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listBefore(String,String,String,int,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ConnectionAwareSqlQuery(\n      value =\n          \"SELECT json FROM (\"\n              + \"SELECT <table>.name, <table>.json FROM <table> <mysqlCond> AND \"\n              + \"<table>.name < :before \"\n              + // Pagination by entity fullyQualifiedName or name (when entity does not have fqn)\n              \"ORDER BY <table>.name DESC \"\n              + // Pagination ordering by entity fullyQualifiedName or name (when entity does not\n              // have fqn)\n              \"LIMIT :limit\"\n              + \") last_rows_subquery ORDER BY name\",\n      connectionType = MYSQL)\n  @ConnectionAwareSqlQuery(\n      value =\n          \"SELECT json FROM (\"\n              + \"SELECT <table>.name, <table>.json FROM <table> <postgresCond> AND \"\n              + \"<table>.name < :before \"\n              + // Pagination by entity fullyQualifiedName or name (when entity does not have fqn)\n              \"ORDER BY <table>.name DESC \"\n              + // Pagination ordering by entity fullyQualifiedName or name (when entity does not\n              // have fqn)\n              \"LIMIT :limit\"\n              + \") last_rows_subquery ORDER BY name\",\n      connectionType = POSTGRES)\n  List<String> listBefore(\n      @Define(\"table\") String table,\n      @Define(\"mysqlCond\") String mysqlCond,\n      @Define(\"postgresCond\") String postgresCond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"before\") String before);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "org.jdbi.v3.sqlobject.customizer.BindMap",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jdbi.v3.sqlobject.customizer.BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(ListFilter,int,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default List<String> listAfter(ListFilter filter, int limit, int offset) {\n    return listAfter(getTableName(), filter.getCondition(), limit, offset);\n  }",
+        "after_fix": "default List<String> listAfter(ListFilter filter, int limit, int offset) {\n    return listAfter(getTableName(), filter.getQueryParams(), filter.getCondition(), limit, offset);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listBefore(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default List<String> listBefore(ListFilter filter, int limit, String before) {\n    // Quoted name is stored in fullyQualifiedName column and not in the name column\n    before = FullyQualifiedName.unquoteName(before);\n    return listBefore(getTableName(), filter.getCondition(), limit, before);\n  }",
+        "after_fix": "default List<String> listBefore(ListFilter filter, int limit, String before) {\n    // Quoted name is stored in fullyQualifiedName column and not in the name column\n    before = FullyQualifiedName.unquoteName(before);\n    return listBefore(\n        getTableName(), filter.getQueryParams(), filter.getCondition(), limit, before);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default int listCount(ListFilter filter) {\n    return listCount(getTableName(), getNameHashColumn(), filter.getCondition());\n  }",
+        "after_fix": "default int listCount(ListFilter filter) {\n    return listCount(\n        getTableName(), getNameHashColumn(), filter.getQueryParams(), filter.getCondition());\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java",
+        "symbol": "EntityDAO.listAfter(ListFilter,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default List<String> listAfter(ListFilter filter, int limit, String after) {\n    // Quoted name is stored in fullyQualifiedName column and not in the name column\n    after = FullyQualifiedName.unquoteName(after);\n    return listAfter(getTableName(), filter.getCondition(), limit, after);\n  }",
+        "after_fix": "default List<String> listAfter(ListFilter filter, int limit, String after) {\n    // Quoted name is stored in fullyQualifiedName column and not in the name column\n    after = FullyQualifiedName.unquoteName(after);\n    return listAfter(getTableName(), filter.getQueryParams(), filter.getCondition(), limit, after);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listWithOffset(String,Map<String, ?>,String,int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n      \"SELECT json FROM <table> <cond> \" + \"ORDER BY timestamp DESC LIMIT :limit OFFSET :offset\")\n  List<String> listWithOffset(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"offset\") int offset);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(String,Map<String, ?>,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\"SELECT count(*) FROM <table> <cond>\")\n  int listCount(\n      @Define(\"table\") String table, @BindMap Map<String, ?> params, @Define(\"cond\") String cond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(String,Map<String, ?>,String,Long,Long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\"SELECT count(*) FROM <table> <cond> AND timestamp BETWEEN :startTs AND :endTs\")\n  int listCount(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"startTs\") Long startTs,\n      @Bind(\"endTs\") Long endTs);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listWithOffset(String,Map<String, ?>,String,int,int,Long,Long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n      \"SELECT json FROM <table> <cond> \"\n          + \"AND timestamp BETWEEN :startTs AND :endTs \"\n          + \"ORDER BY timestamp DESC LIMIT :limit OFFSET :offset\")\n  List<String> listWithOffset(\n      @Define(\"table\") String table,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"offset\") int offset,\n      @Bind(\"startTs\") Long startTs,\n      @Bind(\"endTs\") Long endTs);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(String,String,Map<String, ?>,String,Long,Long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SqlQuery(\n      \"SELECT count(*) FROM \"\n          + \"(SELECT id, ROW_NUMBER() OVER(PARTITION BY <partition> ORDER BY timestamp DESC) AS row_num FROM \"\n          + \"<table> <cond> AND timestamp BETWEEN :startTs AND :endTs) ranked \"\n          + \"WHERE ranked.row_num = 1\")\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"partition\") String partition,\n      @BindMap Map<String, ?> params,\n      @Define(\"cond\") String cond,\n      @Bind(\"startTs\") Long startTs,\n      @Bind(\"endTs\") Long endTs);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listWithOffset(String,String,int,int,Long,Long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n      \"SELECT json FROM <table> <cond> \"\n          + \"AND timestamp BETWEEN :startTs AND :endTs \"\n          + \"ORDER BY timestamp DESC LIMIT :limit OFFSET :offset\")\n  List<String> listWithOffset(\n      @Define(\"table\") String table,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"offset\") int offset,\n      @Bind(\"startTs\") Long startTs,\n      @Bind(\"endTs\") Long endTs);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(String,String,Long,Long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\"SELECT count(*) FROM <table> <cond> AND timestamp BETWEEN :startTs AND :endTs\")\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"cond\") String cond,\n      @Bind(\"startTs\") Long startTs,\n      @Bind(\"endTs\") Long endTs);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listWithOffset(String,String,int,int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n      \"SELECT json FROM <table> <cond> \" + \"ORDER BY timestamp DESC LIMIT :limit OFFSET :offset\")\n  List<String> listWithOffset(\n      @Define(\"table\") String table,\n      @Define(\"cond\") String cond,\n      @Bind(\"limit\") int limit,\n      @Bind(\"offset\") int offset);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(String,String,String,Long,Long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\n      \"SELECT count(*) FROM \"\n          + \"(SELECT id, ROW_NUMBER() OVER(PARTITION BY <partition> ORDER BY timestamp DESC) AS row_num FROM \"\n          + \"<table> <cond> AND timestamp BETWEEN :startTs AND :endTs) ranked \"\n          + \"WHERE ranked.row_num = 1\")\n  int listCount(\n      @Define(\"table\") String table,\n      @Define(\"partition\") String partition,\n      @Define(\"cond\") String cond,\n      @Bind(\"startTs\") Long startTs,\n      @Bind(\"endTs\") Long endTs);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SqlQuery(\"SELECT count(*) FROM <table> <cond>\")\n  int listCount(@Define(\"table\") String table, @Define(\"cond\") String cond);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.@BindMap",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "org.jdbi.v3.sqlobject.customizer.BindMap",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jdbi.v3.sqlobject.customizer.BindMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(ListFilter,Long,Long,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default int listCount(ListFilter filter, Long startTs, Long endTs, boolean latest) {\n    return latest\n        ? listCount(\n            getTimeSeriesTableName(),\n            getPartitionFieldName(),\n            filter.getCondition(),\n            startTs,\n            endTs)\n        : listCount(getTimeSeriesTableName(), filter.getCondition(), startTs, endTs);\n  }",
+        "after_fix": "default int listCount(ListFilter filter, Long startTs, Long endTs, boolean latest) {\n    return latest\n        ? listCount(\n            getTimeSeriesTableName(),\n            getPartitionFieldName(),\n            filter.getQueryParams(),\n            filter.getCondition(),\n            startTs,\n            endTs)\n        : listCount(\n            getTimeSeriesTableName(),\n            filter.getQueryParams(),\n            filter.getCondition(),\n            startTs,\n            endTs);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listWithOffset(ListFilter,int,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default List<String> listWithOffset(ListFilter filter, int limit, int offset) {\n    return listWithOffset(getTimeSeriesTableName(), filter.getCondition(), limit, offset);\n  }",
+        "after_fix": "default List<String> listWithOffset(ListFilter filter, int limit, int offset) {\n    return listWithOffset(\n        getTimeSeriesTableName(), filter.getQueryParams(), filter.getCondition(), limit, offset);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listCount(ListFilter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default int listCount(ListFilter filter) {\n    return listCount(getTimeSeriesTableName(), filter.getCondition());\n  }",
+        "after_fix": "default int listCount(ListFilter filter) {\n    return listCount(getTimeSeriesTableName(), filter.getQueryParams(), filter.getCondition());\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java",
+        "symbol": "EntityTimeSeriesDAO.listWithOffset(ListFilter,int,int,Long,Long,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "default List<String> listWithOffset(\n      ListFilter filter, int limit, int offset, Long startTs, Long endTs, boolean latest) {\n    return latest\n        ? listWithOffset(\n            getTimeSeriesTableName(),\n            filter.getCondition(),\n            getPartitionFieldName(),\n            limit,\n            offset,\n            startTs,\n            endTs)\n        : listWithOffset(\n            getTimeSeriesTableName(), filter.getCondition(), limit, offset, startTs, endTs);\n  }",
+        "after_fix": "default List<String> listWithOffset(\n      ListFilter filter, int limit, int offset, Long startTs, Long endTs, boolean latest) {\n    return latest\n        ? listWithOffset(\n            getTimeSeriesTableName(),\n            filter.getCondition(),\n            getPartitionFieldName(),\n            limit,\n            offset,\n            startTs,\n            endTs)\n        : listWithOffset(\n            getTimeSeriesTableName(),\n            filter.getQueryParams(),\n            filter.getCondition(),\n            limit,\n            offset,\n            startTs,\n            endTs);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java",
+        "symbol": "Filter.queryParams",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "protected final Map<String, String> queryParams = new HashMap<>();",
+        "after_fix": "@Getter protected final Map<String, String> queryParams = new HashMap<>();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java",
+        "symbol": "Filter.@Getter",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Getter",
+        "after_fix": "@Getter",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getFqnPrefixCondition(String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String getFqnPrefixCondition(String tableName, String fqnPrefix, String paramName) {\n    String databaseFqnHash =\n        String.format(\"%s%s%%\", FullyQualifiedName.buildHash(fqnPrefix), Entity.SEPARATOR);\n    queryParams.put(paramName + \"Hash\", databaseFqnHash);\n    return tableName == null\n        ? String.format(\"fqnHash LIKE :%s\", paramName + \"Hash\")\n        : String.format(\"%s.fqnHash LIKE :%s\", tableName, paramName + \"Hash\");\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getFqnPrefixCondition(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private String getFqnPrefixCondition(String tableName, String fqnPrefix) {\n    return tableName == null\n        ? String.format(\n            \"fqnHash LIKE '%s%s%%'\", FullyQualifiedName.buildHash(fqnPrefix), Entity.SEPARATOR)\n        : String.format(\n            \"%s.fqnHash LIKE '%s%s%%'\",\n            tableName, FullyQualifiedName.buildHash(fqnPrefix), Entity.SEPARATOR);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getTestCaseCondition()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String getTestCaseCondition() {\n    ArrayList<String> conditions = new ArrayList<>();\n\n    String entityFQN = getQueryParam(\"entityFQN\");\n    boolean includeAllTests = Boolean.parseBoolean(getQueryParam(\"includeAllTests\"));\n    String status = getQueryParam(\"testCaseStatus\");\n    String testSuiteId = getQueryParam(\"testSuiteId\");\n    String type = getQueryParam(\"testCaseType\");\n\n    if (entityFQN != null) {\n      conditions.add(\n          includeAllTests\n              ? String.format(\n                  \"(entityFQN LIKE '%s%s%%' OR entityFQN = '%s')\",\n                  escape(entityFQN), Entity.SEPARATOR, escapeApostrophe(entityFQN))\n              : String.format(\"entityFQN = '%s'\", escapeApostrophe(entityFQN)));\n    }\n\n    if (testSuiteId != null) {\n      conditions.add(\n          String.format(\n              \"id IN (SELECT toId FROM entity_relationship WHERE fromId='%s' AND toEntity='%s' AND relation=%d AND fromEntity='%s')\",\n              testSuiteId, Entity.TEST_CASE, Relationship.CONTAINS.ordinal(), Entity.TEST_SUITE));\n    }\n\n    if (status != null) {\n      conditions.add(String.format(\"status = '%s'\", status));\n    }\n\n    if (type != null) {\n      conditions.add(\n          switch (type) {\n            case \"table\" -> \"entityLink NOT LIKE '%::columns::%'\";\n            case \"column\" -> \"entityLink LIKE '%::columns::%'\";\n            default -> \"\";\n          });\n    }\n\n    return addCondition(conditions);\n  }",
+        "after_fix": "private String getTestCaseCondition() {\n    ArrayList<String> conditions = new ArrayList<>();\n\n    String entityFQN = getQueryParam(\"entityFQN\");\n    boolean includeAllTests = Boolean.parseBoolean(getQueryParam(\"includeAllTests\"));\n    String status = getQueryParam(\"testCaseStatus\");\n    String testSuiteId = getQueryParam(\"testSuiteId\");\n    String type = getQueryParam(\"testCaseType\");\n\n    if (entityFQN != null) {\n      // EntityLink gets validated in the resource layer\n      // EntityLink entityLinkParsed = EntityLink.parse(entityLink);\n      // filter.addQueryParam(\"entityFQN\", entityLinkParsed.getFullyQualifiedFieldValue());\n      conditions.add(\n          includeAllTests\n              ? String.format(\n                  \"(entityFQN LIKE '%s%s%%' OR entityFQN = '%s')\",\n                  escape(entityFQN), Entity.SEPARATOR, escapeApostrophe(entityFQN))\n              : String.format(\"entityFQN = '%s'\", escapeApostrophe(entityFQN)));\n    }\n\n    if (testSuiteId != null) {\n      conditions.add(\n          String.format(\n              \"id IN (SELECT toId FROM entity_relationship WHERE fromId=:testSuiteId AND toEntity='%s' AND relation=%d AND fromEntity='%s')\",\n              Entity.TEST_CASE, Relationship.CONTAINS.ordinal(), Entity.TEST_SUITE));\n    }\n\n    if (status != null) {\n      conditions.add(\"status = :testCaseStatus\");\n    }\n\n    if (type != null) {\n      conditions.add(\n          switch (type) {\n            case \"table\" -> \"entityLink NOT LIKE '%::columns::%'\";\n            case \"column\" -> \"entityLink LIKE '%::columns::%'\";\n            default -> \"\";\n          });\n    }\n\n    return addCondition(conditions);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getIncludeCondition(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getIncludeCondition(String tableName) {\n    String columnName = tableName == null ? \"deleted\" : tableName + \".deleted\";\n    if (include == Include.NON_DELETED) {\n      return columnName + \" = FALSE\";\n    }\n    if (include == Include.DELETED) {\n      return columnName + \" = TRUE\";\n    }\n    return \"\";\n  }",
+        "after_fix": "public String getIncludeCondition(String tableName) {\n    String columnName = tableName == null ? \"deleted\" : tableName + \".deleted\";\n    if (include == Include.NON_DELETED || include == Include.DELETED) {\n      return columnName + String.format(\" =%s\", include == Include.NON_DELETED ? \"FALSE\" : \"TRUE\");\n    }\n    return \"\";\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getCategoryPrefixCondition(String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String getCategoryPrefixCondition(String tableName, String category) {\n    category = escape(category);\n    return tableName == null\n        ? String.format(\"category LIKE '%s%s%%'\", category, \"\")\n        : String.format(\"%s.category LIKE '%s%s%%'\", tableName, category, \"\");\n  }",
+        "after_fix": "private String getCategoryPrefixCondition(String tableName, String category) {\n    category = String.format(\"%s%%\", escape(category));\n    queryParams.put(\"escapedCategory\", category);\n    return tableName == null\n        ? \"category LIKE :escapedCategory\"\n        : String.format(tableName + \".category LIKE :escapedCategory\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getParentCondition(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getParentCondition(String tableName) {\n    String parentFqn = queryParams.get(\"parent\");\n    return parentFqn == null ? \"\" : getFqnPrefixCondition(tableName, parentFqn);\n  }",
+        "after_fix": "public String getParentCondition(String tableName) {\n    String parentFqn = queryParams.get(\"parent\");\n    return parentFqn == null ? \"\" : getFqnPrefixCondition(tableName, parentFqn, \"parent\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getTestSuiteFQNCondition()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getTestSuiteFQNCondition() {\n    String testSuiteName = queryParams.get(\"testSuite\");\n    return testSuiteName == null\n        ? \"\"\n        : String.format(\n            \"fqnHash LIKE '%s%s%%'\", FullyQualifiedName.buildHash(testSuiteName), Entity.SEPARATOR);\n  }",
+        "after_fix": "public String getTestSuiteFQNCondition() {\n    String testSuiteName = queryParams.get(\"testSuite\");\n    return testSuiteName == null ? \"\" : getFqnPrefixCondition(null, testSuiteName, \"testSuite\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getWebhookTypePrefixCondition(String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String getWebhookTypePrefixCondition(String tableName, String typePrefix) {\n    typePrefix = escape(typePrefix);\n    return tableName == null\n        ? String.format(\"webhookType LIKE '%s%%'\", typePrefix)\n        : String.format(\"%s.webhookType LIKE '%s%%'\", tableName, typePrefix);\n  }",
+        "after_fix": "private String getWebhookTypePrefixCondition(String tableName, String typePrefix) {\n    typePrefix = String.format(\"%s%%\", escape(typePrefix));\n    queryParams.put(\"typePrefix\", typePrefix);\n    return tableName == null\n        ? \"webhookType LIKE :typePrefix\"\n        : tableName + \".webhookType LIKE typePrefix\";\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getStatusPrefixCondition(String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String getStatusPrefixCondition(String tableName, String statusPrefix) {\n    if (!statusPrefix.isEmpty()) {\n      List<String> statusList = new ArrayList<>(Arrays.asList(statusPrefix.split(\",\")));\n      List<String> condition = new ArrayList<>();\n      for (String s : statusList) {\n        String format = \"\\\"\" + s + \"\\\"\";\n        condition.add(format);\n      }\n      return \"status in (\" + String.join(\",\", condition) + \")\";\n    }\n    return tableName == null\n        ? String.format(\"status LIKE '%s%s%%'\", statusPrefix, \"\")\n        : String.format(\"%s.status LIKE '%s%s%%'\", tableName, statusPrefix, \"\");\n  }",
+        "after_fix": "private String getStatusPrefixCondition(String tableName, String statusPrefix) {\n    if (!statusPrefix.isEmpty()) {\n      List<String> statusList = new ArrayList<>(Arrays.asList(statusPrefix.split(\",\")));\n      List<String> condition = new ArrayList<>();\n      for (String s : statusList) {\n        String format = \"\\\"\" + s + \"\\\"\";\n        condition.add(format);\n      }\n      queryParams.put(\"statusList\", String.join(\",\", condition));\n      return \"status in (:statusList)\";\n    }\n    queryParams.put(\"statusPrefix\", String.format(\"%s%%\", statusPrefix));\n    return tableName == null\n        ? \"status LIKE :statusPrefix\"\n        : tableName + \".status LIKE :statusPrefix\";\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getEntityFQNHashCondition()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String getEntityFQNHashCondition() {\n    String entityFQN = getQueryParam(\"entityFQNHash\");\n    return entityFQN == null\n        ? \"\"\n        : String.format(\"entityFQNHash = '%s'\", FullyQualifiedName.buildHash(entityFQN));\n  }",
+        "after_fix": "private String getEntityFQNHashCondition() {\n    String entityFQN = getQueryParam(\"entityFQNHash\");\n    return entityFQN == null\n        ? \"\"\n        : String.format(\"entityFQNHash = :entityFQNHash\", FullyQualifiedName.buildHash(entityFQN));\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getServiceCondition(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getServiceCondition(String tableName) {\n    String service = queryParams.get(\"service\");\n    return service == null\n        ? \"\"\n        : getFqnPrefixCondition(tableName, EntityInterfaceUtil.quoteName(service));\n  }",
+        "after_fix": "public String getServiceCondition(String tableName) {\n    String service = queryParams.get(\"service\");\n    return service == null\n        ? \"\"\n        : getFqnPrefixCondition(tableName, EntityInterfaceUtil.quoteName(service), \"service\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getApplicationTypeCondition()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getApplicationTypeCondition() {\n    String applicationType = queryParams.get(\"applicationType\");\n    if (applicationType == null) {\n      return \"\";\n    }\n    return String.format(\"(appType = '%s')\", applicationType);\n  }",
+        "after_fix": "public String getApplicationTypeCondition() {\n    String applicationType = queryParams.get(\"applicationType\");\n    if (applicationType == null) {\n      return \"\";\n    }\n    return \"(appType = :applicationType)\";\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getDomainCondition()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private String getDomainCondition() {\n    String domainId = getQueryParam(\"domainId\");\n    return domainId == null\n        ? \"\"\n        : String.format(\n            \"(id in (SELECT toId FROM entity_relationship WHERE fromEntity='domain' AND fromId='%s' AND \"\n                + \"relation=10))\",\n            domainId);\n  }",
+        "after_fix": "private String getDomainCondition() {\n    String domainId = getQueryParam(\"domainId\");\n    return domainId == null\n        ? \"\"\n        : \"(id in (SELECT toId FROM entity_relationship WHERE fromEntity='domain' AND fromId=:domainId AND \"\n            + \"relation=10))\";\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getDatabaseSchemaCondition(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getDatabaseSchemaCondition(String tableName) {\n    String databaseSchema = queryParams.get(\"databaseSchema\");\n    return databaseSchema == null ? \"\" : getFqnPrefixCondition(tableName, databaseSchema);\n  }",
+        "after_fix": "public String getDatabaseSchemaCondition(String tableName) {\n    String databaseSchema = queryParams.get(\"databaseSchema\");\n    return databaseSchema == null\n        ? \"\"\n        : getFqnPrefixCondition(tableName, databaseSchema, \"databaseSchema\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/before/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "after_path": "file_dataset/179_open-metadata_OpenMetadata_3d0a9bba/after/openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java",
+        "symbol": "ListFilter.getDatabaseCondition(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getDatabaseCondition(String tableName) {\n    String database = queryParams.get(\"database\");\n    return database == null ? \"\" : getFqnPrefixCondition(tableName, database);\n  }",
+        "after_fix": "public String getDatabaseCondition(String tableName) {\n    String database = queryParams.get(\"database\");\n    return database == null ? \"\" : getFqnPrefixCondition(tableName, database, \"database\");\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,9 @@
+{
+  "fix_commit": "f7a98d06b25e5464bdd4811b044e25ff9101d37f",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "api/src/main/java/io/minio/Xml.java"
+    }
+  ]
+}

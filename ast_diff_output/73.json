@@ -1,0 +1,94 @@
+[
+    {
+        "before_path": "file_dataset/073_netty_netty_1782e8c2/before/codec-smtp/src/main/java/io/netty/handler/codec/smtp/DefaultSmtpRequest.java",
+        "after_path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/main/java/io/netty/handler/codec/smtp/DefaultSmtpRequest.java",
+        "symbol": "DefaultSmtpRequest.DefaultSmtpRequest(SmtpCommand,List<CharSequence>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "DefaultSmtpRequest(SmtpCommand command, List<CharSequence> parameters) {\n        this.command = ObjectUtil.checkNotNull(command, \"command\");\n        this.parameters = parameters != null ?\n                Collections.unmodifiableList(parameters) : Collections.<CharSequence>emptyList();\n    }",
+        "after_fix": "DefaultSmtpRequest(SmtpCommand command, List<CharSequence> parameters) {\n        this.command = ObjectUtil.checkNotNull(command, \"command\");\n        SmtpUtils.validateSMTPParameters(parameters);\n        this.parameters = parameters != null ?\n                Collections.unmodifiableList(parameters) : Collections.<CharSequence>emptyList();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/073_netty_netty_1782e8c2/before/codec-smtp/src/main/java/io/netty/handler/codec/smtp/DefaultSmtpRequest.java",
+        "after_path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/main/java/io/netty/handler/codec/smtp/DefaultSmtpRequest.java",
+        "symbol": "DefaultSmtpRequest.DefaultSmtpRequest(SmtpCommand,CharSequence...)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Creates a new instance with the given command and parameters.\n     */\n    public DefaultSmtpRequest(SmtpCommand command, CharSequence... parameters) {\n        this.command = ObjectUtil.checkNotNull(command, \"command\");\n        this.parameters = SmtpUtils.toUnmodifiableList(parameters);\n    }",
+        "after_fix": "/**\n     * Creates a new instance with the given command and parameters.\n     */\n    public DefaultSmtpRequest(SmtpCommand command, CharSequence... parameters) {\n        this.command = ObjectUtil.checkNotNull(command, \"command\");\n        SmtpUtils.validateSMTPParameters(parameters);\n        this.parameters = SmtpUtils.toUnmodifiableList(parameters);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/main/java/io/netty/handler/codec/smtp/SmtpUtils.java",
+        "symbol": "SmtpUtils.validateSMTPParameters(CharSequence...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Validates SMTP parameters to prevent SMTP command injection.\n     * Throws IllegalArgumentException if any parameter contains CRLF sequences.\n     */\n    static void validateSMTPParameters(CharSequence... parameters) {\n        if (parameters != null) {\n            for (CharSequence parameter : parameters) {\n                if (parameter != null) {\n                    validateSMTPParameter(parameter);\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/main/java/io/netty/handler/codec/smtp/SmtpUtils.java",
+        "symbol": "SmtpUtils.validateSMTPParameters(List<CharSequence>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Validates SMTP parameters to prevent SMTP command injection.\n     * Throws IllegalArgumentException if any parameter contains CRLF sequences.\n     */\n    static void validateSMTPParameters(List<CharSequence> parameters) {\n        if (parameters != null) {\n            for (CharSequence parameter : parameters) {\n                if (parameter != null) {\n                    validateSMTPParameter(parameter);\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/main/java/io/netty/handler/codec/smtp/SmtpUtils.java",
+        "symbol": "SmtpUtils.validateSMTPParameter(CharSequence)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void validateSMTPParameter(CharSequence parameter) {\n        if (parameter instanceof String) {\n            String paramStr = (String) parameter;\n            if (paramStr.indexOf('\\r') != -1 || paramStr.indexOf('\\n') != -1) {\n                throw new IllegalArgumentException(\"SMTP parameter contains CRLF characters: \" + parameter);\n            }\n        } else {\n            for (int i = 0; i < parameter.length(); i++) {\n                char c = parameter.charAt(i);\n                if (c == '\\r' || c == '\\n') {\n                    throw new IllegalArgumentException(\"SMTP parameter contains CRLF characters: \" + parameter);\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java",
+        "symbol": "SmtpRequestsTest.execute()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n            public void execute() {\n                SmtpRequests.helo(\"localhost\\r\\nQUIT\");\n            }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java",
+        "symbol": "SmtpRequestsTest.testSmtpInjectionWithLineFeed()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSmtpInjectionWithLineFeed() {\n        assertThrows(IllegalArgumentException.class, new Executable() {\n            @Override\n            public void execute() {\n                SmtpRequests.mail(\"test@example.com\\nQUIT\");\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java",
+        "symbol": "SmtpRequestsTest.testSmtpInjectionInAuthParameter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSmtpInjectionInAuthParameter() {\n        assertThrows(IllegalArgumentException.class, new Executable() {\n            @Override\n            public void execute() {\n                SmtpRequests.auth(\"PLAIN\", \"dGVzdA\\rQUIT\");\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java",
+        "symbol": "SmtpRequestsTest.testSmtpInjectionInHelo()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSmtpInjectionInHelo() {\n        assertThrows(IllegalArgumentException.class, new Executable() {\n            @Override\n            public void execute() {\n                SmtpRequests.helo(\"localhost\\r\\nQUIT\");\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java",
+        "symbol": "SmtpRequestsTest.testSmtpInjectionWithCarriageReturn()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSmtpInjectionWithCarriageReturn() {\n        assertThrows(IllegalArgumentException.class, new Executable() {\n            @Override\n            public void execute() {\n                SmtpRequests.mail(\"test@example.com\\rQUIT\");\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/073_netty_netty_1782e8c2/after/codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java",
+        "symbol": "SmtpRequestsTest.testSmtpInjectionWithCRLF()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSmtpInjectionWithCRLF() {\n        assertThrows(IllegalArgumentException.class, new Executable() {\n            @Override\n            public void execute() {\n                SmtpRequests.rcpt(\"test@example.com\\r\\nQUIT\");\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    }
+]

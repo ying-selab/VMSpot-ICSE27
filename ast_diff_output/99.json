@@ -1,0 +1,114 @@
+[
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "DOMWalker.createFactory()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static DocumentBuilderFactory createFactory() {\n        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n        factory.setIgnoringComments(false);\n        factory.setIgnoringElementContentWhitespace(true);\n        factory.setXIncludeAware(false);\n\n        // Prevent XXE attacks by disabling external entity processing\n        factory.setExpandEntityReferences(false);\n\n        String feature = null;\n\n        try {\n            feature = XMLConstants.FEATURE_SECURE_PROCESSING;\n            factory.setFeature(feature, true);\n            feature = \"http://apache.org/xml/features/disallow-doctype-decl\";\n            factory.setFeature(feature, true);\n            feature = \"http://apache.org/xml/features/nonvalidating/load-external-dtd\";\n            factory.setFeature(feature, false);\n            feature = \"http://xml.org/sax/features/external-general-entities\";\n            factory.setFeature(feature, false);\n            feature = \"http://xml.org/sax/features/external-parameter-entities\";\n            factory.setFeature(feature, false);\n        } catch (Exception ex) {\n            // abort if secure processing is not supported\n            throw new IllegalStateException(\"Secure processing feature '\" + feature + \"' not supported by the DocumentBuilderFactory: \" + factory.getClass().getName(), ex);\n        }\n        return factory;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "org.xml.sax.EntityResolver",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xml.sax.EntityResolver",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "org.xml.sax.InputSource",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xml.sax.InputSource",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "java.io.StringReader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.StringReader",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/before/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "after_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "DOMWalker.DOMWalker(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Creates a walker for traversing a DOM document read from the given\n     * input stream. The root element of the document is set as the current\n     * element.\n     *\n     * @param xml XML input stream\n     * @throws IOException if a document cannot be read from the stream\n     */\n    public DOMWalker(InputStream xml) throws IOException {\n        try {\n            DocumentBuilder builder = factory.newDocumentBuilder();\n            document = builder.parse(xml);\n            current = document.getDocumentElement();\n        } catch (IOException e) {\n            throw e;\n        } catch (Exception e) {\n            throw (IOException) new IOException(e.getMessage()).initCause(e);\n        }\n    }",
+        "after_fix": "/**\n     * Creates a walker for traversing a DOM document read from the given\n     * input stream. The root element of the document is set as the current\n     * element.\n     *\n     * @param xml XML input stream\n     * @throws IOException if a document cannot be read from the stream\n     */\n    public DOMWalker(InputStream xml) throws IOException {\n        try {\n            DocumentBuilder builder = factory.newDocumentBuilder();\n            // defense in depth: entity resolver that will break any document on purpose\n            EntityResolver stopMe = (publicId, systemId) -> new InputSource(\n                    new StringReader(\"<preventing read of: \" + publicId + \" \" + systemId + \">\"));\n            builder.setEntityResolver(stopMe);\n            document = builder.parse(xml);\n            current = document.getDocumentElement();\n        } catch (IOException e) {\n            throw e;\n        } catch (Exception e) {\n            throw (IOException) new IOException(e.getMessage()).initCause(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/before/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "after_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java",
+        "symbol": "DOMWalker.factory",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "/** Static factory for creating stream to DOM transformers. */\n    private static final DocumentBuilderFactory factory =\n        DocumentBuilderFactory.newInstance();",
+        "after_fix": "/** Static factory for creating stream to DOM transformers. */\n    private static final DocumentBuilderFactory factory = createFactory();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "symbol": "org.xml.sax.EntityResolver",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xml.sax.EntityResolver",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "symbol": "java.rmi.server.ExportException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.rmi.server.ExportException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "symbol": "java.io.StringReader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.StringReader",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/before/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "after_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "symbol": "PrivilegeXmlHandler.createFactory()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static DocumentBuilderFactory createFactory() {\n        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n        factory.setNamespaceAware(true);\n        factory.setIgnoringComments(false);\n        factory.setIgnoringElementContentWhitespace(true);\n        return factory;\n    }",
+        "after_fix": "private static DocumentBuilderFactory createFactory() {\n        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n        factory.setNamespaceAware(true);\n        factory.setIgnoringComments(false);\n        factory.setIgnoringElementContentWhitespace(true);\n        factory.setXIncludeAware(false);\n\n        // Prevent XXE attacks by disabling external entity processing\n        factory.setExpandEntityReferences(false);\n\n        String feature = null;\n\n        try {\n            feature = XMLConstants.FEATURE_SECURE_PROCESSING;\n            factory.setFeature(feature, true);\n            feature = \"http://apache.org/xml/features/disallow-doctype-decl\";\n            factory.setFeature(feature, true);\n            feature = \"http://apache.org/xml/features/nonvalidating/load-external-dtd\";\n            factory.setFeature(feature, false);\n            feature = \"http://xml.org/sax/features/external-general-entities\";\n            factory.setFeature(feature, false);\n            feature = \"http://xml.org/sax/features/external-parameter-entities\";\n            factory.setFeature(feature, false);\n        } catch (Exception ex) {\n            // abort if secure processing is not supported\n            throw new IllegalStateException(\"Secure processing feature '\" + feature + \"' not supported by the DocumentBuilderFactory: \" + factory.getClass().getName(), ex);\n        }\n        return factory;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/before/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "after_path": "file_dataset/099_apache_jackrabbit_1d6cb3d0/after/jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java",
+        "symbol": "PrivilegeXmlHandler.createDocumentBuilder()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Create a new <code>DocumentBuilder</code>\n     *\n     * @return a new <code>DocumentBuilder</code>\n     * @throws ParserConfigurationException\n     */\n    private static DocumentBuilder createDocumentBuilder() throws ParserConfigurationException {\n        DocumentBuilder builder = DOCUMENT_BUILDER_FACTORY.newDocumentBuilder();\n        builder.setErrorHandler(new DefaultHandler());\n        return builder;\n    }",
+        "after_fix": "/**\n     * Create a new <code>DocumentBuilder</code>\n     *\n     * @return a new <code>DocumentBuilder</code>\n     * @throws ParserConfigurationException\n     */\n    private static DocumentBuilder createDocumentBuilder() throws ParserConfigurationException {\n        DocumentBuilder builder = DOCUMENT_BUILDER_FACTORY.newDocumentBuilder();\n        // defense in depth: entity resolver that will break any document on purpose\n        EntityResolver stopMe = (publicId, systemId) -> new InputSource(\n                new StringReader(\"<preventing read of: \" + publicId + \" \" + systemId + \">\"));\n        builder.setEntityResolver(stopMe);\n        builder.setErrorHandler(new DefaultHandler());\n        return builder;\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

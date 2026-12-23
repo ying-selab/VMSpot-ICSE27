@@ -1,0 +1,204 @@
+[
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.transformMessage(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Transforms a log message string for use on the CLI.\n     * @param message the original log message\n     * @param indent how far to indent subsequent lines\n     * @return the transformed log message string\n     */\n    static String transformMessage(@NonNull String message, @NonNull String indent) {\n        if (DO_NOT_FORMAT_FOR_CLI) {\n            return message;\n        }\n        StringBuilder sb = new StringBuilder();\n        final char[] chars = message.toCharArray();\n        for (int i = 0; i < chars.length; i++) {\n            char c = chars[i];\n\n            if (i < chars.length - 1 && Arrays.equals(CRLF, 0, 2, chars, i, i + 2)) {\n                // explicit line break indicator unless trailing newline\n                if (i < chars.length - CRLF.length) {\n                    sb.append(LINE_SEPARATOR).append(indent).append(\"[CRLF]\").append(NEWLINE_INDICATOR);\n                } else {\n                    sb.append(LINE_SEPARATOR);\n                }\n                i += 1;\n                continue;\n            }\n            if (c == '\\n' || c == '\\r') {\n                // explicit line break indicator unless trailing newline\n                // TODO Should we even consider \\r to be a line break on its own?\n                if (i < chars.length - 1) {\n                    sb.append(LINE_SEPARATOR).append(indent).append(c == '\\n' ? \"[LF]\" : \"[CR]\").append(NEWLINE_INDICATOR);\n                } else {\n                    sb.append(c);\n                }\n                continue;\n            }\n            sb.append(c);\n        }\n        return sb.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.DO_NOT_FORMAT_FOR_CLI",
+        "kind": "field",
+        "change_type": "added",
+        "description": "static /* quasi-final */ boolean DO_NOT_FORMAT_FOR_CLI = Boolean.getBoolean(SupportLogFormatter.class.getName() + \".DO_NOT_FORMAT_FOR_CLI\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.CRLF",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final char[] CRLF = new char[] { '\\r', '\\n' };",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.NEWLINE_INDICATOR",
+        "kind": "field",
+        "change_type": "added",
+        "description": "static /* quasi-final */ String NEWLINE_INDICATOR = System.getProperty(SupportLogFormatter.class.getName() + \".NEWLINE_INDICATOR\", \"> \");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.@NonNull",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "edu.umd.cs.findbugs.annotations.NonNull",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import edu.umd.cs.findbugs.annotations.NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/before/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "after_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.doPrintStackTrace(StringBuilder,Throwable,Throwable,String,Set<Throwable>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressFBWarnings(value = \"INFORMATION_EXPOSURE_THROUGH_AN_ERROR_MESSAGE\", justification = \"TODO needs triage\")\n    private static void doPrintStackTrace(StringBuilder s, Throwable t, Throwable higher, String prefix, Set<Throwable> encountered) {\n        if (!encountered.add(t)) {\n            s.append(\"<cycle to \").append(t).append(\">\\n\");\n            return;\n        }\n        try {\n            if (!t.getClass().getMethod(\"printStackTrace\", PrintWriter.class).equals(Throwable.class.getMethod(\"printStackTrace\", PrintWriter.class))) {\n                StringWriter sw = new StringWriter();\n                t.printStackTrace(new PrintWriter(sw));\n                s.append(sw);\n                return;\n            }\n        } catch (NoSuchMethodException x) {\n            x.printStackTrace(); // err on the conservative side here\n        }\n        Throwable lower = t.getCause();\n        if (lower != null) {\n            doPrintStackTrace(s, lower, t, prefix, encountered);\n        }\n        for (Throwable suppressed : t.getSuppressed()) {\n            s.append(prefix).append(\"Also:   \");\n            doPrintStackTrace(s, suppressed, t, prefix + \"\\t\", encountered);\n        }\n        if (lower != null) {\n            s.append(prefix).append(\"Caused: \");\n        }\n        String summary = t.toString();\n        if (lower != null) {\n            String suffix = \": \" + lower;\n            if (summary.endsWith(suffix)) {\n                summary = summary.substring(0, summary.length() - suffix.length());\n            }\n        }\n        s.append(summary).append(LINE_SEPARATOR);\n        StackTraceElement[] trace = t.getStackTrace();\n        int end = trace.length;\n        if (higher != null) {\n            StackTraceElement[] higherTrace = higher.getStackTrace();\n            while (end > 0) {\n                int higherEnd = end + higherTrace.length - trace.length;\n                if (higherEnd <= 0 || !higherTrace[higherEnd - 1].equals(trace[end - 1])) {\n                    break;\n                }\n                end--;\n            }\n        }\n        for (int i = 0; i < end; i++) {\n            s.append(prefix).append(\"\\tat \").append(trace[i]).append(LINE_SEPARATOR);\n        }\n    }",
+        "after_fix": "@SuppressFBWarnings(value = \"INFORMATION_EXPOSURE_THROUGH_AN_ERROR_MESSAGE\", justification = \"TODO needs triage\")\n    private static void doPrintStackTrace(StringBuilder s, Throwable t, Throwable higher, String prefix, Set<Throwable> encountered) {\n        if (!encountered.add(t)) {\n            s.append(\"<cycle to \").append(transformMessage(t.toString(), prefix)).append(\">\\n\");\n            return;\n        }\n        try {\n            if (!t.getClass().getMethod(\"printStackTrace\", PrintWriter.class).equals(Throwable.class.getMethod(\"printStackTrace\", PrintWriter.class))) {\n                StringWriter sw = new StringWriter();\n                t.printStackTrace(new PrintWriter(sw));\n                s.append(transformMessage(sw.toString(), prefix));\n                return;\n            }\n        } catch (NoSuchMethodException x) {\n            x.printStackTrace(); // err on the conservative side here\n        }\n        Throwable lower = t.getCause();\n        if (lower != null) {\n            doPrintStackTrace(s, lower, t, prefix, encountered);\n        }\n        for (Throwable suppressed : t.getSuppressed()) {\n            s.append(prefix).append(\"Also:   \");\n            doPrintStackTrace(s, suppressed, t, prefix + \"\\t\", encountered);\n        }\n        if (lower != null) {\n            s.append(prefix).append(\"Caused: \");\n        }\n        String summary = transformMessage(t.toString(), \"\");\n        if (lower != null) {\n            String suffix = \": \" + transformMessage(lower.toString(), prefix);\n            if (summary.endsWith(suffix)) {\n                summary = summary.substring(0, summary.length() - suffix.length());\n            }\n        }\n        s.append(summary).append(LINE_SEPARATOR);\n        StackTraceElement[] trace = t.getStackTrace();\n        int end = trace.length;\n        if (higher != null) {\n            StackTraceElement[] higherTrace = higher.getStackTrace();\n            while (end > 0) {\n                int higherEnd = end + higherTrace.length - trace.length;\n                if (higherEnd <= 0 || !higherTrace[higherEnd - 1].equals(trace[end - 1])) {\n                    break;\n                }\n                end--;\n            }\n        }\n        for (int i = 0; i < end; i++) {\n            s.append(prefix).append(\"\\tat \").append(trace[i]).append(LINE_SEPARATOR);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/before/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "after_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.format(LogRecord)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    @SuppressFBWarnings(\n            value = {\"DE_MIGHT_IGNORE\"},\n            justification = \"The exception wasn't thrown on our stack frame\"\n    )\n    public String format(LogRecord record) {\n        StringBuilder builder = new StringBuilder();\n        builder.append(formatTime(record));\n        builder.append(\" [id=\").append(record.getThreadID()).append(\"]\");\n\n        builder.append(\"\\t\").append(record.getLevel().getName()).append(\"\\t\");\n\n        if (record.getSourceMethodName() != null) {\n            String sourceClass;\n            if (record.getSourceClassName() == null) {\n                sourceClass = record.getLoggerName();\n            } else {\n                sourceClass = record.getSourceClassName();\n            }\n\n            builder.append(abbreviateClassName(sourceClass, 32)).append(\"#\").append(record.getSourceMethodName());\n        } else {\n            String sourceClass;\n            if (record.getSourceClassName() == null) {\n                sourceClass = record.getLoggerName();\n            } else {\n                sourceClass = record.getSourceClassName();\n            }\n            builder.append(abbreviateClassName(sourceClass, 40));\n        }\n\n        String message = formatMessage(record);\n        if (message != null) {\n            builder.append(\": \").append(message);\n        }\n\n        builder.append(\"\\n\");\n\n        if (record.getThrown() != null) {\n            try {\n                builder.append(printThrowable(record.getThrown()));\n            } catch (Exception e) {\n                // ignore\n            }\n        }\n\n        return builder.toString();\n    }",
+        "after_fix": "@Override\n    @SuppressFBWarnings(\n            value = {\"DE_MIGHT_IGNORE\"},\n            justification = \"The exception wasn't thrown on our stack frame\"\n    )\n    public String format(LogRecord record) {\n        StringBuilder builder = new StringBuilder();\n        builder.append(formatTime(record));\n        builder.append(\" [id=\").append(record.getThreadID()).append(\"]\");\n\n        builder.append(\"\\t\").append(record.getLevel().getName()).append(\"\\t\");\n\n        if (record.getSourceMethodName() != null) {\n            String sourceClass;\n            if (record.getSourceClassName() == null) {\n                sourceClass = record.getLoggerName();\n            } else {\n                sourceClass = record.getSourceClassName();\n            }\n\n            builder.append(abbreviateClassName(sourceClass, 32)).append(\"#\").append(record.getSourceMethodName());\n        } else {\n            String sourceClass;\n            if (record.getSourceClassName() == null) {\n                sourceClass = record.getLoggerName();\n            } else {\n                sourceClass = record.getSourceClassName();\n            }\n            builder.append(abbreviateClassName(sourceClass, 40));\n        }\n\n        String message = formatMessage(record);\n        if (message != null) {\n            builder.append(\": \").append(transformMessage(message, \"\"));\n        }\n\n        builder.append(\"\\n\");\n\n        if (record.getThrown() != null) {\n            try {\n                builder.append(printThrowable(record.getThrown()));\n            } catch (Exception e) {\n                // ignore\n            }\n        }\n\n        return builder.toString();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/before/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "after_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java",
+        "symbol": "SupportLogFormatter.LINE_SEPARATOR",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final String LINE_SEPARATOR = System.getProperty(\"line.separator\");",
+        "after_fix": "private static final String LINE_SEPARATOR = System.lineSeparator();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$PhonyException2.toString()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public String toString() {\n            // simplify a bit\n            return super.toString().replace(getClass().getName(), getClass().getSimpleName());\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest.currentPlatformLineSeparatorIndicator()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String currentPlatformLineSeparatorIndicator() {\n        return System.lineSeparator().equals(\"\\n\") ? \"[LF]\" : \"[CRLF]\";\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest.testNewlinesForSecurity3424()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testNewlinesForSecurity3424() {\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust: oh no\\n\" +\n                        \"[LF]> 1970-01-01 00:00:00.000+0000 [id=999]\\tSEVERE\\tfake.Class#foo: injected\\n\" +\n                        \"Also:   SuppressedException: I\\n\\t[LF]> am\\n\\t[LF]> suppressed\\n\" +\n                        \"\\t\\tat suppressions.Suppressor.suppress(Suppressor.java:314)\\n\" +\n                        \"PhonyException2: foo\\n[LF]> \\n[LF]> bar\\n\" +\n                        \"\\tat elsewhere.Classname.deeper(Classname.java:321)\\n\" +\n                        \"Caused: PhonyException: Where is this?\\n[LF]> \\tat fake.Class.method(Class.java:111)\\n\" +\n                        \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                        \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n                Level.WARNING, \"oh no\\n1970-01-01 00:00:00.000+0000 [id=999]\\tSEVERE\\tfake.Class#foo: injected\",\n                new PhonyException(\"Where is this?\\n\\tat fake.Class.method(Class.java:111)\",\n                        new PhonyException2(\"foo\\n\\nbar\", null,\n                                new SuppressedException(\"I\\nam\\nsuppressed\", null))));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$PhonyException.PhonyException(String,Throwable,Throwable...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"OverridableMethodCallInConstructor\")\n        PhonyException(String message, Throwable cause, Throwable... suppressed) {\n            super(message, cause);\n            setStackTrace(new StackTraceElement[] {\n                    new StackTraceElement(\"some.other.pkg.Thrower\", \"buggy\", \"Thrower.java\", 123),\n                    new StackTraceElement(\"some.pkg.Catcher\", \"robust\", \"Catcher.java\", 456),\n            });\n            for (Throwable throwable : suppressed) {\n                addSuppressed(throwable);\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$FancyException.FancyException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "FancyException() {\n            setStackTrace(new StackTraceElement[] {\n                    new StackTraceElement(\"suppressions.Suppressor\", \"suppress\", \"Suppressor.java\", 314),\n                    new StackTraceElement(\"some.other.pkg.Thrower\", \"buggy\", \"Thrower.java\", 123),\n                    new StackTraceElement(\"some.pkg.Catcher\", \"robust\", \"Catcher.java\", 456),\n            });\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$SuppressedException.toString()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public String toString() {\n            // simplify a bit\n            return super.toString().replace(getClass().getName(), getClass().getSimpleName());\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$FancyException.printStackTrace(PrintStream)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void printStackTrace(PrintStream s) {\n            s.println(\"I\");\n            s.println(\"am\");\n            s.println(\"fancy\");\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$PhonyException2.PhonyException2(String,Throwable,Throwable...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"OverridableMethodCallInConstructor\")\n        PhonyException2(String message, Throwable cause, Throwable... suppressed) {\n            super(message, cause);\n            setStackTrace(new StackTraceElement[] {\n                    new StackTraceElement(\"elsewhere.Classname\", \"deeper\", \"Classname.java\", 321),\n                    new StackTraceElement(\"some.other.pkg.Thrower\", \"buggy\", \"Thrower.java\", 123),\n                    new StackTraceElement(\"some.pkg.Catcher\", \"robust\", \"Catcher.java\", 456),\n            });\n            for (Throwable throwable : suppressed) {\n                addSuppressed(throwable);\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest.testTransformBasics()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testTransformBasics() {\n        assertThat(transformMessage(\"foo\", \"\"), is(\"foo\"));\n        assertThat(transformMessage(\"foo\", \"    \"), is(\"foo\"));\n        assertThat(transformMessage(\"foo\\nbar\", \"\"), is(\"foo\" + System.lineSeparator() + \"[LF]> bar\"));\n        assertThat(transformMessage(\"foo\\nbar\", \"    \"), is(\"foo\" + System.lineSeparator() + \"    [LF]> bar\"));\n        assertThat(transformMessage(\"foo\\rbar\", \"\"), is(\"foo\" + System.lineSeparator() + \"[CR]> bar\"));\n        assertThat(transformMessage(\"foo\\rbar\", \"    \"), is(\"foo\" + System.lineSeparator() + \"    [CR]> bar\"));\n        assertThat(transformMessage(\"foo\\r\\nbar\", \"\"), is(\"foo\" + System.lineSeparator() + \"[CRLF]> bar\"));\n        assertThat(transformMessage(\"foo\\r\\nbar\", \"    \"), is(\"foo\" + System.lineSeparator() + \"    [CRLF]> bar\"));\n        assertThat(transformMessage(\"foo\\n\\rbar\", \"\"), is(\"foo\" + System.lineSeparator() + \"[LF]> \" + System.lineSeparator() + \"[CR]> bar\"));\n        assertThat(transformMessage(\"foo\\n\\rbar\", \"    \"), is(\"foo\" + System.lineSeparator() + \"    [LF]> \" + System.lineSeparator() + \"    [CR]> bar\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$SuppressedException.SuppressedException(String,Throwable,Throwable...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"OverridableMethodCallInConstructor\")\n        SuppressedException(String message, Throwable cause, Throwable... suppressed) {\n            super(message, cause);\n            setStackTrace(new StackTraceElement[] {\n                    new StackTraceElement(\"suppressions.Suppressor\", \"suppress\", \"Suppressor.java\", 314),\n                    new StackTraceElement(\"some.other.pkg.Thrower\", \"buggy\", \"Thrower.java\", 123),\n                    new StackTraceElement(\"some.pkg.Catcher\", \"robust\", \"Catcher.java\", 456),\n            });\n            for (Throwable throwable : suppressed) {\n                addSuppressed(throwable);\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$FancyException.printStackTrace(PrintWriter)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void printStackTrace(PrintWriter s) {\n            s.println(\"I\");\n            s.println(\"am\");\n            s.println(\"fancy\");\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$PhonyException.PhonyException()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SuppressWarnings(\"OverridableMethodCallInConstructor\")\n        PhonyException() {\n            setStackTrace(new StackTraceElement[] {\n                new StackTraceElement(\"some.other.pkg.Thrower\", \"buggy\", \"Thrower.java\", 123),\n                new StackTraceElement(\"some.pkg.Catcher\", \"robust\", \"Catcher.java\", 456),\n            });\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/before/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "after_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest.smokes()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void smokes() {\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tINFO\\tsome.pkg.Catcher#robust: some message\\n\",\n            Level.INFO, \"some message\", null);\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust: failed to do stuff\\n\" +\n                         \"PhonyException: oops\\n\" +\n                         \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                         \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n            Level.WARNING, \"failed to do stuff\", new PhonyException());\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust\\n\" +\n                         \"PhonyException: oops\\n\" +\n                         \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                         \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n            Level.WARNING, null, new PhonyException());\n    }",
+        "after_fix": "@Test\n    public void smokes() {\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tINFO\\tsome.pkg.Catcher#robust: some message\\n\",\n                Level.INFO, \"some message\", null);\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust: failed to do stuff\\n\" +\n                        \"PhonyException: oops\\n\" +\n                        \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                        \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n                Level.WARNING, \"failed to do stuff\", new PhonyException(\"oops\", null));\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust\\n\" +\n                        \"PhonyException: oops\\n\" +\n                        \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                        \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n                Level.WARNING, null, new PhonyException(\"oops\", null));\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust: failed to do stuff\\n\" +\n                        \"PhonyException2: lol\\n\" +\n                        \"\\tat elsewhere.Classname.deeper(Classname.java:321)\\n\" +\n                        \"Caused: PhonyException: oops\\n\" +\n                        \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                        \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n                Level.WARNING, \"failed to do stuff\", new PhonyException(\"oops\", new PhonyException2(\"lol\", null)));\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust: failed to do stuff\\n\" +\n                        \"I\\n\" + currentPlatformLineSeparatorIndicator() + \"> am\\n\" + currentPlatformLineSeparatorIndicator() + \"> fancy\\n\" +\n                        \"Caused: PhonyException: oops\\n\" +\n                        \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                        \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n                Level.WARNING, \"failed to do stuff\", new PhonyException(\"oops\", new FancyException()));\n        assertFormatting(\"1970-01-01 00:00:00.000+0000 [id=999]\\tWARNING\\tsome.pkg.Catcher#robust: failed to do stuff\\n\" +\n                        \"Also:   I\\n\\t\" + currentPlatformLineSeparatorIndicator() + \"> am\\n\\t\" + currentPlatformLineSeparatorIndicator() + \"> fancy\\n\" +\n                        \"PhonyException: oops\\n\" +\n                        \"\\tat some.other.pkg.Thrower.buggy(Thrower.java:123)\\n\" +\n                        \"\\tat some.pkg.Catcher.robust(Catcher.java:456)\\n\",\n                Level.WARNING, \"failed to do stuff\", new PhonyException(\"oops\", null, new FancyException()));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/before/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "after_path": "file_dataset/071_jenkinsci_lib-support-log-formatter_6ac0a7e4/after/src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java",
+        "symbol": "SupportLogFormatterTest$PhonyException.toString()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public String toString() {\n            return \"PhonyException: oops\";\n        }",
+        "after_fix": "@Override\n        public String toString() {\n            // simplify a bit\n            return super.toString().replace(getClass().getName(), getClass().getSimpleName());\n        }",
+        "source": "tree-sitter+gumtree"
+    }
+]

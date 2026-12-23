@@ -1,0 +1,1072 @@
+[
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/InternalProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/InternalProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/InternalProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/InternalProcedure.java",
+        "symbol": "InternalProcedure.execute(Env)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Procedure<Env>[] execute(Env env)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException {\n    throw new UnsupportedOperationException();\n  }",
+        "after_fix": "@Override\n  protected Procedure<Env>[] execute(Env env) throws InterruptedException {\n    throw new UnsupportedOperationException();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.deserializeTypeInfoForCompatibility(ByteBuffer)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Deserialize class Name and load class\n   *\n   * @param byteBuffer bytebuffer\n   * @return Procedure\n   */\n  @Deprecated\n  public static void deserializeTypeInfoForCompatibility(ByteBuffer byteBuffer) {\n    int classNameBytesLen = byteBuffer.getInt();\n    byte[] classNameBytes = new byte[classNameBytesLen];\n    byteBuffer.get(classNameBytes);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.setAbortFailure(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "protected void setAbortFailure(final String source, final String msg) {\n    setFailure(source, new ProcedureAbortedException(msg));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.deserializeTypeInfo(ByteBuffer)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n   * Deserialize class Name and load class\n   *\n   * @param byteBuffer bytebuffer\n   * @return Procedure\n   */\n  public static Class<?> deserializeTypeInfo(ByteBuffer byteBuffer) {\n    int classNameBytesLen = byteBuffer.getInt();\n    byte[] classNameBytes = new byte[classNameBytesLen];\n    byteBuffer.get(classNameBytes);\n    String className = new String(classNameBytes, StandardCharsets.UTF_8);\n    Class<?> clazz;\n    try {\n      clazz = Class.forName(className);\n    } catch (ClassNotFoundException e) {\n      throw new RuntimeException(\"Invalid procedure class\", e);\n    }\n    return clazz;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.@Deprecated",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Deprecated",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureAbortedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureAbortedException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "java.lang.reflect.InvocationTargetException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.lang.reflect.InvocationTargetException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureTimeoutException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureTimeoutException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.setTimeoutFailure(Env)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Called by the ProcedureExecutor when the timeout set by setTimeout() is expired.\n   *\n   * <p>Another usage for this method is to implement retrying. A procedure can set the state to\n   * {@code WAITING_TIMEOUT} by calling {@code setState} method, and throw a {@link\n   * ProcedureSuspendedException} to halt the execution of the procedure, and do not forget a call\n   * {@link #setTimeout(long)} method to set the timeout. And you should also override this method\n   * to wake up the procedure, and also return false to tell the ProcedureExecutor that the timeout\n   * event has been handled.\n   *\n   * @return true to let the framework handle the timeout as abort, false in case the procedure\n   *     handled the timeout itself.\n   */\n  protected synchronized boolean setTimeoutFailure(Env env) {\n    if (state == ProcedureState.WAITING_TIMEOUT) {\n      long timeDiff = System.currentTimeMillis() - lastUpdate;\n      setFailure(\n          \"ProcedureExecutor\",\n          new ProcedureTimeoutException(\"Operation timed out after \" + timeDiff + \" ms.\"));\n      return true;\n    }\n    return false;\n  }",
+        "after_fix": "/**\n   * Called by the ProcedureExecutor when the timeout set by setTimeout() is expired.\n   *\n   * @return true to let the framework handle the timeout as abort, false in case the procedure\n   *     handled the timeout itself.\n   */\n  protected synchronized boolean setTimeoutFailure(Env env) {\n    if (state == ProcedureState.WAITING_TIMEOUT) {\n      long timeDiff = System.currentTimeMillis() - lastUpdate;\n      setFailure(\n          \"ProcedureExecutor\",\n          new ProcedureException(\"Operation timed out after \" + timeDiff + \" ms.\"));\n      return true;\n    }\n    return false;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.doExecute(Env)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "// -------------------------Internal methods - called by the procedureExecutor------------------\n  /**\n   * Internal method called by the ProcedureExecutor that starts the user-level code execute().\n   *\n   * @param env execute environment\n   * @return sub procedures\n   */\n  protected Procedure<Env>[] doExecute(Env env)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException {\n    try {\n      updateTimestamp();\n      return execute(env);\n    } finally {\n      updateTimestamp();\n    }\n  }",
+        "after_fix": "// -------------------------Internal methods - called by the procedureExecutor------------------\n  /**\n   * Internal method called by the ProcedureExecutor that starts the user-level code execute().\n   *\n   * @param env execute environment\n   * @return sub procedures\n   */\n  protected Procedure<Env>[] doExecute(Env env) throws InterruptedException {\n    try {\n      updateTimestamp();\n      return execute(env);\n    } finally {\n      updateTimestamp();\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.execute(Env)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "// User level code, override it if necessary\n\n  /**\n   * The main code of the procedure. It must be idempotent since execute() may be called multiple\n   * times in case of machine failure in the middle of the execution.\n   *\n   * @param env the environment passed to the ProcedureExecutor\n   * @return a set of sub-procedures to run or ourselves if there is more work to do or null if the\n   *     procedure is done.\n   * @throws ProcedureYieldException the procedure will be added back to the queue and retried\n   *     later.\n   * @throws InterruptedException the procedure will be added back to the queue and retried later.\n   * @throws ProcedureSuspendedException Signal to the executor that Procedure has suspended itself\n   *     and has set itself up waiting for an external event to wake it back up again.\n   */\n  protected abstract Procedure<Env>[] execute(Env env)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException;",
+        "after_fix": "// User level code, override it if necessary\n\n  /**\n   * The main code of the procedure. It must be idempotent since execute() may be called multiple\n   * times in case of machine failure in the middle of the execution.\n   *\n   * @param env the environment passed to the ProcedureExecutor\n   * @return a set of sub-procedures to run or ourselves if there is more work to do or null if the\n   *     procedure is done.\n   * @throws InterruptedException the procedure will be added back to the queue and retried later.\n   */\n  protected abstract Procedure<Env>[] execute(Env env) throws InterruptedException;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java",
+        "symbol": "Procedure.deserialize(ByteBuffer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void deserialize(ByteBuffer byteBuffer) {\n    // procid\n    this.setProcId(byteBuffer.getLong());\n    // state\n    this.setState(ProcedureState.values()[byteBuffer.getInt()]);\n    //  submit time\n    this.setSubmittedTime(byteBuffer.getLong());\n    //  last updated\n    this.setLastUpdate(byteBuffer.getLong());\n    //  parent id\n    this.setParentProcId(byteBuffer.getLong());\n    //  time out\n    this.setTimeout(byteBuffer.getLong());\n    //  stack index\n    int stackIndexesLen = byteBuffer.getInt();\n    if (stackIndexesLen >= 0) {\n      List<Integer> indexList = new ArrayList<>(stackIndexesLen);\n      for (int i = 0; i < stackIndexesLen; i++) {\n        indexList.add(byteBuffer.getInt());\n      }\n      this.setStackIndexes(indexList);\n    }\n    // exceptions\n    if (byteBuffer.get() == 1) {\n      Class<?> exceptionClass = deserializeTypeInfo(byteBuffer);\n      int messageBytesLength = byteBuffer.getInt();\n      String errMsg = null;\n      if (messageBytesLength > 0) {\n        byte[] messageBytes = new byte[messageBytesLength];\n        byteBuffer.get(messageBytes);\n        errMsg = new String(messageBytes, StandardCharsets.UTF_8);\n      }\n      ProcedureException exception;\n      try {\n        exception =\n            (ProcedureException) exceptionClass.getConstructor(String.class).newInstance(errMsg);\n      } catch (InstantiationException\n          | IllegalAccessException\n          | InvocationTargetException\n          | NoSuchMethodException e) {\n        LOG.warn(\"Instantiation exception class failed\", e);\n        exception = new ProcedureException(errMsg);\n      }\n\n      setFailure(exception);\n    }\n\n    // result\n    int resultLen = byteBuffer.getInt();\n    if (resultLen > 0) {\n      byte[] resultArr = new byte[resultLen];\n      byteBuffer.get(resultArr);\n    }\n    //  has lock\n    if (byteBuffer.get() == 1) {\n      this.lockedWhenLoading();\n    }\n  }",
+        "after_fix": "public void deserialize(ByteBuffer byteBuffer) {\n    // procid\n    this.setProcId(byteBuffer.getLong());\n    // state\n    this.setState(ProcedureState.values()[byteBuffer.getInt()]);\n    //  submit time\n    this.setSubmittedTime(byteBuffer.getLong());\n    //  last updated\n    this.setLastUpdate(byteBuffer.getLong());\n    //  parent id\n    this.setParentProcId(byteBuffer.getLong());\n    //  time out\n    this.setTimeout(byteBuffer.getLong());\n    //  stack index\n    int stackIndexesLen = byteBuffer.getInt();\n    if (stackIndexesLen >= 0) {\n      List<Integer> indexList = new ArrayList<>(stackIndexesLen);\n      for (int i = 0; i < stackIndexesLen; i++) {\n        indexList.add(byteBuffer.getInt());\n      }\n      this.setStackIndexes(indexList);\n    }\n\n    // exception\n    if (byteBuffer.get() == 1) {\n      deserializeTypeInfoForCompatibility(byteBuffer);\n      int messageBytesLength = byteBuffer.getInt();\n      String errMsg = null;\n      if (messageBytesLength > 0) {\n        byte[] messageBytes = new byte[messageBytesLength];\n        byteBuffer.get(messageBytes);\n        errMsg = new String(messageBytes, StandardCharsets.UTF_8);\n      }\n      setFailure(new ProcedureException(errMsg));\n    }\n\n    // result\n    int resultLen = byteBuffer.getInt();\n    if (resultLen > 0) {\n      byte[] resultArr = new byte[resultLen];\n      byteBuffer.get(resultArr);\n    }\n    //  has lock\n    if (byteBuffer.get() == 1) {\n      this.lockedWhenLoading();\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/ProcedureExecutor.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/ProcedureExecutor.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/ProcedureExecutor.java",
+        "symbol": "ProcedureExecutor.executeProcedure(RootProcedureStack,Procedure<Env>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * execute procedure and submit its children\n   *\n   * @param rootProcStack procedure's root proc stack\n   * @param proc procedure\n   */\n  private void executeProcedure(RootProcedureStack rootProcStack, Procedure<Env> proc) {\n    if (proc.getState() != ProcedureState.RUNNABLE) {\n      LOG.error(\n          \"The executing procedure should in RUNNABLE state, but it's not. Procedure is {}\", proc);\n      return;\n    }\n    boolean reExecute;\n\n    Procedure<Env>[] subprocs = null;\n    do {\n      reExecute = false;\n      try {\n        subprocs = proc.doExecute(this.environment);\n        if (subprocs != null && subprocs.length == 0) {\n          subprocs = null;\n        }\n      } catch (ProcedureYieldException e) {\n        LOG.debug(\"Yield {}\", proc);\n        yieldProcedure(proc);\n      } catch (InterruptedException e) {\n        LOG.warn(\"Interrupt during execution, suspend or retry it later.\", e);\n        yieldProcedure(proc);\n      } catch (Throwable e) {\n        LOG.error(\"CODE-BUG:{}\", proc, e);\n        proc.setFailure(new ProcedureException(e.getMessage(), e));\n      }\n\n      if (!proc.isFailed()) {\n        if (subprocs != null) {\n          if (subprocs.length == 1 && subprocs[0] == proc) {\n            subprocs = null;\n            reExecute = true;\n          } else {\n            subprocs = initializeChildren(rootProcStack, proc, subprocs);\n            LOG.info(\"Initialized sub procs:{}\", Arrays.toString(subprocs));\n          }\n        } else if (proc.getState() == ProcedureState.WAITING_TIMEOUT) {\n          LOG.info(\"Added into timeoutExecutor {}\", proc);\n        } else {\n          proc.setState(ProcedureState.SUCCESS);\n        }\n      }\n      // add procedure into rollback stack.\n      rootProcStack.addRollbackStep(proc);\n\n      updateStoreOnExecution(rootProcStack, proc, subprocs);\n\n      if (!store.isRunning()) {\n        return;\n      }\n\n      if (proc.isRunnable() && proc.isYieldAfterExecution(this.environment)) {\n        yieldProcedure(proc);\n        return;\n      }\n    } while (reExecute);\n\n    if (subprocs != null && !proc.isFailed()) {\n      submitChildrenProcedures(subprocs);\n    }\n\n    releaseLock(proc, false);\n    if (proc.isFinished() && proc.hasParent()) {\n      countDownChildren(rootProcStack, proc);\n    }\n  }",
+        "after_fix": "/**\n   * execute procedure and submit its children\n   *\n   * @param rootProcStack procedure's root proc stack\n   * @param proc procedure\n   */\n  private void executeProcedure(RootProcedureStack rootProcStack, Procedure<Env> proc) {\n    if (proc.getState() != ProcedureState.RUNNABLE) {\n      LOG.error(\n          \"The executing procedure should in RUNNABLE state, but it's not. Procedure is {}\", proc);\n      return;\n    }\n    boolean reExecute;\n\n    Procedure<Env>[] subprocs = null;\n    do {\n      reExecute = false;\n      try {\n        subprocs = proc.doExecute(this.environment);\n        if (subprocs != null && subprocs.length == 0) {\n          subprocs = null;\n        }\n      } catch (InterruptedException e) {\n        LOG.warn(\"Interrupt during execution, suspend or retry it later.\", e);\n        yieldProcedure(proc);\n      } catch (Throwable e) {\n        LOG.error(\"CODE-BUG:{}\", proc, e);\n        proc.setFailure(new ProcedureException(e.getMessage(), e));\n      }\n\n      if (!proc.isFailed()) {\n        if (subprocs != null) {\n          if (subprocs.length == 1 && subprocs[0] == proc) {\n            subprocs = null;\n            reExecute = true;\n          } else {\n            subprocs = initializeChildren(rootProcStack, proc, subprocs);\n            LOG.info(\"Initialized sub procs:{}\", Arrays.toString(subprocs));\n          }\n        } else if (proc.getState() == ProcedureState.WAITING_TIMEOUT) {\n          LOG.info(\"Added into timeoutExecutor {}\", proc);\n        } else {\n          proc.setState(ProcedureState.SUCCESS);\n        }\n      }\n      // add procedure into rollback stack.\n      rootProcStack.addRollbackStep(proc);\n\n      updateStoreOnExecution(rootProcStack, proc, subprocs);\n\n      if (!store.isRunning()) {\n        return;\n      }\n\n      if (proc.isRunnable() && proc.isYieldAfterExecution(this.environment)) {\n        yieldProcedure(proc);\n        return;\n      }\n    } while (reExecute);\n\n    if (subprocs != null && !proc.isFailed()) {\n      submitChildrenProcedures(subprocs);\n    }\n\n    releaseLock(proc, false);\n    if (proc.isFinished() && proc.hasParent()) {\n      countDownChildren(rootProcStack, proc);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureAbortedException.java",
+        "symbol": "ProcedureAbortedException",
+        "kind": "class",
+        "change_type": "removed",
+        "description": "class ProcedureAbortedException removed (file deleted)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureAbortedException.java",
+        "symbol": "ProcedureAbortedException.ProcedureAbortedException(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ProcedureAbortedException(String msg) {\n    super(msg);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureAbortedException.java",
+        "symbol": "ProcedureAbortedException.ProcedureAbortedException()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ProcedureAbortedException() {\n    super();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureSuspendedException.java",
+        "symbol": "ProcedureSuspendedException",
+        "kind": "class",
+        "change_type": "removed",
+        "description": "class ProcedureSuspendedException removed (file deleted)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureSuspendedException.java",
+        "symbol": "ProcedureSuspendedException.ProcedureSuspendedException(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n   * Constructor\n   *\n   * @param s message\n   */\n  public ProcedureSuspendedException(String s) {\n    super(s);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureSuspendedException.java",
+        "symbol": "ProcedureSuspendedException.ProcedureSuspendedException()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/** default constructor */\n  public ProcedureSuspendedException() {\n    super();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureSuspendedException.java",
+        "symbol": "ProcedureSuspendedException.serialVersionUID",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final long serialVersionUID = -8328419627678496269L;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureTimeoutException.java",
+        "symbol": "ProcedureTimeoutException",
+        "kind": "class",
+        "change_type": "removed",
+        "description": "class ProcedureTimeoutException removed (file deleted)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureTimeoutException.java",
+        "symbol": "ProcedureTimeoutException.ProcedureTimeoutException(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ProcedureTimeoutException(String s) {\n    super(s);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureYieldException.java",
+        "symbol": "ProcedureYieldException",
+        "kind": "class",
+        "change_type": "removed",
+        "description": "class ProcedureYieldException removed (file deleted)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureYieldException.java",
+        "symbol": "ProcedureYieldException.ProcedureYieldException()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/** Default constructor. */\n  public ProcedureYieldException() {\n    super();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureYieldException.java",
+        "symbol": "ProcedureYieldException.ProcedureYieldException(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n   * Constructor.\n   *\n   * @param s message\n   */\n  public ProcedureYieldException(String s) {\n    super(s);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java",
+        "symbol": "StateMachineProcedure.execute(Env)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Procedure<Env>[] execute(final Env env)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    updateTimestamp();\n    try {\n      if (noMoreState() || isFailed()) {\n        return null;\n      }\n\n      TState state = getCurrentState();\n\n      // init for the first execution\n      if (states.isEmpty()) {\n        setNextState(getStateId(state));\n        addNextStateAndCalculateCycles();\n      }\n\n      LOG.trace(\"{}\", this);\n      stateFlow = executeFromState(env, state);\n      if (!isFailed()) {\n        addNextStateAndCalculateCycles();\n      }\n      setStateDeserialized(false);\n\n      if (!subProcList.isEmpty()) {\n        Procedure<Env>[] subProcedures = subProcList.toArray(new Procedure[0]);\n        subProcList.clear();\n        return subProcedures;\n      }\n      return (isWaiting() || isFailed() || noMoreState()) ? null : new Procedure[] {this};\n    } finally {\n      updateTimestamp();\n    }\n  }",
+        "after_fix": "@Override\n  protected Procedure<Env>[] execute(final Env env) throws InterruptedException {\n    updateTimestamp();\n    try {\n      if (noMoreState() || isFailed()) {\n        return null;\n      }\n\n      TState state = getCurrentState();\n\n      // init for the first execution\n      if (states.isEmpty()) {\n        setNextState(getStateId(state));\n        addNextStateAndCalculateCycles();\n      }\n\n      LOG.trace(\"{}\", this);\n      stateFlow = executeFromState(env, state);\n      if (!isFailed()) {\n        addNextStateAndCalculateCycles();\n      }\n      setStateDeserialized(false);\n\n      if (!subProcList.isEmpty()) {\n        Procedure<Env>[] subProcedures = subProcList.toArray(new Procedure[0]);\n        subProcList.clear();\n        return subProcedures;\n      }\n      return (isWaiting() || isFailed() || noMoreState()) ? null : new Procedure[] {this};\n    } finally {\n      updateTimestamp();\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java",
+        "symbol": "StateMachineProcedure.executeFromState(Env,TState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Called to perform a single step of the specified 'state' of the procedure.\n   *\n   * @param state state to execute\n   * @return Flow.NO_MORE_STATE if the procedure is completed, Flow.HAS_MORE_STATE if there is\n   *     another step.\n   */\n  protected abstract Flow executeFromState(Env env, TState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException;",
+        "after_fix": "/**\n   * Called to perform a single step of the specified 'state' of the procedure.\n   *\n   * @param state state to execute\n   * @return Flow.NO_MORE_STATE if the procedure is completed, Flow.HAS_MORE_STATE if there is\n   *     another step.\n   */\n  protected abstract Flow executeFromState(Env env, TState state) throws InterruptedException;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/cq/CreateCQProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/cq/CreateCQProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/cq/CreateCQProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/cq/CreateCQProcedure.java",
+        "symbol": "CreateCQProcedure.executeFromState(ConfigNodeProcedureEnv,CreateCQState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, CreateCQState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n\n    try {\n      switch (state) {\n        case INIT:\n          addCQ(env);\n          return Flow.HAS_MORE_STATE;\n        case INACTIVE:\n          CQScheduleTask cqScheduleTask =\n              new CQScheduleTask(req, firstExecutionTime, md5, executor, env.getConfigManager());\n          cqScheduleTask.submitSelf();\n          setNextState(SCHEDULED);\n          break;\n        case SCHEDULED:\n          activeCQ(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new IllegalArgumentException(\"Unknown CreateCQState: \" + state);\n      }\n    } catch (Exception t) {\n      if (isRollbackSupported(state)) {\n        LOGGER.error(\"Fail in CreateCQProcedure\", t);\n        setFailure(new ProcedureException(t));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to create cq [{}], state [{}]\", req.getCqId(), state, t);\n        if (getCycles() > RETRY_THRESHOLD) {\n          setFailure(\n              new ProcedureException(\n                  String.format(\n                      \"Fail to create trigger [%s] at STATE [%s]\", req.getCqId(), state)));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, CreateCQState state)\n      throws InterruptedException {\n\n    try {\n      switch (state) {\n        case INIT:\n          addCQ(env);\n          return Flow.HAS_MORE_STATE;\n        case INACTIVE:\n          CQScheduleTask cqScheduleTask =\n              new CQScheduleTask(req, firstExecutionTime, md5, executor, env.getConfigManager());\n          cqScheduleTask.submitSelf();\n          setNextState(SCHEDULED);\n          break;\n        case SCHEDULED:\n          activeCQ(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new IllegalArgumentException(\"Unknown CreateCQState: \" + state);\n      }\n    } catch (Exception t) {\n      if (isRollbackSupported(state)) {\n        LOGGER.error(\"Fail in CreateCQProcedure\", t);\n        setFailure(new ProcedureException(t));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to create cq [{}], state [{}]\", req.getCqId(), state, t);\n        if (getCycles() > RETRY_THRESHOLD) {\n          setFailure(\n              new ProcedureException(\n                  String.format(\n                      \"Fail to create trigger [%s] at STATE [%s]\", req.getCqId(), state)));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/node/RemoveAINodeProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/node/RemoveAINodeProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/node/RemoveAINodeProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/node/RemoveAINodeProcedure.java",
+        "symbol": "RemoveAINodeProcedure.executeFromState(ConfigNodeProcedureEnv,RemoveAINodeState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, RemoveAINodeState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (removedAINode == null) {\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case MODEL_DELETE:\n          env.getConfigManager()\n              .getConsensusManager()\n              .write(new DropModelInNodePlan(removedAINode.aiNodeId));\n          // Cause the AINode is removed, so we don't need to remove the model file.\n          setNextState(RemoveAINodeState.NODE_REMOVE);\n          break;\n        case NODE_REMOVE:\n          TSStatus response =\n              env.getConfigManager()\n                  .getConsensusManager()\n                  .write(new RemoveAINodePlan(removedAINode));\n\n          if (response.getCode() != TSStatusCode.SUCCESS_STATUS.getStatusCode()) {\n            throw new ProcedureException(\n                String.format(\n                    \"Fail to remove [%s] AINode on Config Nodes [%s]\",\n                    removedAINode, response.getMessage()));\n          }\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\"Unknown state during executing removeAINodeProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(state)) {\n        setFailure(new ProcedureException(e.getMessage()));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to remove AINode [{}], state [{}]\", removedAINode, state, e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          setFailure(\n              new ProcedureException(\n                  String.format(\n                      \"Fail to remove AINode [%s] at STATE [%s], %s\",\n                      removedAINode, state, e.getMessage())));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, RemoveAINodeState state)\n      throws InterruptedException {\n    if (removedAINode == null) {\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case MODEL_DELETE:\n          env.getConfigManager()\n              .getConsensusManager()\n              .write(new DropModelInNodePlan(removedAINode.aiNodeId));\n          // Cause the AINode is removed, so we don't need to remove the model file.\n          setNextState(RemoveAINodeState.NODE_REMOVE);\n          break;\n        case NODE_REMOVE:\n          TSStatus response =\n              env.getConfigManager()\n                  .getConsensusManager()\n                  .write(new RemoveAINodePlan(removedAINode));\n\n          if (response.getCode() != TSStatusCode.SUCCESS_STATUS.getStatusCode()) {\n            throw new ProcedureException(\n                String.format(\n                    \"Fail to remove [%s] AINode on Config Nodes [%s]\",\n                    removedAINode, response.getMessage()));\n          }\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\"Unknown state during executing removeAINodeProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(state)) {\n        setFailure(new ProcedureException(e.getMessage()));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to remove AINode [{}], state [{}]\", removedAINode, state, e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          setFailure(\n              new ProcedureException(\n                  String.format(\n                      \"Fail to remove AINode [%s] at STATE [%s], %s\",\n                      removedAINode, state, e.getMessage())));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/AbstractOperatePipeProcedureV2.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/AbstractOperatePipeProcedureV2.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/AbstractOperatePipeProcedureV2.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/AbstractOperatePipeProcedureV2.java",
+        "symbol": "AbstractOperatePipeProcedureV2.executeFromState(ConfigNodeProcedureEnv,OperatePipeTaskState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, OperatePipeTaskState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (pipeTaskInfo == null) {\n      LOGGER.warn(\n          \"ProcedureId {}: Pipe lock is not acquired, executeFromState's execution will be skipped.\",\n          getProcId());\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case VALIDATE_TASK:\n          if (!executeFromValidateTask(env)) {\n            LOGGER.info(\"ProcedureId {}: {}\", getProcId(), SKIP_PIPE_PROCEDURE_MESSAGE);\n            // On client side, the message returned after the successful execution of the pipe\n            // command corresponding to this procedure is \"Msg: The statement is executed\n            // successfully.\"\n            this.setResult(SKIP_PIPE_PROCEDURE_MESSAGE.getBytes(StandardCharsets.UTF_8));\n            return Flow.NO_MORE_STATE;\n          }\n          setNextState(OperatePipeTaskState.CALCULATE_INFO_FOR_TASK);\n          break;\n        case CALCULATE_INFO_FOR_TASK:\n          executeFromCalculateInfoForTask(env);\n          setNextState(OperatePipeTaskState.WRITE_CONFIG_NODE_CONSENSUS);\n          break;\n        case WRITE_CONFIG_NODE_CONSENSUS:\n          executeFromWriteConfigNodeConsensus(env);\n          setNextState(OperatePipeTaskState.OPERATE_ON_DATA_NODES);\n          break;\n        case OPERATE_ON_DATA_NODES:\n          executeFromOperateOnDataNodes(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\"Unknown state during executing operatePipeProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      // Retry before rollback\n      if (getCycles() < RETRY_THRESHOLD) {\n        LOGGER.warn(\n            \"ProcedureId {}: Encountered error when trying to {} at state [{}], retry [{}/{}]\",\n            getProcId(),\n            getOperation(),\n            state,\n            getCycles() + 1,\n            RETRY_THRESHOLD,\n            e);\n        setNextState(getCurrentState());\n        // Wait 3s for next retry\n        TimeUnit.MILLISECONDS.sleep(3000L);\n      } else {\n        LOGGER.warn(\n            \"ProcedureId {}: All {} retries failed when trying to {} at state [{}], will rollback...\",\n            getProcId(),\n            RETRY_THRESHOLD,\n            getOperation(),\n            state,\n            e);\n        setFailure(\n            new ProcedureException(\n                String.format(\n                    \"ProcedureId %s: Fail to %s because %s\",\n                    getProcId(), getOperation().name(), e.getMessage())));\n        return Flow.NO_MORE_STATE;\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, OperatePipeTaskState state)\n      throws InterruptedException {\n    if (pipeTaskInfo == null) {\n      LOGGER.warn(\n          \"ProcedureId {}: Pipe lock is not acquired, executeFromState's execution will be skipped.\",\n          getProcId());\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case VALIDATE_TASK:\n          if (!executeFromValidateTask(env)) {\n            LOGGER.info(\"ProcedureId {}: {}\", getProcId(), SKIP_PIPE_PROCEDURE_MESSAGE);\n            // On client side, the message returned after the successful execution of the pipe\n            // command corresponding to this procedure is \"Msg: The statement is executed\n            // successfully.\"\n            this.setResult(SKIP_PIPE_PROCEDURE_MESSAGE.getBytes(StandardCharsets.UTF_8));\n            return Flow.NO_MORE_STATE;\n          }\n          setNextState(OperatePipeTaskState.CALCULATE_INFO_FOR_TASK);\n          break;\n        case CALCULATE_INFO_FOR_TASK:\n          executeFromCalculateInfoForTask(env);\n          setNextState(OperatePipeTaskState.WRITE_CONFIG_NODE_CONSENSUS);\n          break;\n        case WRITE_CONFIG_NODE_CONSENSUS:\n          executeFromWriteConfigNodeConsensus(env);\n          setNextState(OperatePipeTaskState.OPERATE_ON_DATA_NODES);\n          break;\n        case OPERATE_ON_DATA_NODES:\n          executeFromOperateOnDataNodes(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\"Unknown state during executing operatePipeProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      // Retry before rollback\n      if (getCycles() < RETRY_THRESHOLD) {\n        LOGGER.warn(\n            \"ProcedureId {}: Encountered error when trying to {} at state [{}], retry [{}/{}]\",\n            getProcId(),\n            getOperation(),\n            state,\n            getCycles() + 1,\n            RETRY_THRESHOLD,\n            e);\n        setNextState(getCurrentState());\n        // Wait 3s for next retry\n        TimeUnit.MILLISECONDS.sleep(3000L);\n      } else {\n        LOGGER.warn(\n            \"ProcedureId {}: All {} retries failed when trying to {} at state [{}], will rollback...\",\n            getProcId(),\n            RETRY_THRESHOLD,\n            getOperation(),\n            state,\n            e);\n        setFailure(\n            new ProcedureException(\n                String.format(\n                    \"ProcedureId %s: Fail to %s because %s\",\n                    getProcId(), getOperation().name(), e.getMessage())));\n        return Flow.NO_MORE_STATE;\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/CreatePipePluginProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/CreatePipePluginProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/CreatePipePluginProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/CreatePipePluginProcedure.java",
+        "symbol": "CreatePipePluginProcedure.executeFromState(ConfigNodeProcedureEnv,CreatePipePluginState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, CreatePipePluginState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (pipePluginMeta == null) {\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case LOCK:\n          return executeFromLock(env);\n        case CREATE_ON_CONFIG_NODES:\n          return executeFromCreateOnConfigNodes(env);\n        case CREATE_ON_DATA_NODES:\n          return executeFromCreateOnDataNodes(env);\n        case UNLOCK:\n          return executeFromUnlock(env);\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\"Unknown state during executing createPipePluginProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(state)) {\n        LOGGER.error(\"CreatePipePluginProcedure failed in state {}, will rollback\", state, e);\n        setFailure(new ProcedureException(e.getMessage()));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to create pipe plugin [{}], state: {}\",\n            pipePluginMeta.getPluginName(),\n            state,\n            e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          LOGGER.error(\n              \"Fail to create pipe plugin [{}] after {} retries\",\n              pipePluginMeta.getPluginName(),\n              getCycles());\n          setFailure(new ProcedureException(e.getMessage()));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, CreatePipePluginState state)\n      throws InterruptedException {\n    if (pipePluginMeta == null) {\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case LOCK:\n          return executeFromLock(env);\n        case CREATE_ON_CONFIG_NODES:\n          return executeFromCreateOnConfigNodes(env);\n        case CREATE_ON_DATA_NODES:\n          return executeFromCreateOnDataNodes(env);\n        case UNLOCK:\n          return executeFromUnlock(env);\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\"Unknown state during executing createPipePluginProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(state)) {\n        LOGGER.error(\"CreatePipePluginProcedure failed in state {}, will rollback\", state, e);\n        setFailure(new ProcedureException(e.getMessage()));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to create pipe plugin [{}], state: {}\",\n            pipePluginMeta.getPluginName(),\n            state,\n            e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          LOGGER.error(\n              \"Fail to create pipe plugin [{}] after {} retries\",\n              pipePluginMeta.getPluginName(),\n              getCycles());\n          setFailure(new ProcedureException(e.getMessage()));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/DropPipePluginProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/DropPipePluginProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/DropPipePluginProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/DropPipePluginProcedure.java",
+        "symbol": "DropPipePluginProcedure.executeFromState(ConfigNodeProcedureEnv,DropPipePluginState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, DropPipePluginState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (pluginName == null) {\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case LOCK:\n          return executeFromLock(env);\n        case DROP_ON_DATA_NODES:\n          return executeFromDropOnDataNodes(env);\n        case DROP_ON_CONFIG_NODES:\n          return executeFromDropOnConfigNodes(env);\n        case UNLOCK:\n          return executeFromUnlock(env);\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(state)) {\n        LOGGER.warn(\"DropPipePluginProcedure failed in state {}, will rollback\", state, e);\n        setFailure(new ProcedureException(e.getMessage()));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to drop pipe plugin [{}], state: {}\", pluginName, state, e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          LOGGER.error(\"Fail to drop pipe plugin [{}] after {} retries\", pluginName, getCycles());\n          setFailure(new ProcedureException(e.getMessage()));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, DropPipePluginState state)\n      throws InterruptedException {\n    if (pluginName == null) {\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case LOCK:\n          return executeFromLock(env);\n        case DROP_ON_DATA_NODES:\n          return executeFromDropOnDataNodes(env);\n        case DROP_ON_CONFIG_NODES:\n          return executeFromDropOnConfigNodes(env);\n        case UNLOCK:\n          return executeFromUnlock(env);\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(state)) {\n        LOGGER.warn(\"DropPipePluginProcedure failed in state {}, will rollback\", state, e);\n        setFailure(new ProcedureException(e.getMessage()));\n      } else {\n        LOGGER.error(\n            \"Retrievable error trying to drop pipe plugin [{}], state: {}\", pluginName, state, e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          LOGGER.error(\"Fail to drop pipe plugin [{}] after {} retries\", pluginName, getCycles());\n          setFailure(new ProcedureException(e.getMessage()));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/AddRegionPeerProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/AddRegionPeerProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/AddRegionPeerProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/AddRegionPeerProcedure.java",
+        "symbol": "AddRegionPeerProcedure.executeFromState(ConfigNodeProcedureEnv,AddRegionPeerState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, AddRegionPeerState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (regionId == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    RegionMaintainHandler handler = env.getRegionMaintainHandler();\n    try {\n      outerSwitch:\n      switch (state) {\n        case CREATE_NEW_REGION_PEER:\n          LOGGER.info(\n              \"[pid{}][AddRegion] started, {} will be added to DataNode {}.\",\n              getProcId(),\n              regionId,\n              simplifiedLocation(targetDataNode));\n          handler.addRegionLocation(regionId, targetDataNode);\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Adding);\n          TSStatus status = handler.createNewRegionPeer(regionId, targetDataNode);\n          setKillPoint(state);\n          if (status.getCode() != SUCCESS_STATUS.getStatusCode()) {\n            return warnAndRollBackAndNoMoreState(env, handler, \"CREATE_NEW_REGION_PEER fail\");\n          }\n          setNextState(AddRegionPeerState.DO_ADD_REGION_PEER);\n          break;\n        case DO_ADD_REGION_PEER:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Adding);\n          // We don't want to re-submit AddRegionPeerTask when leader change or ConfigNode reboot\n          if (!this.isStateDeserialized()) {\n            TSStatus tsStatus =\n                handler.submitAddRegionPeerTask(\n                    this.getProcId(), targetDataNode, regionId, coordinator);\n            setKillPoint(state);\n            if (tsStatus.getCode() != SUCCESS_STATUS.getStatusCode()) {\n              return warnAndRollBackAndNoMoreState(\n                  env, handler, \"submit DO_ADD_REGION_PEER task fail\");\n            }\n          }\n          TRegionMigrateResult result = handler.waitTaskFinish(this.getProcId(), coordinator);\n          switch (result.getTaskStatus()) {\n            case TASK_NOT_EXIST:\n              // coordinator crashed and lost its task table\n            case FAIL:\n              // maybe some DataNode crash\n              return warnAndRollBackAndNoMoreState(\n                  env, handler, String.format(\"%s result is %s\", state, result.getTaskStatus()));\n            case PROCESSING:\n              LOGGER.info(\n                  \"waitTaskFinish() returns PROCESSING, which means the waiting has been interrupted, this procedure will end without rollback\");\n              return Flow.NO_MORE_STATE;\n            case SUCCESS:\n              setNextState(UPDATE_REGION_LOCATION_CACHE);\n              break outerSwitch;\n            default:\n              return warnAndRollBackAndNoMoreState(\n                  env, handler, String.format(\"status %s is unsupported\", result.getTaskStatus()));\n          }\n        case UPDATE_REGION_LOCATION_CACHE:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Running);\n          setKillPoint(state);\n          LOGGER.info(\"[pid{}][AddRegion] state {} complete\", getProcId(), state);\n          LOGGER.info(\n              \"[pid{}][AddRegion] success, {} has been added to DataNode {}. Procedure took {} (start at {}).\",\n              getProcId(),\n              regionId,\n              simplifiedLocation(targetDataNode),\n              CommonDateTimeUtils.convertMillisecondToDurationStr(\n                  System.currentTimeMillis() - getSubmittedTime()),\n              DateTimeUtils.convertLongToDate(getSubmittedTime(), \"ms\"));\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new ProcedureException(\"Unsupported state: \" + state.name());\n      }\n    } catch (Exception e) {\n      LOGGER.error(\"[pid{}][AddRegion] state {} failed\", getProcId(), state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][AddRegion] state {} complete\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, AddRegionPeerState state)\n      throws InterruptedException {\n    if (regionId == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    RegionMaintainHandler handler = env.getRegionMaintainHandler();\n    try {\n      outerSwitch:\n      switch (state) {\n        case CREATE_NEW_REGION_PEER:\n          LOGGER.info(\n              \"[pid{}][AddRegion] started, {} will be added to DataNode {}.\",\n              getProcId(),\n              regionId,\n              simplifiedLocation(targetDataNode));\n          handler.addRegionLocation(regionId, targetDataNode);\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Adding);\n          TSStatus status = handler.createNewRegionPeer(regionId, targetDataNode);\n          setKillPoint(state);\n          if (status.getCode() != SUCCESS_STATUS.getStatusCode()) {\n            return warnAndRollBackAndNoMoreState(env, handler, \"CREATE_NEW_REGION_PEER fail\");\n          }\n          setNextState(AddRegionPeerState.DO_ADD_REGION_PEER);\n          break;\n        case DO_ADD_REGION_PEER:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Adding);\n          // We don't want to re-submit AddRegionPeerTask when leader change or ConfigNode reboot\n          if (!this.isStateDeserialized()) {\n            TSStatus tsStatus =\n                handler.submitAddRegionPeerTask(\n                    this.getProcId(), targetDataNode, regionId, coordinator);\n            setKillPoint(state);\n            if (tsStatus.getCode() != SUCCESS_STATUS.getStatusCode()) {\n              return warnAndRollBackAndNoMoreState(\n                  env, handler, \"submit DO_ADD_REGION_PEER task fail\");\n            }\n          }\n          TRegionMigrateResult result = handler.waitTaskFinish(this.getProcId(), coordinator);\n          switch (result.getTaskStatus()) {\n            case TASK_NOT_EXIST:\n              // coordinator crashed and lost its task table\n            case FAIL:\n              // maybe some DataNode crash\n              return warnAndRollBackAndNoMoreState(\n                  env, handler, String.format(\"%s result is %s\", state, result.getTaskStatus()));\n            case PROCESSING:\n              LOGGER.info(\n                  \"waitTaskFinish() returns PROCESSING, which means the waiting has been interrupted, this procedure will end without rollback\");\n              return Flow.NO_MORE_STATE;\n            case SUCCESS:\n              setNextState(UPDATE_REGION_LOCATION_CACHE);\n              break outerSwitch;\n            default:\n              return warnAndRollBackAndNoMoreState(\n                  env, handler, String.format(\"status %s is unsupported\", result.getTaskStatus()));\n          }\n        case UPDATE_REGION_LOCATION_CACHE:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Running);\n          setKillPoint(state);\n          LOGGER.info(\"[pid{}][AddRegion] state {} complete\", getProcId(), state);\n          LOGGER.info(\n              \"[pid{}][AddRegion] success, {} has been added to DataNode {}. Procedure took {} (start at {}).\",\n              getProcId(),\n              regionId,\n              simplifiedLocation(targetDataNode),\n              CommonDateTimeUtils.convertMillisecondToDurationStr(\n                  System.currentTimeMillis() - getSubmittedTime()),\n              DateTimeUtils.convertLongToDate(getSubmittedTime(), \"ms\"));\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new ProcedureException(\"Unsupported state: \" + state.name());\n      }\n    } catch (Exception e) {\n      LOGGER.error(\"[pid{}][AddRegion] state {} failed\", getProcId(), state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][AddRegion] state {} complete\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/NotifyRegionMigrationProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/NotifyRegionMigrationProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/NotifyRegionMigrationProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/NotifyRegionMigrationProcedure.java",
+        "symbol": "NotifyRegionMigrationProcedure.executeFromState(ConfigNodeProcedureEnv,NotifyRegionMigrationState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, NotifyRegionMigrationState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (regionId == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    try {\n      LOGGER.info(\n          \"[pid{}][NotifyRegionMigration] started, region id is {}.\", getProcId(), regionId);\n      env.notifyRegionMigrationToAllDataNodes(regionId, isStart);\n    } catch (Exception e) {\n      LOGGER.error(\"[pid{}][NotifyRegionMigration] state {} failed\", getProcId(), state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][NotifyRegionMigration] state {} complete\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, NotifyRegionMigrationState state)\n      throws InterruptedException {\n    if (regionId == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    try {\n      LOGGER.info(\n          \"[pid{}][NotifyRegionMigration] started, region id is {}.\", getProcId(), regionId);\n      env.notifyRegionMigrationToAllDataNodes(regionId, isStart);\n    } catch (Exception e) {\n      LOGGER.error(\"[pid{}][NotifyRegionMigration] state {} failed\", getProcId(), state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][NotifyRegionMigration] state {} complete\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/ReconstructRegionProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/ReconstructRegionProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/ReconstructRegionProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/ReconstructRegionProcedure.java",
+        "symbol": "ReconstructRegionProcedure.executeFromState(ConfigNodeProcedureEnv,ReconstructRegionState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, ReconstructRegionState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    try {\n      switch (state) {\n        case RECONSTRUCT_REGION_PREPARE:\n          LOGGER.info(\n              \"[pid{}][ReconstructRegion] started, region {} on DataNode {}({}) will be reconstructed.\",\n              getProcId(),\n              regionId.getId(),\n              targetDataNode.getDataNodeId(),\n              targetDataNode.getInternalEndPoint());\n          setNextState(ReconstructRegionState.REMOVE_REGION_PEER);\n          break;\n        case REMOVE_REGION_PEER:\n          addChildProcedure(new RemoveRegionPeerProcedure(regionId, coordinator, targetDataNode));\n          setNextState(ReconstructRegionState.CHECK_REMOVE_REGION_PEER);\n          break;\n        case CHECK_REMOVE_REGION_PEER:\n          if (env.getConfigManager()\n              .getPartitionManager()\n              .isDataNodeContainsRegion(targetDataNode.getDataNodeId(), regionId)) {\n            LOGGER.warn(\n                \"[pid{}][ReconstructRegion] sub-procedure RemoveRegionPeerProcedure failed, ReconstructRegionProcedure will not continue\",\n                getProcId());\n            return Flow.NO_MORE_STATE;\n          }\n          setNextState(ReconstructRegionState.ADD_REGION_PEER);\n          break;\n        case ADD_REGION_PEER:\n          addChildProcedure(new AddRegionPeerProcedure(regionId, coordinator, targetDataNode));\n          setNextState(ReconstructRegionState.CHECK_ADD_REGION_PEER);\n          break;\n        case CHECK_ADD_REGION_PEER:\n          if (!env.getConfigManager()\n              .getPartitionManager()\n              .isDataNodeContainsRegion(targetDataNode.getDataNodeId(), regionId)) {\n            LOGGER.warn(\n                \"[pid{}][ReconstructRegion] failed, but the region {} has been removed from DataNode {}. Use 'extend region' to fix this.\",\n                getProcId(),\n                regionId.getId(),\n                targetDataNode.getDataNodeId());\n          } else {\n            LOGGER.info(\n                \"[pid{}][ReconstructRegion] success, region {} has been reconstructed on DataNode {}. Procedure took {} (started at {})\",\n                getProcId(),\n                regionId.getId(),\n                targetDataNode.getDataNodeId(),\n                CommonDateTimeUtils.convertMillisecondToDurationStr(\n                    System.currentTimeMillis() - getSubmittedTime()),\n                DateTimeUtils.convertLongToDate(getSubmittedTime(), \"ms\"));\n          }\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new ProcedureException(\"Unsupported state: \" + state.name());\n      }\n    } catch (Exception e) {\n      LOGGER.error(\"[pid{}][ReconstructRegion] state {} fail\", getProcId(), state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][ReconstructRegion] state {} complete\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, ReconstructRegionState state)\n      throws InterruptedException {\n    try {\n      switch (state) {\n        case RECONSTRUCT_REGION_PREPARE:\n          LOGGER.info(\n              \"[pid{}][ReconstructRegion] started, region {} on DataNode {}({}) will be reconstructed.\",\n              getProcId(),\n              regionId.getId(),\n              targetDataNode.getDataNodeId(),\n              targetDataNode.getInternalEndPoint());\n          setNextState(ReconstructRegionState.REMOVE_REGION_PEER);\n          break;\n        case REMOVE_REGION_PEER:\n          addChildProcedure(new RemoveRegionPeerProcedure(regionId, coordinator, targetDataNode));\n          setNextState(ReconstructRegionState.CHECK_REMOVE_REGION_PEER);\n          break;\n        case CHECK_REMOVE_REGION_PEER:\n          if (env.getConfigManager()\n              .getPartitionManager()\n              .isDataNodeContainsRegion(targetDataNode.getDataNodeId(), regionId)) {\n            LOGGER.warn(\n                \"[pid{}][ReconstructRegion] sub-procedure RemoveRegionPeerProcedure failed, ReconstructRegionProcedure will not continue\",\n                getProcId());\n            return Flow.NO_MORE_STATE;\n          }\n          setNextState(ReconstructRegionState.ADD_REGION_PEER);\n          break;\n        case ADD_REGION_PEER:\n          addChildProcedure(new AddRegionPeerProcedure(regionId, coordinator, targetDataNode));\n          setNextState(ReconstructRegionState.CHECK_ADD_REGION_PEER);\n          break;\n        case CHECK_ADD_REGION_PEER:\n          if (!env.getConfigManager()\n              .getPartitionManager()\n              .isDataNodeContainsRegion(targetDataNode.getDataNodeId(), regionId)) {\n            LOGGER.warn(\n                \"[pid{}][ReconstructRegion] failed, but the region {} has been removed from DataNode {}. Use 'extend region' to fix this.\",\n                getProcId(),\n                regionId.getId(),\n                targetDataNode.getDataNodeId());\n          } else {\n            LOGGER.info(\n                \"[pid{}][ReconstructRegion] success, region {} has been reconstructed on DataNode {}. Procedure took {} (started at {})\",\n                getProcId(),\n                regionId.getId(),\n                targetDataNode.getDataNodeId(),\n                CommonDateTimeUtils.convertMillisecondToDurationStr(\n                    System.currentTimeMillis() - getSubmittedTime()),\n                DateTimeUtils.convertLongToDate(getSubmittedTime(), \"ms\"));\n          }\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new ProcedureException(\"Unsupported state: \" + state.name());\n      }\n    } catch (Exception e) {\n      LOGGER.error(\"[pid{}][ReconstructRegion] state {} fail\", getProcId(), state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][ReconstructRegion] state {} complete\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/RemoveRegionPeerProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/RemoveRegionPeerProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/RemoveRegionPeerProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/RemoveRegionPeerProcedure.java",
+        "symbol": "RemoveRegionPeerProcedure.executeFromState(ConfigNodeProcedureEnv,RemoveRegionPeerState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, RemoveRegionPeerState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (regionId == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    TSStatus tsStatus;\n    RegionMaintainHandler handler = env.getRegionMaintainHandler();\n    try {\n      switch (state) {\n        case TRANSFER_REGION_LEADER:\n          handleTransferLeader(handler);\n          setKillPoint(state);\n          setNextState(REMOVE_REGION_PEER);\n          break;\n        case REMOVE_REGION_PEER:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Removing);\n          tsStatus =\n              handler.submitRemoveRegionPeerTask(\n                  this.getProcId(), targetDataNode, regionId, coordinator);\n          setKillPoint(state);\n          if (tsStatus.getCode() != SUCCESS_STATUS.getStatusCode()) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] {} task submitted failed, ConfigNode believe current peer list of {} is {}. Procedure will continue. You should manually clear peer list.\",\n                getProcId(),\n                state,\n                regionId,\n                handler.getRegionReplicaSetString(regionId));\n            setNextState(DELETE_OLD_REGION_PEER);\n            return Flow.HAS_MORE_STATE;\n          }\n          TRegionMigrateResult removeRegionPeerResult =\n              handler.waitTaskFinish(this.getProcId(), coordinator);\n          if (removeRegionPeerResult.getTaskStatus() != TRegionMaintainTaskStatus.SUCCESS) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] {} executed failed, ConfigNode believe current peer list of {} is {}. Procedure will continue. You should manually clear peer list.\",\n                getProcId(),\n                state,\n                regionId,\n                handler.getRegionReplicaSetString(regionId));\n            setNextState(DELETE_OLD_REGION_PEER);\n            return Flow.HAS_MORE_STATE;\n          }\n          setNextState(DELETE_OLD_REGION_PEER);\n          break;\n        case DELETE_OLD_REGION_PEER:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Removing);\n          tsStatus =\n              handler.submitDeleteOldRegionPeerTask(this.getProcId(), targetDataNode, regionId);\n          setKillPoint(state);\n          if (tsStatus.getCode() != SUCCESS_STATUS.getStatusCode()) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] DELETE_OLD_REGION_PEER task submitted failed, procedure will continue. You should manually delete region file. {}\",\n                getProcId(),\n                regionId);\n            setNextState(REMOVE_REGION_LOCATION_CACHE);\n            return Flow.HAS_MORE_STATE;\n          }\n          TRegionMigrateResult deleteOldRegionPeerResult =\n              handler.waitTaskFinish(this.getProcId(), targetDataNode);\n          if (deleteOldRegionPeerResult.getTaskStatus() != TRegionMaintainTaskStatus.SUCCESS) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] DELETE_OLD_REGION_PEER executed failed, procedure will continue. You should manually delete region file. {}\",\n                getProcId(),\n                regionId);\n            setNextState(REMOVE_REGION_LOCATION_CACHE);\n            return Flow.HAS_MORE_STATE;\n          }\n          setNextState(REMOVE_REGION_LOCATION_CACHE);\n          break;\n        case REMOVE_REGION_LOCATION_CACHE:\n          handler.removeRegionLocation(regionId, targetDataNode);\n          setKillPoint(state);\n          LOGGER.info(\"RemoveRegionPeer state {} success\", state);\n          LOGGER.info(\n              \"[pid{}][RemoveRegion] success, region {} has been removed from DataNode {}. Procedure took {} (started at {})\",\n              getProcId(),\n              regionId.getId(),\n              targetDataNode.getDataNodeId(),\n              CommonDateTimeUtils.convertMillisecondToDurationStr(\n                  System.currentTimeMillis() - getSubmittedTime()),\n              DateTimeUtils.convertLongToDate(getSubmittedTime(), \"ms\"));\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new ProcedureException(\"Unsupported state: \" + state.name());\n      }\n    } catch (Exception e) {\n      LOGGER.error(\"RemoveRegionPeer state {} failed\", state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][RemoveRegion] state {} success\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, RemoveRegionPeerState state)\n      throws InterruptedException {\n    if (regionId == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    TSStatus tsStatus;\n    RegionMaintainHandler handler = env.getRegionMaintainHandler();\n    try {\n      switch (state) {\n        case TRANSFER_REGION_LEADER:\n          handleTransferLeader(handler);\n          setKillPoint(state);\n          setNextState(REMOVE_REGION_PEER);\n          break;\n        case REMOVE_REGION_PEER:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Removing);\n          tsStatus =\n              handler.submitRemoveRegionPeerTask(\n                  this.getProcId(), targetDataNode, regionId, coordinator);\n          setKillPoint(state);\n          if (tsStatus.getCode() != SUCCESS_STATUS.getStatusCode()) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] {} task submitted failed, ConfigNode believe current peer list of {} is {}. Procedure will continue. You should manually clear peer list.\",\n                getProcId(),\n                state,\n                regionId,\n                handler.getRegionReplicaSetString(regionId));\n            setNextState(DELETE_OLD_REGION_PEER);\n            return Flow.HAS_MORE_STATE;\n          }\n          TRegionMigrateResult removeRegionPeerResult =\n              handler.waitTaskFinish(this.getProcId(), coordinator);\n          if (removeRegionPeerResult.getTaskStatus() != TRegionMaintainTaskStatus.SUCCESS) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] {} executed failed, ConfigNode believe current peer list of {} is {}. Procedure will continue. You should manually clear peer list.\",\n                getProcId(),\n                state,\n                regionId,\n                handler.getRegionReplicaSetString(regionId));\n            setNextState(DELETE_OLD_REGION_PEER);\n            return Flow.HAS_MORE_STATE;\n          }\n          setNextState(DELETE_OLD_REGION_PEER);\n          break;\n        case DELETE_OLD_REGION_PEER:\n          handler.forceUpdateRegionCache(regionId, targetDataNode, RegionStatus.Removing);\n          tsStatus =\n              handler.submitDeleteOldRegionPeerTask(this.getProcId(), targetDataNode, regionId);\n          setKillPoint(state);\n          if (tsStatus.getCode() != SUCCESS_STATUS.getStatusCode()) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] DELETE_OLD_REGION_PEER task submitted failed, procedure will continue. You should manually delete region file. {}\",\n                getProcId(),\n                regionId);\n            setNextState(REMOVE_REGION_LOCATION_CACHE);\n            return Flow.HAS_MORE_STATE;\n          }\n          TRegionMigrateResult deleteOldRegionPeerResult =\n              handler.waitTaskFinish(this.getProcId(), targetDataNode);\n          if (deleteOldRegionPeerResult.getTaskStatus() != TRegionMaintainTaskStatus.SUCCESS) {\n            LOGGER.warn(\n                \"[pid{}][RemoveRegion] DELETE_OLD_REGION_PEER executed failed, procedure will continue. You should manually delete region file. {}\",\n                getProcId(),\n                regionId);\n            setNextState(REMOVE_REGION_LOCATION_CACHE);\n            return Flow.HAS_MORE_STATE;\n          }\n          setNextState(REMOVE_REGION_LOCATION_CACHE);\n          break;\n        case REMOVE_REGION_LOCATION_CACHE:\n          handler.removeRegionLocation(regionId, targetDataNode);\n          setKillPoint(state);\n          LOGGER.info(\"RemoveRegionPeer state {} success\", state);\n          LOGGER.info(\n              \"[pid{}][RemoveRegion] success, region {} has been removed from DataNode {}. Procedure took {} (started at {})\",\n              getProcId(),\n              regionId.getId(),\n              targetDataNode.getDataNodeId(),\n              CommonDateTimeUtils.convertMillisecondToDurationStr(\n                  System.currentTimeMillis() - getSubmittedTime()),\n              DateTimeUtils.convertLongToDate(getSubmittedTime(), \"ms\"));\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new ProcedureException(\"Unsupported state: \" + state.name());\n      }\n    } catch (Exception e) {\n      LOGGER.error(\"RemoveRegionPeer state {} failed\", state, e);\n      return Flow.NO_MORE_STATE;\n    }\n    LOGGER.info(\"[pid{}][RemoveRegion] state {} success\", getProcId(), state);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/AlterLogicalViewProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/AlterLogicalViewProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/AlterLogicalViewProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/AlterLogicalViewProcedure.java",
+        "symbol": "AlterLogicalViewProcedure.executeFromState(ConfigNodeProcedureEnv,AlterLogicalViewState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final AlterLogicalViewState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of view {}\", viewPathToSourceMap.keySet());\n          invalidateCache(env);\n          setNextState(AlterLogicalViewState.ALTER_LOGICAL_VIEW);\n          return Flow.HAS_MORE_STATE;\n        case ALTER_LOGICAL_VIEW:\n          LOGGER.info(\"Alter view {}\", viewPathToSourceMap.keySet());\n          try {\n            alterLogicalView(env);\n          } catch (final ProcedureException e) {\n            setFailure(e);\n          }\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n    } finally {\n      LOGGER.info(\n          \"AlterLogicalView-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final AlterLogicalViewState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of view {}\", viewPathToSourceMap.keySet());\n          invalidateCache(env);\n          setNextState(AlterLogicalViewState.ALTER_LOGICAL_VIEW);\n          return Flow.HAS_MORE_STATE;\n        case ALTER_LOGICAL_VIEW:\n          LOGGER.info(\"Alter view {}\", viewPathToSourceMap.keySet());\n          try {\n            alterLogicalView(env);\n          } catch (final ProcedureException e) {\n            setFailure(e);\n          }\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n    } finally {\n      LOGGER.info(\n          \"AlterLogicalView-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeactivateTemplateProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeactivateTemplateProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeactivateTemplateProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeactivateTemplateProcedure.java",
+        "symbol": "DeactivateTemplateProcedure.executeFromState(ConfigNodeProcedureEnv,DeactivateTemplateState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, DeactivateTemplateState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct schema black list with template {}\", requestMessage);\n          if (constructBlackList(env) > 0) {\n            setNextState(DeactivateTemplateState.CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            setFailure(\n                new ProcedureException(\n                    new IoTDBException(\n                        \"Target Device Template is not activated on any path matched by given path pattern\",\n                        TSStatusCode.TEMPLATE_NOT_ACTIVATED.getStatusCode())));\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of template timeSeries {}\", requestMessage);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Delete data of template timeSeries {}\", requestMessage);\n          deleteData(env);\n          break;\n        case DEACTIVATE_TEMPLATE:\n          LOGGER.info(\"Deactivate template of {}\", requestMessage);\n          deactivateTemplate(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DeactivateTemplate-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, DeactivateTemplateState state)\n      throws InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct schema black list with template {}\", requestMessage);\n          if (constructBlackList(env) > 0) {\n            setNextState(DeactivateTemplateState.CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            setFailure(\n                new ProcedureException(\n                    new IoTDBException(\n                        \"Target Device Template is not activated on any path matched by given path pattern\",\n                        TSStatusCode.TEMPLATE_NOT_ACTIVATED.getStatusCode())));\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of template timeSeries {}\", requestMessage);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Delete data of template timeSeries {}\", requestMessage);\n          deleteData(env);\n          break;\n        case DEACTIVATE_TEMPLATE:\n          LOGGER.info(\"Deactivate template of {}\", requestMessage);\n          deactivateTemplate(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DeactivateTemplate-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteDatabaseProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteDatabaseProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteDatabaseProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteDatabaseProcedure.java",
+        "symbol": "DeleteDatabaseProcedure.executeFromState(ConfigNodeProcedureEnv,DeleteStorageGroupState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DeleteStorageGroupState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (deleteDatabaseSchema == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    try {\n      switch (state) {\n        case PRE_DELETE_DATABASE:\n          LOG.info(\n              \"[DeleteDatabaseProcedure] Pre delete database: {}\", deleteDatabaseSchema.getName());\n          env.preDeleteDatabase(\n              PreDeleteDatabasePlan.PreDeleteType.EXECUTE, deleteDatabaseSchema.getName());\n          setNextState(DeleteStorageGroupState.INVALIDATE_CACHE);\n          break;\n        case INVALIDATE_CACHE:\n          LOG.info(\n              \"[DeleteDatabaseProcedure] Invalidate cache of database: {}\",\n              deleteDatabaseSchema.getName());\n          if (env.invalidateCache(deleteDatabaseSchema.getName())) {\n            setNextState(DeleteStorageGroupState.DELETE_DATABASE_SCHEMA);\n          } else {\n            setFailure(new ProcedureException(\"[DeleteDatabaseProcedure] Invalidate cache failed\"));\n          }\n          break;\n        case DELETE_DATABASE_SCHEMA:\n          LOG.info(\n              \"[DeleteDatabaseProcedure] Delete DatabaseSchema: {}\",\n              deleteDatabaseSchema.getName());\n\n          // Submit RegionDeleteTasks\n          final OfferRegionMaintainTasksPlan dataRegionDeleteTaskOfferPlan =\n              new OfferRegionMaintainTasksPlan();\n          final List<TRegionReplicaSet> regionReplicaSets =\n              env.getAllReplicaSets(deleteDatabaseSchema.getName());\n          final List<TRegionReplicaSet> schemaRegionReplicaSets = new ArrayList<>();\n          regionReplicaSets.forEach(\n              regionReplicaSet -> {\n                // Clear heartbeat cache along the way\n                env.getConfigManager()\n                    .getLoadManager()\n                    .removeRegionGroupRelatedCache(regionReplicaSet.getRegionId());\n\n                if (regionReplicaSet\n                    .getRegionId()\n                    .getType()\n                    .equals(TConsensusGroupType.SchemaRegion)) {\n                  schemaRegionReplicaSets.add(regionReplicaSet);\n                } else {\n                  regionReplicaSet\n                      .getDataNodeLocations()\n                      .forEach(\n                          targetDataNode ->\n                              dataRegionDeleteTaskOfferPlan.appendRegionMaintainTask(\n                                  new RegionDeleteTask(\n                                      targetDataNode, regionReplicaSet.getRegionId())));\n                }\n              });\n\n          if (!dataRegionDeleteTaskOfferPlan.getRegionMaintainTaskList().isEmpty()) {\n            // submit async data region delete task\n            env.getConfigManager().getConsensusManager().write(dataRegionDeleteTaskOfferPlan);\n          }\n\n          // try sync delete schemaengine region\n          final DataNodeAsyncRequestContext<TConsensusGroupId, TSStatus> asyncClientHandler =\n              new DataNodeAsyncRequestContext<>(CnToDnAsyncRequestType.DELETE_REGION);\n          final Map<Integer, RegionDeleteTask> schemaRegionDeleteTaskMap = new HashMap<>();\n          int requestIndex = 0;\n          for (final TRegionReplicaSet schemaRegionReplicaSet : schemaRegionReplicaSets) {\n            for (final TDataNodeLocation dataNodeLocation :\n                schemaRegionReplicaSet.getDataNodeLocations()) {\n              asyncClientHandler.putRequest(requestIndex, schemaRegionReplicaSet.getRegionId());\n              asyncClientHandler.putNodeLocation(requestIndex, dataNodeLocation);\n              schemaRegionDeleteTaskMap.put(\n                  requestIndex,\n                  new RegionDeleteTask(dataNodeLocation, schemaRegionReplicaSet.getRegionId()));\n              requestIndex++;\n            }\n          }\n          if (!schemaRegionDeleteTaskMap.isEmpty()) {\n            CnToDnInternalServiceAsyncRequestManager.getInstance()\n                .sendAsyncRequestWithRetry(asyncClientHandler);\n            for (final Map.Entry<Integer, TSStatus> entry :\n                asyncClientHandler.getResponseMap().entrySet()) {\n              if (entry.getValue().getCode() == TSStatusCode.SUCCESS_STATUS.getStatusCode()) {\n                LOG.info(\n                    \"[DeleteDatabaseProcedure] Successfully delete SchemaRegion[{}] on {}\",\n                    asyncClientHandler.getRequest(entry.getKey()),\n                    schemaRegionDeleteTaskMap.get(entry.getKey()).getTargetDataNode());\n                schemaRegionDeleteTaskMap.remove(entry.getKey());\n              } else {\n                LOG.warn(\n                    \"[DeleteDatabaseProcedure] Failed to delete SchemaRegion[{}] on {}. Submit to async deletion.\",\n                    asyncClientHandler.getRequest(entry.getKey()),\n                    schemaRegionDeleteTaskMap.get(entry.getKey()).getTargetDataNode());\n              }\n            }\n\n            if (!schemaRegionDeleteTaskMap.isEmpty()) {\n              // submit async schemaengine region delete task for failed sync execution\n              final OfferRegionMaintainTasksPlan schemaRegionDeleteTaskOfferPlan =\n                  new OfferRegionMaintainTasksPlan();\n              schemaRegionDeleteTaskMap\n                  .values()\n                  .forEach(schemaRegionDeleteTaskOfferPlan::appendRegionMaintainTask);\n              env.getConfigManager().getConsensusManager().write(schemaRegionDeleteTaskOfferPlan);\n            }\n          }\n\n          env.getConfigManager()\n              .getLoadManager()\n              .clearDataPartitionPolicyTable(deleteDatabaseSchema.getName());\n          LOG.info(\n              \"[DeleteDatabaseProcedure] The data partition policy table of database: {} is cleared.\",\n              deleteDatabaseSchema.getName());\n\n          // Delete Database metrics\n          PartitionMetrics.unbindDatabaseRelatedMetricsWhenUpdate(\n              MetricService.getInstance(), deleteDatabaseSchema.getName());\n\n          // Delete DatabasePartitionTable\n          final TSStatus deleteConfigResult =\n              env.deleteDatabaseConfig(deleteDatabaseSchema.getName(), isGeneratedByPipe);\n\n          if (deleteConfigResult.getCode() == TSStatusCode.SUCCESS_STATUS.getStatusCode()) {\n            LOG.info(\n                \"[DeleteDatabaseProcedure] Database: {} is deleted successfully\",\n                deleteDatabaseSchema.getName());\n            return Flow.NO_MORE_STATE;\n          } else if (getCycles() > RETRY_THRESHOLD) {\n            setFailure(\n                new ProcedureException(\"[DeleteDatabaseProcedure] Delete DatabaseSchema failed\"));\n          }\n      }\n    } catch (final ConsensusException | TException | IOException e) {\n      if (isRollbackSupported(state)) {\n        setFailure(\n            new ProcedureException(\n                \"[DeleteDatabaseProcedure] Delete database \"\n                    + deleteDatabaseSchema.getName()\n                    + \" failed \"\n                    + state));\n      } else {\n        LOG.error(\n            \"[DeleteDatabaseProcedure] Retriable error trying to delete database {}, state {}\",\n            deleteDatabaseSchema.getName(),\n            state,\n            e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          setFailure(new ProcedureException(\"[DeleteDatabaseProcedure] State stuck at \" + state));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DeleteStorageGroupState state)\n      throws InterruptedException {\n    if (deleteDatabaseSchema == null) {\n      return Flow.NO_MORE_STATE;\n    }\n    try {\n      switch (state) {\n        case PRE_DELETE_DATABASE:\n          LOG.info(\n              \"[DeleteDatabaseProcedure] Pre delete database: {}\", deleteDatabaseSchema.getName());\n          env.preDeleteDatabase(\n              PreDeleteDatabasePlan.PreDeleteType.EXECUTE, deleteDatabaseSchema.getName());\n          setNextState(DeleteStorageGroupState.INVALIDATE_CACHE);\n          break;\n        case INVALIDATE_CACHE:\n          LOG.info(\n              \"[DeleteDatabaseProcedure] Invalidate cache of database: {}\",\n              deleteDatabaseSchema.getName());\n          if (env.invalidateCache(deleteDatabaseSchema.getName())) {\n            setNextState(DeleteStorageGroupState.DELETE_DATABASE_SCHEMA);\n          } else {\n            setFailure(new ProcedureException(\"[DeleteDatabaseProcedure] Invalidate cache failed\"));\n          }\n          break;\n        case DELETE_DATABASE_SCHEMA:\n          LOG.info(\n              \"[DeleteDatabaseProcedure] Delete DatabaseSchema: {}\",\n              deleteDatabaseSchema.getName());\n\n          // Submit RegionDeleteTasks\n          final OfferRegionMaintainTasksPlan dataRegionDeleteTaskOfferPlan =\n              new OfferRegionMaintainTasksPlan();\n          final List<TRegionReplicaSet> regionReplicaSets =\n              env.getAllReplicaSets(deleteDatabaseSchema.getName());\n          final List<TRegionReplicaSet> schemaRegionReplicaSets = new ArrayList<>();\n          regionReplicaSets.forEach(\n              regionReplicaSet -> {\n                // Clear heartbeat cache along the way\n                env.getConfigManager()\n                    .getLoadManager()\n                    .removeRegionGroupRelatedCache(regionReplicaSet.getRegionId());\n\n                if (regionReplicaSet\n                    .getRegionId()\n                    .getType()\n                    .equals(TConsensusGroupType.SchemaRegion)) {\n                  schemaRegionReplicaSets.add(regionReplicaSet);\n                } else {\n                  regionReplicaSet\n                      .getDataNodeLocations()\n                      .forEach(\n                          targetDataNode ->\n                              dataRegionDeleteTaskOfferPlan.appendRegionMaintainTask(\n                                  new RegionDeleteTask(\n                                      targetDataNode, regionReplicaSet.getRegionId())));\n                }\n              });\n\n          if (!dataRegionDeleteTaskOfferPlan.getRegionMaintainTaskList().isEmpty()) {\n            // submit async data region delete task\n            env.getConfigManager().getConsensusManager().write(dataRegionDeleteTaskOfferPlan);\n          }\n\n          // try sync delete schemaengine region\n          final DataNodeAsyncRequestContext<TConsensusGroupId, TSStatus> asyncClientHandler =\n              new DataNodeAsyncRequestContext<>(CnToDnAsyncRequestType.DELETE_REGION);\n          final Map<Integer, RegionDeleteTask> schemaRegionDeleteTaskMap = new HashMap<>();\n          int requestIndex = 0;\n          for (final TRegionReplicaSet schemaRegionReplicaSet : schemaRegionReplicaSets) {\n            for (final TDataNodeLocation dataNodeLocation :\n                schemaRegionReplicaSet.getDataNodeLocations()) {\n              asyncClientHandler.putRequest(requestIndex, schemaRegionReplicaSet.getRegionId());\n              asyncClientHandler.putNodeLocation(requestIndex, dataNodeLocation);\n              schemaRegionDeleteTaskMap.put(\n                  requestIndex,\n                  new RegionDeleteTask(dataNodeLocation, schemaRegionReplicaSet.getRegionId()));\n              requestIndex++;\n            }\n          }\n          if (!schemaRegionDeleteTaskMap.isEmpty()) {\n            CnToDnInternalServiceAsyncRequestManager.getInstance()\n                .sendAsyncRequestWithRetry(asyncClientHandler);\n            for (final Map.Entry<Integer, TSStatus> entry :\n                asyncClientHandler.getResponseMap().entrySet()) {\n              if (entry.getValue().getCode() == TSStatusCode.SUCCESS_STATUS.getStatusCode()) {\n                LOG.info(\n                    \"[DeleteDatabaseProcedure] Successfully delete SchemaRegion[{}] on {}\",\n                    asyncClientHandler.getRequest(entry.getKey()),\n                    schemaRegionDeleteTaskMap.get(entry.getKey()).getTargetDataNode());\n                schemaRegionDeleteTaskMap.remove(entry.getKey());\n              } else {\n                LOG.warn(\n                    \"[DeleteDatabaseProcedure] Failed to delete SchemaRegion[{}] on {}. Submit to async deletion.\",\n                    asyncClientHandler.getRequest(entry.getKey()),\n                    schemaRegionDeleteTaskMap.get(entry.getKey()).getTargetDataNode());\n              }\n            }\n\n            if (!schemaRegionDeleteTaskMap.isEmpty()) {\n              // submit async schemaengine region delete task for failed sync execution\n              final OfferRegionMaintainTasksPlan schemaRegionDeleteTaskOfferPlan =\n                  new OfferRegionMaintainTasksPlan();\n              schemaRegionDeleteTaskMap\n                  .values()\n                  .forEach(schemaRegionDeleteTaskOfferPlan::appendRegionMaintainTask);\n              env.getConfigManager().getConsensusManager().write(schemaRegionDeleteTaskOfferPlan);\n            }\n          }\n\n          env.getConfigManager()\n              .getLoadManager()\n              .clearDataPartitionPolicyTable(deleteDatabaseSchema.getName());\n          LOG.info(\n              \"[DeleteDatabaseProcedure] The data partition policy table of database: {} is cleared.\",\n              deleteDatabaseSchema.getName());\n\n          // Delete Database metrics\n          PartitionMetrics.unbindDatabaseRelatedMetricsWhenUpdate(\n              MetricService.getInstance(), deleteDatabaseSchema.getName());\n\n          // Delete DatabasePartitionTable\n          final TSStatus deleteConfigResult =\n              env.deleteDatabaseConfig(deleteDatabaseSchema.getName(), isGeneratedByPipe);\n\n          if (deleteConfigResult.getCode() == TSStatusCode.SUCCESS_STATUS.getStatusCode()) {\n            LOG.info(\n                \"[DeleteDatabaseProcedure] Database: {} is deleted successfully\",\n                deleteDatabaseSchema.getName());\n            return Flow.NO_MORE_STATE;\n          } else if (getCycles() > RETRY_THRESHOLD) {\n            setFailure(\n                new ProcedureException(\"[DeleteDatabaseProcedure] Delete DatabaseSchema failed\"));\n          }\n      }\n    } catch (final ConsensusException | TException | IOException e) {\n      if (isRollbackSupported(state)) {\n        setFailure(\n            new ProcedureException(\n                \"[DeleteDatabaseProcedure] Delete database \"\n                    + deleteDatabaseSchema.getName()\n                    + \" failed \"\n                    + state));\n      } else {\n        LOG.error(\n            \"[DeleteDatabaseProcedure] Retriable error trying to delete database {}, state {}\",\n            deleteDatabaseSchema.getName(),\n            state,\n            e);\n        if (getCycles() > RETRY_THRESHOLD) {\n          setFailure(new ProcedureException(\"[DeleteDatabaseProcedure] State stuck at \" + state));\n        }\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteLogicalViewProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteLogicalViewProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteLogicalViewProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteLogicalViewProcedure.java",
+        "symbol": "DeleteLogicalViewProcedure.executeFromState(ConfigNodeProcedureEnv,DeleteLogicalViewState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DeleteLogicalViewState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct view schemaengine black list of view {}\", requestMessage);\n          if (constructBlackList(env) > 0) {\n            setNextState(DeleteLogicalViewState.CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            setFailure(\n                new ProcedureException(\n                    new ViewNotExistException(\n                        patternTree.getAllPathPatterns().stream()\n                            .map(PartialPath::getFullPath)\n                            .collect(Collectors.toList()))));\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of view {}\", requestMessage);\n          invalidateCache(env);\n          break;\n        case DELETE_VIEW_SCHEMA:\n          LOGGER.info(\"Delete view schemaengine of {}\", requestMessage);\n          deleteViewSchema(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DeleteLogicalView-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DeleteLogicalViewState state)\n      throws InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct view schemaengine black list of view {}\", requestMessage);\n          if (constructBlackList(env) > 0) {\n            setNextState(DeleteLogicalViewState.CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            setFailure(\n                new ProcedureException(\n                    new ViewNotExistException(\n                        patternTree.getAllPathPatterns().stream()\n                            .map(PartialPath::getFullPath)\n                            .collect(Collectors.toList()))));\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of view {}\", requestMessage);\n          invalidateCache(env);\n          break;\n        case DELETE_VIEW_SCHEMA:\n          LOGGER.info(\"Delete view schemaengine of {}\", requestMessage);\n          deleteViewSchema(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DeleteLogicalView-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteTimeSeriesProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteTimeSeriesProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteTimeSeriesProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteTimeSeriesProcedure.java",
+        "symbol": "DeleteTimeSeriesProcedure.executeFromState(ConfigNodeProcedureEnv,DeleteTimeSeriesState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DeleteTimeSeriesState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct schemaEngine black list of timeSeries {}\", requestMessage);\n          if (constructBlackList(env) > 0) {\n            setNextState(DeleteTimeSeriesState.CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            setFailure(\n                new ProcedureException(\n                    new PathNotExistException(\n                        patternTree.getAllPathPatterns().stream()\n                            .map(PartialPath::getFullPath)\n                            .collect(Collectors.toList()),\n                        false)));\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of timeSeries {}\", requestMessage);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Delete data of timeSeries {}\", requestMessage);\n          deleteData(env);\n          break;\n        case DELETE_TIMESERIES_SCHEMA:\n          LOGGER.info(\"Delete timeSeries schemaEngine of {}\", requestMessage);\n          deleteTimeSeriesSchema(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DeleteTimeSeries-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DeleteTimeSeriesState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct schemaEngine black list of timeSeries {}\", requestMessage);\n          if (constructBlackList(env) > 0) {\n            setNextState(DeleteTimeSeriesState.CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            setFailure(\n                new ProcedureException(\n                    new PathNotExistException(\n                        patternTree.getAllPathPatterns().stream()\n                            .map(PartialPath::getFullPath)\n                            .collect(Collectors.toList()),\n                        false)));\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of timeSeries {}\", requestMessage);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Delete data of timeSeries {}\", requestMessage);\n          deleteData(env);\n          break;\n        case DELETE_TIMESERIES_SCHEMA:\n          LOGGER.info(\"Delete timeSeries schemaEngine of {}\", requestMessage);\n          deleteTimeSeriesSchema(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DeleteTimeSeries-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTTLProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTTLProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTTLProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTTLProcedure.java",
+        "symbol": "SetTTLProcedure.executeFromState(ConfigNodeProcedureEnv,SetTTLState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, SetTTLState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case SET_CONFIGNODE_TTL:\n          setConfigNodeTTL(env);\n          return Flow.HAS_MORE_STATE;\n        case UPDATE_DATANODE_CACHE:\n          updateDataNodeTTL(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          return Flow.NO_MORE_STATE;\n      }\n    } finally {\n      LOGGER.info(\"SetTTL-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, SetTTLState state)\n      throws InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case SET_CONFIGNODE_TTL:\n          setConfigNodeTTL(env);\n          return Flow.HAS_MORE_STATE;\n        case UPDATE_DATANODE_CACHE:\n          updateDataNodeTTL(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          return Flow.NO_MORE_STATE;\n      }\n    } finally {\n      LOGGER.info(\"SetTTL-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTemplateProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTemplateProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTemplateProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTemplateProcedure.java",
+        "symbol": "SetTemplateProcedure.executeFromState(ConfigNodeProcedureEnv,SetTemplateState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final SetTemplateState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case VALIDATE_TEMPLATE_EXISTENCE:\n          LOGGER.info(\n              \"Check template existence set on path {} when try setting template {}\",\n              templateSetPath,\n              templateName);\n          validateTemplateExistence(env);\n          break;\n        case PRE_SET:\n          LOGGER.info(\"Pre set schemaengine template {} on path {}\", templateName, templateSetPath);\n          preSetTemplate(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\n              \"Pre release schemaengine template {} set on path {}\", templateName, templateSetPath);\n          preReleaseTemplate(env);\n          break;\n        case VALIDATE_TIMESERIES_EXISTENCE:\n          LOGGER.info(\n              \"Check timeseries existence under path {} when try setting template {}\",\n              templateSetPath,\n              templateName);\n          validateTimeSeriesExistence(env);\n          break;\n        case COMMIT_SET:\n          LOGGER.info(\n              \"Commit set schemaengine template {} on path {}\", templateName, templateSetPath);\n          commitSetTemplate(env);\n          setNextState(SetTemplateState.COMMIT_RELEASE);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\n              \"Commit release schemaengine template {} set on path {}\",\n              templateName,\n              templateSetPath);\n          commitReleaseTemplate(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized SetTemplateState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"SetSchemaTemplate-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final SetTemplateState state)\n      throws InterruptedException {\n    long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case VALIDATE_TEMPLATE_EXISTENCE:\n          LOGGER.info(\n              \"Check template existence set on path {} when try setting template {}\",\n              templateSetPath,\n              templateName);\n          validateTemplateExistence(env);\n          break;\n        case PRE_SET:\n          LOGGER.info(\"Pre set schemaengine template {} on path {}\", templateName, templateSetPath);\n          preSetTemplate(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\n              \"Pre release schemaengine template {} set on path {}\", templateName, templateSetPath);\n          preReleaseTemplate(env);\n          break;\n        case VALIDATE_TIMESERIES_EXISTENCE:\n          LOGGER.info(\n              \"Check timeseries existence under path {} when try setting template {}\",\n              templateSetPath,\n              templateName);\n          validateTimeSeriesExistence(env);\n          break;\n        case COMMIT_SET:\n          LOGGER.info(\n              \"Commit set schemaengine template {} on path {}\", templateName, templateSetPath);\n          commitSetTemplate(env);\n          setNextState(SetTemplateState.COMMIT_RELEASE);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\n              \"Commit release schemaengine template {} set on path {}\",\n              templateName,\n              templateSetPath);\n          commitReleaseTemplate(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized SetTemplateState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"SetSchemaTemplate-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/UnsetTemplateProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/UnsetTemplateProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/UnsetTemplateProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/UnsetTemplateProcedure.java",
+        "symbol": "UnsetTemplateProcedure.executeFromState(ConfigNodeProcedureEnv,UnsetTemplateState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final UnsetTemplateState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\n              \"Construct schemaengine black list of template {} set on {}\",\n              template.getName(),\n              path);\n          constructBlackList(env);\n          break;\n        case CLEAN_DATANODE_TEMPLATE_CACHE:\n          LOGGER.info(\"Invalidate cache of template {} set on {}\", template.getName(), path);\n          invalidateCache(env);\n          break;\n        case CHECK_DATANODE_TEMPLATE_ACTIVATION:\n          LOGGER.info(\n              \"Check DataNode template activation of template {} set on {}\",\n              template.getName(),\n              path);\n          if (isFailed()) {\n            return Flow.NO_MORE_STATE;\n          }\n          if (checkDataNodeTemplateActivation(env)) {\n            setFailure(new ProcedureException(new TemplateIsInUseException(path.getFullPath())));\n            return Flow.NO_MORE_STATE;\n          } else {\n            setNextState(UnsetTemplateState.UNSET_SCHEMA_TEMPLATE);\n          }\n          break;\n        case UNSET_SCHEMA_TEMPLATE:\n          LOGGER.info(\"Unset template {} on {}\", template.getName(), path);\n          unsetTemplate(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\"UnsetTemplate-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final UnsetTemplateState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\n              \"Construct schemaengine black list of template {} set on {}\",\n              template.getName(),\n              path);\n          constructBlackList(env);\n          break;\n        case CLEAN_DATANODE_TEMPLATE_CACHE:\n          LOGGER.info(\"Invalidate cache of template {} set on {}\", template.getName(), path);\n          invalidateCache(env);\n          break;\n        case CHECK_DATANODE_TEMPLATE_ACTIVATION:\n          LOGGER.info(\n              \"Check DataNode template activation of template {} set on {}\",\n              template.getName(),\n              path);\n          if (isFailed()) {\n            return Flow.NO_MORE_STATE;\n          }\n          if (checkDataNodeTemplateActivation(env)) {\n            setFailure(new ProcedureException(new TemplateIsInUseException(path.getFullPath())));\n            return Flow.NO_MORE_STATE;\n          } else {\n            setNextState(UnsetTemplateState.UNSET_SCHEMA_TEMPLATE);\n          }\n          break;\n        case UNSET_SCHEMA_TEMPLATE:\n          LOGGER.info(\"Unset template {} on {}\", template.getName(), path);\n          unsetTemplate(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\"UnsetTemplate-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/AddTableColumnProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/AddTableColumnProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/AddTableColumnProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/AddTableColumnProcedure.java",
+        "symbol": "AddTableColumnProcedure.executeFromState(ConfigNodeProcedureEnv,AddTableColumnState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final AddTableColumnState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case COLUMN_CHECK:\n          LOGGER.info(\"Column check for table {}.{} when adding column\", database, tableName);\n          columnCheck(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release info of table {}.{} when adding column\", database, tableName);\n          preRelease(env);\n          break;\n        case ADD_COLUMN:\n          LOGGER.info(\"Add column to table {}.{}\", database, tableName);\n          addColumn(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\"Commit release info of table {}.{} when adding column\", database, tableName);\n          commitRelease(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized AddTableColumnState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"AddTableColumn-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final AddTableColumnState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case COLUMN_CHECK:\n          LOGGER.info(\"Column check for table {}.{} when adding column\", database, tableName);\n          columnCheck(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release info of table {}.{} when adding column\", database, tableName);\n          preRelease(env);\n          break;\n        case ADD_COLUMN:\n          LOGGER.info(\"Add column to table {}.{}\", database, tableName);\n          addColumn(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\"Commit release info of table {}.{} when adding column\", database, tableName);\n          commitRelease(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized AddTableColumnState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"AddTableColumn-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/CreateTableProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/CreateTableProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/CreateTableProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/CreateTableProcedure.java",
+        "symbol": "CreateTableProcedure.executeFromState(ConfigNodeProcedureEnv,CreateTableState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final CreateTableState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_TABLE_EXISTENCE:\n          LOGGER.info(\"Check the existence of table {}.{}\", database, table.getTableName());\n          checkTableExistence(env);\n          break;\n        case PRE_CREATE:\n          LOGGER.info(\"Pre create table {}.{}\", database, table.getTableName());\n          preCreateTable(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release table {}.{}\", database, table.getTableName());\n          preReleaseTable(env);\n          break;\n        case COMMIT_CREATE:\n          LOGGER.info(\"Commit create table {}.{}\", database, table.getTableName());\n          commitCreateTable(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\"Commit release table {}.{}\", database, table.getTableName());\n          commitReleaseTable(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized CreateTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"CreateTable-{}.{}-{} costs {}ms\",\n          database,\n          table.getTableName(),\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final CreateTableState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_TABLE_EXISTENCE:\n          LOGGER.info(\"Check the existence of table {}.{}\", database, table.getTableName());\n          checkTableExistence(env);\n          break;\n        case PRE_CREATE:\n          LOGGER.info(\"Pre create table {}.{}\", database, table.getTableName());\n          preCreateTable(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release table {}.{}\", database, table.getTableName());\n          preReleaseTable(env);\n          break;\n        case COMMIT_CREATE:\n          LOGGER.info(\"Commit create table {}.{}\", database, table.getTableName());\n          commitCreateTable(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\"Commit release table {}.{}\", database, table.getTableName());\n          commitReleaseTable(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized CreateTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"CreateTable-{}.{}-{} costs {}ms\",\n          database,\n          table.getTableName(),\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DeleteDevicesProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DeleteDevicesProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DeleteDevicesProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DeleteDevicesProcedure.java",
+        "symbol": "DeleteDevicesProcedure.executeFromState(ConfigNodeProcedureEnv,DeleteDevicesState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final DeleteDevicesState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_TABLE_EXISTENCE:\n          LOGGER.info(\"Check the existence of table {}.{}\", database, tableName);\n          checkTableExistence(env);\n          break;\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct schemaEngine black list of devices in {}.{}\", database, tableName);\n          constructBlackList(env);\n          if (deletedDevicesNum > 0) {\n            setNextState(CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of devices in {}.{}\", database, tableName);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Delete data of devices in {}.{}\", database, tableName);\n          deleteData(env);\n          break;\n        case DELETE_DEVICE_SCHEMA:\n          LOGGER.info(\"Delete devices in {}.{} in schemaEngine\", database, tableName);\n          deleteDeviceSchema(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\"DeleteDevices-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final DeleteDevicesState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_TABLE_EXISTENCE:\n          LOGGER.info(\"Check the existence of table {}.{}\", database, tableName);\n          checkTableExistence(env);\n          break;\n        case CONSTRUCT_BLACK_LIST:\n          LOGGER.info(\"Construct schemaEngine black list of devices in {}.{}\", database, tableName);\n          constructBlackList(env);\n          if (deletedDevicesNum > 0) {\n            setNextState(CLEAN_DATANODE_SCHEMA_CACHE);\n            break;\n          } else {\n            return Flow.NO_MORE_STATE;\n          }\n        case CLEAN_DATANODE_SCHEMA_CACHE:\n          LOGGER.info(\"Invalidate cache of devices in {}.{}\", database, tableName);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Delete data of devices in {}.{}\", database, tableName);\n          deleteData(env);\n          break;\n        case DELETE_DEVICE_SCHEMA:\n          LOGGER.info(\"Delete devices in {}.{} in schemaEngine\", database, tableName);\n          deleteDeviceSchema(env);\n          collectPayload4Pipe(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized state \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\"DeleteDevices-[{}] costs {}ms\", state, (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableColumnProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableColumnProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableColumnProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableColumnProcedure.java",
+        "symbol": "DropTableColumnProcedure.executeFromState(ConfigNodeProcedureEnv,DropTableColumnState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DropTableColumnState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_AND_INVALIDATE_COLUMN:\n          LOGGER.info(\n              \"Check and invalidate column {} in {}.{} when dropping column\",\n              columnName,\n              database,\n              tableName);\n          checkAndPreDeleteColumn(env);\n          break;\n        case INVALIDATE_CACHE:\n          LOGGER.info(\n              \"Invalidating cache for column {} in {}.{} when dropping column\",\n              columnName,\n              database,\n              tableName);\n          invalidateCache(env);\n          break;\n        case EXECUTE_ON_REGIONS:\n          LOGGER.info(\n              \"Executing on region for column {} in {}.{} when dropping column\",\n              columnName,\n              database,\n              tableName);\n          executeOnRegions(env);\n          break;\n        case DROP_COLUMN:\n          LOGGER.info(\"Dropping column {} in {}.{} on configNode\", columnName, database, tableName);\n          dropColumn(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized CreateTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DropTableColumn-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final DropTableColumnState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_AND_INVALIDATE_COLUMN:\n          LOGGER.info(\n              \"Check and invalidate column {} in {}.{} when dropping column\",\n              columnName,\n              database,\n              tableName);\n          checkAndPreDeleteColumn(env);\n          break;\n        case INVALIDATE_CACHE:\n          LOGGER.info(\n              \"Invalidating cache for column {} in {}.{} when dropping column\",\n              columnName,\n              database,\n              tableName);\n          invalidateCache(env);\n          break;\n        case EXECUTE_ON_REGIONS:\n          LOGGER.info(\n              \"Executing on region for column {} in {}.{} when dropping column\",\n              columnName,\n              database,\n              tableName);\n          executeOnRegions(env);\n          break;\n        case DROP_COLUMN:\n          LOGGER.info(\"Dropping column {} in {}.{} on configNode\", columnName, database, tableName);\n          dropColumn(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized CreateTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DropTableColumn-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableProcedure.java",
+        "symbol": "DropTableProcedure.executeFromState(ConfigNodeProcedureEnv,DropTableState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final DropTableState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_AND_INVALIDATE_TABLE:\n          LOGGER.info(\"Check and invalidate table {}.{} when dropping table\", database, tableName);\n          checkAndPreDeleteTable(env);\n          break;\n        case INVALIDATE_CACHE:\n          LOGGER.info(\n              \"Invalidating cache for table {}.{} when dropping table\", database, tableName);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Deleting data for table {}.{}\", database, tableName);\n          deleteData(env);\n          break;\n        case DELETE_DEVICES:\n          LOGGER.info(\"Deleting devices for table {}.{} when dropping table\", database, tableName);\n          deleteSchema(env);\n          break;\n        case DROP_TABLE:\n          LOGGER.info(\"Dropping table {}.{} on configNode\", database, tableName);\n          dropTable(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized DropTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DropTable-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final DropTableState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case CHECK_AND_INVALIDATE_TABLE:\n          LOGGER.info(\"Check and invalidate table {}.{} when dropping table\", database, tableName);\n          checkAndPreDeleteTable(env);\n          break;\n        case INVALIDATE_CACHE:\n          LOGGER.info(\n              \"Invalidating cache for table {}.{} when dropping table\", database, tableName);\n          invalidateCache(env);\n          break;\n        case DELETE_DATA:\n          LOGGER.info(\"Deleting data for table {}.{}\", database, tableName);\n          deleteData(env);\n          break;\n        case DELETE_DEVICES:\n          LOGGER.info(\"Deleting devices for table {}.{} when dropping table\", database, tableName);\n          deleteSchema(env);\n          break;\n        case DROP_TABLE:\n          LOGGER.info(\"Dropping table {}.{} on configNode\", database, tableName);\n          dropTable(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized DropTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"DropTable-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableColumnProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableColumnProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableColumnProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableColumnProcedure.java",
+        "symbol": "RenameTableColumnProcedure.executeFromState(ConfigNodeProcedureEnv,RenameTableColumnState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final RenameTableColumnState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case COLUMN_CHECK:\n          LOGGER.info(\"Column check for table {}.{} when renaming column\", database, tableName);\n          columnCheck(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release info of table {}.{} when renaming column\", database, tableName);\n          preRelease(env);\n          break;\n        case RENAME_COLUMN:\n          LOGGER.info(\"Rename column to table {}.{} on config node\", database, tableName);\n          renameColumn(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\n              \"Commit release info of table {}.{} when renaming column\", database, tableName);\n          commitRelease(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized RenameTableColumnState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"RenameTableColumn-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final RenameTableColumnState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case COLUMN_CHECK:\n          LOGGER.info(\"Column check for table {}.{} when renaming column\", database, tableName);\n          columnCheck(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release info of table {}.{} when renaming column\", database, tableName);\n          preRelease(env);\n          break;\n        case RENAME_COLUMN:\n          LOGGER.info(\"Rename column to table {}.{} on config node\", database, tableName);\n          renameColumn(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\n              \"Commit release info of table {}.{} when renaming column\", database, tableName);\n          commitRelease(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized RenameTableColumnState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"RenameTableColumn-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableProcedure.java",
+        "symbol": "RenameTableProcedure.executeFromState(ConfigNodeProcedureEnv,RenameTableState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final RenameTableState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case COLUMN_CHECK:\n          LOGGER.info(\"Column check for table {}.{} when renaming table\", database, tableName);\n          tableCheck(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release info of table {}.{} when renaming table\", database, tableName);\n          preRelease(env);\n          break;\n        case RENAME_TABLE:\n          LOGGER.info(\"Rename column to table {}.{} on config node\", database, tableName);\n          renameTable(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\n              \"Commit release info of table {}.{} when renaming table\", database, tableName);\n          commitRelease(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized RenameTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"RenameTable-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(final ConfigNodeProcedureEnv env, final RenameTableState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case COLUMN_CHECK:\n          LOGGER.info(\"Column check for table {}.{} when renaming table\", database, tableName);\n          tableCheck(env);\n          break;\n        case PRE_RELEASE:\n          LOGGER.info(\"Pre release info of table {}.{} when renaming table\", database, tableName);\n          preRelease(env);\n          break;\n        case RENAME_TABLE:\n          LOGGER.info(\"Rename column to table {}.{} on config node\", database, tableName);\n          renameTable(env);\n          break;\n        case COMMIT_RELEASE:\n          LOGGER.info(\n              \"Commit release info of table {}.{} when renaming table\", database, tableName);\n          commitRelease(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized RenameTableState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"RenameTable-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/SetTablePropertiesProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/SetTablePropertiesProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/SetTablePropertiesProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/SetTablePropertiesProcedure.java",
+        "symbol": "SetTablePropertiesProcedure.executeFromState(ConfigNodeProcedureEnv,SetTablePropertiesState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final SetTablePropertiesState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case VALIDATE_TABLE:\n          validateTable(env);\n          LOGGER.info(\n              \"Validate table for table {}.{} when setting properties\", database, tableName);\n          if (!isFailed() && Objects.isNull(table)) {\n            LOGGER.info(\n                \"The updated table has the same properties with the original one. Skip the procedure.\");\n            return Flow.NO_MORE_STATE;\n          }\n          break;\n        case PRE_RELEASE:\n          preRelease(env);\n          LOGGER.info(\n              \"Pre release info for table {}.{} when setting properties\", database, tableName);\n          break;\n        case SET_PROPERTIES:\n          setProperties(env);\n          LOGGER.info(\"Set properties to table {}.{}\", database, tableName);\n          break;\n        case COMMIT_RELEASE:\n          commitRelease(env);\n          LOGGER.info(\n              \"Commit release info of table {}.{} when setting properties\", database, tableName);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized AddTableColumnState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"SetTableProperties-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(\n      final ConfigNodeProcedureEnv env, final SetTablePropertiesState state)\n      throws InterruptedException {\n    final long startTime = System.currentTimeMillis();\n    try {\n      switch (state) {\n        case VALIDATE_TABLE:\n          validateTable(env);\n          LOGGER.info(\n              \"Validate table for table {}.{} when setting properties\", database, tableName);\n          if (!isFailed() && Objects.isNull(table)) {\n            LOGGER.info(\n                \"The updated table has the same properties with the original one. Skip the procedure.\");\n            return Flow.NO_MORE_STATE;\n          }\n          break;\n        case PRE_RELEASE:\n          preRelease(env);\n          LOGGER.info(\n              \"Pre release info for table {}.{} when setting properties\", database, tableName);\n          break;\n        case SET_PROPERTIES:\n          setProperties(env);\n          LOGGER.info(\"Set properties to table {}.{}\", database, tableName);\n          break;\n        case COMMIT_RELEASE:\n          commitRelease(env);\n          LOGGER.info(\n              \"Commit release info of table {}.{} when setting properties\", database, tableName);\n          return Flow.NO_MORE_STATE;\n        default:\n          setFailure(new ProcedureException(\"Unrecognized AddTableColumnState \" + state));\n          return Flow.NO_MORE_STATE;\n      }\n      return Flow.HAS_MORE_STATE;\n    } finally {\n      LOGGER.info(\n          \"SetTableProperties-{}.{}-{} costs {}ms\",\n          database,\n          tableName,\n          state,\n          (System.currentTimeMillis() - startTime));\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/subscription/AbstractOperateSubscriptionProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/subscription/AbstractOperateSubscriptionProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/subscription/AbstractOperateSubscriptionProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/subscription/AbstractOperateSubscriptionProcedure.java",
+        "symbol": "AbstractOperateSubscriptionProcedure.executeFromState(ConfigNodeProcedureEnv,OperateSubscriptionState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, OperateSubscriptionState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (subscriptionInfo == null) {\n      LOGGER.warn(\n          \"ProcedureId {}: Subscription lock is not acquired, executeFromState({})'s execution will be skipped.\",\n          getProcId(),\n          state);\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case VALIDATE:\n          if (!executeFromValidate(env)) {\n            LOGGER.info(\"ProcedureId {}: {}\", getProcId(), SKIP_SUBSCRIPTION_PROCEDURE_MESSAGE);\n            // On client side, the message returned after the successful execution of the\n            // subscription command corresponding to this procedure is \"Msg: The statement is\n            // executed successfully.\"\n            this.setResult(SKIP_SUBSCRIPTION_PROCEDURE_MESSAGE.getBytes(StandardCharsets.UTF_8));\n            return Flow.NO_MORE_STATE;\n          }\n          setNextState(OperateSubscriptionState.OPERATE_ON_CONFIG_NODES);\n          break;\n        case OPERATE_ON_CONFIG_NODES:\n          executeFromOperateOnConfigNodes(env);\n          setNextState(OperateSubscriptionState.OPERATE_ON_DATA_NODES);\n          break;\n        case OPERATE_ON_DATA_NODES:\n          executeFromOperateOnDataNodes(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\n                  \"Unknown state during executing operateSubscriptionProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      // Retry before rollback\n      if (getCycles() < RETRY_THRESHOLD) {\n        LOGGER.warn(\n            \"ProcedureId {}: Encountered error when trying to {} at state [{}], retry [{}/{}]\",\n            getProcId(),\n            getOperation(),\n            state,\n            getCycles() + 1,\n            RETRY_THRESHOLD,\n            e);\n        // Wait 3s for next retry\n        TimeUnit.MILLISECONDS.sleep(3000L);\n      } else {\n        LOGGER.warn(\n            \"ProcedureId {}: All {} retries failed when trying to {} at state [{}], will rollback...\",\n            getProcId(),\n            RETRY_THRESHOLD,\n            getOperation(),\n            state,\n            e);\n        setFailure(\n            new ProcedureException(\n                String.format(\n                    \"ProcedureId %s: Fail to %s because %s\",\n                    getProcId(), getOperation().name(), e.getMessage())));\n      }\n    }\n\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, OperateSubscriptionState state)\n      throws InterruptedException {\n    if (subscriptionInfo == null) {\n      LOGGER.warn(\n          \"ProcedureId {}: Subscription lock is not acquired, executeFromState({})'s execution will be skipped.\",\n          getProcId(),\n          state);\n      return Flow.NO_MORE_STATE;\n    }\n\n    try {\n      switch (state) {\n        case VALIDATE:\n          if (!executeFromValidate(env)) {\n            LOGGER.info(\"ProcedureId {}: {}\", getProcId(), SKIP_SUBSCRIPTION_PROCEDURE_MESSAGE);\n            // On client side, the message returned after the successful execution of the\n            // subscription command corresponding to this procedure is \"Msg: The statement is\n            // executed successfully.\"\n            this.setResult(SKIP_SUBSCRIPTION_PROCEDURE_MESSAGE.getBytes(StandardCharsets.UTF_8));\n            return Flow.NO_MORE_STATE;\n          }\n          setNextState(OperateSubscriptionState.OPERATE_ON_CONFIG_NODES);\n          break;\n        case OPERATE_ON_CONFIG_NODES:\n          executeFromOperateOnConfigNodes(env);\n          setNextState(OperateSubscriptionState.OPERATE_ON_DATA_NODES);\n          break;\n        case OPERATE_ON_DATA_NODES:\n          executeFromOperateOnDataNodes(env);\n          return Flow.NO_MORE_STATE;\n        default:\n          throw new UnsupportedOperationException(\n              String.format(\n                  \"Unknown state during executing operateSubscriptionProcedure, %s\", state));\n      }\n    } catch (Exception e) {\n      // Retry before rollback\n      if (getCycles() < RETRY_THRESHOLD) {\n        LOGGER.warn(\n            \"ProcedureId {}: Encountered error when trying to {} at state [{}], retry [{}/{}]\",\n            getProcId(),\n            getOperation(),\n            state,\n            getCycles() + 1,\n            RETRY_THRESHOLD,\n            e);\n        // Wait 3s for next retry\n        TimeUnit.MILLISECONDS.sleep(3000L);\n      } else {\n        LOGGER.warn(\n            \"ProcedureId {}: All {} retries failed when trying to {} at state [{}], will rollback...\",\n            getProcId(),\n            RETRY_THRESHOLD,\n            getOperation(),\n            state,\n            e);\n        setFailure(\n            new ProcedureException(\n                String.format(\n                    \"ProcedureId %s: Fail to %s because %s\",\n                    getProcId(), getOperation().name(), e.getMessage())));\n      }\n    }\n\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/sync/AbstractOperatePipeProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureYieldException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/sync/AbstractOperatePipeProcedure.java",
+        "symbol": "org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.iotdb.confignode.procedure.exception.ProcedureSuspendedException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/sync/AbstractOperatePipeProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/sync/AbstractOperatePipeProcedure.java",
+        "symbol": "AbstractOperatePipeProcedure.executeFromState(ConfigNodeProcedureEnv,OperatePipeState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, OperatePipeState state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    return Flow.NO_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, OperatePipeState state)\n      throws InterruptedException {\n    return Flow.NO_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/testonly/AddNeverFinishSubProcedureProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/testonly/AddNeverFinishSubProcedureProcedure.java",
+        "symbol": "AddNeverFinishSubProcedureProcedure.executeFromState(ConfigNodeProcedureEnv,Integer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, Integer state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    if (state == 0) {\n      // the sub procedure will never finish, so the father procedure should never be called again\n      addChildProcedure(new NeverFinishProcedure());\n      setNextState(1);\n      return Flow.HAS_MORE_STATE;\n    }\n    if (state == 1) {\n      // test fail\n      LOGGER.error(\"AddNeverFinishSubProcedureProcedure run again, which should never happen\");\n      ProcedureTestUtils.createDatabase(env.getConfigManager(), FAIL_DATABASE_NAME);\n    }\n    return Flow.NO_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, Integer state)\n      throws InterruptedException {\n    if (state == 0) {\n      // the sub procedure will never finish, so the father procedure should never be called again\n      addChildProcedure(new NeverFinishProcedure());\n      setNextState(1);\n      return Flow.HAS_MORE_STATE;\n    }\n    if (state == 1) {\n      // test fail\n      LOGGER.error(\"AddNeverFinishSubProcedureProcedure run again, which should never happen\");\n      ProcedureTestUtils.createDatabase(env.getConfigManager(), FAIL_DATABASE_NAME);\n    }\n    return Flow.NO_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/testonly/NeverFinishProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/testonly/NeverFinishProcedure.java",
+        "symbol": "NeverFinishProcedure.executeFromState(ConfigNodeProcedureEnv,Integer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, Integer state)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    setNextState(state + 1);\n    Thread.sleep(1000);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(ConfigNodeProcedureEnv env, Integer state)\n      throws InterruptedException {\n    setNextState(state + 1);\n    Thread.sleep(1000);\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/IncProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/IncProcedure.java",
+        "symbol": "IncProcedure.execute(TestProcEnv)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException {\n    AtomicInteger acc = testProcEnv.getAcc();\n    if (throwEx) {\n      throw new RuntimeException(\"throw a EXCEPTION\");\n    }\n    acc.getAndIncrement();\n    testProcEnv.successCount.getAndIncrement();\n    return null;\n  }",
+        "after_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv) throws InterruptedException {\n    AtomicInteger acc = testProcEnv.getAcc();\n    if (throwEx) {\n      throw new RuntimeException(\"throw a EXCEPTION\");\n    }\n    acc.getAndIncrement();\n    testProcEnv.successCount.getAndIncrement();\n    return null;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/NoopProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/NoopProcedure.java",
+        "symbol": "NoopProcedure.execute(TestProcEnv)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException {\n    return new Procedure[0];\n  }",
+        "after_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv) throws InterruptedException {\n    return new Procedure[0];\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SimpleLockProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SimpleLockProcedure.java",
+        "symbol": "SimpleLockProcedure.execute(TestProcEnv)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException {\n    testProcEnv.executeSeq.append(procName);\n    return null;\n  }",
+        "after_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv) throws InterruptedException {\n    testProcEnv.executeSeq.append(procName);\n    return null;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SimpleSTMProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SimpleSTMProcedure.java",
+        "symbol": "SimpleSTMProcedure.executeFromState(TestProcEnv,TestState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(TestProcEnv testProcEnv, TestState testState)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    AtomicInteger acc = testProcEnv.getAcc();\n    try {\n      switch (testState) {\n        case STEP_1:\n          acc.getAndAdd(1);\n          setNextState(TestState.STEP_2);\n          break;\n        case STEP_2:\n          for (int i = 0; i < 10; i++) {\n            IncProcedure child = new IncProcedure();\n            if (i == throwAtIndex) {\n              child.throwEx = true;\n            }\n            addChildProcedure(child);\n          }\n          setNextState(TestState.STEP_3);\n          break;\n        case STEP_3:\n          acc.getAndAdd(-1);\n          return Flow.NO_MORE_STATE;\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(testState)) {\n        setFailure(\"proc failed\", new ProcedureException(e));\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(TestProcEnv testProcEnv, TestState testState)\n      throws InterruptedException {\n    AtomicInteger acc = testProcEnv.getAcc();\n    try {\n      switch (testState) {\n        case STEP_1:\n          acc.getAndAdd(1);\n          setNextState(TestState.STEP_2);\n          break;\n        case STEP_2:\n          for (int i = 0; i < 10; i++) {\n            IncProcedure child = new IncProcedure();\n            if (i == throwAtIndex) {\n              child.throwEx = true;\n            }\n            addChildProcedure(child);\n          }\n          setNextState(TestState.STEP_3);\n          break;\n        case STEP_3:\n          acc.getAndAdd(-1);\n          return Flow.NO_MORE_STATE;\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(testState)) {\n        setFailure(\"proc failed\", new ProcedureException(e));\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SleepProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SleepProcedure.java",
+        "symbol": "SleepProcedure.execute(TestProcEnv)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv)\n      throws ProcedureYieldException, ProcedureSuspendedException, InterruptedException {\n    System.out.println(\"Procedure is sleeping.\");\n    ProcedureTestUtil.sleepWithoutInterrupt(2000);\n    return null;\n  }",
+        "after_fix": "@Override\n  protected Procedure<TestProcEnv>[] execute(TestProcEnv testProcEnv) throws InterruptedException {\n    System.out.println(\"Procedure is sleeping.\");\n    ProcedureTestUtil.sleepWithoutInterrupt(2000);\n    return null;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/113_apache_iotdb_5ad4a940/before/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/StuckSTMProcedure.java",
+        "after_path": "file_dataset/113_apache_iotdb_5ad4a940/after/iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/StuckSTMProcedure.java",
+        "symbol": "StuckSTMProcedure.executeFromState(TestProcEnv,TestState)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  protected Flow executeFromState(TestProcEnv testProcEnv, TestState testState)\n      throws ProcedureSuspendedException, ProcedureYieldException, InterruptedException {\n    AtomicInteger acc = testProcEnv.getAcc();\n    try {\n      switch (testState) {\n        case STEP_1:\n          acc.getAndAdd(1);\n          setNextState(TestState.STEP_2);\n          break;\n        case STEP_2:\n          for (int i = 0; i < childCount; i++) {\n            SleepProcedure child = new SleepProcedure();\n            addChildProcedure(child);\n          }\n          setNextState(TestState.STEP_3);\n          break;\n        case STEP_3:\n          acc.getAndAdd(-1);\n          return Flow.NO_MORE_STATE;\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(testState)) {\n        setFailure(\"proc failed\", new ProcedureException(e));\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "after_fix": "@Override\n  protected Flow executeFromState(TestProcEnv testProcEnv, TestState testState)\n      throws InterruptedException {\n    AtomicInteger acc = testProcEnv.getAcc();\n    try {\n      switch (testState) {\n        case STEP_1:\n          acc.getAndAdd(1);\n          setNextState(TestState.STEP_2);\n          break;\n        case STEP_2:\n          for (int i = 0; i < childCount; i++) {\n            SleepProcedure child = new SleepProcedure();\n            addChildProcedure(child);\n          }\n          setNextState(TestState.STEP_3);\n          break;\n        case STEP_3:\n          acc.getAndAdd(-1);\n          return Flow.NO_MORE_STATE;\n      }\n    } catch (Exception e) {\n      if (isRollbackSupported(testState)) {\n        setFailure(\"proc failed\", new ProcedureException(e));\n      }\n    }\n    return Flow.HAS_MORE_STATE;\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

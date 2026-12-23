@@ -1,0 +1,108 @@
+[
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$Disposer.Disposer(long,byte[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Disposer(long ref, byte[] oldKey)\n        {\n            super(ref);\n            this.oldKey = oldKey;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$CBCRefWrapper.CBCRefWrapper(long,byte[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public CBCRefWrapper(long reference, byte[] oldKey)\n        {\n            super(reference, \"CBC\");\n            this.oldKey = oldKey;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$Disposer.Disposer(long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "Disposer(long ref)\n        {\n            super(ref);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$CBCRefWrapper.CBCRefWrapper(long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public CBCRefWrapper(long reference)\n        {\n            super(reference,\"CBC\");\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$Disposer.oldKey",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final byte[] oldKey;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$CBCRefWrapper.oldKey",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final byte[] oldKey;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC.oldKey",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "byte[] oldKey;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "after_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC.init(boolean,CipherParameters)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void init(boolean forEncryption, CipherParameters params)\n        throws IllegalArgumentException\n    {\n        boolean oldEncrypting = this.encrypting;\n\n        this.encrypting = forEncryption;\n\n        if (params instanceof ParametersWithIV)\n        {\n            ParametersWithIV ivParam = (ParametersWithIV)params;\n            byte[] iv = ivParam.getIV();\n\n            if (iv.length != getBlockSize())\n            {\n                throw new IllegalArgumentException(\"initialisation vector must be the same length as block size\");\n            }\n\n            System.arraycopy(iv, 0, IV, 0, iv.length);\n\n            reset();\n\n            // if null it's an IV changed only.\n            if (ivParam.getParameters() != null)\n            {\n                init((KeyParameter)ivParam.getParameters());\n                // cipher.init(encrypting, ivParam.getParameters());\n            }\n            else\n            {\n                // The key parameter was null which inidicates that they\n                // IV is being changed.\n\n                if (oldEncrypting != encrypting)\n                {\n                    throw new IllegalArgumentException(\"cannot change encrypting state without providing key\");\n                }\n\n                if (oldKey == null)\n                {\n                    throw new IllegalStateException(\"IV change attempted but not previously initialized with a key\");\n                }\n\n                // We need to use the old key because\n                // the native layer requires a both key and iv each time.\n                init(new KeyParameter(oldKey));\n\n            }\n        }\n        else\n        {\n            reset();\n\n            // if it's null, key is to be reused.\n            if (params != null)\n            {\n                init((KeyParameter)params);\n                // cipher.init(encrypting, params);\n            }\n            else\n            {\n                if (oldEncrypting != encrypting)\n                {\n                    throw new IllegalArgumentException(\"cannot change encrypting state without providing key.\");\n                }\n\n                if (oldKey == null)\n                {\n                    throw new IllegalStateException(\"IV change attempted but not previously initialized with a key\");\n                }\n\n                // We need to use the old key because the\n                // native layer requires a both key and iv each time.\n                init(new KeyParameter(oldKey));\n\n            }\n        }\n\n    }",
+        "after_fix": "@Override\n    public void init(boolean forEncryption, CipherParameters params)\n        throws IllegalArgumentException\n    {\n        boolean oldEncrypting = this.encrypting;\n\n        this.encrypting = forEncryption;\n\n        if (params instanceof ParametersWithIV)\n        {\n            ParametersWithIV ivParam = (ParametersWithIV)params;\n            byte[] iv = ivParam.getIV();\n\n            if (iv.length != getBlockSize())\n            {\n                throw new IllegalArgumentException(\"initialisation vector must be the same length as block size\");\n            }\n\n            System.arraycopy(iv, 0, IV, 0, iv.length);\n\n            reset();\n\n            // if null it's an IV changed only.\n            if (ivParam.getParameters() != null)\n            {\n                init((KeyParameter)ivParam.getParameters());\n                // cipher.init(encrypting, ivParam.getParameters());\n            }\n            else\n            {\n                // The key parameter was null which inidicates that they\n                // IV is being changed.\n\n                if (oldEncrypting != encrypting)\n                {\n                    throw new IllegalArgumentException(\"cannot change encrypting state without providing key\");\n                }\n\n                if (referenceWrapper == null)\n                {\n                    throw new IllegalStateException(\"IV change attempted but not previously initialized with a key\");\n                }\n\n                // We need to use the old key because\n                // the native layer requires a both key and iv each time.\n                init(new KeyParameter(referenceWrapper.oldKey));\n\n            }\n        }\n        else\n        {\n            reset();\n\n            // if it's null, key is to be reused.\n            if (params != null)\n            {\n                init((KeyParameter)params);\n                // cipher.init(encrypting, params);\n            }\n            else\n            {\n                if (oldEncrypting != encrypting)\n                {\n                    throw new IllegalArgumentException(\"cannot change encrypting state without providing key.\");\n                }\n\n                if (referenceWrapper == null)\n                {\n                    throw new IllegalStateException(\"IV change attempted but not previously initialized with a key\");\n                }\n\n                // We need to use the old key because the\n                // native layer requires a both key and iv each time.\n                init(new KeyParameter(referenceWrapper.oldKey));\n\n            }\n        }\n\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "after_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$CBCRefWrapper.createAction()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public Runnable createAction()\n        {\n            return new Disposer(reference);\n        }",
+        "after_fix": "@Override\n        public Runnable createAction()\n        {\n            return new Disposer(reference, this.oldKey);\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "after_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC.getUnderlyingCipher()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public BlockCipher getUnderlyingCipher()\n    {\n        MultiBlockCipher eng = AESEngine.newInstance();\n        eng.init(encrypting, new KeyParameter(oldKey));\n        return eng;\n    }",
+        "after_fix": "@Override\n    public BlockCipher getUnderlyingCipher()\n    {\n        MultiBlockCipher eng = AESEngine.newInstance();\n        eng.init(encrypting, new KeyParameter(referenceWrapper.oldKey));\n        return eng;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "after_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC.init(KeyParameter)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void init(KeyParameter parameters)\n    {\n\n        byte[] key = ((KeyParameter)parameters).getKey();\n\n\n        switch (key.length)\n        {\n        case 16:\n        case 24:\n        case 32:\n            break;\n        default:\n            throw new IllegalArgumentException(\"key must be only 16,24,or 32 bytes long.\");\n        }\n\n        referenceWrapper = new CBCRefWrapper(makeNative(key.length, encrypting));\n\n        if (referenceWrapper.getReference() == 0)\n        {\n            throw new IllegalStateException(\"Native CBC native instance returned a null pointer.\");\n        }\n\n        oldKey = Arrays.clone(key);\n\n        init(referenceWrapper.getReference(), key, IV);\n        keySize = key.length * 8;\n    }",
+        "after_fix": "private void init(KeyParameter parameters)\n    {\n\n        byte[] key = ((KeyParameter)parameters).getKey();\n\n\n        switch (key.length)\n        {\n        case 16:\n        case 24:\n        case 32:\n            break;\n        default:\n            throw new IllegalArgumentException(\"key must be only 16,24,or 32 bytes long.\");\n        }\n\n        referenceWrapper = new CBCRefWrapper(makeNative(key.length, encrypting), Arrays.clone(key));\n\n        if (referenceWrapper.getReference() == 0)\n        {\n            throw new IllegalStateException(\"Native CBC native instance returned a null pointer.\");\n        }\n        \n        init(referenceWrapper.getReference(), key, IV);\n        keySize = key.length * 8;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/before/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "after_path": "file_dataset/059_bcgit_bc-lts-java_e911e12d/after/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java",
+        "symbol": "AESNativeCBC$Disposer.dispose(long)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        protected void dispose(long reference)\n        {\n            Arrays.clear(oldKey);\n            Arrays.clear(IV);\n            AESNativeCBC.dispose(reference);\n        }",
+        "after_fix": "@Override\n        protected void dispose(long reference)\n        {\n            Arrays.clear(this.oldKey);\n            AESNativeCBC.dispose(reference);\n        }",
+        "source": "tree-sitter+gumtree"
+    }
+]

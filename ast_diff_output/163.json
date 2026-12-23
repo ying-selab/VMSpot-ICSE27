@@ -1,0 +1,110 @@
+[
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/server-spi-private/src/main/java/org/keycloak/models/AdminRoles.java",
+        "symbol": "AdminRoles.VIEW_SYSTEM",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@Deprecated(since = \"26.4\", forRemoval = true)\n    public static final String VIEW_SYSTEM = \"view-system\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/server-spi-private/src/main/java/org/keycloak/models/AdminRoles.java",
+        "symbol": "AdminRoles.@Deprecated",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Deprecated(since = \"26.4\", forRemoval = true)",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/163_keycloak_keycloak_1d28c0cd/before/services/src/main/java/org/keycloak/services/resources/admin/AdminRoot.java",
+        "after_path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/AdminRoot.java",
+        "symbol": "AdminRoot.getServerInfo()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * General information about the server\n     *\n     * @param headers\n     * @return\n     */\n    @Path(\"serverinfo\")\n    public Object getServerInfo() {\n\n        if (!isAdminApiEnabled()) {\n            throw new NotFoundException();\n        }\n\n        HttpRequest request = getHttpRequest();\n\n        if (request.getHttpMethod().equals(HttpMethod.OPTIONS)) {\n            return new AdminCorsPreflightService();\n        }\n\n        AdminAuth auth = authenticateRealmAdminRequest(session.getContext().getRequestHeaders());\n        if (!AdminPermissions.realms(session, auth).isAdmin()) {\n            throw new ForbiddenException();\n        }\n\n        if (auth != null) {\n            logger.debugf(\"authenticated admin access for: %s\", auth.getUser().getUsername());\n        }\n\n        Cors.builder().allowedOrigins(auth.getToken()).allowedMethods(\"GET\", \"PUT\", \"POST\", \"DELETE\").auth().add();\n\n        return new ServerInfoAdminResource(session);\n    }",
+        "after_fix": "/**\n     * General information about the server\n     *\n     * @param headers\n     * @return\n     */\n    @Path(\"serverinfo\")\n    public Object getServerInfo() {\n\n        if (!isAdminApiEnabled()) {\n            throw new NotFoundException();\n        }\n\n        HttpRequest request = getHttpRequest();\n\n        if (request.getHttpMethod().equals(HttpMethod.OPTIONS)) {\n            return new AdminCorsPreflightService();\n        }\n\n        AdminAuth auth = authenticateRealmAdminRequest(session.getContext().getRequestHeaders());\n        if (!AdminPermissions.realms(session, auth).isAdmin()) {\n            throw new ForbiddenException();\n        }\n\n        if (auth != null) {\n            logger.debugf(\"authenticated admin access for: %s\", auth.getUser().getUsername());\n        }\n\n        Cors.builder().allowedOrigins(auth.getToken()).allowedMethods(\"GET\", \"PUT\", \"POST\", \"DELETE\").auth().add();\n\n        return new ServerInfoAdminResource(session, auth);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "ServerInfoAdminResource.ServerInfoAdminResource(KeycloakSession,AdminAuth)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ServerInfoAdminResource(KeycloakSession session, AdminAuth auth) {\n        this.session = session;\n        this.auth = auth;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/before/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "ServerInfoAdminResource.ServerInfoAdminResource(KeycloakSession)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ServerInfoAdminResource(KeycloakSession session) {\n        this.session = session;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "ServerInfoAdminResource.auth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final AdminAuth auth;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "org.keycloak.models.RealmModel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.models.RealmModel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "org.keycloak.services.resources.admin.AdminAuth",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.services.resources.admin.AdminAuth",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "org.keycloak.services.managers.RealmManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.services.managers.RealmManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "org.keycloak.services.resources.admin.fgap.AdminPermissions",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.services.resources.admin.fgap.AdminPermissions",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "org.keycloak.models.AdminRoles",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.models.AdminRoles",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/163_keycloak_keycloak_1d28c0cd/before/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "after_path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java",
+        "symbol": "ServerInfoAdminResource.getInfo()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Get themes, social providers, auth providers, and event listeners available on this server\n     *\n     * @return\n     */\n    @GET\n    @NoCache\n    @Produces(MediaType.APPLICATION_JSON)\n    @Tag(name = KeycloakOpenAPI.Admin.Tags.ROOT)\n    @Operation( summary = \"Get themes, social providers, auth providers, and event listeners available on this server\")\n    public ServerInfoRepresentation getInfo() {\n        ServerInfoRepresentation info = new ServerInfoRepresentation();\n        info.setSystemInfo(SystemInfoRepresentation.create(session.getKeycloakSessionFactory().getServerStartupTimestamp(), Version.VERSION));\n        info.setCpuInfo(CpuInfoRepresentation.create());\n        info.setMemoryInfo(MemoryInfoRepresentation.create());\n        info.setProfileInfo(createProfileInfo());\n        info.setFeatures(createFeatureRepresentations());\n\n        // True - asymmetric algorithms, false - symmetric algorithms\n        Map<Boolean, List<String>> algorithms = session.getAllProviders(ClientSignatureVerifierProvider.class).stream()\n                        .collect(\n                                Collectors.toMap(\n                                        ClientSignatureVerifierProvider::isAsymmetricAlgorithm,\n                                        clientSignatureVerifier -> Collections.singletonList(clientSignatureVerifier.getAlgorithm()),\n                                        (l1, l2) -> {\n                                            List<String> result = listCombiner(l1, l2);\n                                            return result.stream()\n                                                    .sorted()\n                                                    .collect(Collectors.toList());\n                                        },\n                                        HashMap::new\n                                )\n                        );\n        info.setCryptoInfo(createCryptoInfo(algorithms.get(false), algorithms.get(true)));\n\n        setSocialProviders(info);\n        setIdentityProviders(info);\n        setThemes(info);\n        setProviders(info);\n        setProtocolMapperTypes(info);\n        setBuiltinProtocolMappers(info);\n        setClientInstallations(info);\n        setPasswordPolicies(info);\n        info.setEnums(ENUMS);\n        return info;\n    }",
+        "after_fix": "/**\n     * Get themes, social providers, auth providers, and event listeners available on this server\n     *\n     * @return\n     */\n    @GET\n    @NoCache\n    @Produces(MediaType.APPLICATION_JSON)\n    @Tag(name = KeycloakOpenAPI.Admin.Tags.ROOT)\n    @Operation( summary = \"Get themes, social providers, auth providers, and event listeners available on this server\")\n    public ServerInfoRepresentation getInfo() {\n        ServerInfoRepresentation info = new ServerInfoRepresentation();\n        RealmModel userRealm = session.getContext().getRealm();\n        if (RealmManager.isAdministrationRealm(userRealm)\n                || AdminPermissions.evaluator(session, userRealm, auth).hasOneAdminRole(AdminRoles.VIEW_SYSTEM)) {\n            // system information is only for admins in the administration realm or fallback view-system role\n            info.setSystemInfo(SystemInfoRepresentation.create(session.getKeycloakSessionFactory().getServerStartupTimestamp(), Version.VERSION));\n            info.setCpuInfo(CpuInfoRepresentation.create());\n            info.setMemoryInfo(MemoryInfoRepresentation.create());\n        }\n        info.setProfileInfo(createProfileInfo());\n        info.setFeatures(createFeatureRepresentations());\n\n        // True - asymmetric algorithms, false - symmetric algorithms\n        Map<Boolean, List<String>> algorithms = session.getAllProviders(ClientSignatureVerifierProvider.class).stream()\n                        .collect(\n                                Collectors.toMap(\n                                        ClientSignatureVerifierProvider::isAsymmetricAlgorithm,\n                                        clientSignatureVerifier -> Collections.singletonList(clientSignatureVerifier.getAlgorithm()),\n                                        (l1, l2) -> {\n                                            List<String> result = listCombiner(l1, l2);\n                                            return result.stream()\n                                                    .sorted()\n                                                    .collect(Collectors.toList());\n                                        },\n                                        HashMap::new\n                                )\n                        );\n        info.setCryptoInfo(createCryptoInfo(algorithms.get(false), algorithms.get(true)));\n\n        setSocialProviders(info);\n        setIdentityProviders(info);\n        setThemes(info);\n        setProviders(info);\n        setProtocolMapperTypes(info);\n        setBuiltinProtocolMappers(info);\n        setClientInstallations(info);\n        setPasswordPolicies(info);\n        info.setEnums(ENUMS);\n        return info;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/163_keycloak_keycloak_1d28c0cd/after/tests/base/src/test/java/org/keycloak/tests/admin/PermissionsTest.java",
+        "symbol": "PermissionsTest.testServerInfo()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testServerInfo() throws Exception {\n        // user in master with no permission => forbidden\n        Assert.assertThrows(ForbiddenException.class, () -> clients.get(\"master-none\").serverInfo().getInfo());\n        // user in master with any permission can see the system info\n        ServerInfoRepresentation serverInfo = clients.get(\"master-view-realm\").serverInfo().getInfo();\n        Assert.assertNotNull(serverInfo.getSystemInfo());\n        Assert.assertNotNull(serverInfo.getCpuInfo());\n        Assert.assertNotNull(serverInfo.getMemoryInfo());\n\n        // user in test realm with no permission => forbidden\n        Assert.assertThrows(ForbiddenException.class, () -> clients.get(\"none\").serverInfo().getInfo());\n        // user in test realm with any permission cannot see the system info\n        serverInfo = clients.get(\"view-realm\").serverInfo().getInfo();\n        Assert.assertNull(serverInfo.getSystemInfo());\n        Assert.assertNull(serverInfo.getCpuInfo());\n        Assert.assertNull(serverInfo.getMemoryInfo());\n        serverInfo = clients.get(\"manage-users\").serverInfo().getInfo();\n        Assert.assertNull(serverInfo.getSystemInfo());\n        Assert.assertNull(serverInfo.getCpuInfo());\n        Assert.assertNull(serverInfo.getMemoryInfo());\n\n        // assign the view-system permission to a test realm user and check the fallback works\n        ClientRepresentation realmMgtRep = adminClient.realm(REALM_NAME).clients().findByClientId(Constants.REALM_MANAGEMENT_CLIENT_ID).get(0);\n        ClientResource realmMgtRes = adminClient.realm(REALM_NAME).clients().get(realmMgtRep.getId());\n        RoleRepresentation viewSystem = new RoleRepresentation();\n        viewSystem.setName(AdminRoles.VIEW_SYSTEM);\n        realmMgtRes.roles().create(viewSystem);\n        viewSystem = realmMgtRes.roles().get(AdminRoles.VIEW_SYSTEM).toRepresentation();\n        UserRepresentation userRep = adminClient.realm(REALM_NAME).users().search(\"view-realm\", Boolean.TRUE).get(0);\n        UserResource userRes = adminClient.realm(REALM_NAME).users().get(userRep.getId());\n        userRes.roles().clientLevel(realmMgtRep.getId()).add(Collections.singletonList(viewSystem));\n        try (Keycloak keycloak = adminClientFactory.create().realm(REALM_NAME)\n                .username(userRep.getUsername()).password(\"password\").clientId(\"test-client\")\n                .build()) {\n            serverInfo = keycloak.serverInfo().getInfo();\n            Assert.assertNotNull(serverInfo.getSystemInfo());\n            Assert.assertNotNull(serverInfo.getCpuInfo());\n            Assert.assertNotNull(serverInfo.getMemoryInfo());\n        } finally {\n            userRes.roles().clientLevel(realmMgtRep.getId()).remove(Collections.singletonList(viewSystem));\n            realmMgtRes.roles().get(AdminRoles.VIEW_SYSTEM).remove();\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

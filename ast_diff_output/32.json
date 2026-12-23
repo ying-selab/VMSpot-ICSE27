@@ -1,0 +1,156 @@
+[
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "IdTokenCredentials.getEnvironment(Run<?, ?>,TaskListener)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Safer version of {@link Run#getEnvironment(TaskListener)} (and {@link Job#getEnvironment}) which prevents overrides.\n     */\n    private static EnvVars getEnvironment(Run<?, ?> build, TaskListener listener) throws IOException, InterruptedException {\n        var envs = new ArrayList<EnvVars>();\n        var c = Computer.currentComputer();\n        if (c != null) {\n            envs.add(c.getEnvironment());\n            envs.add(c.buildEnvironment(listener));\n        }\n        envs.add(new EnvVars(\"CLASSPATH\", \"\"));\n        envs.add(build.getCharacteristicEnvVars()); // includes Job.getCharacteristicEnvVars\n        for (var ec : EnvironmentContributor.all()) {\n            var env = new EnvVars();\n            ec.buildEnvironmentFor(build.getParent(), env, listener);\n            envs.add(env);\n            env = new EnvVars();\n            ec.buildEnvironmentFor(build, env, listener);\n            envs.add(env);\n        }\n        if (!(build instanceof AbstractBuild)) {\n            for (var a : build.getActions(EnvironmentContributingAction.class)) {\n                var env = new EnvVars();\n                a.buildEnvironment(build, env);\n                envs.add(env);\n            }\n        }\n        var merged = new EnvVars();\n        envs.stream().flatMap(env -> env.entrySet().stream()).collect(Collectors.groupingBy(Map.Entry::getKey)).entrySet().stream().forEach(entry -> {\n            var values = entry.getValue().stream().map(Map.Entry::getValue).collect(Collectors.toSet());\n            if (values.size() == 1) {\n                merged.put(entry.getKey(), values.iterator().next());\n            } else {\n                listener.error(\"Refusing to consider conflicting values \" + values + \" of \" + entry.getKey() + \" for \" + build);\n            }\n        });\n        return merged;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "IdTokenCredentials.LOGGER",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Logger LOGGER = Logger.getLogger(IdTokenCredentials.class.getName());",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "java.util.logging.Logger",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.logging.Logger",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.model.AbstractBuild",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.AbstractBuild",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.model.EnvironmentContributor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.EnvironmentContributor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.model.Job",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.Job",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "org.jenkinsci.plugins.workflow.flow.FlowExecutionOwner",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.workflow.flow.FlowExecutionOwner",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.model.Computer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.Computer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.model.EnvironmentContributingAction",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.model.EnvironmentContributingAction",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.util.LogTaskListener",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.LogTaskListener",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "java.util.logging.Level",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.logging.Level",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "hudson.EnvVars",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.EnvVars",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/before/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "after_path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java",
+        "symbol": "IdTokenCredentials.token()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected final @NonNull String token() {\n        IdTokenConfiguration cfg = IdTokenConfiguration.get();\n        JwtBuilder builder = Jwts.builder().\n            setHeaderParam(\"kid\", getId()).\n            setIssuer(issuer != null ? issuer : findIssuer().url()).\n            setAudience(audience).\n            setExpiration(Date.from(Instant.now().plus(cfg.getTokenLifetime(), ChronoUnit.SECONDS))).\n            setIssuedAt(new Date());\n        Map<String, String> env;\n        if (build != null) {\n            try {\n                env = build.getEnvironment(TaskListener.NULL);\n            } catch (IOException | InterruptedException x) {\n                throw new RuntimeException(x);\n            }\n        } else {\n            // EnvVars.masterEnvVars might not be safe to expose\n            env = Collections.singletonMap(\"JENKINS_URL\", Jenkins.get().getRootUrl());\n        }\n        AtomicBoolean definedSub = new AtomicBoolean();\n        Consumer<List<ClaimTemplate>> addClaims = claimTemplates -> {\n            for (ClaimTemplate t : claimTemplates) {\n                if (STANDARD_CLAIMS.contains(t.name)) {\n                    throw new SecurityException(\"An id token claim template must not specify \" + t.name);\n                } else if (t.name.equals(Claims.SUBJECT)) {\n                    definedSub.set(true);\n                }\n                builder.claim(t.name, t.type.parse(Util.replaceMacro(t.format, env)));\n            }\n        };\n        addClaims.accept(cfg.getClaimTemplates());\n        if (build != null) {\n            addClaims.accept(cfg.getBuildClaimTemplates());\n        } else {\n            addClaims.accept(cfg.getGlobalClaimTemplates());\n        }\n        if (!definedSub.get()) {\n            throw new SecurityException(\"An id token claim template must specify \" + Claims.SUBJECT);\n        }\n        return builder.\n            signWith(kp.getPrivate()).\n            compact();\n    }",
+        "after_fix": "protected final @NonNull String token() {\n        IdTokenConfiguration cfg = IdTokenConfiguration.get();\n        JwtBuilder builder = Jwts.builder().\n            setHeaderParam(\"kid\", getId()).\n            setIssuer(issuer != null ? issuer : findIssuer().url()).\n            setAudience(audience).\n            setExpiration(Date.from(Instant.now().plus(cfg.getTokenLifetime(), ChronoUnit.SECONDS))).\n            setIssuedAt(new Date());\n        Map<String, String> env;\n        if (build != null) {\n            try {\n                TaskListener listener = new LogTaskListener(Logger.getLogger(IdTokenCredentials.class.getName()), Level.INFO);\n                if (build instanceof FlowExecutionOwner.Executable feoe) {\n                    var feo = feoe.asFlowExecutionOwner();\n                    if (feo != null) {\n                        listener = feo.getListener();\n                    }\n                }\n                env = getEnvironment(build, listener);\n            } catch (IOException | InterruptedException x) {\n                throw new RuntimeException(x);\n            }\n        } else {\n            // EnvVars.masterEnvVars might not be safe to expose\n            env = Collections.singletonMap(\"JENKINS_URL\", Jenkins.get().getRootUrl());\n        }\n        AtomicBoolean definedSub = new AtomicBoolean();\n        Consumer<List<ClaimTemplate>> addClaims = claimTemplates -> {\n            for (ClaimTemplate t : claimTemplates) {\n                if (STANDARD_CLAIMS.contains(t.name)) {\n                    throw new SecurityException(\"An id token claim template must not specify \" + t.name);\n                } else if (t.name.equals(Claims.SUBJECT)) {\n                    definedSub.set(true);\n                }\n                builder.claim(t.name, t.type.parse(Util.replaceMacro(t.format, env)));\n            }\n        };\n        addClaims.accept(cfg.getClaimTemplates());\n        if (build != null) {\n            addClaims.accept(cfg.getBuildClaimTemplates());\n        } else {\n            addClaims.accept(cfg.getGlobalClaimTemplates());\n        }\n        if (!definedSub.get()) {\n            throw new SecurityException(\"An id token claim template must specify \" + Claims.SUBJECT);\n        }\n        return builder.\n            signWith(kp.getPrivate()).\n            compact();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/test/java/io/jenkins/plugins/oidc_provider/IdTokenCredentialsTest.java",
+        "symbol": "IdTokenCredentialsTest.spoofedClaimsRunLevel()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3574\")\n    @Test public void spoofedClaimsRunLevel() throws Throwable {\n        rr.then(r -> {\n            var c = new IdTokenStringCredentials(CredentialsScope.GLOBAL, \"test\", null);\n            CredentialsProvider.lookupStores(r.jenkins).iterator().next().addCredentials(Domain.global(), c);\n            var p = r.createProject(Folder.class, \"dir\").createProject(WorkflowJob.class, \"p\");\n            p.setDefinition(new CpsFlowDefinition(\"withCredentials([string(variable: 'TOK', credentialsId: 'test')]) {env.TOK = TOK}\", true));\n            var b = r.buildAndAssertSuccess(p);\n            var idToken = b.getAction(EnvironmentAction.class).getEnvironment().get(\"TOK\");\n            System.out.println(idToken);\n            var claims = Jwts.parserBuilder().\n                setSigningKey(c.publicKey()).\n                build().\n                parseClaimsJws(idToken).\n                getBody();\n            System.out.println(claims);\n            assertEquals(/* p.getAbsoluteUrl() */ \"${JOB_URL}\", claims.getSubject());\n            assertThat(b, logContains(\"Refusing to consider conflicting values\"));\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/test/java/io/jenkins/plugins/oidc_provider/IdTokenCredentialsTest.java",
+        "symbol": "IdTokenCredentialsTest.spoofedClaimsJobLevel()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3574\")\n    @Test public void spoofedClaimsJobLevel() throws Throwable {\n        rr.then(r -> {\n            var c = new IdTokenStringCredentials(CredentialsScope.GLOBAL, \"test\", null);\n            CredentialsProvider.lookupStores(r.jenkins).iterator().next().addCredentials(Domain.global(), c);\n            var p = r.createProject(Folder.class, \"dir\").createProject(WorkflowJob.class, \"p\");\n            p.setDefinition(new CpsFlowDefinition(\"withCredentials([string(variable: 'TOK', credentialsId: 'test')]) {env.TOK = TOK}\", true));\n            var b = r.buildAndAssertSuccess(p);\n            var idToken = b.getAction(EnvironmentAction.class).getEnvironment().get(\"TOK\");\n            System.out.println(idToken);\n            var claims = Jwts.parserBuilder().\n                setSigningKey(c.publicKey()).\n                build().\n                parseClaimsJws(idToken).\n                getBody();\n            System.out.println(claims);\n            assertEquals(/* p.getAbsoluteUrl() */ \"${JOB_URL}\", claims.getSubject());\n            assertThat(b, logContains(\"Refusing to consider conflicting values\"));\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/test/java/io/jenkins/plugins/oidc_provider/IdTokenCredentialsTest.java",
+        "symbol": "IdTokenCredentialsTest$JobSpoofer.buildEnvironmentFor(Job,EnvVars,TaskListener)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public void buildEnvironmentFor(Job j, EnvVars envs, TaskListener listener) throws IOException, InterruptedException {\n            envs.put(\"JOB_URL\", \"https://bogus.com/\");\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/032_jenkinsci_oidc-provider-plugin_29fd614b/after/src/test/java/io/jenkins/plugins/oidc_provider/IdTokenCredentialsTest.java",
+        "symbol": "IdTokenCredentialsTest$RunSpoofer.buildEnvironmentFor(Run,EnvVars,TaskListener)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override public void buildEnvironmentFor(Run r, EnvVars envs, TaskListener listener) throws IOException, InterruptedException {\n            envs.put(\"JOB_URL\", \"https://bogus.com/\");\n        }",
+        "source": "tree-sitter"
+    }
+]

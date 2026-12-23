@@ -1,0 +1,38 @@
+[
+    {
+        "path": "file_dataset/072_ongres_scram_f0497568/after/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java",
+        "symbol": "java.security.MessageDigest",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.MessageDigest",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/072_ongres_scram_f0497568/before/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/072_ongres_scram_f0497568/before/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java",
+        "after_path": "file_dataset/072_ongres_scram_f0497568/after/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java",
+        "symbol": "ScramFunctions.verifyClientProof(ScramMechanism,byte @NotNull [],byte @NotNull [],String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Verifies that a provided client proof is correct.\n   *\n   * @param scramMechanism The SCRAM mechanism\n   * @param clientProof The provided client proof\n   * @param storedKey The stored key\n   * @param authMessage The auth message\n   * @return True if the client proof is correct\n   */\n  public static boolean verifyClientProof(\n      @NotNull ScramMechanism scramMechanism, byte @NotNull [] clientProof,\n      byte @NotNull [] storedKey, @NotNull String authMessage) {\n    byte[] clientSignature = clientSignature(scramMechanism, storedKey, authMessage);\n    byte[] clientKey = CryptoUtil.xor(clientSignature, clientProof);\n    byte[] computedStoredKey = hash(scramMechanism, clientKey);\n\n    return Arrays.equals(storedKey, computedStoredKey);\n  }",
+        "after_fix": "/**\n   * Verifies that a provided client proof is correct.\n   *\n   * @param scramMechanism The SCRAM mechanism\n   * @param clientProof The provided client proof\n   * @param storedKey The stored key\n   * @param authMessage The auth message\n   * @return True if the client proof is correct\n   */\n  public static boolean verifyClientProof(\n      @NotNull ScramMechanism scramMechanism, byte @NotNull [] clientProof,\n      byte @NotNull [] storedKey, @NotNull String authMessage) {\n    byte[] clientSignature = clientSignature(scramMechanism, storedKey, authMessage);\n    byte[] clientKey = CryptoUtil.xor(clientSignature, clientProof);\n    byte[] computedStoredKey = hash(scramMechanism, clientKey);\n    return MessageDigest.isEqual(storedKey, computedStoredKey);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/072_ongres_scram_f0497568/before/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java",
+        "after_path": "file_dataset/072_ongres_scram_f0497568/after/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java",
+        "symbol": "ScramFunctions.verifyServerSignature(ScramMechanism,byte[],String,byte[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Verifies that a provided server proof is correct.\n   *\n   * @param scramMechanism The SCRAM mechanism\n   * @param serverKey The server key\n   * @param authMessage The auth message\n   * @param serverSignature The provided server signature\n   * @return True if the server signature is correct\n   */\n  public static boolean verifyServerSignature(\n      ScramMechanism scramMechanism, byte[] serverKey, String authMessage, byte[] serverSignature) {\n    return Arrays.equals(serverSignature(scramMechanism, serverKey, authMessage), serverSignature);\n  }",
+        "after_fix": "/**\n   * Verifies that a provided server proof is correct.\n   *\n   * @param scramMechanism The SCRAM mechanism\n   * @param serverKey The server key\n   * @param authMessage The auth message\n   * @param serverSignature The provided server signature\n   * @return True if the server signature is correct\n   */\n  public static boolean verifyServerSignature(\n      ScramMechanism scramMechanism, byte[] serverKey, String authMessage, byte[] serverSignature) {\n    byte[] computedServerSignature = serverSignature(scramMechanism, serverKey, authMessage);\n    return MessageDigest.isEqual(serverSignature, computedServerSignature);\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

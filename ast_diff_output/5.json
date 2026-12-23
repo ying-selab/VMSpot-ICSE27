@@ -1,0 +1,256 @@
+[
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class ClasspathEntityResolver added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.resolveEntity(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public InputSource resolveEntity(final String publicId,\n                                     final String systemId) {\n        if (Objects.nonNull(systemId)) {\n            final Matcher matcher = PATTERN.matcher(systemId);\n            if (matcher.matches()) {\n                final String schemaName = matcher.group();\n                final String resourceName = \"dtd/\" + schemaName;\n\n                return classpathInputSource(publicId, systemId, resourceName);\n            }\n        }\n\n        return getInputSource(publicId, systemId, EMPTY_SCHEMA_BYTES);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.getInputSource(String,String,byte[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static InputSource getInputSource(final String publicId, final String systemId, final byte[] schema) {\n        final InputSource inputSource = new InputSource(new ByteArrayInputStream(schema));\n        inputSource.setPublicId(publicId);\n        inputSource.setSystemId(systemId);\n        inputSource.setEncoding(StandardCharsets.UTF_8.name());\n        return inputSource;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.getBytes(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"AssignmentInOperand\")\n    private static byte[] getBytes(final String resourceName) {\n        try (InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream(resourceName)) {\n            if (Objects.isNull(is)) {\n                LOGGER.debug(\"schema resource {} not found\", resourceName);\n                return EMPTY_SCHEMA_BYTES;\n            }\n            final byte[] buffer = new byte[1000];\n\n            final ByteArrayOutputStream byteArrayOutputStream\n                    = new ByteArrayOutputStream();\n\n            int temp;\n\n            while ((temp = is.read(buffer)) != -1) {\n                byteArrayOutputStream.write(buffer, 0, temp);\n            }\n            return byteArrayOutputStream.toByteArray();\n        } catch (IOException e) {\n            LOGGER.debug(\"can't read schema resource {}\", resourceName, e);\n            return EMPTY_SCHEMA_BYTES;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.classpathInputSource(String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private InputSource classpathInputSource(final String publicId,\n                                             final String systemId,\n                                             final String resourceName) {\n        final byte[] schema = getBytes(resourceName);\n        return getInputSource(publicId, systemId, schema);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.EMPTY_SCHEMA_BYTES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final byte[] EMPTY_SCHEMA_BYTES = \"\".getBytes(StandardCharsets.UTF_8);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.PATTERN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Pattern PATTERN = Pattern.compile(\"^.*/(.+\\\\.[dD][tT][dD]])$\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.LOGGER",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Logger LOGGER = LoggerFactory.getLogger(ClasspathEntityResolver.class);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"AssignmentInOperand\")",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "ClasspathEntityResolver.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.io.ByteArrayOutputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.ByteArrayOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.io.ByteArrayInputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.ByteArrayInputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.nio.charset.StandardCharsets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.StandardCharsets",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "org.slf4j.Logger",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.slf4j.Logger",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "org.xml.sax.InputSource",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xml.sax.InputSource",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.util.Objects",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Objects",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.util.regex.Matcher",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Matcher",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "org.xml.sax.EntityResolver",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xml.sax.EntityResolver",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "org.slf4j.LoggerFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.slf4j.LoggerFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.io.InputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java",
+        "symbol": "java.util.regex.Pattern",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Pattern",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/junit-xml-plugin/src/main/java/io/qameta/allure/junitxml/JunitXmlPlugin.java",
+        "symbol": "io.qameta.allure.parser.ClasspathEntityResolver",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.qameta.allure.parser.ClasspathEntityResolver",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/005_allure-framework_allure2_cbcb3371/before/plugins/junit-xml-plugin/src/main/java/io/qameta/allure/junitxml/JunitXmlPlugin.java",
+        "after_path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/junit-xml-plugin/src/main/java/io/qameta/allure/junitxml/JunitXmlPlugin.java",
+        "symbol": "JunitXmlPlugin.parseRootElement(Path,Path,RandomUidContext,ResultsVisitor)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void parseRootElement(final Path resultsDirectory, final Path parsedFile,\n                                  final RandomUidContext context, final ResultsVisitor visitor) {\n        try {\n            LOGGER.debug(\"Parsing file {}\", parsedFile);\n            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            final DocumentBuilder builder = factory.newDocumentBuilder();\n\n            final XmlElement rootElement = new XmlElement(builder.parse(parsedFile.toFile()).getDocumentElement());\n            final String elementName = rootElement.getName();\n\n            if (TEST_SUITE_ELEMENT_NAME.equals(elementName)) {\n                parseTestSuite(rootElement, parsedFile, context, visitor, resultsDirectory);\n                return;\n            }\n            if (TEST_SUITES_ELEMENT_NAME.equals(elementName)) {\n                rootElement.get(TEST_SUITE_ELEMENT_NAME)\n                        .forEach(element -> parseTestSuite(element, parsedFile, context, visitor, resultsDirectory));\n                return;\n            }\n            LOGGER.debug(\"File {} is not a valid JUnit xml. Unknown root element {}\", parsedFile, elementName);\n        } catch (SAXException | ParserConfigurationException | IOException e) {\n            LOGGER.error(\"Could not parse file {}: {}\", parsedFile, e);\n        }\n    }",
+        "after_fix": "private void parseRootElement(final Path resultsDirectory, final Path parsedFile,\n                                  final RandomUidContext context, final ResultsVisitor visitor) {\n        try {\n            LOGGER.debug(\"Parsing file {}\", parsedFile);\n            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            factory.setValidating(false);\n            final DocumentBuilder builder = factory.newDocumentBuilder();\n            builder.setEntityResolver(new ClasspathEntityResolver());\n\n            final XmlElement rootElement = new XmlElement(builder.parse(parsedFile.toFile()).getDocumentElement());\n            final String elementName = rootElement.getName();\n\n            if (TEST_SUITE_ELEMENT_NAME.equals(elementName)) {\n                parseTestSuite(rootElement, parsedFile, context, visitor, resultsDirectory);\n                return;\n            }\n            if (TEST_SUITES_ELEMENT_NAME.equals(elementName)) {\n                rootElement.get(TEST_SUITE_ELEMENT_NAME)\n                        .forEach(element -> parseTestSuite(element, parsedFile, context, visitor, resultsDirectory));\n                return;\n            }\n            LOGGER.debug(\"File {} is not a valid JUnit xml. Unknown root element {}\", parsedFile, elementName);\n        } catch (SAXException | ParserConfigurationException | IOException e) {\n            LOGGER.error(\"Could not parse file {}: {}\", parsedFile, e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/trx-plugin/src/main/java/io/qameta/allure/trx/TrxPlugin.java",
+        "symbol": "io.qameta.allure.parser.ClasspathEntityResolver",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.qameta.allure.parser.ClasspathEntityResolver",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/005_allure-framework_allure2_cbcb3371/before/plugins/trx-plugin/src/main/java/io/qameta/allure/trx/TrxPlugin.java",
+        "after_path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/trx-plugin/src/main/java/io/qameta/allure/trx/TrxPlugin.java",
+        "symbol": "TrxPlugin.parseTestRun(Path,RandomUidContext,ResultsVisitor)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void parseTestRun(final Path parsedFile, final RandomUidContext context, final ResultsVisitor visitor) {\n        try {\n            LOGGER.debug(\"Parsing file {}\", parsedFile);\n\n            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            final DocumentBuilder builder = factory.newDocumentBuilder();\n            final Document document = builder.parse(parsedFile.toFile());\n            final XmlElement testRunElement = new XmlElement(document.getDocumentElement());\n            final String elementName = testRunElement.getName();\n            if (!TEST_RUN_ELEMENT_NAME.equals(elementName)) {\n                LOGGER.debug(\"{} is not a valid TRX file. Unknown root element {}\", parsedFile, elementName);\n                return;\n            }\n            final Map<String, UnitTest> tests = new HashMap<>();\n            testRunElement.getFirst(TEST_DEFINITIONS_ELEMENT)\n                    .ifPresent(testDefinitions -> {\n                        testDefinitions.get(UNIT_TEST_ELEMENT).forEach(unitTestElement -> {\n                            final UnitTest unitTest = parseUnitTest(unitTestElement);\n                            tests.put(unitTest.getExecutionId(), unitTest);\n                        });\n                    });\n            testRunElement.getFirst(RESULTS_ELEMENT_NAME)\n                    .ifPresent(resultsElement -> parseResults(resultsElement, tests, context, visitor));\n        } catch (SAXException | ParserConfigurationException | IOException e) {\n            LOGGER.error(\"Could not parse file {}\", parsedFile, e);\n        }\n    }",
+        "after_fix": "protected void parseTestRun(final Path parsedFile, final RandomUidContext context, final ResultsVisitor visitor) {\n        try {\n            LOGGER.debug(\"Parsing file {}\", parsedFile);\n\n            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            factory.setValidating(false);\n            final DocumentBuilder builder = factory.newDocumentBuilder();\n            builder.setEntityResolver(new ClasspathEntityResolver());\n            final Document document = builder.parse(parsedFile.toFile());\n            final XmlElement testRunElement = new XmlElement(document.getDocumentElement());\n            final String elementName = testRunElement.getName();\n            if (!TEST_RUN_ELEMENT_NAME.equals(elementName)) {\n                LOGGER.debug(\"{} is not a valid TRX file. Unknown root element {}\", parsedFile, elementName);\n                return;\n            }\n            final Map<String, UnitTest> tests = new HashMap<>();\n            testRunElement.getFirst(TEST_DEFINITIONS_ELEMENT)\n                    .ifPresent(testDefinitions -> {\n                        testDefinitions.get(UNIT_TEST_ELEMENT).forEach(unitTestElement -> {\n                            final UnitTest unitTest = parseUnitTest(unitTestElement);\n                            tests.put(unitTest.getExecutionId(), unitTest);\n                        });\n                    });\n            testRunElement.getFirst(RESULTS_ELEMENT_NAME)\n                    .ifPresent(resultsElement -> parseResults(resultsElement, tests, context, visitor));\n        } catch (SAXException | ParserConfigurationException | IOException e) {\n            LOGGER.error(\"Could not parse file {}\", parsedFile, e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/xunit-xml-plugin/src/main/java/io/qameta/allure/xunitxml/XunitXmlPlugin.java",
+        "symbol": "io.qameta.allure.parser.ClasspathEntityResolver",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.qameta.allure.parser.ClasspathEntityResolver",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/005_allure-framework_allure2_cbcb3371/before/plugins/xunit-xml-plugin/src/main/java/io/qameta/allure/xunitxml/XunitXmlPlugin.java",
+        "after_path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/xunit-xml-plugin/src/main/java/io/qameta/allure/xunitxml/XunitXmlPlugin.java",
+        "symbol": "XunitXmlPlugin.parseAssemblies(Path,RandomUidContext,ResultsVisitor)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void parseAssemblies(final Path parsedFile, final RandomUidContext context, final ResultsVisitor visitor) {\n        try {\n            LOGGER.debug(\"Parsing file {}\", parsedFile);\n            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            final DocumentBuilder builder = factory.newDocumentBuilder();\n            final Document document = builder.parse(parsedFile.toFile());\n            final XmlElement assembliesElement = new XmlElement(document.getDocumentElement());\n            final String elementName = assembliesElement.getName();\n            if (!ASSEMBLIES_ELEMENT_NAME.equals(elementName)) {\n                LOGGER.debug(\"{} is not a valid XUnit xml file. Unknown root element {}\", parsedFile, elementName);\n                return;\n            }\n\n            assembliesElement.get(ASSEMBLY_ELEMENT_NAME)\n                    .forEach(element -> parseAssembly(element, context, visitor));\n        } catch (SAXException | ParserConfigurationException | IOException e) {\n            LOGGER.error(\"Could not parse file {}: {}\", parsedFile, e);\n        }\n    }",
+        "after_fix": "private void parseAssemblies(final Path parsedFile, final RandomUidContext context, final ResultsVisitor visitor) {\n        try {\n            LOGGER.debug(\"Parsing file {}\", parsedFile);\n            final DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            factory.setValidating(false);\n            final DocumentBuilder builder = factory.newDocumentBuilder();\n            builder.setEntityResolver(new ClasspathEntityResolver());\n            final Document document = builder.parse(parsedFile.toFile());\n            final XmlElement assembliesElement = new XmlElement(document.getDocumentElement());\n            final String elementName = assembliesElement.getName();\n            if (!ASSEMBLIES_ELEMENT_NAME.equals(elementName)) {\n                LOGGER.debug(\"{} is not a valid XUnit xml file. Unknown root element {}\", parsedFile, elementName);\n                return;\n            }\n\n            assembliesElement.get(ASSEMBLY_ELEMENT_NAME)\n                    .forEach(element -> parseAssembly(element, context, visitor));\n        } catch (SAXException | ParserConfigurationException | IOException e) {\n            LOGGER.error(\"Could not parse file {}: {}\", parsedFile, e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/junit-xml-plugin/src/test/java/io/qameta/allure/junitxml/JunitXmlPluginTest.java",
+        "symbol": "JunitXmlPluginTest.cveEntityReadTest(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void cveEntityReadTest(@TempDir final Path tmp) throws IOException {\n        final Path secretFile = tmp.resolve(\"secretfile.ini\");\n        Files.writeString(secretFile,\n                \"[owner]\\n\"\n                + \"name = John Doe\\n\"\n                + \"organization = Example Org.\\n\",\n                StandardCharsets.UTF_8\n        );\n\n        Files.writeString(\n                resultsDirectory.resolve(\"bad-test.xml\"),\n                \"<?xml version=\\\"1.0\\\"?>\\n\"\n                + \"<!DOCTYPE foo [\\n\"\n                + \"  <!ENTITY xxe SYSTEM \\\"\" + secretFile.toUri() + \"\\\">\\n\"\n                + \"]>\\n\"\n                + \"<testsuite tests=\\\"5\\\" failures=\\\"1\\\" name=\\\"org.allurefw.report.junit.JunitXmlPluginTest\\\" time=\\\"0.354\\\" errors=\\\"0\\\" skipped=\\\"1\\\">\\n\"\n                + \"  <testcase classname=\\\"org.allurefw.report.junit.JunitXmlPluginTest\\\" name=\\\"shouldReadFailures\\\" time=\\\"0.012\\\">\\n\"\n                + \"    <failure message=\\\"message\\\">&xxe;\\n\"\n                + \"    </failure>\\n\"\n                + \"  </testcase>\\n\"\n                + \"</testsuite>\",\n                StandardCharsets.UTF_8\n        );\n\n        JunitXmlPlugin reader = new JunitXmlPlugin();\n\n        reader.readResults(configuration, visitor, resultsDirectory);\n\n        final ArgumentCaptor<TestResult> captor = ArgumentCaptor.captor();\n        verify(visitor, times(1)).visitTestResult(captor.capture());\n\n        final TestResult testResult = captor.getValue();\n        assertThat(testResult.getStatusTrace()).doesNotContain(\"John Doe\").doesNotContain(\"Example Org\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/trx-plugin/src/test/java/io/qameta/allure/trx/TrxPluginTest.java",
+        "symbol": "TrxPluginTest.cveEntityReadTest(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void cveEntityReadTest(@TempDir final Path tmp) throws IOException {\n        final Path secretFile = tmp.resolve(\"secretfile.ini\");\n        Files.writeString(secretFile,\n                \"[owner]\\n\"\n                + \"name = John Doe\\n\"\n                + \"organization = Example Org.\\n\",\n                StandardCharsets.UTF_8\n        );\n\n        Files.writeString(\n                resultsDirectory.resolve(\"bad-test.trx\"),\n                \"<?xml version=\\\"1.0\\\"?>\\n\"\n                + \"<!DOCTYPE foo [\\n\"\n                + \"  <!ENTITY xxe SYSTEM \\\"\" + secretFile.toUri() + \"\\\">\\n\"\n                + \"]>\\n\"\n                + \"<TestRun id=\\\"37bd1bbc-784e-477a-8fe2-a116517ba93f\\\" name=\\\"@ip-10-0-12-95 2017-09-11 07:32:55\\\" xmlns=\\\"http://microsoft.com/schemas/VisualStudio/TeamTest/2010\\\">\\n\"\n                + \"    <Times creation=\\\"2017-09-11T07:32:55.5710479+00:00\\\" queuing=\\\"2017-09-11T07:32:55.5710493+00:00\\\" start=\\\"2017-09-11T07:31:47.7161493+00:00\\\" finish=\\\"2017-09-11T07:50:48.6048416+00:00\\\" />\\n\"\n                + \"    <TestSettings name=\\\"default\\\" id=\\\"fec1d7e5-efa1-43b5-b261-7507a1de835f\\\">\\n\"\n                + \"        <Deployment runDeploymentRoot=\\\"_ip-10-0-12-95 2017-09-11 07_32_55\\\" />\\n\"\n                + \"    </TestSettings>\\n\"\n                + \"    <Results>\\n\"\n                + \"        <UnitTestResult executionId=\\\"a0c122ad-b99a-4e42-b42c-9f03a42e789d\\\" testId=\\\"6efcec51-ecd8-464a-afdf-a8f254074a1a\\\" testName=\\\"MyCompany.TestSuite.IntegrationTests.Retrieve.RetrieveTestCases.Test_BookingIdInResponse_Succeeds\\\" computerName=\\\"ip-10-0-12-95\\\" duration=\\\"00:00:00.0010000\\\" startTime=\\\"2017-09-11T07:32:55.4659624+00:00\\\" endTime=\\\"2017-09-11T07:32:55.4659679+00:00\\\" testType=\\\"13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b\\\" outcome=\\\"Failed\\\" testListId=\\\"8c84fa94-04c1-424b-9868-57a2d4851a1d\\\" relativeResultsDirectory=\\\"a0c122ad-b99a-4e42-b42c-9f03a42e789d\\\">\\n\"\n                + \"            <Output>\\n\"\n                + \"                <ErrorInfo>\\n\"\n                + \"                    <Message>&xxe;</Message>\\n\"\n                + \"                    <StackTrace>&xxe;</StackTrace>\\n\"\n                + \"                </ErrorInfo>\\n\"\n                + \"            </Output>\\n\"\n                + \"        </UnitTestResult>\\n\"\n                + \"    </Results>\\n\"\n                + \"    <TestDefinitions>\\n\"\n                + \"        <UnitTest name=\\\"MyCompany.TestSuite.IntegrationTests.Retrieve.RetrieveTestCases.Test_BookingIdInResponse_Succeeds\\\" storage=\\\"/var/lib/jenkins/workspace/Product/code/test/MyCompany.testsuite/bin/release/netcoreapp2.0/MyCompany.testsuite.dll\\\" id=\\\"6efcec51-ecd8-464a-afdf-a8f254074a1a\\\">\\n\"\n                + \"            <Execution id=\\\"a0c122ad-b99a-4e42-b42c-9f03a42e789d\\\" />\\n\"\n                + \"            <TestMethod codeBase=\\\"/var/lib/jenkins/workspace/Product/code/test/MyCompany.TestSuite/bin/Release/netcoreapp2.0/MyCompany.TestSuite.dll\\\" executorUriOfAdapter=\\\"executor://xunit/VsTestRunner2\\\" className=\\\"MyCompany.TestSuite.IntegrationTests.Retrieve.RetrieveTestCases\\\" name=\\\"MyCompany.TestSuite.IntegrationTests.Retrieve.RetrieveTestCases.Test_BookingIdInResponse_Succeeds\\\" />\\n\"\n                + \"        </UnitTest>\\n\"\n                + \"    </TestDefinitions>\\n\"\n                + \"    <TestEntries>\\n\"\n                + \"        <TestEntry testId=\\\"6efcec51-ecd8-464a-afdf-a8f254074a1a\\\" executionId=\\\"a0c122ad-b99a-4e42-b42c-9f03a42e789d\\\" testListId=\\\"8c84fa94-04c1-424b-9868-57a2d4851a1d\\\" />\\n\"\n                + \"    </TestEntries>\\n\"\n                + \"    <TestLists>\\n\"\n                + \"        <TestList name=\\\"Results Not in a List\\\" id=\\\"8c84fa94-04c1-424b-9868-57a2d4851a1d\\\" />\\n\"\n                + \"        <TestList name=\\\"All Loaded Results\\\" id=\\\"19431567-8539-422a-85d7-44ee4e166bda\\\" />\\n\"\n                + \"    </TestLists>\\n\"\n                + \"</TestRun>\",\n                StandardCharsets.UTF_8\n        );\n\n        TrxPlugin reader = new TrxPlugin();\n\n        reader.readResults(configuration, visitor, resultsDirectory);\n\n        final ArgumentCaptor<TestResult> captor = ArgumentCaptor.captor();\n        verify(visitor, times(1)).visitTestResult(captor.capture());\n\n        final TestResult testResult = captor.getValue();\n        assertThat(testResult.getStatusMessage()).doesNotContain(\"John Doe\");\n        assertThat(testResult.getStatusTrace()).doesNotContain(\"Example Org\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/005_allure-framework_allure2_cbcb3371/after/plugins/xunit-xml-plugin/src/test/java/io/qameta/allure/xunitxml/XunitXmlPluginTest.java",
+        "symbol": "XunitXmlPluginTest.cveEntityReadTest(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void cveEntityReadTest(@TempDir final Path tmp) throws IOException {\n        final Path secretFile = tmp.resolve(\"secretfile.ini\");\n        Files.writeString(secretFile,\n                \"[owner]\\n\"\n                + \"name = John Doe\\n\"\n                + \"organization = Example Org.\\n\",\n                StandardCharsets.UTF_8\n        );\n\n        Files.writeString(\n                resultsDirectory.resolve(\"bad-test.xml\"),\n                \"<?xml version=\\\"1.0\\\"?>\\n\"\n                + \"<!DOCTYPE foo [\\n\"\n                + \"  <!ENTITY xxe SYSTEM \\\"\" + secretFile.toUri() + \"\\\">\\n\"\n                + \"]>\\n\"\n                + \"<assemblies>\\n\"\n                + \"  <assembly test-framework=\\\"xunit\\\">\\n\"\n                + \"    <collection>\\n\"\n                + \"      <test name=\\\"Exploit Test\\\" method=\\\"testMethod\\\" type=\\\"TestClass\\\" result=\\\"Fail\\\">\\n\"\n                + \"        <failure>\\n\"\n                + \"          <message>&xxe;</message>\\n\"\n                + \"          <stack-trace>Trace with &xxe;</stack-trace>\\n\"\n                + \"        </failure>\\n\"\n                + \"      </test>\\n\"\n                + \"    </collection>\\n\"\n                + \"  </assembly>\\n\"\n                + \"</assemblies>\",\n                StandardCharsets.UTF_8\n        );\n\n        XunitXmlPlugin reader = new XunitXmlPlugin();\n\n        reader.readResults(configuration, visitor, resultsDirectory);\n\n        final ArgumentCaptor<TestResult> captor = ArgumentCaptor.captor();\n        verify(visitor, times(1)).visitTestResult(captor.capture());\n\n        final TestResult testResult = captor.getValue();\n        assertThat(testResult.getStatusMessage()).doesNotContain(\"John Doe\");\n        assertThat(testResult.getStatusTrace()).doesNotContain(\"Example Org\");\n    }",
+        "source": "tree-sitter"
+    }
+]

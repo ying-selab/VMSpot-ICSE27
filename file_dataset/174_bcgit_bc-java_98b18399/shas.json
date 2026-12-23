@@ -1,0 +1,9 @@
+{
+  "fix_commit": "98b18399b112fd44b4de660b04ec9876d7117a25",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/tls/TlsRsaKeyExchange.java"
+    }
+  ]
+}

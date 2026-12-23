@@ -1,0 +1,9 @@
+{
+  "fix_commit": "1eef1dc459c45f1e421d8bd25ef340fc1cc34edc",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/coyote/http2/Stream.java"
+    }
+  ]
+}

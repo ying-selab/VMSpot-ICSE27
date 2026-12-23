@@ -1,0 +1,9 @@
+{
+  "fix_commit": "49a3bf95fdcf050829843004b65a2b336ca6ddff",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "solon-projects/solon-faas/solon-faas-luffy/src/main/java/org/noear/solon/luffy/impl/JtFunctionLoaderFile.java"
+    }
+  ]
+}

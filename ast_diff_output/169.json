@@ -1,0 +1,28 @@
+[
+    {
+        "path": "file_dataset/169_apache_incubator-seata_c0d2ac54/after/config/seata-config-core/src/main/java/org/apache/seata/config/processor/ProcessorYaml.java",
+        "symbol": "org.yaml.snakeyaml.constructor.SafeConstructor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.yaml.snakeyaml.constructor.SafeConstructor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/169_apache_incubator-seata_c0d2ac54/after/config/seata-config-core/src/main/java/org/apache/seata/config/processor/ProcessorYaml.java",
+        "symbol": "org.yaml.snakeyaml.LoaderOptions",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.yaml.snakeyaml.LoaderOptions",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/169_apache_incubator-seata_c0d2ac54/before/config/seata-config-core/src/main/java/org/apache/seata/config/processor/ProcessorYaml.java",
+        "after_path": "file_dataset/169_apache_incubator-seata_c0d2ac54/after/config/seata-config-core/src/main/java/org/apache/seata/config/processor/ProcessorYaml.java",
+        "symbol": "ProcessorYaml.processor(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public Properties processor(String config) {\n        Properties properties = new Properties();\n        Map<String, Object> configMap = MapUtil.asMap(new Yaml().load(config));\n        properties.putAll(MapUtil.getFlattenedMap(configMap));\n        return properties;\n    }",
+        "after_fix": "@Override\n    public Properties processor(String config) {\n        Properties properties = new Properties();\n        Map<String, Object> configMap = MapUtil.asMap(new Yaml(new SafeConstructor(new LoaderOptions())).load(config));\n        properties.putAll(MapUtil.getFlattenedMap(configMap));\n        return properties;\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

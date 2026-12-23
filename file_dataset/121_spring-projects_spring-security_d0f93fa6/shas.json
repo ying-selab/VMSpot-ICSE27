@@ -1,0 +1,13 @@
+{
+  "fix_commit": "d0f93fa6d8338149943ae640c53db07de827867f",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java"
+    }
+  ]
+}

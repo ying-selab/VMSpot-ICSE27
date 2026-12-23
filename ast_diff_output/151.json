@@ -1,0 +1,104 @@
+[
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/server-spi-private/src/main/java/org/keycloak/protocol/oidc/OIDCConfigAttributes.java",
+        "symbol": "OIDCConfigAttributes.TOKEN_ENDPOINT_AUTH_SIGNING_MAX_EXP",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String TOKEN_ENDPOINT_AUTH_SIGNING_MAX_EXP = \"token.endpoint.auth.signing.max.exp\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "symbol": "JWTClientValidator.calculateLifespanInSeconds()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private long calculateLifespanInSeconds()  {\n        if ((token.getExp() == null || token.getExp() <= 0) && (token.getIat() == null || token.getIat() <= 0)) {\n            throw new RuntimeException(\"Token cannot be validated. Neither the exp nor the iat claim are present.\");\n        }\n\n        // rfc7523 marks exp as required and iat as optional: https://datatracker.ietf.org/doc/html/rfc7523#section-3\n        if (token.getExp() == null || token.getExp() <= 0) {\n            // exp not present but iat present, just allow a short period of time from iat (10s)\n            final long lifespan = token.getIat() + ALLOWED_CLOCK_SKEW + 10 - currentTime;\n            if (lifespan <= 0) {\n                throw new RuntimeException(\"Token is not active\");\n            }\n            return lifespan;\n        } else if (token.getIat() == null || token.getIat() <= 0) {\n            // iat not present but exp present, the max-exp should not be exceeded\n            final int maxExp = OIDCAdvancedConfigWrapper.fromClientModel(client).getTokenEndpointAuthSigningMaxExp();\n            final long lifespan = token.getExp() - currentTime;\n            if (lifespan > maxExp) {\n                throw new RuntimeException(\"Token expiration is too far in the future and iat claim not present in token\");\n            }\n            return lifespan;\n        } else {\n            // both iat and exp present, the token is just allowed to be used max-age as much\n            if (token.getIat() - ALLOWED_CLOCK_SKEW > currentTime) {\n                throw new RuntimeException(\"Token was issued in the future\");\n            }\n            final int maxExp = OIDCAdvancedConfigWrapper.fromClientModel(client).getTokenEndpointAuthSigningMaxExp();\n            final long lifespan = Math.min(token.getExp() - currentTime, maxExp);\n            if (lifespan <= 0) {\n                throw new RuntimeException(\"Token is not active\");\n            }\n            if (currentTime > token.getIat() + maxExp) {\n                throw new RuntimeException(\"Token was issued too far in the past to be used now\");\n            }\n            return lifespan;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "symbol": "JWTClientValidator.ALLOWED_CLOCK_SKEW",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int ALLOWED_CLOCK_SKEW = 15;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/before/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "symbol": "java.util.Optional",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Optional",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/151_keycloak_keycloak_154206c5/before/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "after_path": "file_dataset/151_keycloak_keycloak_154206c5/after/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "symbol": "JWTClientValidator.validateTokenReuse()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void validateTokenReuse() {\n        if (token == null) throw new IllegalStateException(\"Incorrect usage. Variable 'token' is null. Need to read token first before validateToken reuse\");\n        if (client == null) throw new IllegalStateException(\"Incorrect usage. Variable 'client' is null. Need to validate client first before validateToken reuse\");\n\n        SingleUseObjectProvider singleUseCache = context.getSession().singleUseObjects();\n        long lifespanInSecs = Math.max(Optional.ofNullable(token.getExp()).orElse(0L) - currentTime, 10);\n        if (singleUseCache.putIfAbsent(token.getId(), lifespanInSecs)) {\n            logger.tracef(\"Added token '%s' to single-use cache. Lifespan: %d seconds, client: %s\", token.getId(), lifespanInSecs, client.getClientId());\n\n        } else {\n            logger.warnf(\"Token '%s' already used when authenticating client '%s'.\", token.getId(), client.getClientId());\n            throw new RuntimeException(\"Token reuse detected\");\n        }\n    }",
+        "after_fix": "public void validateTokenReuse() {\n        if (token == null) throw new IllegalStateException(\"Incorrect usage. Variable 'token' is null. Need to read token first before validateToken reuse\");\n        if (client == null) throw new IllegalStateException(\"Incorrect usage. Variable 'client' is null. Need to validate client first before validateToken reuse\");\n\n        SingleUseObjectProvider singleUseCache = context.getSession().singleUseObjects();\n        long lifespanInSecs = calculateLifespanInSeconds();\n        if (singleUseCache.putIfAbsent(token.getId(), lifespanInSecs)) {\n            logger.tracef(\"Added token '%s' to single-use cache. Lifespan: %d seconds, client: %s\", token.getId(), lifespanInSecs, client.getClientId());\n\n        } else {\n            logger.warnf(\"Token '%s' already used when authenticating client '%s'.\", token.getId(), client.getClientId());\n            throw new RuntimeException(\"Token reuse detected\");\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/151_keycloak_keycloak_154206c5/before/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "after_path": "file_dataset/151_keycloak_keycloak_154206c5/after/services/src/main/java/org/keycloak/authentication/authenticators/client/JWTClientValidator.java",
+        "symbol": "JWTClientValidator.validateToken()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void validateToken() {\n        if (token == null) throw new IllegalStateException(\"Incorrect usage. Variable 'token' is null. Need to read token first before validateToken\");\n\n        if (!token.isActive()) {\n            throw new RuntimeException(\"Token is not active\");\n        }\n\n        // KEYCLOAK-2986, token-timeout or token-expiration in keycloak.json might not be used\n        if ((token.getExp() == null || token.getExp() <= 0) && token.getIat() + 10 < currentTime) {\n            throw new RuntimeException(\"Token is not active\");\n        }\n\n        if (token.getId() == null) {\n            throw new RuntimeException(\"Missing ID on the token\");\n        }\n    }",
+        "after_fix": "public void validateToken() {\n        if (token == null) throw new IllegalStateException(\"Incorrect usage. Variable 'token' is null. Need to read token first before validateToken\");\n\n        if (!token.isActive()) {\n            throw new RuntimeException(\"Token is not active\");\n        }\n\n        if ((token.getExp() == null || token.getExp() <= 0) && (token.getIat() == null || token.getIat() <= 0)) {\n            throw new RuntimeException(\"Token cannot be validated. Neither the exp nor the iat claim are present.\");\n        }\n\n        // KEYCLOAK-2986, token-timeout or token-expiration in keycloak.json might not be used\n        if (token.getExp() == null || token.getExp() <= 0) { // in case of \"exp\" not exist\n            if (token.getIat() + ALLOWED_CLOCK_SKEW + 10 < currentTime) { // consider \"exp\" = 10, client's clock delays from Keycloak's clock\n                throw new RuntimeException(\"Token is not active\");\n            }\n        } else {\n            if ((token.getIat() != null && token.getIat() > 0) && token.getIat() - ALLOWED_CLOCK_SKEW > currentTime) { // consider client's clock is ahead from Keycloak's clock\n                throw new RuntimeException(\"Token was issued in the future\");\n            }\n        }\n\n        if (token.getId() == null) {\n            throw new RuntimeException(\"Missing ID on the token\");\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/services/src/main/java/org/keycloak/protocol/oidc/OIDCAdvancedConfigWrapper.java",
+        "symbol": "OIDCAdvancedConfigWrapper.setTokenEndpointAuthSigningMaxExp(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void setTokenEndpointAuthSigningMaxExp(int maxExp) {\n        if (maxExp <= 0) {\n            throw new IllegalArgumentException(\"Maximum expiration is a positive number in seconds\");\n        }\n        setAttribute(OIDCConfigAttributes.TOKEN_ENDPOINT_AUTH_SIGNING_MAX_EXP, String.valueOf(maxExp));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/services/src/main/java/org/keycloak/protocol/oidc/OIDCAdvancedConfigWrapper.java",
+        "symbol": "OIDCAdvancedConfigWrapper.getTokenEndpointAuthSigningMaxExp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public int getTokenEndpointAuthSigningMaxExp() {\n        final String value = getAttribute(OIDCConfigAttributes.TOKEN_ENDPOINT_AUTH_SIGNING_MAX_EXP);\n        try {\n            final int maxExp = Integer.parseInt(value);\n            if (maxExp > 0) {\n                return maxExp;\n            }\n        } catch (NumberFormatException e) {\n            // ignore and return default value\n        }\n        return 60; // default to 60s\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/oauth/ClientAuthSignedJWTTest.java",
+        "symbol": "ClientAuthSignedJWTTest.testLongExpirationWithIssuedAt()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testLongExpirationWithIssuedAt() throws Exception {\n        CustomJWTClientCredentialsProvider jwtProvider = new CustomJWTClientCredentialsProvider();\n        jwtProvider.setupKeyPair(keyPairClient1);\n        jwtProvider.setTokenTimeout(3600); // one hour of token expiration\n\n        // the token should be valid the first time inside the max-exp window\n        String jwt = jwtProvider.createSignedRequestToken(app1.getClientId(), getRealmInfoUrl());\n        OAuthClient.AccessTokenResponse response = doClientCredentialsGrantRequest(jwt);\n        assertSuccess(response, app1.getClientId(), serviceAccountUser.getId(), serviceAccountUser.getUsername());\n\n        // in the max-exp window the token should be detected as already used\n        setTimeOffset(30);\n        response = doClientCredentialsGrantRequest(jwt);\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n        assertThat(response.getErrorDescription(), containsString(\"Token reuse detected\"));\n\n        // after the max-exp window the token cannot be used because iat is too far in the past\n        setTimeOffset(65);\n        response = doClientCredentialsGrantRequest(jwt);\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n        assertThat(response.getErrorDescription(), containsString(\"Token was issued too far in the past to be used now\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/oauth/ClientAuthSignedJWTTest.java",
+        "symbol": "ClientAuthSignedJWTTest.testClockSkew()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testClockSkew() throws Exception {\n        OAuthClient.AccessTokenResponse response = testMissingClaim(15, \"issuedAt\", \"notBefore\"); // allowable clock skew is 15 sec\n        assertSuccess(response, app1.getClientId(), serviceAccountUser.getId(), serviceAccountUser.getUsername());\n\n        // excess allowable clock skew\n        response = testMissingClaim(15 + 15, \"issuedAt\");\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n        response = testMissingClaim(15 + 15, \"notBefore\");\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/151_keycloak_keycloak_154206c5/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/oauth/ClientAuthSignedJWTTest.java",
+        "symbol": "ClientAuthSignedJWTTest.testLongExpirationWithoutIssuedAt()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testLongExpirationWithoutIssuedAt() throws Exception {\n        CustomJWTClientCredentialsProvider jwtProvider = new CustomJWTClientCredentialsProvider();\n        jwtProvider.setupKeyPair(keyPairClient1);\n        jwtProvider.setTokenTimeout(3600); // one hour of token expiration\n        jwtProvider.enableClaim(\"issuedAt\", false);\n\n        // the token should not be valid because expiration is to far in the future\n        String jwt = jwtProvider.createSignedRequestToken(app1.getClientId(), getRealmInfoUrl());\n        OAuthClient.AccessTokenResponse response = doClientCredentialsGrantRequest(jwt);\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n        assertThat(response.getErrorDescription(), containsString(\"Token expiration is too far in the future and iat claim not present in token\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/151_keycloak_keycloak_154206c5/before/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/oauth/ClientAuthSignedJWTTest.java",
+        "after_path": "file_dataset/151_keycloak_keycloak_154206c5/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/oauth/ClientAuthSignedJWTTest.java",
+        "symbol": "ClientAuthSignedJWTTest.testMissingExpirationClaim()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    // KEYCLOAK-2986\n    public void testMissingExpirationClaim() throws Exception {\n        // Missing only exp; the lifespan should be calculated from issuedAt\n        OAuthClient.AccessTokenResponse response = testMissingClaim(\"expiration\");\n        assertSuccess(response, app1.getClientId(), serviceAccountUser.getId(), serviceAccountUser.getUsername());\n\n        // Test expired lifespan\n        response = testMissingClaim(-11, \"expiration\");\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n\n        // Missing exp and issuedAt should return error\n        response = testMissingClaim(\"expiration\", \"issuedAt\");\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n    }",
+        "after_fix": "@Test\n    // KEYCLOAK-2986\n    public void testMissingExpirationClaim() throws Exception {\n        // Missing only exp; the lifespan should be calculated from issuedAt\n        OAuthClient.AccessTokenResponse response = testMissingClaim(\"expiration\");\n        assertSuccess(response, app1.getClientId(), serviceAccountUser.getId(), serviceAccountUser.getUsername());\n\n        // Test expired lifespan\n        response = testMissingClaim(- 11 - 15, \"expiration\"); // 15 sec clock skew\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n\n        // Missing exp and issuedAt should return error\n        response = testMissingClaim(\"expiration\", \"issuedAt\");\n        assertError(response, app1.getClientId(), OAuthErrorException.INVALID_CLIENT, Errors.INVALID_CLIENT_CREDENTIALS);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

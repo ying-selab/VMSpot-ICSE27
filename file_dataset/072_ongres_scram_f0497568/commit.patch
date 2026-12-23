@@ -1,0 +1,34 @@
+diff --git a/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java b/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java
+index 43687c4..a129e55 100644
+--- a/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java
++++ b/scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java
+@@ -7,8 +7,8 @@
+ 
+ import static java.nio.charset.StandardCharsets.UTF_8;
+ 
++import java.security.MessageDigest;
+ import java.security.SecureRandom;
+-import java.util.Arrays;
+ 
+ import com.ongres.scram.common.util.Preconditions;
+ import org.jetbrains.annotations.NotNull;
+@@ -190,8 +190,7 @@ public static boolean verifyClientProof(
+     byte[] clientSignature = clientSignature(scramMechanism, storedKey, authMessage);
+     byte[] clientKey = CryptoUtil.xor(clientSignature, clientProof);
+     byte[] computedStoredKey = hash(scramMechanism, clientKey);
+-
+-    return Arrays.equals(storedKey, computedStoredKey);
++    return MessageDigest.isEqual(storedKey, computedStoredKey);
+   }
+ 
+   /**
+@@ -205,7 +204,8 @@ public static boolean verifyClientProof(
+    */
+   public static boolean verifyServerSignature(
+       ScramMechanism scramMechanism, byte[] serverKey, String authMessage, byte[] serverSignature) {
+-    return Arrays.equals(serverSignature(scramMechanism, serverKey, authMessage), serverSignature);
++    byte[] computedServerSignature = serverSignature(scramMechanism, serverKey, authMessage);
++    return MessageDigest.isEqual(serverSignature, computedServerSignature);
+   }
+ 
+   /**

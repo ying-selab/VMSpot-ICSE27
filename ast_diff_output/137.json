@@ -1,0 +1,12 @@
+[
+    {
+        "before_path": "file_dataset/137_apache_camel_9fd8fc30/before/components/camel-undertow/src/main/java/org/apache/camel/component/undertow/UndertowHeaderFilterStrategy.java",
+        "after_path": "file_dataset/137_apache_camel_9fd8fc30/after/components/camel-undertow/src/main/java/org/apache/camel/component/undertow/UndertowHeaderFilterStrategy.java",
+        "symbol": "UndertowHeaderFilterStrategy.initialize()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected void initialize() {\n        HttpUtil.addCommonFilters(getOutFilter());\n\n        setLowerCase(true);\n\n        // filter headers begin with \"Camel\" or \"org.apache.camel\"\n        // must ignore case for Http based transports\n        setOutFilterStartsWith(CAMEL_FILTER_STARTS_WITH);\n    }",
+        "after_fix": "protected void initialize() {\n        HttpUtil.addCommonFilters(getOutFilter());\n\n        setLowerCase(true);\n\n        // filter headers begin with \"Camel\" or \"org.apache.camel\"\n        // must ignore case for Http based transports\n        setOutFilterStartsWith(CAMEL_FILTER_STARTS_WITH);\n        setInFilterStartsWith(CAMEL_FILTER_STARTS_WITH);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

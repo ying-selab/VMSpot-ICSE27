@@ -1,0 +1,209 @@
+{
+  "fix_commit": "3ca1700d1336d41bd4fb1a3cf5378f98749a4e64",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "eventmesh-common/src/main/java/org/apache/eventmesh/common/config/CommonConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-common/src/test/java/org/apache/eventmesh/common/config/CommonConfigurationTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-protocol-plugin/eventmesh-protocol-webhook/src/main/java/org/apache/eventmesh/protocol/webhook/WebHookProtocolAdaptor.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/AdminHandlerManager.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/v1/ConfigurationHandlerV1.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/v1/DeleteWebHookConfigHandler.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/v1/InsertWebHookConfigHandler.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/v1/QueryWebHookConfigByIdHandler.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/v1/QueryWebHookConfigByManufacturerHandler.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/handler/v1/UpdateWebHookConfigHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/admin/response/v1/GetConfigurationResponse.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/boot/EventMeshHTTPServer.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/boot/EventMeshTCPServer.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/boot/HTTPThreadPoolGroup.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/configuration/EventMeshHTTPConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/core/protocol/http/processor/LocalSubscribeEventProcessor.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/core/protocol/http/processor/RemoteSubscribeEventProcessor.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/core/protocol/http/processor/SubscribeProcessor.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/core/protocol/http/processor/WebHookProcessor.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/core/protocol/http/push/AsyncHTTPPushRequest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/main/java/org/apache/eventmesh/runtime/util/WebhookUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/test/java/org/apache/eventmesh/runtime/boot/EventMeshServerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/test/java/org/apache/eventmesh/runtime/configuration/EventMeshGrpcConfigurationTest.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/test/java/org/apache/eventmesh/runtime/configuration/EventMeshHTTPConfigurationTest.java"
+    },
+    {
+      "status": "M",
+      "path": "eventmesh-runtime/src/test/java/org/apache/eventmesh/runtime/configuration/EventMeshTCPConfigurationTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/test/java/org/apache/eventmesh/runtime/protocol/processor/WebHookProcessorTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-runtime/src/test/java/org/apache/eventmesh/runtime/util/WebhookUtilTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/main/java/org/apache/eventmesh/webhook/admin/AdminWebHookConfigOperationManager.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/main/java/org/apache/eventmesh/webhook/admin/FileWebHookConfigOperation.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/main/java/org/apache/eventmesh/webhook/admin/NacosWebHookConfigOperation.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/main/java/org/apache/eventmesh/webhook/config/AdminConfiguration.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/test/java/org/apache/eventmesh/webhook/admin/AdminWebHookConfigOperationManagerTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/test/java/org/apache/eventmesh/webhook/admin/FileWebHookConfigOperationTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-admin/src/test/java/org/apache/eventmesh/webhook/config/AdminConfigurationTest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-api/src/main/java/org/apache/eventmesh/webhook/api/Manufacturer.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-api/src/main/java/org/apache/eventmesh/webhook/api/WebHookConfig.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-api/src/main/java/org/apache/eventmesh/webhook/api/WebHookConfigOperation.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-api/src/main/java/org/apache/eventmesh/webhook/api/WebHookOperationConstant.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-api/src/main/java/org/apache/eventmesh/webhook/api/common/SharedLatchHolder.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-api/src/main/java/org/apache/eventmesh/webhook/api/utils/ClassUtils.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/ManufacturerProtocol.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/WebHookController.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/WebHookMQProducer.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/WebHookRequest.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/config/ReceiveConfiguration.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/protocol/GithubProtocol.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/protocol/ProtocolManager.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/storage/AbstractWebHookConfigOperation.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/storage/HookConfigOperationManager.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/main/java/org/apache/eventmesh/webhook/receive/storage/WebhookFileListener.java"
+    },
+    {
+      "status": "D",
+      "path": "eventmesh-webhook/eventmesh-webhook-receive/src/test/java/org/apache/eventmesh/webhook/receive/config/ReceiveConfigurationTest.java"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+[
+    {
+        "path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/after/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "symbol": "AuthenticationEndpointUtil.isValidMultiOptionURI(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * This method is to validate a multiOptionURI. This will check whether the URL is a proper relative URL and\n     * if it is an absolute URL will validate the host of the URL.\n     * @param urlString URL String.\n     * @return true if valid URL, false otherwise.\n     */\n    public static boolean isValidMultiOptionURI(String urlString) {\n\n        if (validateURL(urlString)) {\n            return validateCallbackURL(urlString);\n        }\n        return false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/after/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "symbol": "AuthenticationEndpointUtil.getHostAndPort(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Extracts the host and port from a given URL string.\n     * If the URL does not specify a port, only the host is returned.\n     *\n     * @param urlString The URL from which to extract the host and port.\n     * @return A string containing the host and, if specified, the port.\n     * @throws MalformedURLException If the given string does not represent a valid URL.\n     */\n    private static String getHostAndPort(String urlString) throws MalformedURLException {\n\n        URL url = new URL(urlString);\n        String host = url.getHost();\n        int port = url.getPort(); // Returns -1 if the port is not explicitly specified in the URL.\n\n        return port == -1 ? host : host + \":\" + port;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/after/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "symbol": "AuthenticationEndpointUtil.validateURL(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean validateURL(String urlString) {\n\n        if (StringUtils.isBlank(urlString)) {\n            String errorMsg = \"Invalid URL.\";\n            if (log.isDebugEnabled()) {\n                log.debug(errorMsg);\n            }\n            return false;\n        }\n\n        try {\n            if (isURLRelative(urlString)) {\n                // Build Absolute URL using the relative url path.\n                urlString = buildAbsoluteURL(urlString);\n            }\n            /*\n              Validate URL string using the  java.net.URL class.\n              Create a URL object from the URL string representation. Throw MalformedURLException if not a valid URL.\n             */\n            new URL(urlString);\n        } catch (MalformedURLException | URISyntaxException | URLBuilderException e) {\n            if (log.isDebugEnabled()) {\n                log.debug(e.getMessage(), e);\n            }\n            return false;\n        }\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/after/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "symbol": "AuthenticationEndpointUtil.validateCallbackURL(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean validateCallbackURL(String callbackURL) {\n\n        String authenticationEndpointURL = ConfigurationFacade.getInstance().getAuthenticationEndpointURL();\n        try {\n            if (isURLRelative(callbackURL)) {\n                /*\n                  If the multiOptionURI is a relative URL, then the URL should start with an alphanumeric character\n                  or a slash followed by an alphanumeric character.\n                 */\n                if (callbackURL.matches(\"^/?[a-zA-Z0-9].*\")) {\n                    return true;\n                } else {\n                    log.error(\"No valid URL found for the multiOptionURI. URL: \" + callbackURL + \" is not allowed.\");\n                    return false;\n                }\n            } else {\n                String multiOptionURIHostAndPort = getHostAndPort(callbackURL);\n                /*\n                  If the multiOptionURI is an absolute URL, then the host of the multiOptionURI should be\n                  either host of the server or host of the externalized authenticationEndpointURL.\n                 */\n                if (multiOptionURIHostAndPort.equals(getHostAndPort(buildAbsoluteURL(\"/\"))) ||\n                        (!isURLRelative(authenticationEndpointURL) && multiOptionURIHostAndPort\n                                .equals(getHostAndPort(authenticationEndpointURL)))) {\n                    return true;\n                } else {\n                    log.error(\"No valid host found for the multiOptionURI. URL: \" + multiOptionURIHostAndPort +\n                            \" is not allowed.\");\n                    return false;\n                }\n            }\n        } catch (MalformedURLException | URISyntaxException | URLBuilderException e) {\n            if (log.isDebugEnabled()) {\n                log.debug(e.getMessage(), e);\n            }\n            return false;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/after/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "symbol": "org.wso2.carbon.identity.application.authentication.framework.config.ConfigurationFacade",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wso2.carbon.identity.application.authentication.framework.config.ConfigurationFacade",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/before/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "after_path": "file_dataset/054_RakhithaRR_carbon-identity-framework_f18d70fa/after/components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java",
+        "symbol": "AuthenticationEndpointUtil.isValidURL(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * This method is to validate a URL. This method validate both absolute & relative URLs.\n     *\n     * @param urlString URL String.\n     * @return true if valid URL, false otherwise.\n     */\n    public static boolean isValidURL(String urlString) {\n\n        if (StringUtils.isBlank(urlString)) {\n            String errorMsg = \"Invalid URL.\";\n            if (log.isDebugEnabled()) {\n                log.debug(errorMsg);\n            }\n            return false;\n        }\n\n        try {\n            if (isURLRelative(urlString)) {\n                // Build Absolute URL using the relative url path.\n                urlString = buildAbsoluteURL(urlString);\n            }\n            /*\n              Validate URL string using the  java.net.URL class.\n              Create a URL object from the URL string representation. Throw MalformedURLException if not a valid URL.\n             */\n            new URL(urlString);\n        } catch (MalformedURLException | URISyntaxException | URLBuilderException e) {\n            if (log.isDebugEnabled()) {\n                log.debug(e.getMessage(), e);\n            }\n            return false;\n        }\n        return true;\n    }",
+        "after_fix": "/**\n     * This method is to validate a URL. This method validate both absolute & relative URLs.\n     *\n     * @param urlString URL String.\n     * @return true if valid URL, false otherwise.\n     */\n    public static boolean isValidURL(String urlString) {\n\n        return validateURL(urlString);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

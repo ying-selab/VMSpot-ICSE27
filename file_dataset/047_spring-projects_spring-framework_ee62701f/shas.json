@@ -1,0 +1,9 @@
+{
+  "fix_commit": "ee62701f5634e904e42e218baad142cea2bcd332",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-context/src/main/java/org/springframework/validation/DataBinder.java"
+    }
+  ]
+}

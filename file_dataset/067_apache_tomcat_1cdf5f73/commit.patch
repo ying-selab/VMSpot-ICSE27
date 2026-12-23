@@ -1,0 +1,49 @@
+diff --git a/java/org/apache/catalina/connector/Request.java b/java/org/apache/catalina/connector/Request.java
+index 420a6b5c74fb..9e744061115e 100644
+--- a/java/org/apache/catalina/connector/Request.java
++++ b/java/org/apache/catalina/connector/Request.java
+@@ -2570,8 +2570,10 @@ private void parseParts(boolean explicit) {
+         upload.setFileCountMax(partLimit);
+ 
+         parts = new ArrayList<>();
++        List<FileItem> items = null;
++        boolean success = false;
+         try {
+-            List<FileItem> items = upload.parseRequest(new ServletRequestContext(this));
++            items = upload.parseRequest(new ServletRequestContext(this));
+             int maxPostSize = getConnector().getMaxPostSize();
+             long postSize = 0;
+             Charset charset = getCharset();
+@@ -2607,6 +2609,7 @@ private void parseParts(boolean explicit) {
+                 }
+                 parts.add(part);
+             }
++            success = true;
+         } catch (InvalidContentTypeException e) {
+             partsParseException = new ServletException(e);
+         } catch (SizeException | FileCountLimitExceededException e) {
+@@ -2617,6 +2620,24 @@ private void parseParts(boolean explicit) {
+         } catch (IllegalStateException e) {
+             checkSwallowInput();
+             partsParseException = e;
++        } finally {
++            /*
++             * GC will delete any temporary copies of uploaded files left in the work directory but if we know that the
++             * upload has failed then explicitly clean up now.
++             */
++            if (!success) {
++                parts.clear();
++                if (items != null) {
++                    for (FileItem item : items) {
++                        try {
++                            item.delete();
++                        } catch (Throwable t) {
++                            ExceptionUtils.handleThrowable(t);
++                            log.warn(sm.getString("request.partCleanup.failed"), t);
++                        }
++                    }
++                }
++            }
+         }
+     }
+ 

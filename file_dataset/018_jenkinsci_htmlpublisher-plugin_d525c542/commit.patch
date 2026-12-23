@@ -1,0 +1,111 @@
+diff --git a/src/main/java/htmlpublisher/HtmlPublisher.java b/src/main/java/htmlpublisher/HtmlPublisher.java
+index 2438255..645414a 100644
+--- a/src/main/java/htmlpublisher/HtmlPublisher.java
++++ b/src/main/java/htmlpublisher/HtmlPublisher.java
+@@ -245,7 +245,7 @@ public static boolean publishReports(Run<?, ?> build, FilePath workspace, TaskLi
+             FilePath targetDir = reportTarget.getArchiveTarget(build);
+ 
+             String levelString = keepAll ? "BUILD" : "PROJECT";
+-            logger.println("[htmlpublisher] Archiving at " + levelString + " level " + archiveDir + " to " + targetDir);
++            logger.println("[htmlpublisher] Archiving at " + levelString + " level " + archiveDir + " to " + targetDir.getName());
+ 
+             try {
+                 if (!archiveDir.exists()) {
+@@ -277,7 +277,7 @@ public static boolean publishReports(Run<?, ?> build, FilePath workspace, TaskLi
+                 }
+                 if (copied == 0) {
+                     if (!allowMissing) {
+-                        listener.error("Directory '" + archiveDir + "' exists but failed copying to '" + targetDir + "'.");
++                        listener.error("Directory '" + archiveDir + "' exists but failed copying to '" + targetDir.getName() + "'.");
+                         final Result buildResult = build.getResult();
+                         if (buildResult != null && buildResult.isBetterOrEqualTo(Result.UNSTABLE)) {
+                             listener.error("This is especially strange since your build otherwise succeeded.");
+@@ -356,10 +356,10 @@ public static boolean publishReports(Run<?, ?> build, FilePath workspace, TaskLi
+                     reportTarget.handleAction(build, checksum);
+                 }
+             } catch (IOException e) {
+-                logger.println("Error: IOException occured writing report to file "+outputFile.getAbsolutePath()+" to archiveDir:"+archiveDir.getName()+", error:"+e.getMessage());
++                logger.println("Error: IOException occurred writing report to file " + outputFile.getName() + " to archiveDir:" + archiveDir.getName() + ", error:" + e.getMessage().replace(outputFile.getParent(), ""));
+             } catch (NoSuchAlgorithmException e) {
+                 // cannot happen because SHA-1 is guaranteed to exist
+-                logger.println("Error: NoSuchAlgorithmException occured writing report to file "+outputFile.getAbsolutePath()+" to archiveDir:"+archiveDir.getName()+", error:"+e.getMessage());
++                logger.println("Error: NoSuchAlgorithmException occurred writing report to file " + outputFile.getName() + " to archiveDir:" + archiveDir.getName() + ", error:" + e.getMessage().replace(outputFile.getParent(), ""));
+             }
+         }
+         return true;
+diff --git a/src/test/java/htmlpublisher/Security3547Test.java b/src/test/java/htmlpublisher/Security3547Test.java
+new file mode 100644
+index 0000000..bf92377
+--- /dev/null
++++ b/src/test/java/htmlpublisher/Security3547Test.java
+@@ -0,0 +1,70 @@
++package htmlpublisher;
++
++import hudson.FilePath;
++import hudson.Launcher;
++import hudson.model.AbstractBuild;
++import hudson.model.BuildListener;
++import hudson.model.FreeStyleProject;
++import hudson.model.Result;
++import org.junit.Rule;
++import org.junit.Test;
++import org.jvnet.hudson.test.BuildWatcher;
++import org.jvnet.hudson.test.JenkinsRule;
++import org.jvnet.hudson.test.TemporaryDirectoryAllocator;
++import org.jvnet.hudson.test.TestBuilder;
++import java.io.IOException;
++import java.util.Arrays;
++
++/**
++ * @author Vishal Wagh
++ */
++public class Security3547Test {
++    @Rule
++    public JenkinsRule j = new JenkinsRule();
++
++    @Rule
++    public BuildWatcher buildWatcher = new BuildWatcher();
++
++    public TemporaryDirectoryAllocator tmp = new TemporaryDirectoryAllocator();
++
++    /**
++     * Makes sure that the configuration survives the round trip.
++     */
++    @Test
++    public void buildSuccessfulScenario() throws Exception {
++        FreeStyleProject p = j.createFreeStyleProject("include_job");
++        final String reportDir = "autogen";
++        p.getBuildersList().add(new TestBuilder() {
++            public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener)
++                    throws InterruptedException, IOException {
++                FilePath ws = build.getWorkspace().child(reportDir);
++                ws.child("tab1.html").write("hello", "UTF-8");
++                ws.child("dummy.html").write("hello", "UTF-8");
++                return true;
++            }
++        });
++        HtmlPublisherTarget target1 = new HtmlPublisherTarget("tab1", reportDir, "tab1.html", true, true, false);
++        // default behavior is include all
++        target1.setIncludes(HtmlPublisherTarget.INCLUDE_ALL_PATTERN);
++        HtmlPublisherTarget[] l = {target1};
++        p.getPublishersList().add(new HtmlPublisher(Arrays.asList(l)));
++        AbstractBuild build = j.buildAndAssertSuccess(p);
++        j.assertLogNotContains(build.getRootDir().getAbsolutePath(), build);
++    }
++
++    @Test
++    public void zeroCopyFailureScenario() throws Exception {
++        FreeStyleProject p = j.createFreeStyleProject("include_job");
++        p.getBuildersList().add(new TestBuilder() {
++            public boolean perform(AbstractBuild<?, ?> build, Launcher launcher, BuildListener listener) {
++                return false;
++            }
++        });
++        HtmlPublisherTarget target1 = new HtmlPublisherTarget("tab1", "", "tab1.html", true, true, false);
++        HtmlPublisherTarget[] l = {target1};
++        p.getPublishersList().add(new HtmlPublisher(Arrays.asList(l)));
++        AbstractBuild build = j.assertBuildStatus(Result.FAILURE, p.scheduleBuild2(0));
++        j.assertLogContains("exists but failed copying to '" + target1.getReportName() + "'", build);
++        j.assertLogNotContains(build.getRootDir().getAbsolutePath(), build);
++    }
++}

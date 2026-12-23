@@ -1,0 +1,118 @@
+diff --git a/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java b/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java
+index 1882665c..f5a52da2 100644
+--- a/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java
++++ b/core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java
+@@ -17,7 +17,6 @@ class AESNativeCBC
+     private CBCRefWrapper referenceWrapper;
+ 
+     byte[] IV = new byte[16];
+-    byte[] oldKey;
+     int keySize;
+ 
+     private boolean encrypting;
+@@ -60,14 +59,14 @@ public void init(boolean forEncryption, CipherParameters params)
+                     throw new IllegalArgumentException("cannot change encrypting state without providing key");
+                 }
+ 
+-                if (oldKey == null)
++                if (referenceWrapper == null)
+                 {
+                     throw new IllegalStateException("IV change attempted but not previously initialized with a key");
+                 }
+ 
+                 // We need to use the old key because
+                 // the native layer requires a both key and iv each time.
+-                init(new KeyParameter(oldKey));
++                init(new KeyParameter(referenceWrapper.oldKey));
+ 
+             }
+         }
+@@ -88,14 +87,14 @@ public void init(boolean forEncryption, CipherParameters params)
+                     throw new IllegalArgumentException("cannot change encrypting state without providing key.");
+                 }
+ 
+-                if (oldKey == null)
++                if (referenceWrapper == null)
+                 {
+                     throw new IllegalStateException("IV change attempted but not previously initialized with a key");
+                 }
+ 
+                 // We need to use the old key because the
+                 // native layer requires a both key and iv each time.
+-                init(new KeyParameter(oldKey));
++                init(new KeyParameter(referenceWrapper.oldKey));
+ 
+             }
+         }
+@@ -118,15 +117,13 @@ private void init(KeyParameter parameters)
+             throw new IllegalArgumentException("key must be only 16,24,or 32 bytes long.");
+         }
+ 
+-        referenceWrapper = new CBCRefWrapper(makeNative(key.length, encrypting));
++        referenceWrapper = new CBCRefWrapper(makeNative(key.length, encrypting), Arrays.clone(key));
+ 
+         if (referenceWrapper.getReference() == 0)
+         {
+             throw new IllegalStateException("Native CBC native instance returned a null pointer.");
+         }
+-
+-        oldKey = Arrays.clone(key);
+-
++        
+         init(referenceWrapper.getReference(), key, IV);
+         keySize = key.length * 8;
+     }
+@@ -210,24 +207,26 @@ public int processBlocks(byte[] in, int inOff, int blockCount, byte[] out, int o
+     public BlockCipher getUnderlyingCipher()
+     {
+         MultiBlockCipher eng = AESEngine.newInstance();
+-        eng.init(encrypting, new KeyParameter(oldKey));
++        eng.init(encrypting, new KeyParameter(referenceWrapper.oldKey));
+         return eng;
+     }
+ 
+ 
+-    private class Disposer
++    private static class Disposer
+         extends NativeDisposer
+     {
+-        Disposer(long ref)
++        private final byte[] oldKey;
++
++        Disposer(long ref, byte[] oldKey)
+         {
+             super(ref);
++            this.oldKey = oldKey;
+         }
+ 
+         @Override
+         protected void dispose(long reference)
+         {
+-            Arrays.clear(oldKey);
+-            Arrays.clear(IV);
++            Arrays.clear(this.oldKey);
+             AESNativeCBC.dispose(reference);
+         }
+     }
+@@ -235,16 +234,18 @@ protected void dispose(long reference)
+     private class CBCRefWrapper
+         extends NativeReference
+     {
++        private final byte[] oldKey;
+ 
+-        public CBCRefWrapper(long reference)
++        public CBCRefWrapper(long reference, byte[] oldKey)
+         {
+-            super(reference,"CBC");
++            super(reference, "CBC");
++            this.oldKey = oldKey;
+         }
+ 
+         @Override
+         public Runnable createAction()
+         {
+-            return new Disposer(reference);
++            return new Disposer(reference, this.oldKey);
+         }
+     }
+ 

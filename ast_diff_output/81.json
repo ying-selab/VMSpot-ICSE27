@@ -1,0 +1,598 @@
+[
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder$ByteBufForwarder.ByteBufForwarder(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ByteBufForwarder(ChannelHandlerContext targetCtx) {\n            this.targetCtx = targetCtx;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder$ByteBufForwarder.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void channelRead(ChannelHandlerContext ctx, Object msg) {\n            ByteBuf buf = (ByteBuf) msg;\n            if (!buf.isReadable()) {\n                buf.release();\n                return;\n            }\n            needRead = false;\n            targetCtx.fireChannelRead(new DefaultHttpContent(buf));\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder$ByteBufForwarder.isSharable()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public boolean isSharable() {\n            // We need to mark the handler as sharable as we will add it to every EmbeddedChannel that is\n            // generated.\n            return true;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.finishDecode(List<Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void finishDecode(List<Object> out) {\n        if (decoder.finish()) {\n            fetchDecoderOutput(out);\n        }\n        decoder = null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.fetchDecoderOutput(List<Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void fetchDecoderOutput(List<Object> out) {\n        for (;;) {\n            ByteBuf buf = decoder.readInbound();\n            if (buf == null) {\n                break;\n            }\n            if (!buf.isReadable()) {\n                buf.release();\n                continue;\n            }\n            out.add(new DefaultHttpContent(buf));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.decodeContent(HttpContent,List<Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void decodeContent(HttpContent c, List<Object> out) {\n        ByteBuf content = c.content();\n\n        decode(content, out);\n\n        if (c instanceof LastHttpContent) {\n            finishDecode(out);\n\n            LastHttpContent last = (LastHttpContent) c;\n            // Generate an additional chunk if the decoder produced\n            // the last product on closure,\n            HttpHeaders headers = last.trailingHeaders();\n            if (headers.isEmpty()) {\n                out.add(LastHttpContent.EMPTY_LAST_CONTENT);\n            } else {\n                out.add(new ComposedLastHttpContent(headers, DecoderResult.SUCCESS));\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.decode(ByteBuf,List<Object>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void decode(ByteBuf in, List<Object> out) {\n        // call retain here as it will call release after its written to the channel\n        decoder.writeInbound(in.retain());\n        fetchDecoderOutput(out);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder$ByteBufForwarder.targetCtx",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ChannelHandlerContext targetCtx;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.forwarder",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private ByteBufForwarder forwarder;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder$ByteBufForwarder.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "io.netty.channel.ChannelInboundHandlerAdapter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.channel.ChannelInboundHandlerAdapter",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.decode(ChannelHandlerContext,HttpObject,List<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, HttpObject msg, List<Object> out) throws Exception {\n        try {\n            if (msg instanceof HttpResponse && ((HttpResponse) msg).status().code() == 100) {\n\n                if (!(msg instanceof LastHttpContent)) {\n                    continueResponse = true;\n                }\n                // 100-continue response must be passed through.\n                out.add(ReferenceCountUtil.retain(msg));\n                return;\n            }\n\n            if (continueResponse) {\n                if (msg instanceof LastHttpContent) {\n                    continueResponse = false;\n                }\n                // 100-continue response must be passed through.\n                out.add(ReferenceCountUtil.retain(msg));\n                return;\n            }\n\n            if (msg instanceof HttpMessage) {\n                cleanup();\n                final HttpMessage message = (HttpMessage) msg;\n                final HttpHeaders headers = message.headers();\n\n                // Determine the content encoding.\n                String contentEncoding = headers.get(HttpHeaderNames.CONTENT_ENCODING);\n                if (contentEncoding != null) {\n                    contentEncoding = contentEncoding.trim();\n                } else {\n                    String transferEncoding = headers.get(HttpHeaderNames.TRANSFER_ENCODING);\n                    if (transferEncoding != null) {\n                        int idx = transferEncoding.indexOf(\",\");\n                        if (idx != -1) {\n                            contentEncoding = transferEncoding.substring(0, idx).trim();\n                        } else {\n                            contentEncoding = transferEncoding.trim();\n                        }\n                    } else {\n                        contentEncoding = IDENTITY;\n                    }\n                }\n                decoder = newContentDecoder(contentEncoding);\n\n                if (decoder == null) {\n                    if (message instanceof HttpContent) {\n                        ((HttpContent) message).retain();\n                    }\n                    out.add(message);\n                    return;\n                }\n\n                // Remove content-length header:\n                // the correct value can be set only after all chunks are processed/decoded.\n                // If buffering is not an issue, add HttpObjectAggregator down the chain, it will set the header.\n                // Otherwise, rely on LastHttpContent message.\n                if (headers.contains(HttpHeaderNames.CONTENT_LENGTH)) {\n                    headers.remove(HttpHeaderNames.CONTENT_LENGTH);\n                    headers.set(HttpHeaderNames.TRANSFER_ENCODING, HttpHeaderValues.CHUNKED);\n                }\n                // Either it is already chunked or EOF terminated.\n                // See https://github.com/netty/netty/issues/5892\n\n                // set new content encoding,\n                CharSequence targetContentEncoding = getTargetContentEncoding(contentEncoding);\n                if (HttpHeaderValues.IDENTITY.contentEquals(targetContentEncoding)) {\n                    // Do NOT set the 'Content-Encoding' header if the target encoding is 'identity'\n                    // as per: https://tools.ietf.org/html/rfc2616#section-14.11\n                    headers.remove(HttpHeaderNames.CONTENT_ENCODING);\n                } else {\n                    headers.set(HttpHeaderNames.CONTENT_ENCODING, targetContentEncoding);\n                }\n\n                if (message instanceof HttpContent) {\n                    // If message is a full request or response object (headers + data), don't copy data part into out.\n                    // Output headers only; data part will be decoded below.\n                    // Note: \"copy\" object must not be an instance of LastHttpContent class,\n                    // as this would (erroneously) indicate the end of the HttpMessage to other handlers.\n                    HttpMessage copy;\n                    if (message instanceof HttpRequest) {\n                        HttpRequest r = (HttpRequest) message; // HttpRequest or FullHttpRequest\n                        copy = new DefaultHttpRequest(r.protocolVersion(), r.method(), r.uri());\n                    } else if (message instanceof HttpResponse) {\n                        HttpResponse r = (HttpResponse) message; // HttpResponse or FullHttpResponse\n                        copy = new DefaultHttpResponse(r.protocolVersion(), r.status());\n                    } else {\n                        throw new CodecException(\"Object of class \" + message.getClass().getName() +\n                                                 \" is not an HttpRequest or HttpResponse\");\n                    }\n                    copy.headers().set(message.headers());\n                    copy.setDecoderResult(message.decoderResult());\n                    out.add(copy);\n                } else {\n                    out.add(message);\n                }\n            }\n\n            if (msg instanceof HttpContent) {\n                final HttpContent c = (HttpContent) msg;\n                if (decoder == null) {\n                    out.add(c.retain());\n                } else {\n                    decodeContent(c, out);\n                }\n            }\n        } finally {\n            needRead = out.isEmpty();\n        }\n    }",
+        "after_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, HttpObject msg, List<Object> out) throws Exception {\n        needRead = true;\n        if (msg instanceof HttpResponse && ((HttpResponse) msg).status().code() == 100) {\n\n            if (!(msg instanceof LastHttpContent)) {\n                continueResponse = true;\n            }\n            // 100-continue response must be passed through.\n            needRead = false;\n            ctx.fireChannelRead(ReferenceCountUtil.retain(msg));\n            return;\n        }\n\n        if (continueResponse) {\n            if (msg instanceof LastHttpContent) {\n                continueResponse = false;\n            }\n            needRead = false;\n            ctx.fireChannelRead(ReferenceCountUtil.retain(msg));\n            return;\n        }\n\n        if (msg instanceof HttpMessage) {\n            cleanup();\n            final HttpMessage message = (HttpMessage) msg;\n            final HttpHeaders headers = message.headers();\n\n            // Determine the content encoding.\n            String contentEncoding = headers.get(HttpHeaderNames.CONTENT_ENCODING);\n            if (contentEncoding != null) {\n                contentEncoding = contentEncoding.trim();\n            } else {\n                String transferEncoding = headers.get(HttpHeaderNames.TRANSFER_ENCODING);\n                if (transferEncoding != null) {\n                    int idx = transferEncoding.indexOf(\",\");\n                    if (idx != -1) {\n                        contentEncoding = transferEncoding.substring(0, idx).trim();\n                    } else {\n                        contentEncoding = transferEncoding.trim();\n                    }\n                } else {\n                    contentEncoding = IDENTITY;\n                }\n            }\n            decoder = newContentDecoder(contentEncoding);\n\n            if (decoder == null) {\n                if (message instanceof HttpContent) {\n                    ((HttpContent) message).retain();\n                }\n                needRead = false;\n                ctx.fireChannelRead(message);\n                return;\n            }\n            decoder.pipeline().addLast(forwarder);\n\n            // Remove content-length header:\n            // the correct value can be set only after all chunks are processed/decoded.\n            // If buffering is not an issue, add HttpObjectAggregator down the chain, it will set the header.\n            // Otherwise, rely on LastHttpContent message.\n            if (headers.contains(HttpHeaderNames.CONTENT_LENGTH)) {\n                headers.remove(HttpHeaderNames.CONTENT_LENGTH);\n                headers.set(HttpHeaderNames.TRANSFER_ENCODING, HttpHeaderValues.CHUNKED);\n            }\n            // Either it is already chunked or EOF terminated.\n            // See https://github.com/netty/netty/issues/5892\n\n            // set new content encoding,\n            CharSequence targetContentEncoding = getTargetContentEncoding(contentEncoding);\n            if (HttpHeaderValues.IDENTITY.contentEquals(targetContentEncoding)) {\n                // Do NOT set the 'Content-Encoding' header if the target encoding is 'identity'\n                // as per: https://tools.ietf.org/html/rfc2616#section-14.11\n                headers.remove(HttpHeaderNames.CONTENT_ENCODING);\n            } else {\n                headers.set(HttpHeaderNames.CONTENT_ENCODING, targetContentEncoding);\n            }\n\n            if (message instanceof HttpContent) {\n                // If message is a full request or response object (headers + data), don't copy data part into out.\n                // Output headers only; data part will be decoded below.\n                // Note: \"copy\" object must not be an instance of LastHttpContent class,\n                // as this would (erroneously) indicate the end of the HttpMessage to other handlers.\n                HttpMessage copy;\n                if (message instanceof HttpRequest) {\n                    HttpRequest r = (HttpRequest) message; // HttpRequest or FullHttpRequest\n                    copy = new DefaultHttpRequest(r.protocolVersion(), r.method(), r.uri());\n                } else if (message instanceof HttpResponse) {\n                    HttpResponse r = (HttpResponse) message; // HttpResponse or FullHttpResponse\n                    copy = new DefaultHttpResponse(r.protocolVersion(), r.status());\n                } else {\n                    throw new CodecException(\"Object of class \" + message.getClass().getName() +\n                                             \" is not an HttpRequest or HttpResponse\");\n                }\n                copy.headers().set(message.headers());\n                copy.setDecoderResult(message.decoderResult());\n                needRead = false;\n                ctx.fireChannelRead(copy);\n            } else {\n                needRead = false;\n                ctx.fireChannelRead(message);\n            }\n        }\n\n        if (msg instanceof HttpContent) {\n            final HttpContent c = (HttpContent) msg;\n            if (decoder == null) {\n                needRead = false;\n                ctx.fireChannelRead(c.retain());\n            } else {\n                // call retain here as it will call release after its written to the channel\n                decoder.writeInbound(c.content().retain());\n\n                if (c instanceof LastHttpContent) {\n                    boolean notEmpty = decoder.finish();\n                    decoder = null;\n                    assert !notEmpty;\n                    LastHttpContent last = (LastHttpContent) c;\n                    // Generate an additional chunk if the decoder produced\n                    // the last product on closure,\n                    HttpHeaders headers = last.trailingHeaders();\n                    needRead = false;\n                    if (headers.isEmpty()) {\n                        ctx.fireChannelRead(LastHttpContent.EMPTY_LAST_CONTENT);\n                    } else {\n                        ctx.fireChannelRead(new ComposedLastHttpContent(headers, DecoderResult.SUCCESS));\n                    }\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java",
+        "symbol": "HttpContentDecoder.handlerAdded(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void handlerAdded(ChannelHandlerContext ctx) throws Exception {\n        this.ctx = ctx;\n        super.handlerAdded(ctx);\n    }",
+        "after_fix": "@Override\n    public void handlerAdded(ChannelHandlerContext ctx) throws Exception {\n        this.ctx = ctx;\n        forwarder = new ByteBufForwarder(ctx);\n        super.handlerAdded(ctx);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n                public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {\n                    ByteBuf buf = (ByteBuf) msg;\n                    if (!buf.isReadable()) {\n                        buf.release();\n                        return;\n                    }\n                    incrementDecompressedBytes(buf.readableBytes());\n                    // Immediately return the bytes back to the flow controller. ConsumedBytesConverter will convert\n                    // from the decompressed amount which the user knows about to the compressed amount which flow\n                    // control knows about.\n                    connection.local().flowController().consumeBytes(stream,\n                            listener.onDataRead(targetCtx, stream.id(), buf, padding, false));\n                    padding = 0; // Padding is only communicated once on the first iteration.\n                    buf.release();\n\n                    dataDecompressed = true;\n                }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.channelInactive(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n                public void channelInactive(ChannelHandlerContext ctx) throws Exception {\n                    listener.onDataRead(targetCtx, stream.id(), Unpooled.EMPTY_BUFFER, padding, true);\n                }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.decompress(ChannelHandlerContext,Http2Stream,ByteBuf,int,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "int decompress(ChannelHandlerContext ctx, Http2Stream stream, ByteBuf data, int padding, boolean endOfStream)\n                throws Http2Exception {\n            final int compressedBytes = data.readableBytes() + padding;\n            incrementCompressedBytes(compressedBytes);\n            try {\n                this.stream = stream;\n                this.padding = padding;\n                this.dataDecompressed = false;\n                this.targetCtx = ctx;\n\n                // call retain here as it will call release after its written to the channel\n                decompressor.writeInbound(data.retain());\n                if (endOfStream) {\n                    decompressor.finish();\n\n                    if (!dataDecompressed) {\n                        // No new decompressed data was extracted from the compressed data. This means the application\n                        // could not be provided with data and thus could not return how many bytes were processed.\n                        // We will assume there is more data coming which will complete the decompression block.\n                        // To allow for more data we return all bytes to the flow control window (so the peer can\n                        // send more data).\n                        incrementDecompressedBytes(compressedBytes);\n                        return compressedBytes;\n                    }\n                }\n                // We consume bytes each time we call the listener to ensure if multiple frames are decompressed\n                // that the bytes are accounted for immediately. Otherwise the user may see an inconsistent state of\n                // flow control.\n                return 0;\n            } catch (Throwable t) {\n                // Http2Exception might be thrown by writeInbound(...) or finish().\n                if (t instanceof Http2Exception) {\n                    throw (Http2Exception) t;\n                }\n                throw streamError(stream.id(), INTERNAL_ERROR, t,\n                        \"Decompressor error detected while delegating data read on streamId %d\", stream.id());\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.Http2Decompressor(EmbeddedChannel,Http2Connection,Http2FrameListener)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Http2Decompressor(EmbeddedChannel decompressor,\n                          final Http2Connection connection, final Http2FrameListener listener) {\n            this.decompressor = decompressor;\n            this.decompressor.pipeline().addLast(new ChannelInboundHandlerAdapter() {\n                @Override\n                public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {\n                    ByteBuf buf = (ByteBuf) msg;\n                    if (!buf.isReadable()) {\n                        buf.release();\n                        return;\n                    }\n                    incrementDecompressedBytes(buf.readableBytes());\n                    // Immediately return the bytes back to the flow controller. ConsumedBytesConverter will convert\n                    // from the decompressed amount which the user knows about to the compressed amount which flow\n                    // control knows about.\n                    connection.local().flowController().consumeBytes(stream,\n                            listener.onDataRead(targetCtx, stream.id(), buf, padding, false));\n                    padding = 0; // Padding is only communicated once on the first iteration.\n                    buf.release();\n\n                    dataDecompressed = true;\n                }\n\n                @Override\n                public void channelInactive(ChannelHandlerContext ctx) throws Exception {\n                    listener.onDataRead(targetCtx, stream.id(), Unpooled.EMPTY_BUFFER, padding, true);\n                }\n            });\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.cleanup()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n         * Release remaining content from the {@link EmbeddedChannel}.\n         */\n        void cleanup() {\n            decompressor.finishAndReleaseAll();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.decompressor()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n         * Responsible for taking compressed bytes in and producing decompressed bytes.\n         */\n        EmbeddedChannel decompressor() {\n            return decompressor;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.Http2Decompressor(EmbeddedChannel)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "Http2Decompressor(EmbeddedChannel decompressor) {\n            this.decompressor = decompressor;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener.cleanup(Http2Decompressor)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * Release remaining content from the {@link EmbeddedChannel}.\n     *\n     * @param decompressor The decompressor for {@code stream}\n     */\n    private static void cleanup(Http2Decompressor decompressor) {\n        decompressor.decompressor().finishAndReleaseAll();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener.nextReadableBuf(EmbeddedChannel)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * Read the next decompressed {@link ByteBuf} from the {@link EmbeddedChannel}\n     * or {@code null} if one does not exist.\n     *\n     * @param decompressor The channel to read from\n     * @return The next decoded {@link ByteBuf} from the {@link EmbeddedChannel} or {@code null} if one does not exist\n     */\n    private static ByteBuf nextReadableBuf(EmbeddedChannel decompressor) {\n        for (;;) {\n            final ByteBuf buf = decompressor.readInbound();\n            if (buf == null) {\n                return null;\n            }\n            if (!buf.isReadable()) {\n                buf.release();\n                continue;\n            }\n            return buf;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.dataDecompressed",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean dataDecompressed;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.stream",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Http2Stream stream;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.padding",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int padding;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.targetCtx",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private ChannelHandlerContext targetCtx;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "io.netty.channel.ChannelInboundHandlerAdapter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.channel.ChannelInboundHandlerAdapter",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener.initDecompressor(ChannelHandlerContext,int,Http2Headers,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Checks if a new decompressor object is needed for the stream identified by {@code streamId}.\n     * This method will modify the {@code content-encoding} header contained in {@code headers}.\n     *\n     * @param ctx The context\n     * @param streamId The identifier for the headers inside {@code headers}\n     * @param headers Object representing headers which have been read\n     * @param endOfStream Indicates if the stream has ended\n     * @throws Http2Exception If the {@code content-encoding} is not supported\n     */\n    private void initDecompressor(ChannelHandlerContext ctx, int streamId, Http2Headers headers, boolean endOfStream)\n            throws Http2Exception {\n        final Http2Stream stream = connection.stream(streamId);\n        if (stream == null) {\n            return;\n        }\n\n        Http2Decompressor decompressor = decompressor(stream);\n        if (decompressor == null && !endOfStream) {\n            // Determine the content encoding.\n            CharSequence contentEncoding = headers.get(CONTENT_ENCODING);\n            if (contentEncoding == null) {\n                contentEncoding = IDENTITY;\n            }\n            final EmbeddedChannel channel = newContentDecompressor(ctx, contentEncoding);\n            if (channel != null) {\n                decompressor = new Http2Decompressor(channel);\n                stream.setProperty(propertyKey, decompressor);\n                // Decode the content and remove or replace the existing headers\n                // so that the message looks like a decoded message.\n                CharSequence targetContentEncoding = getTargetContentEncoding(contentEncoding);\n                if (IDENTITY.contentEqualsIgnoreCase(targetContentEncoding)) {\n                    headers.remove(CONTENT_ENCODING);\n                } else {\n                    headers.set(CONTENT_ENCODING, targetContentEncoding);\n                }\n            }\n        }\n\n        if (decompressor != null) {\n            // The content length will be for the compressed data. Since we will decompress the data\n            // this content-length will not be correct. Instead of queuing messages or delaying sending\n            // header frames just remove the content-length header.\n            headers.remove(CONTENT_LENGTH);\n\n            // The first time that we initialize a decompressor, decorate the local flow controller to\n            // properly convert consumed bytes.\n            if (!flowControllerInitialized) {\n                flowControllerInitialized = true;\n                connection.local().flowController(new ConsumedBytesConverter(connection.local().flowController()));\n            }\n        }\n    }",
+        "after_fix": "/**\n     * Checks if a new decompressor object is needed for the stream identified by {@code streamId}.\n     * This method will modify the {@code content-encoding} header contained in {@code headers}.\n     *\n     * @param ctx The context\n     * @param streamId The identifier for the headers inside {@code headers}\n     * @param headers Object representing headers which have been read\n     * @param endOfStream Indicates if the stream has ended\n     * @throws Http2Exception If the {@code content-encoding} is not supported\n     */\n    private void initDecompressor(ChannelHandlerContext ctx, int streamId, Http2Headers headers, boolean endOfStream)\n            throws Http2Exception {\n        final Http2Stream stream = connection.stream(streamId);\n        if (stream == null) {\n            return;\n        }\n\n        Http2Decompressor decompressor = decompressor(stream);\n        if (decompressor == null && !endOfStream) {\n            // Determine the content encoding.\n            CharSequence contentEncoding = headers.get(CONTENT_ENCODING);\n            if (contentEncoding == null) {\n                contentEncoding = IDENTITY;\n            }\n            final EmbeddedChannel channel = newContentDecompressor(ctx, contentEncoding);\n            if (channel != null) {\n                decompressor = new Http2Decompressor(channel, connection, listener);\n                stream.setProperty(propertyKey, decompressor);\n                // Decode the content and remove or replace the existing headers\n                // so that the message looks like a decoded message.\n                CharSequence targetContentEncoding = getTargetContentEncoding(contentEncoding);\n                if (IDENTITY.contentEqualsIgnoreCase(targetContentEncoding)) {\n                    headers.remove(CONTENT_ENCODING);\n                } else {\n                    headers.set(CONTENT_ENCODING, targetContentEncoding);\n                }\n            }\n        }\n\n        if (decompressor != null) {\n            // The content length will be for the compressed data. Since we will decompress the data\n            // this content-length will not be correct. Instead of queuing messages or delaying sending\n            // header frames just remove the content-length header.\n            headers.remove(CONTENT_LENGTH);\n\n            // The first time that we initialize a decompressor, decorate the local flow controller to\n            // properly convert consumed bytes.\n            if (!flowControllerInitialized) {\n                flowControllerInitialized = true;\n                connection.local().flowController(new ConsumedBytesConverter(connection.local().flowController()));\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener.DelegatingDecompressorFrameListener(Http2Connection,Http2FrameListener,boolean,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Create a new instance.\n     *\n     * @param connection the connection to read data which should be decompressed\n     * @param listener the delegate listener used by {@link Http2FrameListenerDecorator}\n     * @param strict if `true`, {@link ZlibWrapper#ZLIB} will be used for the decoder,\n     *               otherwise the decoder can fallback to {@link ZlibWrapper#NONE}\n     * @param maxAllocation maximum size of the decompression buffer. Must be &gt;= 0.\n     *                      If zero, maximum size is not limited by decoder.\n     */\n    public DelegatingDecompressorFrameListener(Http2Connection connection, Http2FrameListener listener,\n                    boolean strict, int maxAllocation) {\n        super(listener);\n        this.connection = connection;\n        this.strict = strict;\n        this.maxAllocation = checkPositiveOrZero(maxAllocation, \"maxAllocation\");\n\n        propertyKey = connection.newKey();\n        connection.addListener(new Http2ConnectionAdapter() {\n            @Override\n            public void onStreamRemoved(Http2Stream stream) {\n                final Http2Decompressor decompressor = decompressor(stream);\n                if (decompressor != null) {\n                    cleanup(decompressor);\n                }\n            }\n        });\n    }",
+        "after_fix": "/**\n     * Create a new instance.\n     *\n     * @param connection the connection to read data which should be decompressed\n     * @param listener the delegate listener used by {@link Http2FrameListenerDecorator}\n     * @param strict if `true`, {@link ZlibWrapper#ZLIB} will be used for the decoder,\n     *               otherwise the decoder can fallback to {@link ZlibWrapper#NONE}\n     * @param maxAllocation maximum size of the decompression buffer. Must be &gt;= 0.\n     *                      If zero, maximum size is not limited by decoder.\n     */\n    public DelegatingDecompressorFrameListener(Http2Connection connection, Http2FrameListener listener,\n                    boolean strict, int maxAllocation) {\n        super(listener);\n        this.connection = connection;\n        this.strict = strict;\n        this.maxAllocation = checkPositiveOrZero(maxAllocation, \"maxAllocation\");\n\n        propertyKey = connection.newKey();\n        connection.addListener(new Http2ConnectionAdapter() {\n            @Override\n            public void onStreamRemoved(Http2Stream stream) {\n                final Http2Decompressor decompressor = decompressor(stream);\n                if (decompressor != null) {\n                    decompressor.cleanup();\n                }\n            }\n        });\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.incrementCompressedBytes(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n         * Increment the number of bytes received prior to doing any decompression.\n         */\n        void incrementCompressedBytes(int delta) {\n            assert delta >= 0;\n            compressed += delta;\n        }",
+        "after_fix": "/**\n         * Increment the number of bytes received prior to doing any decompression.\n         */\n        private void incrementCompressedBytes(int delta) {\n            assert delta >= 0;\n            compressed += delta;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener$Http2Decompressor.incrementDecompressedBytes(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n         * Increment the number of bytes after the decompression process.\n         */\n        void incrementDecompressedBytes(int delta) {\n            assert delta >= 0;\n            decompressed += delta;\n        }",
+        "after_fix": "/**\n         * Increment the number of bytes after the decompression process.\n         */\n        private void incrementDecompressedBytes(int delta) {\n            assert delta >= 0;\n            decompressed += delta;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener.onStreamRemoved(Http2Stream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n            public void onStreamRemoved(Http2Stream stream) {\n                final Http2Decompressor decompressor = decompressor(stream);\n                if (decompressor != null) {\n                    cleanup(decompressor);\n                }\n            }",
+        "after_fix": "@Override\n            public void onStreamRemoved(Http2Stream stream) {\n                final Http2Decompressor decompressor = decompressor(stream);\n                if (decompressor != null) {\n                    decompressor.cleanup();\n                }\n            }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java",
+        "symbol": "DelegatingDecompressorFrameListener.onDataRead(ChannelHandlerContext,int,ByteBuf,int,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public int onDataRead(ChannelHandlerContext ctx, int streamId, ByteBuf data, int padding, boolean endOfStream)\n            throws Http2Exception {\n        final Http2Stream stream = connection.stream(streamId);\n        final Http2Decompressor decompressor = decompressor(stream);\n        if (decompressor == null) {\n            // The decompressor may be null if no compatible encoding type was found in this stream's headers\n            return listener.onDataRead(ctx, streamId, data, padding, endOfStream);\n        }\n\n        final EmbeddedChannel channel = decompressor.decompressor();\n        final int compressedBytes = data.readableBytes() + padding;\n        decompressor.incrementCompressedBytes(compressedBytes);\n        try {\n            // call retain here as it will call release after its written to the channel\n            channel.writeInbound(data.retain());\n            ByteBuf buf = nextReadableBuf(channel);\n            if (buf == null && endOfStream && channel.finish()) {\n                buf = nextReadableBuf(channel);\n            }\n            if (buf == null) {\n                if (endOfStream) {\n                    listener.onDataRead(ctx, streamId, Unpooled.EMPTY_BUFFER, padding, true);\n                }\n                // No new decompressed data was extracted from the compressed data. This means the application could\n                // not be provided with data and thus could not return how many bytes were processed. We will assume\n                // there is more data coming which will complete the decompression block. To allow for more data we\n                // return all bytes to the flow control window (so the peer can send more data).\n                decompressor.incrementDecompressedBytes(compressedBytes);\n                return compressedBytes;\n            }\n            try {\n                Http2LocalFlowController flowController = connection.local().flowController();\n                decompressor.incrementDecompressedBytes(padding);\n                for (;;) {\n                    ByteBuf nextBuf = nextReadableBuf(channel);\n                    boolean decompressedEndOfStream = nextBuf == null && endOfStream;\n                    if (decompressedEndOfStream && channel.finish()) {\n                        nextBuf = nextReadableBuf(channel);\n                        decompressedEndOfStream = nextBuf == null;\n                    }\n\n                    decompressor.incrementDecompressedBytes(buf.readableBytes());\n                    // Immediately return the bytes back to the flow controller. ConsumedBytesConverter will convert\n                    // from the decompressed amount which the user knows about to the compressed amount which flow\n                    // control knows about.\n                    flowController.consumeBytes(stream,\n                            listener.onDataRead(ctx, streamId, buf, padding, decompressedEndOfStream));\n                    if (nextBuf == null) {\n                        break;\n                    }\n\n                    padding = 0; // Padding is only communicated once on the first iteration.\n                    buf.release();\n                    buf = nextBuf;\n                }\n                // We consume bytes each time we call the listener to ensure if multiple frames are decompressed\n                // that the bytes are accounted for immediately. Otherwise the user may see an inconsistent state of\n                // flow control.\n                return 0;\n            } finally {\n                buf.release();\n            }\n        } catch (Http2Exception e) {\n            throw e;\n        } catch (Throwable t) {\n            throw streamError(stream.id(), INTERNAL_ERROR, t,\n                    \"Decompressor error detected while delegating data read on streamId %d\", stream.id());\n        }\n    }",
+        "after_fix": "@Override\n    public int onDataRead(ChannelHandlerContext ctx, int streamId, ByteBuf data, int padding, boolean endOfStream)\n            throws Http2Exception {\n        final Http2Stream stream = connection.stream(streamId);\n        final Http2Decompressor decompressor = decompressor(stream);\n        if (decompressor == null) {\n            // The decompressor may be null if no compatible encoding type was found in this stream's headers\n            return listener.onDataRead(ctx, streamId, data, padding, endOfStream);\n        }\n        return decompressor.decompress(ctx, stream, data, padding, endOfStream);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.channelReadComplete(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void channelReadComplete(ChannelHandlerContext ctx) throws Exception {\n        // Discard bytes of the cumulation buffer if needed.\n        discardSomeReadBytes();\n\n        if (needsRead && !ctx.channel().config().isAutoRead()) {\n            ctx.read();\n        }\n        ctx.fireChannelReadComplete();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.decompress(ChannelHandlerContext,ByteBuf)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private State decompress(ChannelHandlerContext ctx, ByteBuf input) {\n        for (;;) {\n            switch (decoder.getStatus()) {\n                case DONE:\n                    return State.DONE;\n\n                case OK:\n                    decoder.push(0);\n                    break;\n\n                case NEEDS_MORE_INPUT:\n                    if (decoder.hasOutput()) {\n                        forwardOutput(ctx);\n                    }\n\n                    if (!input.isReadable()) {\n                        return State.NEEDS_MORE_INPUT;\n                    }\n\n                    ByteBuffer decoderInputBuffer = decoder.getInputBuffer();\n                    decoderInputBuffer.clear();\n                    int readBytes = readBytes(input, decoderInputBuffer);\n                    decoder.push(readBytes);\n                    break;\n\n                case NEEDS_MORE_OUTPUT:\n                    forwardOutput(ctx);\n                    break;\n\n                default:\n                    return State.ERROR;\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.forwardOutput(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void forwardOutput(ChannelHandlerContext ctx) {\n        ByteBuffer nativeBuffer = decoder.pull();\n        // nativeBuffer actually wraps brotli's internal buffer so we need to copy its content\n        ByteBuf copy = ctx.alloc().buffer(nativeBuffer.remaining());\n        copy.writeBytes(nativeBuffer);\n        needsRead = false;\n        ctx.fireChannelRead(copy);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.pull(ByteBufAllocator)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private ByteBuf pull(ByteBufAllocator alloc) {\n        ByteBuffer nativeBuffer = decoder.pull();\n        // nativeBuffer actually wraps brotli's internal buffer so we need to copy its content\n        ByteBuf copy = alloc.buffer(nativeBuffer.remaining());\n        copy.writeBytes(nativeBuffer);\n        return copy;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.decompress(ByteBuf,List<Object>,ByteBufAllocator)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private State decompress(ByteBuf input, List<Object> output, ByteBufAllocator alloc) {\n        for (;;) {\n            switch (decoder.getStatus()) {\n                case DONE:\n                    return State.DONE;\n\n                case OK:\n                    decoder.push(0);\n                    break;\n\n                case NEEDS_MORE_INPUT:\n                    if (decoder.hasOutput()) {\n                        output.add(pull(alloc));\n                    }\n\n                    if (!input.isReadable()) {\n                        return State.NEEDS_MORE_INPUT;\n                    }\n\n                    ByteBuffer decoderInputBuffer = decoder.getInputBuffer();\n                    decoderInputBuffer.clear();\n                    int readBytes = readBytes(input, decoderInputBuffer);\n                    decoder.push(readBytes);\n                    break;\n\n                case NEEDS_MORE_OUTPUT:\n                    output.add(pull(alloc));\n                    break;\n\n                default:\n                    return State.ERROR;\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.needsRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean needsRead;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "io.netty.buffer.ByteBufAllocator",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.buffer.ByteBufAllocator",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.decode(ChannelHandlerContext,ByteBuf,List<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        if (destroyed) {\n            // Skip data received after finished.\n            in.skipBytes(in.readableBytes());\n            return;\n        }\n\n        if (!in.isReadable()) {\n            return;\n        }\n\n        try {\n            State state = decompress(in, out, ctx.alloc());\n            if (state == State.DONE) {\n                destroy();\n            } else if (state == State.ERROR) {\n                throw new DecompressionException(\"Brotli stream corrupted\");\n            }\n        } catch (Exception e) {\n            destroy();\n            throw e;\n        }\n    }",
+        "after_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        needsRead = true;\n        if (destroyed) {\n            // Skip data received after finished.\n            in.skipBytes(in.readableBytes());\n            return;\n        }\n\n        if (!in.isReadable()) {\n            return;\n        }\n\n        try {\n            State state = decompress(ctx, in);\n            if (state == State.DONE) {\n                destroy();\n            } else if (state == State.ERROR) {\n                throw new DecompressionException(\"Brotli stream corrupted\");\n            }\n        } catch (Exception e) {\n            destroy();\n            throw e;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java",
+        "symbol": "BrotliDecoder.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JZlibDecoder.java",
+        "symbol": "JZlibDecoder.channelReadComplete(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void channelReadComplete(ChannelHandlerContext ctx) throws Exception {\n        // Discard bytes of the cumulation buffer if needed.\n        discardSomeReadBytes();\n\n        if (needsRead && !ctx.channel().config().isAutoRead()) {\n            ctx.read();\n        }\n        ctx.fireChannelReadComplete();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JZlibDecoder.java",
+        "symbol": "JZlibDecoder.needsRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean needsRead;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/JZlibDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JZlibDecoder.java",
+        "symbol": "JZlibDecoder.decode(ChannelHandlerContext,ByteBuf,List<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        if (finished) {\n            // Skip data received after finished.\n            in.skipBytes(in.readableBytes());\n            return;\n        }\n\n        final int inputLength = in.readableBytes();\n        if (inputLength == 0) {\n            return;\n        }\n\n        try {\n            // Configure input.\n            z.avail_in = inputLength;\n            if (in.hasArray()) {\n                z.next_in = in.array();\n                z.next_in_index = in.arrayOffset() + in.readerIndex();\n            } else {\n                byte[] array = new byte[inputLength];\n                in.getBytes(in.readerIndex(), array);\n                z.next_in = array;\n                z.next_in_index = 0;\n            }\n            final int oldNextInIndex = z.next_in_index;\n\n            // Configure output.\n            ByteBuf decompressed = prepareDecompressBuffer(ctx, null, inputLength << 1);\n\n            try {\n                loop: for (;;) {\n                    decompressed = prepareDecompressBuffer(ctx, decompressed, z.avail_in << 1);\n                    z.avail_out = decompressed.writableBytes();\n                    z.next_out = decompressed.array();\n                    z.next_out_index = decompressed.arrayOffset() + decompressed.writerIndex();\n                    int oldNextOutIndex = z.next_out_index;\n\n                    // Decompress 'in' into 'out'\n                    int resultCode = z.inflate(JZlib.Z_SYNC_FLUSH);\n                    int outputLength = z.next_out_index - oldNextOutIndex;\n                    if (outputLength > 0) {\n                        decompressed.writerIndex(decompressed.writerIndex() + outputLength);\n                    }\n\n                    switch (resultCode) {\n                    case JZlib.Z_NEED_DICT:\n                        if (dictionary == null) {\n                            ZlibUtil.fail(z, \"decompression failure\", resultCode);\n                        } else {\n                            resultCode = z.inflateSetDictionary(dictionary, dictionary.length);\n                            if (resultCode != JZlib.Z_OK) {\n                                ZlibUtil.fail(z, \"failed to set the dictionary\", resultCode);\n                            }\n                        }\n                        break;\n                    case JZlib.Z_STREAM_END:\n                        finished = true; // Do not decode anymore.\n                        z.inflateEnd();\n                        break loop;\n                    case JZlib.Z_OK:\n                        break;\n                    case JZlib.Z_BUF_ERROR:\n                        if (z.avail_in <= 0) {\n                            break loop;\n                        }\n                        break;\n                    default:\n                        ZlibUtil.fail(z, \"decompression failure\", resultCode);\n                    }\n                }\n            } finally {\n                in.skipBytes(z.next_in_index - oldNextInIndex);\n                if (decompressed.isReadable()) {\n                    out.add(decompressed);\n                } else {\n                    decompressed.release();\n                }\n            }\n        } finally {\n            // Deference the external references explicitly to tell the VM that\n            // the allocated byte arrays are temporary so that the call stack\n            // can be utilized.\n            // I'm not sure if the modern VMs do this optimization though.\n            z.next_in = null;\n            z.next_out = null;\n        }\n    }",
+        "after_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        needsRead = true;\n        if (finished) {\n            // Skip data received after finished.\n            in.skipBytes(in.readableBytes());\n            return;\n        }\n\n        final int inputLength = in.readableBytes();\n        if (inputLength == 0) {\n            return;\n        }\n\n        try {\n            // Configure input.\n            z.avail_in = inputLength;\n            if (in.hasArray()) {\n                z.next_in = in.array();\n                z.next_in_index = in.arrayOffset() + in.readerIndex();\n            } else {\n                byte[] array = new byte[inputLength];\n                in.getBytes(in.readerIndex(), array);\n                z.next_in = array;\n                z.next_in_index = 0;\n            }\n            final int oldNextInIndex = z.next_in_index;\n\n            // Configure output.\n            ByteBuf decompressed = prepareDecompressBuffer(ctx, null, inputLength << 1);\n\n            try {\n                loop: for (;;) {\n                    decompressed = prepareDecompressBuffer(ctx, decompressed, z.avail_in << 1);\n                    z.avail_out = decompressed.writableBytes();\n                    z.next_out = decompressed.array();\n                    z.next_out_index = decompressed.arrayOffset() + decompressed.writerIndex();\n                    int oldNextOutIndex = z.next_out_index;\n\n                    // Decompress 'in' into 'out'\n                    int resultCode = z.inflate(JZlib.Z_SYNC_FLUSH);\n                    int outputLength = z.next_out_index - oldNextOutIndex;\n                    if (outputLength > 0) {\n                        decompressed.writerIndex(decompressed.writerIndex() + outputLength);\n                        if (maxAllocation == 0) {\n                            // If we don't limit the maximum allocations we should just\n                            // forward the buffer directly.\n                            ByteBuf buffer = decompressed;\n                            decompressed = null;\n                            needsRead = false;\n                            ctx.fireChannelRead(buffer);\n                        }\n                    }\n\n                    switch (resultCode) {\n                    case JZlib.Z_NEED_DICT:\n                        if (dictionary == null) {\n                            ZlibUtil.fail(z, \"decompression failure\", resultCode);\n                        } else {\n                            resultCode = z.inflateSetDictionary(dictionary, dictionary.length);\n                            if (resultCode != JZlib.Z_OK) {\n                                ZlibUtil.fail(z, \"failed to set the dictionary\", resultCode);\n                            }\n                        }\n                        break;\n                    case JZlib.Z_STREAM_END:\n                        finished = true; // Do not decode anymore.\n                        z.inflateEnd();\n                        break loop;\n                    case JZlib.Z_OK:\n                        break;\n                    case JZlib.Z_BUF_ERROR:\n                        if (z.avail_in <= 0) {\n                            break loop;\n                        }\n                        break;\n                    default:\n                        ZlibUtil.fail(z, \"decompression failure\", resultCode);\n                    }\n                }\n            } finally {\n                in.skipBytes(z.next_in_index - oldNextInIndex);\n                if (decompressed != null) {\n                    if (decompressed.isReadable()) {\n                        needsRead = false;\n                        ctx.fireChannelRead(decompressed);\n                    } else {\n                        decompressed.release();\n                    }\n                }\n            }\n        } finally {\n            // Deference the external references explicitly to tell the VM that\n            // the allocated byte arrays are temporary so that the call stack\n            // can be utilized.\n            // I'm not sure if the modern VMs do this optimization though.\n            z.next_in = null;\n            z.next_out = null;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java",
+        "symbol": "JdkZlibDecoder.channelReadComplete(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void channelReadComplete(ChannelHandlerContext ctx) throws Exception {\n        // Discard bytes of the cumulation buffer if needed.\n        discardSomeReadBytes();\n\n        if (needsRead && !ctx.channel().config().isAutoRead()) {\n            ctx.read();\n        }\n        ctx.fireChannelReadComplete();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java",
+        "symbol": "JdkZlibDecoder.needsRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean needsRead;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java",
+        "symbol": "JdkZlibDecoder.decode(ChannelHandlerContext,ByteBuf,List<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        if (finished) {\n            // Skip data received after finished.\n            in.skipBytes(in.readableBytes());\n            return;\n        }\n\n        int readableBytes = in.readableBytes();\n        if (readableBytes == 0) {\n            return;\n        }\n\n        if (decideZlibOrNone) {\n            // First two bytes are needed to decide if it's a ZLIB stream.\n            if (readableBytes < 2) {\n                return;\n            }\n\n            boolean nowrap = !looksLikeZlib(in.getShort(in.readerIndex()));\n            inflater = new Inflater(nowrap);\n            decideZlibOrNone = false;\n        }\n\n        if (crc != null) {\n            if (gzipState != GzipState.HEADER_END) {\n                if (gzipState == GzipState.FOOTER_START) {\n                    if (!handleGzipFooter(in)) {\n                        // Either there was not enough data or the input is finished.\n                        return;\n                    }\n                    // If we consumed the footer we will start with the header again.\n                    assert gzipState == GzipState.HEADER_START;\n                }\n                if (!readGZIPHeader(in)) {\n                    // There was not enough data readable to read the GZIP header.\n                    return;\n                }\n                // Some bytes may have been consumed, and so we must re-set the number of readable bytes.\n                readableBytes = in.readableBytes();\n                if (readableBytes == 0) {\n                    return;\n                }\n            }\n        }\n\n        if (inflater.needsInput()) {\n            if (in.hasArray()) {\n                inflater.setInput(in.array(), in.arrayOffset() + in.readerIndex(), readableBytes);\n            } else {\n                byte[] array = new byte[readableBytes];\n                in.getBytes(in.readerIndex(), array);\n                inflater.setInput(array);\n            }\n        }\n\n        ByteBuf decompressed = prepareDecompressBuffer(ctx, null, inflater.getRemaining() << 1);\n        try {\n            boolean readFooter = false;\n            while (!inflater.needsInput()) {\n                byte[] outArray = decompressed.array();\n                int writerIndex = decompressed.writerIndex();\n                int outIndex = decompressed.arrayOffset() + writerIndex;\n                int writable = decompressed.writableBytes();\n                int outputLength = inflater.inflate(outArray, outIndex, writable);\n                if (outputLength > 0) {\n                    decompressed.writerIndex(writerIndex + outputLength);\n                    if (crc != null) {\n                        crc.update(outArray, outIndex, outputLength);\n                    }\n                } else  if (inflater.needsDictionary()) {\n                    if (dictionary == null) {\n                        throw new DecompressionException(\n                                \"decompression failure, unable to set dictionary as non was specified\");\n                    }\n                    inflater.setDictionary(dictionary);\n                }\n\n                if (inflater.finished()) {\n                    if (crc == null) {\n                        finished = true; // Do not decode anymore.\n                    } else {\n                        readFooter = true;\n                    }\n                    break;\n                } else {\n                    decompressed = prepareDecompressBuffer(ctx, decompressed, inflater.getRemaining() << 1);\n                }\n            }\n\n            in.skipBytes(readableBytes - inflater.getRemaining());\n\n            if (readFooter) {\n                gzipState = GzipState.FOOTER_START;\n                handleGzipFooter(in);\n            }\n        } catch (DataFormatException e) {\n            throw new DecompressionException(\"decompression failure\", e);\n        } finally {\n            if (decompressed.isReadable()) {\n                out.add(decompressed);\n            } else {\n                decompressed.release();\n            }\n        }\n    }",
+        "after_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        needsRead = true;\n        if (finished) {\n            // Skip data received after finished.\n            in.skipBytes(in.readableBytes());\n            return;\n        }\n\n        int readableBytes = in.readableBytes();\n        if (readableBytes == 0) {\n            return;\n        }\n\n        if (decideZlibOrNone) {\n            // First two bytes are needed to decide if it's a ZLIB stream.\n            if (readableBytes < 2) {\n                return;\n            }\n\n            boolean nowrap = !looksLikeZlib(in.getShort(in.readerIndex()));\n            inflater = new Inflater(nowrap);\n            decideZlibOrNone = false;\n        }\n\n        if (crc != null) {\n            if (gzipState != GzipState.HEADER_END) {\n                if (gzipState == GzipState.FOOTER_START) {\n                    if (!handleGzipFooter(in)) {\n                        // Either there was not enough data or the input is finished.\n                        return;\n                    }\n                    // If we consumed the footer we will start with the header again.\n                    assert gzipState == GzipState.HEADER_START;\n                }\n                if (!readGZIPHeader(in)) {\n                    // There was not enough data readable to read the GZIP header.\n                    return;\n                }\n                // Some bytes may have been consumed, and so we must re-set the number of readable bytes.\n                readableBytes = in.readableBytes();\n                if (readableBytes == 0) {\n                    return;\n                }\n            }\n        }\n\n        if (inflater.needsInput()) {\n            if (in.hasArray()) {\n                inflater.setInput(in.array(), in.arrayOffset() + in.readerIndex(), readableBytes);\n            } else {\n                byte[] array = new byte[readableBytes];\n                in.getBytes(in.readerIndex(), array);\n                inflater.setInput(array);\n            }\n        }\n\n        ByteBuf decompressed = prepareDecompressBuffer(ctx, null, inflater.getRemaining() << 1);\n        try {\n            boolean readFooter = false;\n            while (!inflater.needsInput()) {\n                byte[] outArray = decompressed.array();\n                int writerIndex = decompressed.writerIndex();\n                int outIndex = decompressed.arrayOffset() + writerIndex;\n                int writable = decompressed.writableBytes();\n                int outputLength = inflater.inflate(outArray, outIndex, writable);\n                if (outputLength > 0) {\n                    decompressed.writerIndex(writerIndex + outputLength);\n                    if (crc != null) {\n                        crc.update(outArray, outIndex, outputLength);\n                    }\n                    if (maxAllocation == 0) {\n                        // If we don't limit the maximum allocations we should just\n                        // forward the buffer directly.\n                        ByteBuf buffer = decompressed;\n                        decompressed = null;\n                        needsRead = false;\n                        ctx.fireChannelRead(buffer);\n                    }\n                } else if (inflater.needsDictionary()) {\n                    if (dictionary == null) {\n                        throw new DecompressionException(\n                                \"decompression failure, unable to set dictionary as non was specified\");\n                    }\n                    inflater.setDictionary(dictionary);\n                }\n\n                if (inflater.finished()) {\n                    if (crc == null) {\n                        finished = true; // Do not decode anymore.\n                    } else {\n                        readFooter = true;\n                    }\n                    break;\n                } else {\n                    decompressed = prepareDecompressBuffer(ctx, decompressed, inflater.getRemaining() << 1);\n                }\n            }\n\n            in.skipBytes(readableBytes - inflater.getRemaining());\n\n            if (readFooter) {\n                gzipState = GzipState.FOOTER_START;\n                handleGzipFooter(in);\n            }\n        } catch (DataFormatException e) {\n            throw new DecompressionException(\"decompression failure\", e);\n        } finally {\n            if (decompressed != null) {\n                if (decompressed.isReadable()) {\n                    needsRead = false;\n                    ctx.fireChannelRead(decompressed);\n                } else {\n                    decompressed.release();\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java",
+        "symbol": "JdkZlibDecoder.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "ZstdDecoder.ZstdDecoder(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ZstdDecoder(int maximumAllocationSize) {\n        this.maximumAllocationSize = ObjectUtil.checkPositiveOrZero(maximumAllocationSize, \"maximumAllocationSize\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "ZstdDecoder.channelReadComplete(ChannelHandlerContext)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void channelReadComplete(ChannelHandlerContext ctx) throws Exception {\n        // Discard bytes of the cumulation buffer if needed.\n        discardSomeReadBytes();\n\n        if (needsRead && !ctx.channel().config().isAutoRead()) {\n            ctx.read();\n        }\n        ctx.fireChannelReadComplete();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "ZstdDecoder.ZstdDecoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ZstdDecoder() {\n        this(4 * 1024 * 1024);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "ZstdDecoder.needsRead",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean needsRead;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "ZstdDecoder.maximumAllocationSize",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maximumAllocationSize;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "com.github.luben.zstd.ZstdIOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.github.luben.zstd.ZstdIOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "io.netty.util.internal.ObjectUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.util.internal.ObjectUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/081_netty_netty_34894ac7/before/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "after_path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java",
+        "symbol": "ZstdDecoder.decode(ChannelHandlerContext,ByteBuf,List<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        try {\n            if (currentState == State.CORRUPTED) {\n                in.skipBytes(in.readableBytes());\n                return;\n            }\n            final int compressedLength = in.readableBytes();\n\n            inputStream.current = in;\n\n            ByteBuf outBuffer = null;\n            try {\n                int w;\n                do {\n                    if (outBuffer == null) {\n                        // Let's start with the compressedLength * 2 as often we will not have everything\n                        // we need in the in buffer and don't want to reserve too much memory.\n                        outBuffer = ctx.alloc().heapBuffer(compressedLength * 2);\n                    }\n                    do {\n                        w = outBuffer.writeBytes(zstdIs, outBuffer.writableBytes());\n                    } while (w != -1 && outBuffer.isWritable());\n                    if (outBuffer.isReadable()) {\n                        out.add(outBuffer);\n                        outBuffer = null;\n                    }\n                } while (w != -1);\n            } finally {\n                if (outBuffer != null) {\n                    outBuffer.release();\n                }\n            }\n        } catch (Exception e) {\n            currentState = State.CORRUPTED;\n            throw new DecompressionException(e);\n        } finally {\n            inputStream.current = null;\n        }\n    }",
+        "after_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf in, List<Object> out) throws Exception {\n        needsRead = true;\n        try {\n            if (currentState == State.CORRUPTED) {\n                in.skipBytes(in.readableBytes());\n\n                return;\n            }\n            inputStream.current = in;\n\n            ByteBuf outBuffer = null;\n\n            final int compressedLength = in.readableBytes();\n            try {\n                long uncompressedLength;\n                if (in.isDirect()) {\n                    uncompressedLength = com.github.luben.zstd.Zstd.getFrameContentSize(\n                            CompressionUtil.safeNioBuffer(in, in.readerIndex(), in.readableBytes()));\n                } else {\n                    uncompressedLength = com.github.luben.zstd.Zstd.getFrameContentSize(\n                            in.array(), in.readerIndex() + in.arrayOffset(), in.readableBytes());\n                }\n                if (uncompressedLength <= 0) {\n                    // Let's start with the compressedLength * 2 as often we will not have everything\n                    // we need in the in buffer and don't want to reserve too much memory.\n                    uncompressedLength = compressedLength * 2L;\n                }\n\n                int w;\n                do {\n                    if (outBuffer == null) {\n                        outBuffer = ctx.alloc().heapBuffer((int) (maximumAllocationSize == 0 ?\n                                uncompressedLength : Math.min(maximumAllocationSize, uncompressedLength)));\n                    }\n                    do {\n                        w = outBuffer.writeBytes(zstdIs, outBuffer.writableBytes());\n                    } while (w != -1 && outBuffer.isWritable());\n                    if (outBuffer.isReadable()) {\n                        needsRead = false;\n                        ctx.fireChannelRead(outBuffer);\n                        outBuffer = null;\n                    }\n                } while (w != -1);\n            } finally {\n                if (outBuffer != null) {\n                    outBuffer.release();\n                }\n            }\n        } catch (Exception e) {\n            currentState = State.CORRUPTED;\n            throw new DecompressionException(e);\n        } finally {\n            inputStream.current = null;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpContentDecompressorTest.java",
+        "symbol": "HttpContentDecompressorTest.encodings()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static String[] encodings() {\n        List<String> encodings = new ArrayList<String>();\n        encodings.add(\"gzip\");\n        encodings.add(\"deflate\");\n        if (Brotli.isAvailable()) {\n            encodings.add(\"br\");\n        }\n        if (Zstd.isAvailable()) {\n            encodings.add(\"zstd\");\n        }\n        encodings.add(\"snappy\");\n        return encodings.toArray(new String[0]);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpContentDecompressorTest.java",
+        "symbol": "HttpContentDecompressorTest$ZipBombIncomingHandler.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void channelRead(ChannelHandlerContext ctx, Object msg) {\n            PooledByteBufAllocator allocator = (PooledByteBufAllocator) ctx.alloc();\n            assertTrue(allocator.metric().usedHeapMemory() < memoryLimit);\n            assertTrue(allocator.metric().usedDirectMemory() < memoryLimit);\n\n            if (msg instanceof HttpContent) {\n                HttpContent buf = (HttpContent) msg;\n                total += buf.content().readableBytes();\n                buf.release();\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpContentDecompressorTest.java",
+        "symbol": "HttpContentDecompressorTest$ZipBombIncomingHandler.ZipBombIncomingHandler(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ZipBombIncomingHandler(int memoryLimit) {\n            this.memoryLimit = memoryLimit;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpContentDecompressorTest.java",
+        "symbol": "HttpContentDecompressorTest.testZipBomb(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ParameterizedTest\n    @MethodSource(\"encodings\")\n    public void testZipBomb(String encoding) {\n        int chunkSize = 1024 * 1024;\n        int numberOfChunks = 256;\n        int memoryLimit = chunkSize * 128;\n\n        EmbeddedChannel compressionChannel = new EmbeddedChannel(new HttpContentCompressor());\n        DefaultFullHttpRequest req = new DefaultFullHttpRequest(HttpVersion.HTTP_1_1, HttpMethod.GET, \"/\");\n        req.headers().set(HttpHeaderNames.ACCEPT_ENCODING, encoding);\n        compressionChannel.writeInbound(req);\n\n        DefaultHttpResponse response = new DefaultHttpResponse(HttpVersion.HTTP_1_1, HttpResponseStatus.OK);\n        response.headers().set(HttpHeaderNames.TRANSFER_ENCODING, HttpHeaderValues.CHUNKED);\n        compressionChannel.writeOutbound(response);\n\n        for (int i = 0; i < numberOfChunks; i++) {\n            ByteBuf buffer = compressionChannel.alloc().buffer(chunkSize);\n            buffer.writeZero(chunkSize);\n            compressionChannel.writeOutbound(new DefaultHttpContent(buffer));\n        }\n        compressionChannel.writeOutbound(LastHttpContent.EMPTY_LAST_CONTENT);\n        compressionChannel.finish();\n        compressionChannel.releaseInbound();\n\n        ByteBuf compressed = compressionChannel.alloc().buffer();\n        HttpMessage message = null;\n        while (true) {\n            HttpObject obj = compressionChannel.readOutbound();\n            if (obj == null) {\n                break;\n            }\n            if (obj instanceof HttpMessage) {\n                message = (HttpMessage) obj;\n            }\n            if (obj instanceof HttpContent) {\n                HttpContent content = (HttpContent) obj;\n                compressed.writeBytes(content.content());\n                content.release();\n            }\n        }\n\n        PooledByteBufAllocator allocator = new PooledByteBufAllocator(false);\n\n        ZipBombIncomingHandler incomingHandler = new ZipBombIncomingHandler(memoryLimit);\n        EmbeddedChannel decompressChannel = new EmbeddedChannel(new HttpContentDecompressor(0), incomingHandler);\n        decompressChannel.config().setAllocator(allocator);\n        decompressChannel.writeInbound(message);\n        decompressChannel.writeInbound(new DefaultLastHttpContent(compressed));\n\n        assertEquals((long) chunkSize * numberOfChunks, incomingHandler.total);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/AbstractIntegrationTest.java",
+        "symbol": "AbstractIntegrationTest$HugeDecompressIncomingHandler.channelRead(ChannelHandlerContext,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void channelRead(ChannelHandlerContext ctx, Object msg) {\n            ByteBuf buf = (ByteBuf) msg;\n            total += buf.readableBytes();\n            try {\n                PooledByteBufAllocator allocator = (PooledByteBufAllocator) ctx.alloc();\n                assertThat(allocator.metric().usedHeapMemory()).isLessThan(memoryLimit);\n                assertThat(allocator.metric().usedDirectMemory()).isLessThan(memoryLimit);\n            } finally {\n                buf.release();\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/AbstractIntegrationTest.java",
+        "symbol": "AbstractIntegrationTest.testHugeDecompress()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testHugeDecompress() {\n        int chunkSize = 1024 * 1024;\n        int numberOfChunks = 256;\n        int memoryLimit = chunkSize * 128;\n\n        EmbeddedChannel compressChannel = createEncoder();\n        ByteBuf compressed = compressChannel.alloc().buffer();\n        for (int i = 0; i <= numberOfChunks; i++) {\n            if (i < numberOfChunks) {\n                ByteBuf in = compressChannel.alloc().buffer(chunkSize);\n                in.writeZero(chunkSize);\n                compressChannel.writeOutbound(in);\n            } else {\n                compressChannel.close();\n            }\n            while (true) {\n                ByteBuf buf = compressChannel.readOutbound();\n                if (buf == null) {\n                    break;\n                }\n                compressed.writeBytes(buf);\n                buf.release();\n            }\n        }\n\n        PooledByteBufAllocator allocator = new PooledByteBufAllocator(false);\n\n        HugeDecompressIncomingHandler endHandler = new HugeDecompressIncomingHandler(memoryLimit);\n        EmbeddedChannel decompressChannel = createDecoder();\n        decompressChannel.pipeline().addLast(endHandler);\n        decompressChannel.config().setAllocator(allocator);\n        decompressChannel.writeInbound(compressed);\n        decompressChannel.finishAndReleaseAll();\n        assertEquals((long) chunkSize * numberOfChunks, endHandler.total);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/AbstractIntegrationTest.java",
+        "symbol": "AbstractIntegrationTest$HugeDecompressIncomingHandler.HugeDecompressIncomingHandler(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "HugeDecompressIncomingHandler(int memoryLimit) {\n            this.memoryLimit = memoryLimit;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/BrotliIntegrationTest.java",
+        "symbol": "BrotliIntegrationTest.createDecoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected EmbeddedChannel createDecoder() {\n        return new EmbeddedChannel(new BrotliDecoder());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/BrotliIntegrationTest.java",
+        "symbol": "BrotliIntegrationTest.createEncoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected EmbeddedChannel createEncoder() {\n        return new EmbeddedChannel(new BrotliEncoder());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/JZlibIntegrationTest.java",
+        "symbol": "JZlibIntegrationTest.createDecoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected EmbeddedChannel createDecoder() {\n        return new EmbeddedChannel(new JZlibDecoder(0));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/JZlibIntegrationTest.java",
+        "symbol": "JZlibIntegrationTest.createEncoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected EmbeddedChannel createEncoder() {\n        return new EmbeddedChannel(new JZlibEncoder());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/JdkZlibIntegrationTest.java",
+        "symbol": "JdkZlibIntegrationTest.createDecoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected EmbeddedChannel createDecoder() {\n        return new EmbeddedChannel(new JdkZlibDecoder(0));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/081_netty_netty_34894ac7/after/codec/src/test/java/io/netty/handler/codec/compression/JdkZlibIntegrationTest.java",
+        "symbol": "JdkZlibIntegrationTest.createEncoder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    protected EmbeddedChannel createEncoder() {\n        return new EmbeddedChannel(new JdkZlibEncoder());\n    }",
+        "source": "tree-sitter"
+    }
+]

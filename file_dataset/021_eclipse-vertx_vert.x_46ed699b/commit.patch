@@ -1,0 +1,64 @@
+diff --git a/src/main/java/io/vertx/core/impl/DuplicatedContext.java b/src/main/java/io/vertx/core/impl/DuplicatedContext.java
+index 4e6f6088f44..fa2b307926c 100644
+--- a/src/main/java/io/vertx/core/impl/DuplicatedContext.java
++++ b/src/main/java/io/vertx/core/impl/DuplicatedContext.java
+@@ -180,9 +180,7 @@ public boolean isWorkerContext() {
+ 
+   @Override
+   public ContextInternal duplicate() {
+-    DuplicatedContext duplicate = new DuplicatedContext(delegate);
+-    delegate.owner().duplicate(this, duplicate);
+-    return duplicate;
++    return new DuplicatedContext(delegate);
+   }
+ 
+   @Override
+diff --git a/src/main/java/io/vertx/core/impl/VertxImpl.java b/src/main/java/io/vertx/core/impl/VertxImpl.java
+index c6f7232583e..3b491642947 100644
+--- a/src/main/java/io/vertx/core/impl/VertxImpl.java
++++ b/src/main/java/io/vertx/core/impl/VertxImpl.java
+@@ -78,7 +78,6 @@
+ import java.util.concurrent.atomic.AtomicBoolean;
+ import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.concurrent.atomic.AtomicLong;
+-import java.util.function.Function;
+ import java.util.function.Supplier;
+ 
+ /**
+@@ -794,17 +793,6 @@ public synchronized void close(Handler<AsyncResult<Void>> completionHandler) {
+     });
+   }
+ 
+-  void duplicate(ContextBase src, ContextBase dst) {
+-    for (int i = 0;i < contextLocals.length;i++) {
+-      ContextLocalImpl<?> contextLocal = (ContextLocalImpl<?>) contextLocals[i];
+-      Object local = src.get(i);
+-      if (local != null) {
+-        local = ((Function)contextLocal.duplicator).apply(local);
+-      }
+-      dst.set(i, local);
+-    }
+-  }
+-
+   @Override
+   public Future<String> deployVerticle(String name, DeploymentOptions options) {
+     if (options.isHa() && haManager() != null) {
+diff --git a/src/test/java/io/vertx/core/ContextTest.java b/src/test/java/io/vertx/core/ContextTest.java
+index 494b3bbab97..1436012da0c 100644
+--- a/src/test/java/io/vertx/core/ContextTest.java
++++ b/src/test/java/io/vertx/core/ContextTest.java
+@@ -1246,12 +1246,8 @@ public void testNestedDuplicate() {
+     Object expected = new Object();
+     ctx.putLocal(contextLocal, AccessMode.CONCURRENT, expected);
+     ContextInternal duplicate = ctx.duplicate();
+-    assertEquals("bar", duplicate.getLocal("foo"));
+-    assertEquals(expected, duplicate.getLocal(contextLocal));
+-    ctx.removeLocal("foo");
+-    ctx.removeLocal(contextLocal, AccessMode.CONCURRENT);
+-    assertEquals("bar", duplicate.getLocal("foo"));
+-    assertEquals(expected, duplicate.getLocal(contextLocal));
++    assertNull(duplicate.getLocal("foo"));
++    assertNull(duplicate.getLocal(contextLocal));
+   }
+ 
+   @Test

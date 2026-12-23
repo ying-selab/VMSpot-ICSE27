@@ -1,0 +1,25 @@
+{
+  "fix_commit": "3575a3cf8834cdc0100f0a554846829584df0c30",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java"
+    },
+    {
+      "status": "M",
+      "path": "shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java"
+    },
+    {
+      "status": "A",
+      "path": "shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java"
+    },
+    {
+      "status": "M",
+      "path": "shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java"
+    },
+    {
+      "status": "M",
+      "path": "shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java"
+    }
+  ]
+}

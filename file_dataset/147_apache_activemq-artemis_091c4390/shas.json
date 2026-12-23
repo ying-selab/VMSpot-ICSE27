@@ -1,0 +1,85 @@
+{
+  "fix_commit": "091c4390735ee5928a96df1433b05e0849194bbe",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "artemis-commons/src/main/java/org/apache/activemq/artemis/logs/AuditLogger.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-commons/src/main/java/org/apache/activemq/artemis/utils/uri/FluentPropertyBeanIntrospectorWithIgnores.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-core-client/src/main/java/org/apache/activemq/artemis/api/core/management/ActiveMQServerControl.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-core-client/src/main/java/org/apache/activemq/artemis/core/config/federation/FederationAddressPolicyConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-core-client/src/main/java/org/apache/activemq/artemis/core/config/federation/FederationQueuePolicyConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/Configuration.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPBrokerConnectConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPBrokerConnectionElement.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPFederationAddressPolicyElement.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPFederationQueuePolicyElement.java"
+    },
+    {
+      "status": "A",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPPeerBrokerConnectionElement.java"
+    },
+    {
+      "status": "A",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPReceiverBrokerConnectionElement.java"
+    },
+    {
+      "status": "A",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/amqpBrokerConnectivity/AMQPSenderBrokerConnectionElement.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/config/impl/ConfigurationImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/management/impl/ActiveMQServerControlImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/settings/impl/AddressSettings.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/test/java/org/apache/activemq/artemis/core/config/impl/ConfigurationImplTest.java"
+    },
+    {
+      "status": "M",
+      "path": "artemis-server/src/test/java/org/apache/activemq/artemis/core/config/impl/FileConfigurationTest.java"
+    },
+    {
+      "status": "M",
+      "path": "tests/integration-tests/src/test/java/org/apache/activemq/artemis/tests/integration/management/ActiveMQServerControlTest.java"
+    },
+    {
+      "status": "M",
+      "path": "tests/integration-tests/src/test/java/org/apache/activemq/artemis/tests/integration/management/ActiveMQServerControlUsingCoreTest.java"
+    }
+  ]
+}

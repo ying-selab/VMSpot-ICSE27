@@ -1,0 +1,21 @@
+{
+  "fix_commit": "34fcaff6b72470d5ad369307dde7fae8897aea7e",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "iotdb-client/jdbc/src/main/java/org/apache/iotdb/jdbc/IoTDBDataSourceFactory.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/datanode/src/test/java/org/apache/iotdb/db/auth/entity/UserTest.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/auth/authorizer/OpenIdAuthorizer.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/auth/entity/User.java"
+    }
+  ]
+}

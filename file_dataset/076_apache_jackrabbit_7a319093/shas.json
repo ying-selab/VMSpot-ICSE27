@@ -1,0 +1,33 @@
+{
+  "fix_commit": "7a319093c9864111bb86c9895148e580e0f8259a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jackrabbit-core/src/main/java/org/apache/jackrabbit/core/jndi/RegistryHelper.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-core/src/test/java/org/apache/jackrabbit/core/integration/RepositoryFactoryImplTest.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/JndiRepositoryFactory.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/package-info.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepository.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepositoryFactory.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-jcr-commons/src/test/java/org/apache/jackrabbit/commons/JcrUtilsTest.java"
+    }
+  ]
+}

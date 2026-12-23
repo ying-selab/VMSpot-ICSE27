@@ -1,0 +1,38 @@
+[
+    {
+        "before_path": "file_dataset/021_eclipse-vertx_vert.x_46ed699b/before/src/main/java/io/vertx/core/impl/DuplicatedContext.java",
+        "after_path": "file_dataset/021_eclipse-vertx_vert.x_46ed699b/after/src/main/java/io/vertx/core/impl/DuplicatedContext.java",
+        "symbol": "DuplicatedContext.duplicate()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public ContextInternal duplicate() {\n    DuplicatedContext duplicate = new DuplicatedContext(delegate);\n    delegate.owner().duplicate(this, duplicate);\n    return duplicate;\n  }",
+        "after_fix": "@Override\n  public ContextInternal duplicate() {\n    return new DuplicatedContext(delegate);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/021_eclipse-vertx_vert.x_46ed699b/before/src/main/java/io/vertx/core/impl/VertxImpl.java",
+        "symbol": "VertxImpl.duplicate(ContextBase,ContextBase)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "void duplicate(ContextBase src, ContextBase dst) {\n    for (int i = 0;i < contextLocals.length;i++) {\n      ContextLocalImpl<?> contextLocal = (ContextLocalImpl<?>) contextLocals[i];\n      Object local = src.get(i);\n      if (local != null) {\n        local = ((Function)contextLocal.duplicator).apply(local);\n      }\n      dst.set(i, local);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/021_eclipse-vertx_vert.x_46ed699b/before/src/main/java/io/vertx/core/impl/VertxImpl.java",
+        "symbol": "java.util.function.Function",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.function.Function",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/021_eclipse-vertx_vert.x_46ed699b/before/src/test/java/io/vertx/core/ContextTest.java",
+        "after_path": "file_dataset/021_eclipse-vertx_vert.x_46ed699b/after/src/test/java/io/vertx/core/ContextTest.java",
+        "symbol": "ContextTest.testNestedDuplicate()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testNestedDuplicate() {\n    ContextInternal ctx = ((ContextInternal) vertx.getOrCreateContext()).duplicate();\n    ctx.putLocal(\"foo\", \"bar\");\n    Object expected = new Object();\n    ctx.putLocal(contextLocal, AccessMode.CONCURRENT, expected);\n    ContextInternal duplicate = ctx.duplicate();\n    assertEquals(\"bar\", duplicate.getLocal(\"foo\"));\n    assertEquals(expected, duplicate.getLocal(contextLocal));\n    ctx.removeLocal(\"foo\");\n    ctx.removeLocal(contextLocal, AccessMode.CONCURRENT);\n    assertEquals(\"bar\", duplicate.getLocal(\"foo\"));\n    assertEquals(expected, duplicate.getLocal(contextLocal));\n  }",
+        "after_fix": "@Test\n  public void testNestedDuplicate() {\n    ContextInternal ctx = ((ContextInternal) vertx.getOrCreateContext()).duplicate();\n    ctx.putLocal(\"foo\", \"bar\");\n    Object expected = new Object();\n    ctx.putLocal(contextLocal, AccessMode.CONCURRENT, expected);\n    ContextInternal duplicate = ctx.duplicate();\n    assertNull(duplicate.getLocal(\"foo\"));\n    assertNull(duplicate.getLocal(contextLocal));\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

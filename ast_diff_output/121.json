@@ -1,0 +1,36 @@
+[
+    {
+        "before_path": "file_dataset/121_spring-projects_spring-security_d0f93fa6/before/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "after_path": "file_dataset/121_spring-projects_spring-security_d0f93fa6/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.hasSameGenericTypeParameters(Method,Method,Class<?>[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static boolean hasSameGenericTypeParameters(Method rootMethod, Method candidateMethod,\n\t\t\tClass<?>[] rootParameterTypes) {\n\n\t\tClass<?> sourceDeclaringClass = rootMethod.getDeclaringClass();\n\t\tClass<?> candidateDeclaringClass = candidateMethod.getDeclaringClass();\n\t\tif (!candidateDeclaringClass.isAssignableFrom(sourceDeclaringClass)) {\n\t\t\treturn false;\n\t\t}\n\t\tfor (int i = 0; i < rootParameterTypes.length; i++) {\n\t\t\tClass<?> resolvedParameterType = ResolvableType.forMethodParameter(candidateMethod, i, sourceDeclaringClass)\n\t\t\t\t.resolve();\n\t\t\tif (rootParameterTypes[i] != resolvedParameterType) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "after_fix": "private static boolean hasSameGenericTypeParameters(Method rootMethod, Method candidateMethod,\n\t\t\tClass<?>[] rootParameterTypes) {\n\n\t\tClass<?> sourceDeclaringClass = rootMethod.getDeclaringClass();\n\t\tClass<?> candidateDeclaringClass = candidateMethod.getDeclaringClass();\n\t\tif (!candidateDeclaringClass.isAssignableFrom(sourceDeclaringClass)) {\n\t\t\treturn false;\n\t\t}\n\t\tfor (int i = 0; i < rootParameterTypes.length; i++) {\n\t\t\tClass<?> resolvedParameterType = ResolvableType.forMethodParameter(candidateMethod, i, sourceDeclaringClass)\n\t\t\t\t.toClass();\n\t\t\tif (rootParameterTypes[i] != resolvedParameterType) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/121_spring-projects_spring-security_d0f93fa6/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$GenericInterface.processOneAndTwo(A,B)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@PreAuthorize(\"hasAuthority('thirtythree')\")\n\t\tvoid processOneAndTwo(A value1, B value2);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/121_spring-projects_spring-security_d0f93fa6/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$GenericAbstractSuperclass.processOneAndTwo(Long,C)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processOneAndTwo(Long value1, C value2) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/121_spring-projects_spring-security_d0f93fa6/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests.scanWhenAnnotationOnParameterizedUndeclaredMethodAndThenLocates()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// gh-17898\n\t@Test\n\tvoid scanWhenAnnotationOnParameterizedUndeclaredMethodAndThenLocates() throws Exception {\n\t\tMethod method = ClassUtils.getMethod(GenericInterfaceImpl.class, \"processOneAndTwo\", Long.class, Object.class);\n\t\tPreAuthorize pre = this.scanner.scan(method, method.getDeclaringClass());\n\t\tassertThat(pre).isNotNull();\n\t}",
+        "source": "tree-sitter"
+    }
+]

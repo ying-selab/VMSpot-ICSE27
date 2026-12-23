@@ -1,0 +1,46 @@
+[
+    {
+        "path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/after/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "symbol": "java.lang.reflect.Method",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.lang.reflect.Method",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/after/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "symbol": "com.ql.util.express.config.QLExpressRunStrategy",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.ql.util.express.config.QLExpressRunStrategy",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/after/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "symbol": "javax.naming.InitialContext",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.naming.InitialContext",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/before/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "after_path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/after/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "symbol": "QLExpressEngine.QLExpressEngine()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n\t * 构造\n\t */\n\tpublic QLExpressEngine() {\n\t\tengine = new ExpressRunner();\n\t}",
+        "after_fix": "/**\n\t * 构造\n\t */\n\tpublic QLExpressEngine() {\n\t\tengine = new ExpressRunner();\n\n\t\t// issue#3994@Github\n\t\t// Enforce blacklisting of high-risk method invocations\n\t\tQLExpressRunStrategy.setForbidInvokeSecurityRiskMethods(true);\n\t\t// Explicitly forbid JNDI lookup calls through InitialContext\n\t\tQLExpressRunStrategy.addSecurityRiskMethod(InitialContext.class, \"doLookup\");\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/before/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "after_path": "file_dataset/086_chinabugotech_hutool_3d0d8dea/after/hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java",
+        "symbol": "QLExpressEngine.eval(String,Map<String, Object>,Collection<Class<?>>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n\tpublic Object eval(final String expression, final Map<String, Object> context, Collection<Class<?>> allowClassSet) {\n\t\tfinal DefaultContext<String, Object> defaultContext = new DefaultContext<>();\n\t\tdefaultContext.putAll(context);\n\t\ttry {\n\t\t\treturn engine.execute(expression, defaultContext, null, true, false);\n\t\t} catch (final Exception e) {\n\t\t\tthrow new ExpressionException(e);\n\t\t}\n\t}",
+        "after_fix": "@Override\n\tpublic Object eval(final String expression, final Map<String, Object> context, Collection<Class<?>> allowClassSet) {\n\t\t// issue#3994@Github\n\t\tif (null != allowClassSet) {\n\t\t\tfor (Class<?> clazz : allowClassSet) {\n\t\t\t\tfor (Method method : clazz.getDeclaredMethods()) {\n\t\t\t\t\tQLExpressRunStrategy.addSecureMethod(clazz, method.getName());\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t\tfinal DefaultContext<String, Object> defaultContext = new DefaultContext<>();\n\t\tdefaultContext.putAll(context);\n\t\ttry {\n\t\t\treturn engine.execute(expression, defaultContext, null, true, false);\n\t\t} catch (final Exception e) {\n\t\t\tthrow new ExpressionException(e);\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

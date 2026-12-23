@@ -1,0 +1,172 @@
+[
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-core/src/main/java/org/apache/tika/metadata/XMPDC.java",
+        "symbol": "XMPDC",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class XMPDC added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-core/src/main/java/org/apache/tika/metadata/XMPPDF.java",
+        "symbol": "XMPPDF",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class XMPPDF added",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDFParser.java",
+        "after_path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDFParser.java",
+        "symbol": "PDFParser.extractSignatures(PDDocument,Metadata)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void extractSignatures(PDDocument pdfDocument, Metadata metadata) {\n        boolean hasSignature = false;\n        for (PDSignature signature : pdfDocument.getSignatureDictionaries()) {\n            if (signature == null) {\n                continue;\n            }\n            PDMetadataExtractor.addNotNull(TikaCoreProperties.SIGNATURE_NAME, signature.getName(),\n                    metadata);\n\n            Calendar date = signature.getSignDate();\n            if (date != null) {\n                metadata.add(TikaCoreProperties.SIGNATURE_DATE, date);\n            }\n            PDMetadataExtractor.addNotNull(TikaCoreProperties.SIGNATURE_CONTACT_INFO,\n                    signature.getContactInfo(), metadata);\n            PDMetadataExtractor.addNotNull(TikaCoreProperties.SIGNATURE_FILTER,\n                    signature.getFilter(), metadata);\n            PDMetadataExtractor.addNotNull(TikaCoreProperties.SIGNATURE_LOCATION,\n                    signature.getLocation(), metadata);\n            PDMetadataExtractor.addNotNull(TikaCoreProperties.SIGNATURE_REASON,\n                    signature.getReason(), metadata);\n            hasSignature = true;\n\n        }\n\n        if (hasSignature) {\n            metadata.set(TikaCoreProperties.HAS_SIGNATURE, hasSignature);\n        }\n    }",
+        "after_fix": "private void extractSignatures(PDDocument pdfDocument, Metadata metadata) {\n        boolean hasSignature = false;\n        for (PDSignature signature : pdfDocument.getSignatureDictionaries()) {\n            if (signature == null) {\n                continue;\n            }\n            PDMetadataExtractor.addNotNull(signature.getName(), metadata, TikaCoreProperties.SIGNATURE_NAME);\n\n            Calendar date = signature.getSignDate();\n            if (date != null) {\n                metadata.add(TikaCoreProperties.SIGNATURE_DATE, date);\n            }\n            PDMetadataExtractor.addNotNull(signature.getContactInfo(), metadata, TikaCoreProperties.SIGNATURE_CONTACT_INFO);\n            PDMetadataExtractor.addNotNull(signature.getFilter(), metadata, TikaCoreProperties.SIGNATURE_FILTER);\n            PDMetadataExtractor.addNotNull(signature.getLocation(), metadata, TikaCoreProperties.SIGNATURE_LOCATION);\n            PDMetadataExtractor.addNotNull(signature.getReason(), metadata, TikaCoreProperties.SIGNATURE_REASON);\n            hasSignature = true;\n\n        }\n\n        if (hasSignature) {\n            metadata.set(TikaCoreProperties.HAS_SIGNATURE, hasSignature);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractMultilingualItems(Metadata,XMPSchema,String,Property...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Try to extract all multilingual items from the XMPSchema\n     * <p/>\n     * This relies on the property having a valid xmp getName()\n     * <p/>\n     * For now, this only extracts the first language if the property does not allow multiple\n     * values (see TIKA-1295)\n     *\n     * @param metadata\n     * @param schema schema - must be non-null\n     * @param dcName dublin core name for the property to select from the xmp schema\n     * @param properties property names to set to this value\n     */\n    private static void extractMultilingualItems(Metadata metadata, XMPSchema schema, String dcName, Property ... properties) {\n\n        for (Property property : properties) {\n            for (String lang : schema.getLanguagePropertyLanguages(dcName)) {\n                String value = schema.getLanguageProperty(dcName, lang);\n                if (value != null && ! value.isBlank()) {\n                    addMetadata(metadata, property, value);\n                }\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.setNotNull(String,Metadata,Property...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void setNotNull(String value, Metadata metadata, Property ... properties) {\n        if (value == null || value.isBlank()) {\n            return;\n        }\n        String decoded = decode(value);\n        for (Property property : properties) {\n            metadata.set(property, decoded);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractDublinCoreSimpleItem(Metadata,XMPSchemaDublinCore,String,Property...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * This tries to read a string from a particular property in XMPSchemaDublinCore.\n     * <p/>\n     * This relies on the property having a DublinCore compliant getName()\n     *\n     * @param metadata\n     * @param dc schema - must be non-null\n     * @param dcName -- name of the dc property to read from the dc schema\n     * @param properties -- property to set for this value in the metadata object\n     */\n    private static void extractDublinCoreSimpleItem(Metadata metadata,\n                                                   XMPSchemaDublinCore dc, String dcName, Property ... properties) {\n\n        String textProperty = dc.getTextProperty(dcName);\n        for (Property property : properties) {\n            addMetadata(metadata, property, textProperty);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.addNotNull(String,Metadata,Property...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static void addNotNull(String value, Metadata metadata, Property ... properties) {\n        if (StringUtils.isBlank(value)) {\n            return;\n        }\n        for (Property property : properties) {\n            metadata.add(property, value);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractDublinCoreListItems(Metadata,XMPSchemaDublinCore,String,Property...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * This tries to read a list from a particular property in\n     * XMPSchemaDublinCore.\n     * <p/>\n     * Until PDFBOX-1803/TIKA-1233 are fixed, do not call this\n     * on dates!\n     * <p/>\n     * This relies on the property having a DublinCore compliant getName()\n     *\n     * @param metadata\n     * @param dc schema - must be non-null\n     * @param dcName -- name of the dc property to read from the dc schema\n     * @param properties -- property to set for this value in the metadata object\n     */\n    private static void extractDublinCoreListItems(Metadata metadata,\n                                                   XMPSchemaDublinCore dc, String dcName, Property ... properties) {\n\n        List<String> items = getXMPBagOrSeqList(dc, dcName);\n        if (items == null) {\n            return;\n        }\n        for (Property property : properties) {\n            for (String item : items) {\n                addMetadata(metadata, property, item);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractDublinCoreListItems(Metadata,Property,XMPSchemaDublinCore)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * This tries to read a list from a particular property in\n     * XMPSchemaDublinCore.\n     * <p/>\n     * Until PDFBOX-1803/TIKA-1233 are fixed, do not call this\n     * on dates!\n     * <p/>\n     * This relies on the property having a DublinCore compliant getName()\n     *\n     * @param property\n     * @param dc\n     * @param metadata\n     */\n    private static void extractDublinCoreListItems(Metadata metadata, Property property,\n                                                   XMPSchemaDublinCore dc) {\n        //if no dc, add baseline and return\n        if (dc == null) {\n            return;\n        }\n        List<String> items = getXMPBagOrSeqList(dc, property.getName());\n        if (items == null) {\n            return;\n        }\n        for (String item : items) {\n            addMetadata(metadata, property, item);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractDublinCoreSimpleItem(Metadata,Property,XMPSchemaDublinCore)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * This tries to read a string from a particular property in XMPSchemaDublinCore.\n     * <p/>\n     * This relies on the property having a DublinCore compliant getName()\n     *\n     * @param property\n     * @param dc\n     * @param metadata\n     */\n    private static void extractDublinCoreSimpleItem(Metadata metadata, Property property,\n                                                   XMPSchemaDublinCore dc) {\n        if (dc == null) {\n            return;\n        }\n        String textProperty = dc.getTextProperty(property.getName());\n        addMetadata(metadata, property, textProperty);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.setNotNull(Property,String,Metadata)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void setNotNull(Property property, String value, Metadata metadata) {\n        if (metadata.get(property) == null && value != null && !value.isBlank()) {\n            metadata.set(property, decode(value));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractMultilingualItems(Metadata,Property,String,XMPSchema)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n     * Try to extract all multilingual items from the XMPSchema\n     * <p/>\n     * This relies on the property having a valid xmp getName()\n     * <p/>\n     * For now, this only extracts the first language if the property does not allow multiple\n     * values (see TIKA-1295)\n     *\n     * @param metadata\n     * @param property\n     * @param pdfBoxBaseline\n     * @param schema\n     */\n    private static void extractMultilingualItems(Metadata metadata, Property property,\n                                                 String pdfBoxBaseline, XMPSchema schema) {\n        //if schema is null, just go with pdfBoxBaseline\n        if (schema == null) {\n            if (pdfBoxBaseline != null && pdfBoxBaseline.length() > 0) {\n                addMetadata(metadata, property, pdfBoxBaseline);\n            }\n            return;\n        }\n\n        for (String lang : schema.getLanguagePropertyLanguages(property.getName())) {\n            String value = schema.getLanguageProperty(property.getName(), lang);\n\n            if (value != null && value.length() > 0) {\n                //if you're going to add it below in the baseline addition, don't add it now\n                if (pdfBoxBaseline != null && value.equals(pdfBoxBaseline)) {\n                    continue;\n                }\n                addMetadata(metadata, property, value);\n                if (!property.isMultiValuePermitted()) {\n                    return;\n                }\n            }\n        }\n\n        if (pdfBoxBaseline != null && pdfBoxBaseline.length() > 0) {\n            //if we've already added something above and multivalue is not permitted\n            //return.\n            if (!property.isMultiValuePermitted()) {\n                if (metadata.get(property) != null) {\n                    return;\n                }\n            }\n            addMetadata(metadata, property, pdfBoxBaseline);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.addNotNull(Property,String,Metadata)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "static void addNotNull(Property property, String value, Metadata metadata) {\n        if (! StringUtils.isBlank(value)) {\n            metadata.add(property, value);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "org.apache.tika.metadata.XMPPDF",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.tika.metadata.XMPPDF",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "org.apache.tika.metadata.XMPDC",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.tika.metadata.XMPDC",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "after_path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractBasic(XMPMetadata,Metadata)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void extractBasic(XMPMetadata xmp, Metadata metadata) {\n        if (xmp == null) {\n            return;\n        }\n\n        XMPSchemaBasic basic = null;\n        try {\n            basic = xmp.getBasicSchema();\n        } catch (IOException e) {\n            return;\n        }\n        if (basic == null) {\n            return;\n        }\n        //add the elements from the basic schema if they haven't already\n        //been extracted from dublin core\n        setNotNull(XMP.CREATOR_TOOL, basic.getCreatorTool(), metadata);\n        setNotNull(DublinCore.TITLE, basic.getTitle(), metadata);\n        setNotNull(XMP.ABOUT, basic.getAbout(), metadata);\n        setNotNull(XMP.LABEL, basic.getLabel(), metadata);\n        try {\n            setNotNull(XMP.CREATE_DATE, basic.getCreateDate(), metadata);\n        } catch (IOException e) {\n            //swallow\n        }\n        try {\n            setNotNull(XMP.MODIFY_DATE, basic.getModifyDate(), metadata);\n        } catch (IOException e) {\n            //swallow\n        }\n        try {\n            setNotNull(XMP.METADATA_DATE, basic.getMetadataDate(), metadata);\n        } catch (IOException e) {\n            //swallow\n        }\n\n        List<String> identifiers = basic.getIdentifiers();\n        if (identifiers != null) {\n            for (String identifier : identifiers) {\n                metadata.add(XMP.IDENTIFIER, identifier);\n            }\n        }\n        List<String> advisories = basic.getAdvisories();\n        if (advisories != null) {\n            for (String advisory : advisories) {\n                metadata.add(XMP.ADVISORY, advisory);\n            }\n        }\n        setNotNull(XMP.NICKNAME, basic.getNickname(), metadata);\n        try {\n            setNotNull(XMP.RATING, basic.getRating(), metadata);\n        } catch (NumberFormatException e) {\n            //swallow TIKA-4401\n        }\n        //TODO: find an example where basic.getThumbNail is not null\n        //and figure out how to add that info\n    }",
+        "after_fix": "private static void extractBasic(XMPMetadata xmp, Metadata metadata) {\n        if (xmp == null) {\n            return;\n        }\n\n        XMPSchemaBasic basic = null;\n        try {\n            basic = xmp.getBasicSchema();\n        } catch (IOException e) {\n            return;\n        }\n        if (basic == null) {\n            return;\n        }\n        //add the elements from the basic schema\n        setNotNull(basic.getCreatorTool(), metadata, XMP.CREATOR_TOOL);\n        setNotNull(basic.getTitle(), metadata, DublinCore.TITLE, XMP.TITLE);\n        setNotNull(basic.getAbout(), metadata, XMP.ABOUT);\n        setNotNull(basic.getLabel(), metadata, XMP.LABEL);\n        try {\n            setNotNull(XMP.CREATE_DATE, basic.getCreateDate(), metadata);\n        } catch (IOException e) {\n            //swallow\n        }\n        try {\n            setNotNull(XMP.MODIFY_DATE, basic.getModifyDate(), metadata);\n        } catch (IOException e) {\n            //swallow\n        }\n        try {\n            setNotNull(XMP.METADATA_DATE, basic.getMetadataDate(), metadata);\n        } catch (IOException e) {\n            //swallow\n        }\n\n        List<String> identifiers = basic.getIdentifiers();\n        if (identifiers != null) {\n            for (String identifier : identifiers) {\n                metadata.add(XMP.IDENTIFIER, identifier);\n            }\n        }\n        List<String> advisories = basic.getAdvisories();\n        if (advisories != null) {\n            for (String advisory : advisories) {\n                metadata.add(XMP.ADVISORY, advisory);\n            }\n        }\n        setNotNull(basic.getNickname(), metadata, XMP.NICKNAME);\n        try {\n            setNotNull(XMP.RATING, basic.getRating(), metadata);\n        } catch (NumberFormatException e) {\n            //swallow TIKA-4401\n        }\n        //TODO: find an example where basic.getThumbNail is not null\n        //and figure out how to add that info\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "after_path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.addMetadata(Metadata,Property,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "static void addMetadata(Metadata metadata, Property property, String value) {\n        if (value != null) {\n            String decoded = decode(value);\n            if (StringUtils.isBlank(decoded)) {\n                return;\n            }\n            if (property.isMultiValuePermitted() || metadata.get(property) == null) {\n                for (String v : metadata.getValues(property)) {\n                    if (v.equals(decoded)) {\n                        return;\n                    }\n                }\n                metadata.add(property, decoded);\n            }\n            //silently skip adding property that already exists if multiple values are not permitted\n        }\n    }",
+        "after_fix": "/**\n     * Add non-null, non-empty and unique values to the Metadata object. If the property\n     * does not allow multiple values, silently fail to add values after the first.\n     * @param metadata\n     * @param property\n     * @param value\n     */\n    static void addMetadata(Metadata metadata, Property property, String value) {\n        if (value == null || value.isBlank()) {\n            return;\n        }\n        String decoded = decode(value);\n        if (StringUtils.isBlank(decoded)) {\n            return;\n        }\n        if (property.isMultiValuePermitted() || metadata.get(property) == null) {\n            for (String v : metadata.getValues(property)) {\n                if (v.equals(decoded)) {\n                    return;\n                }\n            }\n            metadata.add(property, decoded);\n        }\n        //silently skip adding property that already exists if multiple values are not permitted\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "after_path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractPDF(XMPMetadata,Metadata)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void extractPDF(XMPMetadata xmp, Metadata metadata) {\n        if (xmp == null) {\n            return;\n        }\n\n        XMPSchemaPDF pdf = null;\n        try {\n            pdf = xmp.getPDFSchema();\n        } catch (IOException e) {\n            return;\n        }\n        if (pdf == null) {\n            return;\n        }\n        setNotNull(PDF.PRODUCER, pdf.getProducer(), metadata);\n        setNotNull(Office.KEYWORDS, pdf.getKeywords(), metadata);\n        setNotNull(PDF.PDF_VERSION, pdf.getPDFVersion(), metadata);\n    }",
+        "after_fix": "private static void extractPDF(XMPMetadata xmp, Metadata metadata) {\n        if (xmp == null) {\n            return;\n        }\n\n        XMPSchemaPDF pdf = null;\n        try {\n            pdf = xmp.getPDFSchema();\n        } catch (IOException e) {\n            return;\n        }\n        if (pdf == null) {\n            return;\n        }\n        setNotNull(pdf.getProducer(), metadata, PDF.PRODUCER, XMPPDF.PRODUCER);\n        setNotNull(pdf.getKeywords(), metadata, Office.KEYWORDS, XMPPDF.KEY_WORDS);\n        setNotNull(pdf.getPDFVersion(), metadata, PDF.PDF_VERSION, XMPPDF.PDF_VERSION);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/182_apache_tika_5a64d7c3/before/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "after_path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/main/java/org/apache/tika/parser/pdf/PDMetadataExtractor.java",
+        "symbol": "PDMetadataExtractor.extractDublinCore(XMPMetadata,Metadata)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void extractDublinCore(XMPMetadata xmp, Metadata metadata) {\n        XMPSchemaDublinCore dcSchema = null;\n        try {\n            dcSchema = xmp.getDublinCoreSchema();\n        } catch (IOException e) {\n            //swallow\n        }\n        if (dcSchema != null) {\n            extractMultilingualItems(metadata, TikaCoreProperties.DESCRIPTION, null, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.CONTRIBUTOR, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.CREATOR, dcSchema);\n            extractMultilingualItems(metadata, TikaCoreProperties.TITLE, null, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.TYPE, dcSchema); // finds only the first one?!\n            extractDublinCoreSimpleItem(metadata, TikaCoreProperties.IDENTIFIER, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.LANGUAGE, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.PUBLISHER, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.RELATION, dcSchema);\n            extractDublinCoreSimpleItem(metadata, TikaCoreProperties.SOURCE, dcSchema);\n            extractDublinCoreListItems(metadata, TikaCoreProperties.SUBJECT, dcSchema);\n            extractMultilingualItems(metadata, TikaCoreProperties.RIGHTS, null, dcSchema);\n        }\n    }",
+        "after_fix": "private static void extractDublinCore(XMPMetadata xmp, Metadata metadata) {\n        XMPSchemaDublinCore dcSchema = null;\n        try {\n            dcSchema = xmp.getDublinCoreSchema();\n        } catch (IOException e) {\n            //swallow\n        }\n        if (dcSchema == null) {\n            return;\n        }\n        extractDublinCoreSimpleItem(metadata, dcSchema, TikaCoreProperties.IDENTIFIER.getName(), TikaCoreProperties.IDENTIFIER, XMPDC.IDENTIFIER);\n        extractDublinCoreSimpleItem(metadata, dcSchema, TikaCoreProperties.SOURCE.getName(), TikaCoreProperties.SOURCE, XMPDC.SOURCE);\n\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.CONTRIBUTOR.getName(), TikaCoreProperties.CONTRIBUTOR, XMPDC.CONTRIBUTOR);\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.CREATOR.getName(), TikaCoreProperties.CREATOR, XMPDC.CREATOR);\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.LANGUAGE.getName(), TikaCoreProperties.LANGUAGE, XMPDC.LANGUAGE);\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.PUBLISHER.getName(), TikaCoreProperties.PUBLISHER, XMPDC.PUBLISHER);\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.RELATION.getName(), TikaCoreProperties.RELATION, XMPDC.RELATION);\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.SUBJECT.getName(), TikaCoreProperties.SUBJECT, XMPDC.SUBJECT);\n        // finds only the first one?!\n        extractDublinCoreListItems(metadata, dcSchema, TikaCoreProperties.TYPE.getName(), TikaCoreProperties.TYPE, XMPDC.TYPE);\n\n        extractMultilingualItems(metadata, dcSchema, TikaCoreProperties.DESCRIPTION.getName(), TikaCoreProperties.DESCRIPTION, XMPDC.DESCRIPTION);\n        extractMultilingualItems(metadata, dcSchema, TikaCoreProperties.RIGHTS.getName(), TikaCoreProperties.RIGHTS, XMPDC.RIGHTS);\n        extractMultilingualItems(metadata, dcSchema, TikaCoreProperties.TITLE.getName(), TikaCoreProperties.TITLE, XMPDC.TITLE);\n\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/182_apache_tika_5a64d7c3/after/tika-parsers/tika-parsers-standard/tika-parsers-standard-modules/tika-parser-pdf-module/src/test/java/org/apache/tika/parser/pdf/PDFParserTest.java",
+        "symbol": "PDFParserTest.testMetadataKeyPrecision()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * TODO -- need to test signature extraction\n     */\n\n    @Test\n    public void testMetadataKeyPrecision() throws Exception {\n        //TIKA-4444\n        List<Metadata> metadataList = getRecursiveMetadata(\"testPDF-TIKA-4444.pdf\");\n        Metadata m = metadataList.get(0);\n\n        assertEquals(\"xmp-dc-contributor\", m.get(TikaCoreProperties.CONTRIBUTOR));\n        assertEquals(\"xmp-dc-creator\", m.get(TikaCoreProperties.CREATOR));\n        assertEquals(\"xmp-dc-description\", m.get(TikaCoreProperties.DESCRIPTION));\n        assertEquals(\"application/pdf; version=1.3\", m.get(TikaCoreProperties.FORMAT));\n        assertEquals(\"xmp-dc-identifier\", m.get(TikaCoreProperties.IDENTIFIER));\n        assertEquals(\"xmp-dc-language\", m.get(TikaCoreProperties.LANGUAGE));\n        assertEquals(\"xmp-dc-publisher\", m.get(TikaCoreProperties.PUBLISHER));\n        assertEquals(\"xmp-dc-relation\", m.get(TikaCoreProperties.RELATION));\n        assertEquals(\"xmp-dc-rights\", m.get(TikaCoreProperties.RIGHTS));\n        assertEquals(\"xmp-dc-source\", m.get(TikaCoreProperties.SOURCE));\n        assertEquals(\"xmp-dc-title\", m.get(TikaCoreProperties.TITLE));\n        assertEquals(\"xmp-dc-type\", m.get(TikaCoreProperties.TYPE));\n        assertEquals(\"pdf-author\", m.get(PDF.DOC_INFO_CREATOR));\n        assertEquals(\"pdf-creator\", m.get(PDF.DOC_INFO_CREATOR_TOOL));\n        assertEquals(\"pdf-keywords\", m.get(PDF.DOC_INFO_KEY_WORDS));\n        assertTrue(m.get(PDF.DOC_INFO_MODIFICATION_DATE).startsWith(\"2025-06\"));\n        assertEquals(\"pypdf-5.6.1\", m.get(PDF.DOC_INFO_PRODUCER));\n        assertEquals(\"pdf-subject\", m.get(PDF.DOC_INFO_SUBJECT));\n        assertEquals(\"pdf-title\", m.get(PDF.DOC_INFO_TITLE));\n        assertTrue(m.get(XMP.CREATE_DATE).startsWith(\"2025-02\"));\n        assertEquals(\"xmp-xmp-creator-tool\", m.get(XMP.CREATOR_TOOL));\n        assertTrue(m.get(XMP.METADATA_DATE).startsWith(\"2025-02\"));\n        assertTrue(m.get(XMP.MODIFY_DATE).startsWith(\"2025-02\"));\n        assertEquals(\"xmp-dc-contributor\", m.get(XMPDC.CONTRIBUTOR));\n        assertEquals(\"xmp-dc-creator\", m.get(XMPDC.CREATOR));\n        assertEquals(\"xmp-dc-description\", m.get(XMPDC.DESCRIPTION));\n        assertEquals(\"xmp-dc-identifier\", m.get(XMPDC.IDENTIFIER));\n        assertEquals(\"xmp-dc-language\", m.get(XMPDC.LANGUAGE));\n        assertEquals(\"xmp-dc-publisher\", m.get(XMPDC.PUBLISHER));\n        assertEquals(\"xmp-dc-relation\", m.get(XMPDC.RELATION));\n        assertEquals(\"xmp-dc-rights\", m.get(XMPDC.RIGHTS));\n        assertEquals(\"xmp-dc-source\", m.get(XMPDC.SOURCE));\n        assertEquals(\"xmp-dc-subject\", m.get(XMPDC.SUBJECT));\n        assertEquals(\"xmp-dc-title\", m.get(XMPDC.TITLE));\n        assertEquals(\"xmp-dc-type\", m.get(XMPDC.TYPE));\n        assertEquals(\"xmp-pdf-keywords\", m.get(XMPPDF.KEY_WORDS));\n        assertEquals(\"xmp-pdf-version\", m.get(XMPPDF.PDF_VERSION));\n        assertEquals(\"xmp-pdf-producer\", m.get(XMPPDF.PRODUCER));\n        assertEquals(\"xmp-xmpmm-documentid\", m.get(XMPMM.DOCUMENTID));\n        assertEquals(\"13\", m.get(PagedText.N_PAGES));\n\n        String[] expectedSubjectVals = new String[]{\n                \"xmp-pdf-keywords\", \"xmp-dc-subject\", \"pdf-keywords\", \"pdf-subject\"\n        };\n        assertArrayEquals(expectedSubjectVals, m.getValues(TikaCoreProperties.SUBJECT));\n    }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,13 @@
+{
+  "fix_commit": "c972de5369a1261ab674a3f5e3a80e8ce3e8cdfb",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "aspects/src/test/java/org/springframework/security/authorization/method/aspectj/PreAuthorizeAspectTests.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "fix_commit": "1d013b28395cffe5d2c8ba8f6fe767242bee0962",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java"
+    }
+  ]
+}

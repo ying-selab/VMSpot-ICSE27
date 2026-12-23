@@ -1,0 +1,20 @@
+[
+    {
+        "path": "file_dataset/035_bonigarcia_webdrivermanager_32b0b4d9/after/src/main/java/io/github/bonigarcia/wdm/WebDriverManager.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/035_bonigarcia_webdrivermanager_32b0b4d9/before/src/main/java/io/github/bonigarcia/wdm/WebDriverManager.java",
+        "after_path": "file_dataset/035_bonigarcia_webdrivermanager_32b0b4d9/after/src/main/java/io/github/bonigarcia/wdm/WebDriverManager.java",
+        "symbol": "WebDriverManager.loadXML(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static Document loadXML(InputStream inputStream)\n            throws SAXException, IOException, ParserConfigurationException {\n        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n        factory.setNamespaceAware(true);\n        DocumentBuilder builder = factory.newDocumentBuilder();\n        return builder.parse(new InputSource(\n                new ByteArrayInputStream(IOUtils.toByteArray(inputStream))));\n    }",
+        "after_fix": "public static Document loadXML(InputStream inputStream)\n            throws SAXException, IOException, ParserConfigurationException {\n        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n        factory.setNamespaceAware(true);\n\n        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);\n        factory.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true);\n        factory.setExpandEntityReferences(false);\n\n        DocumentBuilder builder = factory.newDocumentBuilder();\n        return builder.parse(new InputSource(\n                new ByteArrayInputStream(IOUtils.toByteArray(inputStream))));\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

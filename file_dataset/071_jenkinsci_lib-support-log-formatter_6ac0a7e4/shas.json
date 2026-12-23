@@ -1,0 +1,13 @@
+{
+  "fix_commit": "6ac0a7e47e8928318ea3fd4eb20004c87146cbfc",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/io/jenkins/lib/support_log_formatter/SupportLogFormatter.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/io/jenkins/lib/support_log_formatter/SupportLogFormatterTest.java"
+    }
+  ]
+}

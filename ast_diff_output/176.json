@@ -1,0 +1,150 @@
+[
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.validateJdbcUrl(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void validateJdbcUrl(String jdbcUrl) throws IllegalArgumentException {\n    if (jdbcUrl == null || jdbcUrl.trim().isEmpty()) {\n      throw new IllegalArgumentException(\"JDBC URL is null or empty\");\n    }\n\n    if (!jdbcUrl.toLowerCase().startsWith(\"jdbc:\")) {\n      throw new IllegalArgumentException(\"JDBC URL must start with 'jdbc:'\");\n    }\n\n    Matcher matcher = JDBC_PARAMETERS_REGEX_PATTERN.matcher(jdbcUrl);\n    String property = System.getProperty(DISALLOWED_JDBC_PARAMETERS_PARAM);\n    List<String> disallowedParameters = property == null ?\n            DEFAULT_JDBC_DISALLOWED_PARAMETERS :\n            Arrays.stream(property.split(\",\")).map(String::toLowerCase).collect(Collectors.toList());\n\n    while (matcher.find()) {\n      String key = matcher.group(1);\n      if (disallowedParameters.contains(key.toLowerCase())) {\n        throw new IllegalArgumentException(\"Potentially dangerous JDBC parameter found: \" + key +\n                \". That behavior can be altered by setting \" + DISALLOWED_JDBC_PARAMETERS_PARAM + \" env variable to another comma separated list.\");\n      }\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.JDBC_PARAMETERS_REGEX_PATTERN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Pattern JDBC_PARAMETERS_REGEX_PATTERN = Pattern.compile(\"(?i)[?;&]([a-z]+)=\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.DEFAULT_JDBC_DISALLOWED_PARAMETERS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final List<String> DEFAULT_JDBC_DISALLOWED_PARAMETERS = Stream.of(\n          \"autoDeserialize\", \"queryInterceptors\", \"allowLoadLocalInfile\", \"allowMultiQueries\", //mysql \n          \"allowLoadLocalInfileInPath\", \"allowUrlInLocalInfile\", \"allowPublicKeyRetrieval\", //mysql \n          \"init\", \"script\", \"shutdown\" //h2\n  ).map(String::toLowerCase).collect(Collectors.toList());",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.DISALLOWED_JDBC_PARAMETERS_PARAM",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String DISALLOWED_JDBC_PARAMETERS_PARAM = H2O.OptArgs.SYSTEM_PROP_PREFIX + \"sql.jdbc.disallowed.parameters\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.net.URI",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URI",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.util.stream.Stream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Stream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.net.URISyntaxException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URISyntaxException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.net.URLDecoder",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URLDecoder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.util.regex.Matcher",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Matcher",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.io.UnsupportedEncodingException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.UnsupportedEncodingException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "java.util.regex.Pattern",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Pattern",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/176_h2oai_h2o-3_ac1d642b/before/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "after_path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.getConnectionSafe(String,String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Makes sure the appropriate database driver is initialized before calling DriverManager#getConnection.\n   * \n   * @param url JDBC connection string\n   * @param username username\n   * @param password password\n   * @return a connection to the URL\n   * @throws SQLException if a database access error occurs or the url is\n   */\n  public static Connection getConnectionSafe(String url, String username, String password) throws SQLException {\n    initializeDatabaseDriver(getDatabaseType(url));\n    try {\n      return DriverManager.getConnection(url, username, password);\n    } catch (NoClassDefFoundError e) {\n      throw new RuntimeException(\"Failed to get database connection, probably due to using thin jdbc driver jar.\", e);\n    }\n  }",
+        "after_fix": "/**\n   * Makes sure the appropriate database driver is initialized before calling DriverManager#getConnection.\n   * \n   * @param url JDBC connection string\n   * @param username username\n   * @param password password\n   * @return a connection to the URL\n   * @throws SQLException if a database access error occurs or the url is\n   */\n  public static Connection getConnectionSafe(String url, String username, String password) throws SQLException {\n    validateJdbcUrl(url);\n    initializeDatabaseDriver(getDatabaseType(url));\n    try {\n      return DriverManager.getConnection(url, username, password);\n    } catch (NoClassDefFoundError e) {\n      throw new RuntimeException(\"Failed to get database connection, probably due to using thin jdbc driver jar.\", e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/176_h2oai_h2o-3_ac1d642b/before/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "after_path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/main/java/water/jdbc/SQLManager.java",
+        "symbol": "SQLManager.importSqlTable(String,String,String,String,String,String,Boolean,String,SqlFetchMode,Integer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * @param connection_url (Input)\n   * @param table (Input)\n   * @param select_query (Input)\n   * @param username (Input)\n   * @param password (Input)\n   * @param columns (Input)\n   * @param fetchMode (Input)\n   * @param numChunksHint (optional) Specifies the desired number of chunks for the target Frame  \n   */\n  public static Job<Frame> importSqlTable(\n      final String connection_url, final String table, final String select_query,\n      final String username, final String password, final String columns,\n      final Boolean useTempTable, final String tempTableName,\n      final SqlFetchMode fetchMode, final Integer numChunksHint) {\n\n    final Key<Frame> destination_key = nextTableKey(table, \"sql_to_hex\");\n    final Job<Frame> j = new Job<>(destination_key, Frame.class.getName(), \"Import SQL Table\");\n\n    final String databaseType = getDatabaseType(connection_url);\n    initializeDatabaseDriver(databaseType); // fail early if driver is not present\n\n    SQLImportDriver importDriver = new SQLImportDriver(\n        j, destination_key, databaseType, connection_url, \n        table, select_query, username, password, columns, \n        useTempTable, tempTableName,\n        fetchMode, numChunksHint\n    );\n    j.start(importDriver, Job.WORK_UNKNOWN);\n\n    return j;\n  }",
+        "after_fix": "/**\n   * @param connection_url (Input)\n   * @param table (Input)\n   * @param select_query (Input)\n   * @param username (Input)\n   * @param password (Input)\n   * @param columns (Input)\n   * @param fetchMode (Input)\n   * @param numChunksHint (optional) Specifies the desired number of chunks for the target Frame  \n   */\n  public static Job<Frame> importSqlTable(\n      final String connection_url, final String table, final String select_query,\n      final String username, final String password, final String columns,\n      final Boolean useTempTable, final String tempTableName,\n      final SqlFetchMode fetchMode, final Integer numChunksHint) {\n    validateJdbcUrl(connection_url);\n\n    final Key<Frame> destination_key = nextTableKey(table, \"sql_to_hex\");\n    final Job<Frame> j = new Job<>(destination_key, Frame.class.getName(), \"Import SQL Table\");\n\n    final String databaseType = getDatabaseType(connection_url);\n    initializeDatabaseDriver(databaseType); // fail early if driver is not present\n\n    SQLImportDriver importDriver = new SQLImportDriver(\n        j, destination_key, databaseType, connection_url, \n        table, select_query, username, password, columns, \n        useTempTable, tempTableName,\n        fetchMode, numChunksHint\n    );\n    j.start(importDriver, Job.WORK_UNKNOWN);\n\n    return j;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/test/java/water/jdbc/SQLManagerTest.java",
+        "symbol": "SQLManagerTest.testValidateJdbcConnectionStringMysql()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testValidateJdbcConnectionStringMysql() {\n    exception.expect(IllegalArgumentException.class);\n    exception.expectMessage(\"Potentially dangerous JDBC parameter found: autoDeserialize\");\n    \n    String mysqlMaliciousJdbc = \"jdbc:mysql://domain:123/test?autoDeserialize=true&queryInterceptors=com.mysql.cj.jdbc.interceptors.ServerStatusDiffInterceptor&user=abcd\";\n\n    SQLManager.validateJdbcUrl(mysqlMaliciousJdbc);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/176_h2oai_h2o-3_ac1d642b/after/h2o-core/src/test/java/water/jdbc/SQLManagerTest.java",
+        "symbol": "SQLManagerTest.testValidateJdbcConnectionStringH2()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testValidateJdbcConnectionStringH2() {\n    exception.expect(IllegalArgumentException.class);\n    exception.expectMessage(\"Potentially dangerous JDBC parameter found: init\");\n\n    String h2MaliciousJdbc = \"jdbc:h2:mem:test;MODE=MSSQLServer;init=CREATE ALIAS RBT AS '@groovy.transform.ASTTest(value={ assert java.lang.Runtime.getRuntime().exec(\\\"reboot\\\")\" + \"})\" + \"def rbt\" + \"'\";\n\n    SQLManager.validateJdbcUrl(h2MaliciousJdbc);\n  }",
+        "source": "tree-sitter"
+    }
+]

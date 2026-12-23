@@ -1,0 +1,13 @@
+{
+  "fix_commit": "2216a75a57f098295abb283d556c8b8bda91324d",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "artemis-server/src/main/java/org/apache/activemq/artemis/core/server/impl/ServerSessionImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "tests/integration-tests/src/test/java/org/apache/activemq/artemis/tests/integration/security/SecurityTest.java"
+    }
+  ]
+}

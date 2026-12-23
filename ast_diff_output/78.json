@@ -1,0 +1,66 @@
+[
+    {
+        "path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "GlobalBuildStatsPlugin$GlobalBuildStatsApi.doXml(StaplerRequest2,StaplerResponse2,String,String,String,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void doXml(\n\t\t\t\tStaplerRequest2 req,\n\t\t\t\tStaplerResponse2 rsp,\n\t\t\t\t@QueryParameter String xpath,\n\t\t\t\t@QueryParameter String wrapper,\n\t\t\t\t@QueryParameter String tree,\n\t\t\t\t@QueryParameter int depth\n\t\t) throws IOException, ServletException {\n\t\t\tif (!exposeChartData(req, rsp, Flavor.XML)) {\n\t\t\t\tJenkins.get().checkPermission(getRequiredPermission());\n\t\t\t\tsuper.doXml(req, rsp, xpath, wrapper, tree, depth);\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "GlobalBuildStatsPlugin$GlobalBuildStatsApi.@QueryParameter",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@QueryParameter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "jenkins.model.Jenkins",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import jenkins.model.Jenkins",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/before/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "after_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "GlobalBuildStatsPlugin.getRequiredPermission()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Permission getRequiredPermission(){\n\t\treturn Hudson.ADMINISTER;\n\t}",
+        "after_fix": "public static Permission getRequiredPermission(){\n\t\treturn Hudson.ADMINISTER;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/before/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "after_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "GlobalBuildStatsPlugin$GlobalBuildStatsApi.doPython(StaplerRequest2,StaplerResponse2)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    \tpublic void doPython(StaplerRequest2 req, StaplerResponse2 rsp)\n    \t\t\tthrows IOException, ServletException {\n    \t\tif(!exposeChartData(req, rsp, Flavor.PYTHON)){\n        \t\tsuper.doPython(req, rsp);\n    \t\t}\n    \t}",
+        "after_fix": "@Override\n    \tpublic void doPython(StaplerRequest2 req, StaplerResponse2 rsp)\n    \t\t\tthrows IOException, ServletException {\n    \t\tif(!exposeChartData(req, rsp, Flavor.PYTHON)){\n\t\t\t\tJenkins.get().checkPermission(getRequiredPermission());\n        \t\tsuper.doPython(req, rsp);\n    \t\t}\n    \t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/before/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "after_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "GlobalBuildStatsPlugin$GlobalBuildStatsApi.doJson(StaplerRequest2,StaplerResponse2)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    \tpublic void doJson(StaplerRequest2 req, StaplerResponse2 rsp)\n    \t\t\tthrows IOException, ServletException {\n    \t\tif(!exposeChartData(req, rsp, Flavor.JSON)){\n    \t\t\tsuper.doJson(req, rsp);\n    \t\t}\n    \t}",
+        "after_fix": "@Override\n    \tpublic void doJson(StaplerRequest2 req, StaplerResponse2 rsp)\n    \t\t\tthrows IOException, ServletException {\n    \t\tif(!exposeChartData(req, rsp, Flavor.JSON)){\n\t\t\t\tJenkins.get().checkPermission(getRequiredPermission());\n    \t\t\tsuper.doJson(req, rsp);\n    \t\t}\n    \t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/before/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "after_path": "file_dataset/078_jenkinsci_global-build-stats-plugin_32aeb049/after/src/main/java/hudson/plugins/global_build_stats/GlobalBuildStatsPlugin.java",
+        "symbol": "GlobalBuildStatsPlugin$GlobalBuildStatsApi.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    }
+]

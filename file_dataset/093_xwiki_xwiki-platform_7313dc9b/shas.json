@@ -1,0 +1,17 @@
+{
+  "fix_commit": "7313dc9b533c70f14b7672379c8b3b63d1fd8f51",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/api/XWiki.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/store/XWikiHibernateStore.java"
+    }
+  ]
+}

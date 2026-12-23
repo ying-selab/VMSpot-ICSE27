@@ -1,0 +1,39 @@
+diff --git a/src/main/java/cz/mendelu/xotradov/MoveAction.java b/src/main/java/cz/mendelu/xotradov/MoveAction.java
+index 306c976..629985a 100644
+--- a/src/main/java/cz/mendelu/xotradov/MoveAction.java
++++ b/src/main/java/cz/mendelu/xotradov/MoveAction.java
+@@ -16,6 +16,7 @@
+ import java.util.List;
+ import java.util.logging.Logger;
+ import java.util.stream.Collectors;
++import org.kohsuke.stapler.interceptor.RequirePOST;
+ 
+ /**
+  * Handles request to move one buildable item in a build queue, which is the core functionality of this plugin.
+@@ -56,6 +57,7 @@ public String getUrlName() {
+      * @param request Stapler request from user
+      * @param response Stapler response send back to users browser
+      */
++    @RequirePOST
+     public void doMove(final StaplerRequest request, final StaplerResponse response) {
+         Jenkins j;
+         if ((j = Jenkins.getInstanceOrNull()) != null) {
+diff --git a/src/main/java/cz/mendelu/xotradov/ResetAction.java b/src/main/java/cz/mendelu/xotradov/ResetAction.java
+index 88be733..adb1de9 100644
+--- a/src/main/java/cz/mendelu/xotradov/ResetAction.java
++++ b/src/main/java/cz/mendelu/xotradov/ResetAction.java
+@@ -10,11 +10,14 @@
+ import javax.annotation.CheckForNull;
+ import java.io.IOException;
+ import java.util.logging.Logger;
++import org.kohsuke.stapler.interceptor.RequirePOST;
+ 
+ @SuppressWarnings("unused")
+ @Extension
+ public class ResetAction implements RootAction {
+     private static Logger logger = Logger.getLogger(ResetAction.class.getName());
++
++    @RequirePOST
+     public void doReset(final StaplerRequest request, final StaplerResponse response) {
+         if (!Jenkins.get().hasPermission(PermissionHandler.SIMPLE_QUEUE_RESET_PERMISSION)) return;
+         QueueSorter queueSorter = Jenkins.get().getQueue().getSorter();

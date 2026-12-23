@@ -1,0 +1,12 @@
+[
+    {
+        "before_path": "file_dataset/112_apache_cxf_1c1d687f/before/core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java",
+        "after_path": "file_dataset/112_apache_cxf_1c1d687f/after/core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java",
+        "symbol": "DelayedCachedOutputStreamCleaner$DelayedCleanerImpl.clean(Collection<DelayedCloseable>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void clean(Collection<DelayedCloseable> closeables) {\n            final Iterator<DelayedCloseable> iterator = closeables.iterator();\n            while (iterator.hasNext()) {\n                final DelayedCloseable next = iterator.next();\n                try {\n                    iterator.remove();\n                    LOG.warning(\"Unclosed (leaked?) stream detected: \" + next.closeable);\n                    next.closeable.close();\n                } catch (final IOException | RuntimeException ex) {\n                    LOG.warning(\"Unable to close (leaked?) stream: \" + ex.getMessage());\n                }\n            }\n        }",
+        "after_fix": "private void clean(Collection<DelayedCloseable> closeables) {\n            final Iterator<DelayedCloseable> iterator = closeables.iterator();\n            while (iterator.hasNext()) {\n                final DelayedCloseable next = iterator.next();\n                try {\n                    iterator.remove();\n                    LOG.warning(\"Unclosed (leaked?) stream detected: \" + next.closeable.hashCode());\n                    next.closeable.close();\n                } catch (final IOException | RuntimeException ex) {\n                    LOG.warning(\"Unable to close (leaked?) stream: \" + ex.getMessage());\n                }\n            }\n        }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,33 @@
+{
+  "fix_commit": "e8980435342149375802648b9c9e696c9a5f0c9a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "modules/common/src/main/java/org/opencastproject/security/api/DefaultOrganization.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/ingest-service-impl/src/main/java/org/opencastproject/ingest/impl/IngestServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/ingest-service-impl/src/test/java/org/opencastproject/ingest/impl/IngestServiceImplTest.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/kernel/src/main/java/org/opencastproject/kernel/security/TrustedHttpClientImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/kernel/src/test/java/org/opencastproject/kernel/security/TrustedHttpClientImplTest.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/kernel/src/test/java/org/opencastproject/kernel/security/TrustedHttpClientResourceClosingTest.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/publication-service-oaipmh-remote/src/test/java/org/opencastproject/publication/oaipmh/endpoint/OaiPmhPublicationRestServiceTest.java"
+    }
+  ]
+}

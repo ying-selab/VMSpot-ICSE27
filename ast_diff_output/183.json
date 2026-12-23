@@ -1,0 +1,162 @@
+[
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/SpringVaultClientConfiguration.java",
+        "symbol": "SpringVaultClientConfiguration.sessionManager()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/*\n\t * We provide our own SessionManager bean here overriding what is done in {@link\n\t * AbstractVaultConfiguration} because when a Vault token is provided via a HTTP\n\t * header (meaning our ConfigTokenProvider is an instance of {@link\n\t * HttpRequestConfigTokenProvider}). If we don't then {@link\n\t * AbstractVaultConfiguration} will create an instance of {@link\n\t * LifecycleAwareSessionManager} which persists the token until it is revoked. This\n\t * means any subsequent requests to the config server will use whatever token is\n\t * persisted in {@link LifecycleAwareSessionManager} and not what is set in the\n\t * header. By using {@link StatelessSessionManager} when a token is provided via a\n\t * header, we ensure that the token we use to make the request to Vault is the one\n\t * provided in the header.\n\t */\n\t@Override\n\t@Bean\n\tpublic SessionManager sessionManager() {\n\t\tif (vaultProperties.getAuthentication() == null && !StringUtils.hasText(vaultProperties.getToken())) {\n\t\t\treturn new StatelessSessionManager(clientAuthentication());\n\t\t}\n\t\treturn super.sessionManager();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/SpringVaultClientConfiguration.java",
+        "symbol": "SpringVaultClientConfiguration.@Bean",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Bean",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/SpringVaultClientConfiguration.java",
+        "symbol": "org.springframework.vault.authentication.SessionManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.vault.authentication.SessionManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/SpringVaultClientConfiguration.java",
+        "symbol": "org.springframework.context.annotation.Bean",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.context.annotation.Bean",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "StatelessSessionManager",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class StatelessSessionManager added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "StatelessSessionManager.getSessionToken()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public VaultToken getSessionToken() {\n\t\tthis.lock.lock();\n\t\ttry {\n\t\t\treturn this.clientAuthentication.login();\n\t\t}\n\t\tfinally {\n\t\t\tthis.lock.unlock();\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "StatelessSessionManager.StatelessSessionManager(ClientAuthentication)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public StatelessSessionManager(ClientAuthentication clientAuthentication) {\n\t\tAssert.notNull(clientAuthentication, \"ClientAuthentication must not be null\");\n\t\tthis.clientAuthentication = clientAuthentication;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "StatelessSessionManager.lock",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ReentrantLock lock = new ReentrantLock();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "StatelessSessionManager.clientAuthentication",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ClientAuthentication clientAuthentication;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "org.springframework.vault.authentication.SessionManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.vault.authentication.SessionManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "java.util.concurrent.locks.ReentrantLock",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.concurrent.locks.ReentrantLock",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "org.springframework.util.Assert",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.util.Assert",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "org.springframework.vault.support.VaultToken",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.vault.support.VaultToken",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java",
+        "symbol": "org.springframework.vault.authentication.ClientAuthentication",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.vault.authentication.ClientAuthentication",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManagerTests.java",
+        "symbol": "StatelessSessionManagerTests.verifyClientAuthenticationIsCalledEveryTime()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void verifyClientAuthenticationIsCalledEveryTime() {\n\t\tClientAuthentication clientAuthentication = mock(ClientAuthentication.class);\n\t\twhen(clientAuthentication.login()).thenReturn(VaultToken.of(\"mytoken\"), VaultToken.of(\"anothertoken\"));\n\t\tStatelessSessionManager sessionManager = new StatelessSessionManager(clientAuthentication);\n\t\tassertThat(sessionManager.getSessionToken().getToken()).isEqualTo(\"mytoken\");\n\t\tassertThat(sessionManager.getSessionToken().getToken()).isEqualTo(\"anothertoken\");\n\t\tverify(clientAuthentication, times(2)).login();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/VaultIntegrationTests.java",
+        "symbol": "VaultIntegrationTests.useLifecycleManagerWithAuthentication()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void useLifecycleManagerWithAuthentication() {\n\t\ttry (ConfigurableApplicationContext server = SpringApplication\n\t\t\t.run(new Class[] { TestConfigServerApplication.class }, new String[] { \"--spring.config.name=server\",\n\t\t\t\t\t\"--spring.profiles.active=vault\", \"--server.port=\" + configServerPort,\n\t\t\t\t\t\"--spring.cloud.config.server.vault.port=\" + vaultContainer.getFirstMappedPort(),\n\t\t\t\t\t\"--spring.cloud.config.server.vault.kv-version=2\",\n\t\t\t\t\t\"--spring.cloud.config.server.vault.authentication=APPROLE\",\n\t\t\t\t\t\"--spring.cloud.config.server.vault.app-role.role-id=\" + ROLE_ID,\n\t\t\t\t\t\"--spring.cloud.config.server.vault.app-role.secret-id=\" + SECRET_ID,\n\t\t\t\t\t\"--logging.level.org.springframework.cloud.config.server.environment=DEBUG\", \"--debug=true\" })) {\n\t\t\tRestTemplate rest = new RestTemplateBuilder().build();\n\t\t\tString configServerUrl = \"http://localhost:\" + configServerPort;\n\t\t\tHttpHeaders headers = new HttpHeaders();\n\t\t\theaders.set(\"X-Config-Token\", VAULT_TOKEN);\n\t\t\tHttpEntity<HttpHeaders> entity = new HttpEntity<>(headers);\n\t\t\tResponseEntity<Environment> env = rest.exchange(configServerUrl + \"/myapp/default\",\n\t\t\t\t\torg.springframework.http.HttpMethod.GET, entity, Environment.class);\n\t\t\tassertThat(server.getBean(SessionManager.class)).isInstanceOf(LifecycleAwareSessionManager.class);\n\t\t\tassertThat(env.getBody().getPropertySources().get(0).getSource().get(\"foo\")).isEqualTo(\"myappsbar\");\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/VaultIntegrationTests.java",
+        "symbol": "VaultIntegrationTests.execInVault(String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void execInVault(String... command) throws IOException, InterruptedException {\n\t\torg.testcontainers.containers.Container.ExecResult execResult = vaultContainer.execInContainer(command);\n\t\tassertThat(execResult.getExitCode()).isZero();\n\t\tassertThat(execResult.getStderr()).isEmpty();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/VaultIntegrationTests.java",
+        "symbol": "VaultIntegrationTests.useLifecycleManagerWithToken()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void useLifecycleManagerWithToken() {\n\t\ttry (ConfigurableApplicationContext server = SpringApplication\n\t\t\t.run(new Class[] { TestConfigServerApplication.class }, new String[] { \"--spring.config.name=server\",\n\t\t\t\t\t\"--spring.profiles.active=vault\", \"--server.port=\" + configServerPort,\n\t\t\t\t\t\"--spring.cloud.config.server.vault.port=\" + vaultContainer.getFirstMappedPort(),\n\t\t\t\t\t\"--spring.cloud.config.server.vault.kv-version=2\",\n\t\t\t\t\t\"--spring.cloud.config.server.vault.token=\" + VAULT_TOKEN,\n\t\t\t\t\t\"--logging.level.org.springframework.cloud.config.server.environment=DEBUG\", \"--debug=true\" })) {\n\t\t\tRestTemplate rest = new RestTemplateBuilder().build();\n\t\t\tString configServerUrl = \"http://localhost:\" + configServerPort;\n\t\t\tHttpHeaders headers = new HttpHeaders();\n\t\t\theaders.set(\"X-Config-Token\", VAULT_TOKEN);\n\t\t\tHttpEntity<HttpHeaders> entity = new HttpEntity<>(headers);\n\t\t\tResponseEntity<Environment> env = rest.exchange(configServerUrl + \"/myapp/default\",\n\t\t\t\t\torg.springframework.http.HttpMethod.GET, entity, Environment.class);\n\t\t\tassertThat(server.getBean(SessionManager.class)).isInstanceOf(LifecycleAwareSessionManager.class);\n\t\t\tassertThat(env.getBody().getPropertySources().get(0).getSource().get(\"foo\")).isEqualTo(\"myappsbar\");\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/VaultIntegrationTests.java",
+        "symbol": "VaultIntegrationTests.before()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeAll\n\tpublic static void before() throws IOException, InterruptedException {\n\t\texecInVault(\"vault policy write full_access /tmp/vault_test_policy.txt\".split(\" \"));\n\t\texecInVault(\"vault auth enable approle\".split(\" \"));\n\t\texecInVault((\"vault write /auth/approle/role/example-app policies=full_access role_id=\" + ROLE_ID).split(\" \"));\n\t\texecInVault((\"vault write /auth/approle/role/example-app/custom-secret-id secret_id=\" + SECRET_ID).split(\" \"));\n\t\texecInVault(\"vault kv put secret/application foo=bar baz=bam\".split(\" \"));\n\t\texecInVault(\"vault kv put secret/myapp foo=myappsbar\".split(\" \"));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/183_spring-cloud_spring-cloud-config_72d7e150/after/spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/VaultIntegrationTests.java",
+        "symbol": "VaultIntegrationTests.useStatelessLifecycleManager()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void useStatelessLifecycleManager() {\n\t\ttry (ConfigurableApplicationContext server = SpringApplication.run(\n\t\t\t\tnew Class[] { TestConfigServerApplication.class },\n\n\t\t\t\tnew String[] { \"--spring.config.name=server\", \"--spring.profiles.active=vault\",\n\t\t\t\t\t\t\"--server.port=\" + configServerPort,\n\t\t\t\t\t\t\"--spring.cloud.config.server.vault.port=\" + vaultContainer.getFirstMappedPort(),\n\t\t\t\t\t\t\"--spring.cloud.config.server.vault.kv-version=2\",\n\t\t\t\t\t\t\"--logging.level.org.springframework.cloud.config.server.environment=DEBUG\",\n\t\t\t\t\t\t\"--debug=true\" })) {\n\t\t\tRestTemplate rest = new RestTemplateBuilder().build();\n\t\t\tString configServerUrl = \"http://localhost:\" + configServerPort;\n\t\t\tHttpHeaders headers = new HttpHeaders();\n\t\t\theaders.set(\"X-Config-Token\", VAULT_TOKEN);\n\t\t\tHttpEntity<HttpHeaders> entity = new HttpEntity<>(headers);\n\t\t\tResponseEntity<Environment> env = rest.exchange(configServerUrl + \"/myapp/default\",\n\t\t\t\t\torg.springframework.http.HttpMethod.GET, entity, Environment.class);\n\t\t\tassertThat(server.getBean(SessionManager.class)).isInstanceOf(StatelessSessionManager.class);\n\t\t\tassertThat(env.getBody().getPropertySources().get(0).getSource().get(\"foo\")).isEqualTo(\"myappsbar\");\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    }
+]

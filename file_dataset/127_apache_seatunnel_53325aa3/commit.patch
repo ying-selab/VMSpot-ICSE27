@@ -1,0 +1,664 @@
+diff --git a/seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java b/seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java
+index 58f9c7c6824..68f5fd65efa 100644
+--- a/seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java
++++ b/seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java
+@@ -46,7 +46,8 @@ public class AllFileSpecificationCheckTest {
+     @BeforeAll
+     public static void beforeAll() throws IOException {
+         List<String> fileTypesCanNotRead =
+-                Arrays.asList("parquet", "orc", "xlsx", "xls", "png", "jar", "lzo", "zip", "ico");
++                Arrays.asList(
++                        "parquet", "orc", "xlsx", "xls", "png", "jar", "lzo", "zip", "ico", "jks");
+         List<String> fileCanNotRead =
+                 Arrays.asList(
+                         "seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.json",
+diff --git a/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java b/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java
+index 7b4c968dd2a..c54b2305dec 100644
+--- a/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java
++++ b/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java
+@@ -518,6 +518,37 @@ private HttpConfig parseHttpConfig(Node httpNode) {
+                         getIntegerValue(
+                                 ServerConfigOptions.MasterServerConfigOptions.PORT_RANGE.key(),
+                                 getTextContent(node)));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.ENABLE_HTTPS
++                    .key()
++                    .equals(name)) {
++                httpConfig.setEnableHttps(getBooleanValue(getTextContent(node)));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.HTTPS_PORT
++                    .key()
++                    .equals(name)) {
++                httpConfig.setHttpsPort(
++                        getIntegerValue(
++                                ServerConfigOptions.MasterServerConfigOptions.HTTPS_PORT.key(),
++                                getTextContent(node)));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PATH
++                    .key()
++                    .equals(name)) {
++                httpConfig.setKeyStorePath(getTextContent(node));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PASSWORD
++                    .key()
++                    .equals(name)) {
++                httpConfig.setKeyStorePassword(getTextContent(node));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.KEY_MANAGER_PASSWORD
++                    .key()
++                    .equals(name)) {
++                httpConfig.setKeyManagerPassword(getTextContent(node));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PATH
++                    .key()
++                    .equals(name)) {
++                httpConfig.setTrustStorePath(getTextContent(node));
++            } else if (ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PASSWORD
++                    .key()
++                    .equals(name)) {
++                httpConfig.setTrustStorePassword(getTextContent(node));
+             } else {
+                 LOGGER.warning("Unrecognized element: " + name);
+             }
+diff --git a/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java b/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java
+index 4aaabc49b19..ba7c8e84927 100644
+--- a/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java
++++ b/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java
+@@ -31,6 +31,33 @@ public class HttpConfig implements Serializable {
+ 
+     private int port = ServerConfigOptions.MasterServerConfigOptions.PORT.defaultValue();
+ 
++    /** Whether to enable https. */
++    private boolean enableHttps =
++            ServerConfigOptions.MasterServerConfigOptions.ENABLE_HTTPS.defaultValue();
++
++    /** The port of https. */
++    private int httpsPort = ServerConfigOptions.MasterServerConfigOptions.HTTPS_PORT.defaultValue();
++
++    /** The path of keystore file. */
++    private String keyStorePath =
++            ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PATH.defaultValue();
++
++    /** The password of keystore file. */
++    private String keyStorePassword =
++            ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PASSWORD.defaultValue();
++
++    /** The password of key manager. */
++    private String keyManagerPassword =
++            ServerConfigOptions.MasterServerConfigOptions.KEY_MANAGER_PASSWORD.defaultValue();
++
++    /** The path of truststore file. */
++    private String trustStorePath =
++            ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PATH.defaultValue();
++
++    /** The password of truststore file. */
++    private String trustStorePassword =
++            ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PASSWORD.defaultValue();
++
+     private String contextPath =
+             ServerConfigOptions.MasterServerConfigOptions.CONTEXT_PATH.defaultValue();
+ 
+diff --git a/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java b/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java
+index 6aab8dfa79a..cc7fb3503a9 100644
+--- a/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java
++++ b/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java
+@@ -193,6 +193,48 @@ public static class MasterServerConfigOptions {
+                         .defaultValue(false)
+                         .withDescription("Whether to enable the http server.");
+ 
++        public static final Option<Boolean> ENABLE_HTTPS =
++                Options.key("enable-https")
++                        .booleanType()
++                        .defaultValue(false)
++                        .withDescription("Whether to enable the https server.");
++
++        public static final Option<Integer> HTTPS_PORT =
++                Options.key("port")
++                        .intType()
++                        .defaultValue(8443)
++                        .withDescription("The port of the https server.");
++
++        public static final Option<String> KEY_STORE_PATH =
++                Options.key("key-store-path")
++                        .stringType()
++                        .noDefaultValue()
++                        .withDescription("The key store path of the https server.");
++
++        public static final Option<String> KEY_STORE_PASSWORD =
++                Options.key("key-store-password")
++                        .stringType()
++                        .noDefaultValue()
++                        .withDescription("The key store password of the https server.");
++
++        public static final Option<String> KEY_MANAGER_PASSWORD =
++                Options.key("key-manager-password")
++                        .stringType()
++                        .noDefaultValue()
++                        .withDescription("The key manager password of the https server.");
++
++        public static final Option<String> TRUST_STORE_PATH =
++                Options.key("trust-store-path")
++                        .stringType()
++                        .noDefaultValue()
++                        .withDescription("The trust store path of the https server.");
++
++        public static final Option<String> TRUST_STORE_PASSWORD =
++                Options.key("trust-store-password")
++                        .stringType()
++                        .noDefaultValue()
++                        .withDescription("The trust store password of the https server.");
++
+         public static final Option<String> CONTEXT_PATH =
+                 Options.key("context-path")
+                         .stringType()
+diff --git a/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java b/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java
+index 4d9b75abf55..7f88c25662a 100644
+--- a/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java
++++ b/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java
+@@ -18,12 +18,15 @@
+ package org.apache.seatunnel.engine.server;
+ 
+ import org.apache.seatunnel.shade.org.eclipse.jetty.server.Server;
++import org.apache.seatunnel.shade.org.eclipse.jetty.server.ServerConnector;
+ import org.apache.seatunnel.shade.org.eclipse.jetty.servlet.DefaultServlet;
+ import org.apache.seatunnel.shade.org.eclipse.jetty.servlet.FilterHolder;
+ import org.apache.seatunnel.shade.org.eclipse.jetty.servlet.ServletContextHandler;
+ import org.apache.seatunnel.shade.org.eclipse.jetty.servlet.ServletHolder;
++import org.apache.seatunnel.shade.org.eclipse.jetty.util.ssl.SslContextFactory;
+ 
+ import org.apache.seatunnel.engine.common.config.SeaTunnelConfig;
++import org.apache.seatunnel.engine.common.config.server.HttpConfig;
+ import org.apache.seatunnel.engine.server.rest.filter.ExceptionHandlingFilter;
+ import org.apache.seatunnel.engine.server.rest.servlet.AllLogNameServlet;
+ import org.apache.seatunnel.engine.server.rest.servlet.AllNodeLogServlet;
+@@ -46,6 +49,7 @@
+ 
+ import com.hazelcast.spi.impl.NodeEngineImpl;
+ import lombok.extern.slf4j.Slf4j;
++import shade.org.apache.commons.lang3.StringUtils;
+ 
+ import javax.servlet.DispatcherType;
+ import javax.servlet.MultipartConfigElement;
+@@ -95,7 +99,49 @@ public JettyService(NodeEngineImpl nodeEngine, SeaTunnelConfig seaTunnelConfig)
+                             port, seaTunnelConfig.getEngineConfig().getHttpConfig().getPortRange());
+         }
+         log.info("SeaTunnel REST service will start on port {}", port);
+-        this.server = new Server(port);
++        this.server = new Server();
++
++        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnabled()) {
++            // Enable http
++            ServerConnector httpConnector = new ServerConnector(server);
++            httpConnector.setPort(port);
++            server.addConnector(httpConnector);
++        }
++
++        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnableHttps()) {
++            // Enable https
++            log.info("SeaTunnel REST service will start on https port {}", port);
++            enableHttps(server, seaTunnelConfig);
++        }
++    }
++
++    public void enableHttps(Server server, SeaTunnelConfig seaTunnelConfig) {
++
++        HttpConfig httpConfig = seaTunnelConfig.getEngineConfig().getHttpConfig();
++        int httpsPort = httpConfig.getHttpsPort();
++        String keyStorePath = httpConfig.getKeyStorePath();
++        String keyStorePassword = httpConfig.getKeyStorePassword();
++        String keyManagerPassword = httpConfig.getKeyManagerPassword();
++        String trustStorePath = httpConfig.getTrustStorePath();
++        String trustStorePassword = httpConfig.getTrustStorePassword();
++
++        SslContextFactory.Server sslContextFactory = new SslContextFactory.Server();
++
++        sslContextFactory.setKeyStorePath(keyStorePath);
++        sslContextFactory.setKeyStorePassword(keyStorePassword);
++        sslContextFactory.setKeyManagerPassword(keyManagerPassword);
++
++        if (StringUtils.isNotBlank(trustStorePath) && StringUtils.isNotBlank(trustStorePassword)) {
++            sslContextFactory.setTrustStorePath(trustStorePath);
++            sslContextFactory.setTrustStorePassword(trustStorePassword);
++            sslContextFactory.setNeedClientAuth(true);
++            log.info("SeaTunnel REST service will start with mutual auth");
++        }
++
++        ServerConnector sslConnector = new ServerConnector(server, sslContextFactory);
++        sslConnector.setPort(httpsPort);
++        server.addConnector(sslConnector);
++        log.info("SeaTunnel REST service will start on https port {}", httpsPort);
+     }
+ 
+     public void createJettyServer() {
+diff --git a/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java b/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java
+index bd39f21ed05..36428cfbe07 100644
+--- a/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java
++++ b/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java
+@@ -152,7 +152,8 @@ public void init(NodeEngine engine, Properties hzProperties) {
+         }
+ 
+         // Start Jetty server
+-        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnabled()) {
++        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnabled()
++                || seaTunnelConfig.getEngineConfig().getHttpConfig().isEnableHttps()) {
+             jettyService = new JettyService(nodeEngine, seaTunnelConfig);
+             jettyService.createJettyServer();
+         }
+diff --git a/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java b/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java
+new file mode 100644
+index 00000000000..847ff7e7fbb
+--- /dev/null
++++ b/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java
+@@ -0,0 +1,172 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.seatunnel.engine.server.rest;
++
++import org.apache.seatunnel.engine.common.config.SeaTunnelConfig;
++import org.apache.seatunnel.engine.common.config.server.HttpConfig;
++import org.apache.seatunnel.engine.common.runtime.ExecutionMode;
++import org.apache.seatunnel.engine.server.AbstractSeaTunnelServerTest;
++import org.apache.seatunnel.engine.server.SeaTunnelServer;
++import org.apache.seatunnel.engine.server.SeaTunnelServerStarter;
++import org.apache.seatunnel.engine.server.TestUtils;
++
++import org.junit.jupiter.api.Assertions;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.DisabledOnOs;
++import org.junit.jupiter.api.condition.OS;
++
++import com.hazelcast.config.Config;
++
++import javax.net.ssl.HttpsURLConnection;
++import javax.net.ssl.SSLContext;
++import javax.net.ssl.SSLHandshakeException;
++
++import java.io.BufferedReader;
++import java.io.InputStreamReader;
++import java.net.ConnectException;
++import java.net.HttpURLConnection;
++import java.util.stream.Collectors;
++
++/** Test for Rest API with HTTPS. */
++@DisabledOnOs(OS.WINDOWS)
++public class RestApiHttpsForTruststoreTest extends AbstractSeaTunnelServerTest {
++    private static final int HTTP_PORT = 18080;
++    private static final int HTTPS_PORT = 18443;
++    private static final String SERVER_KEYSTORE_PASSWORD = "server_keystore_password";
++    private static final String SERVER_TRUSTSTORE_PASSWORD = "server_truststore_password";
++    private static final String CLIENT_KEYSTORE_PASSWORD = "client_keystore_password";
++    private static final String CLIENT_TRUSTSTORE_PASSWORD = "client_truststore_password";
++
++    @BeforeAll
++    public void setUp() {
++        String name = this.getClass().getName();
++        Config hazelcastConfig = Config.loadFromString(getHazelcastConfig());
++        hazelcastConfig.setClusterName(
++                TestUtils.getClusterName("RestApiHttpsForTruststoreTest_" + name));
++        SeaTunnelConfig seaTunnelConfig = loadSeaTunnelConfig();
++        seaTunnelConfig.setHazelcastConfig(hazelcastConfig);
++        seaTunnelConfig.getEngineConfig().setMode(ExecutionMode.LOCAL);
++
++        HttpConfig httpConfig = seaTunnelConfig.getEngineConfig().getHttpConfig();
++        // Not enabled Http
++        httpConfig.setEnabled(false);
++        httpConfig.setPort(HTTP_PORT);
++        // Enabled Https
++        httpConfig.setHttpsPort(HTTPS_PORT);
++        httpConfig.setEnableHttps(true);
++
++        httpConfig.setKeyStorePath(getPath("server_keystore.jks"));
++        httpConfig.setTrustStorePath(getPath("server_truststore.jks"));
++        httpConfig.setKeyManagerPassword(SERVER_KEYSTORE_PASSWORD);
++        httpConfig.setKeyStorePassword(SERVER_KEYSTORE_PASSWORD);
++        httpConfig.setTrustStorePassword(SERVER_TRUSTSTORE_PASSWORD);
++
++        instance = SeaTunnelServerStarter.createHazelcastInstance(seaTunnelConfig);
++        nodeEngine = instance.node.nodeEngine;
++        server = nodeEngine.getService(SeaTunnelServer.SERVICE_NAME);
++        LOGGER = nodeEngine.getLogger(AbstractSeaTunnelServerTest.class);
++    }
++
++    public String getPath(String confFile) {
++        return System.getProperty("user.dir") + "/src/test/resources/https/" + confFile;
++    }
++
++    @Test
++    public void testRestApiHttp() {
++        Assertions.assertThrows(
++                ConnectException.class,
++                () -> {
++                    HttpURLConnection conn = null;
++                    BufferedReader in = null;
++                    try {
++                        java.net.URL url =
++                                new java.net.URL("http://localhost:" + HTTP_PORT + "/overview");
++                        conn = (HttpURLConnection) url.openConnection();
++
++                        Assertions.assertEquals(200, conn.getResponseCode());
++
++                        in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
++                        String response = in.lines().collect(Collectors.joining());
++
++                        Assertions.assertTrue(response.contains("projectVersion"));
++                    } finally {
++                        if (in != null) {
++                            in.close();
++                        }
++                        if (conn != null) {
++                            conn.disconnect();
++                        }
++                    }
++                });
++    }
++
++    @Test
++    public void testRestApiHttps() throws Exception {
++        SSLContext sslContext =
++                SSLUtils.createSSLContextWithTrustStore(
++                        getPath("client_keystore.jks"),
++                        CLIENT_KEYSTORE_PASSWORD,
++                        getPath("client_truststore.jks"),
++                        CLIENT_TRUSTSTORE_PASSWORD);
++
++        HttpsURLConnection conn =
++                (HttpsURLConnection)
++                        new java.net.URL("https://localhost:" + HTTPS_PORT + "/overview")
++                                .openConnection();
++        conn.setSSLSocketFactory(sslContext.getSocketFactory());
++
++        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
++            Assertions.assertEquals(200, conn.getResponseCode());
++            String response = in.lines().collect(Collectors.joining());
++            Assertions.assertTrue(response.contains("projectVersion"));
++        } finally {
++            conn.disconnect();
++        }
++    }
++
++    @Test
++    public void testRestApiHttpsFailed() throws Exception {
++        Assertions.assertThrows(
++                SSLHandshakeException.class,
++                () -> {
++                    java.net.URL url =
++                            new java.net.URL("https://localhost:" + HTTPS_PORT + "/overview");
++                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
++                    conn.getResponseCode();
++                });
++    }
++
++    @Test
++    public void testRestApiHttpsFailedWithTwoWayAuthentication() throws Exception {
++        Assertions.assertThrows(
++                SSLHandshakeException.class,
++                () -> {
++                    SSLContext sslContext =
++                            SSLUtils.createSSLContextWithoutTrustStore(
++                                    getPath("client_keystore.jks"), CLIENT_KEYSTORE_PASSWORD);
++                    HttpsURLConnection conn =
++                            (HttpsURLConnection)
++                                    new java.net.URL(
++                                                    "https://localhost:" + HTTPS_PORT + "/overview")
++                                            .openConnection();
++                    conn.setSSLSocketFactory(sslContext.getSocketFactory());
++                    conn.getInputStream();
++                });
++    }
++}
+diff --git a/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java b/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java
+new file mode 100644
+index 00000000000..fe55a70e91a
+--- /dev/null
++++ b/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java
+@@ -0,0 +1,129 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.seatunnel.engine.server.rest;
++
++import org.apache.seatunnel.engine.common.config.SeaTunnelConfig;
++import org.apache.seatunnel.engine.common.config.server.HttpConfig;
++import org.apache.seatunnel.engine.common.runtime.ExecutionMode;
++import org.apache.seatunnel.engine.server.AbstractSeaTunnelServerTest;
++import org.apache.seatunnel.engine.server.SeaTunnelServer;
++import org.apache.seatunnel.engine.server.SeaTunnelServerStarter;
++import org.apache.seatunnel.engine.server.TestUtils;
++
++import org.junit.jupiter.api.Assertions;
++import org.junit.jupiter.api.BeforeAll;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.DisabledOnOs;
++import org.junit.jupiter.api.condition.OS;
++
++import com.hazelcast.config.Config;
++
++import javax.net.ssl.HttpsURLConnection;
++import javax.net.ssl.SSLContext;
++import javax.net.ssl.SSLHandshakeException;
++
++import java.io.BufferedReader;
++import java.io.InputStreamReader;
++import java.net.HttpURLConnection;
++import java.util.stream.Collectors;
++
++/** Test for Rest API with HTTPS. */
++@DisabledOnOs(OS.WINDOWS)
++public class RestApiHttpsTest extends AbstractSeaTunnelServerTest {
++    private static final int HTTP_PORT = 28080;
++    private static final int HTTPS_PORT = 28443;
++    private static final String SERVER_KEYSTORE_PASSWORD = "server_keystore_password";
++    private static final String CLIENT_KEYSTORE_PASSWORD = "client_keystore_password";
++
++    @BeforeAll
++    public void setUp() {
++        String name = this.getClass().getName();
++        Config hazelcastConfig = Config.loadFromString(getHazelcastConfig());
++        hazelcastConfig.setClusterName(TestUtils.getClusterName("RestApiHttpsTest_" + name));
++        SeaTunnelConfig seaTunnelConfig = loadSeaTunnelConfig();
++        seaTunnelConfig.setHazelcastConfig(hazelcastConfig);
++        seaTunnelConfig.getEngineConfig().setMode(ExecutionMode.LOCAL);
++
++        HttpConfig httpConfig = seaTunnelConfig.getEngineConfig().getHttpConfig();
++        httpConfig.setEnabled(true);
++        httpConfig.setPort(HTTP_PORT);
++        httpConfig.setHttpsPort(HTTPS_PORT);
++        httpConfig.setEnableHttps(true);
++
++        httpConfig.setKeyStorePath(getPath("server_keystore.jks"));
++        httpConfig.setKeyManagerPassword(SERVER_KEYSTORE_PASSWORD);
++        httpConfig.setKeyStorePassword(SERVER_KEYSTORE_PASSWORD);
++
++        instance = SeaTunnelServerStarter.createHazelcastInstance(seaTunnelConfig);
++        nodeEngine = instance.node.nodeEngine;
++        server = nodeEngine.getService(SeaTunnelServer.SERVICE_NAME);
++        LOGGER = nodeEngine.getLogger(AbstractSeaTunnelServerTest.class);
++    }
++
++    public String getPath(String confFile) {
++        return System.getProperty("user.dir") + "/src/test/resources/https/" + confFile;
++    }
++
++    @Test
++    public void testRestApiHttp() throws Exception {
++        HttpURLConnection conn =
++                (HttpURLConnection)
++                        new java.net.URL("http://localhost:" + HTTP_PORT + "/overview")
++                                .openConnection();
++        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
++
++            Assertions.assertEquals(200, conn.getResponseCode());
++            String response = in.lines().collect(Collectors.joining());
++            Assertions.assertTrue(response.contains("projectVersion"));
++        } finally {
++            conn.disconnect();
++        }
++    }
++
++    @Test
++    public void testRestApiHttps() throws Exception {
++        SSLContext sslContext =
++                SSLUtils.createSSLContext(getPath("client_keystore.jks"), CLIENT_KEYSTORE_PASSWORD);
++
++        HttpsURLConnection conn =
++                (HttpsURLConnection)
++                        new java.net.URL("https://localhost:" + HTTPS_PORT + "/overview")
++                                .openConnection();
++        conn.setSSLSocketFactory(sslContext.getSocketFactory());
++
++        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
++            Assertions.assertEquals(200, conn.getResponseCode());
++            String response = in.lines().collect(Collectors.joining());
++            Assertions.assertTrue(response.contains("projectVersion"));
++        } finally {
++            conn.disconnect();
++        }
++    }
++
++    @Test
++    public void testRestApiHttpsFailed() {
++        Assertions.assertThrows(
++                SSLHandshakeException.class,
++                () -> {
++                    java.net.URL url =
++                            new java.net.URL("https://localhost:" + HTTPS_PORT + "/overview");
++                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();
++                    conn.getResponseCode();
++                });
++    }
++}
+diff --git a/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java b/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java
+new file mode 100644
+index 00000000000..ed2583704d7
+--- /dev/null
++++ b/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java
+@@ -0,0 +1,105 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *    http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++package org.apache.seatunnel.engine.server.rest;
++
++import javax.net.ssl.KeyManagerFactory;
++import javax.net.ssl.SSLContext;
++import javax.net.ssl.TrustManager;
++import javax.net.ssl.TrustManagerFactory;
++import javax.net.ssl.X509TrustManager;
++
++import java.io.FileInputStream;
++import java.security.KeyStore;
++import java.security.cert.X509Certificate;
++
++public class SSLUtils {
++
++    public static SSLContext createSSLContext(String keystorePath, String keystorePass)
++            throws Exception {
++        KeyStore clientStore = KeyStore.getInstance("JKS");
++        try (FileInputStream fis = new FileInputStream(keystorePath)) {
++            clientStore.load(fis, keystorePass.toCharArray());
++        }
++
++        KeyManagerFactory kmf =
++                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
++        kmf.init(clientStore, keystorePass.toCharArray());
++
++        TrustManager[] trustAllCerts =
++                new TrustManager[] {
++                    new X509TrustManager() {
++                        public X509Certificate[] getAcceptedIssuers() {
++                            return null;
++                        }
++
++                        public void checkClientTrusted(X509Certificate[] certs, String authType) {}
++
++                        public void checkServerTrusted(X509Certificate[] certs, String authType) {}
++                    }
++                };
++
++        SSLContext sslContext = SSLContext.getInstance("TLS");
++        sslContext.init(kmf.getKeyManagers(), trustAllCerts, null);
++
++        return sslContext;
++    }
++
++    public static SSLContext createSSLContextWithTrustStore(
++            String keystorePath, String keystorePass, String truststorePath, String truststorePass)
++            throws Exception {
++        KeyStore clientStore = KeyStore.getInstance("JKS");
++        try (FileInputStream fis = new FileInputStream(keystorePath)) {
++            clientStore.load(fis, keystorePass.toCharArray());
++        }
++
++        KeyManagerFactory kmf =
++                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
++        kmf.init(clientStore, keystorePass.toCharArray());
++
++        KeyStore trustStore = KeyStore.getInstance("JKS");
++        try (FileInputStream fis = new FileInputStream(truststorePath)) {
++            trustStore.load(fis, truststorePass.toCharArray());
++        }
++
++        TrustManagerFactory tmf =
++                TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());
++        tmf.init(trustStore);
++
++        SSLContext sslContext = SSLContext.getInstance("TLS");
++        sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);
++
++        return sslContext;
++    }
++
++    public static SSLContext createSSLContextWithoutTrustStore(
++            String keystorePath, String keystorePass) throws Exception {
++        KeyStore clientStore = KeyStore.getInstance("JKS");
++        try (FileInputStream fis = new FileInputStream(keystorePath)) {
++            clientStore.load(fis, keystorePass.toCharArray());
++        }
++
++        KeyManagerFactory kmf =
++                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
++        kmf.init(clientStore, keystorePass.toCharArray());
++
++        SSLContext sslContext = SSLContext.getInstance("TLS");
++        sslContext.init(kmf.getKeyManagers(), null, null);
++
++        return sslContext;
++    }
++}

@@ -1,0 +1,21 @@
+{
+  "fix_commit": "121d09c1c34ff23f16d0df63b988579ca9f3f970",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java"
+    },
+    {
+      "status": "M",
+      "path": "vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java"
+    }
+  ]
+}

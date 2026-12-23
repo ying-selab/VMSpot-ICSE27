@@ -1,0 +1,57 @@
+{
+  "fix_commit": "4d49f4c448bf0019d818c4d50fc2618148a388f0",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "data-prepper-plugins/opensearch/src/integrationTest/java/org/opensearch/dataprepper/plugins/sink/opensearch/OpenSearchIT.java"
+    },
+    {
+      "status": "M",
+      "path": "data-prepper-plugins/opensearch/src/integrationTest/java/org/opensearch/dataprepper/plugins/sink/opensearch/OpenSearchSinkIT.java"
+    },
+    {
+      "status": "M",
+      "path": "data-prepper-plugins/opensearch/src/main/java/org/opensearch/dataprepper/plugins/sink/opensearch/ConnectionConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "data-prepper-plugins/opensearch/src/main/java/org/opensearch/dataprepper/plugins/source/opensearch/worker/client/OpenSearchClientFactory.java"
+    },
+    {
+      "status": "M",
+      "path": "data-prepper-plugins/opensearch/src/test/java/org/opensearch/dataprepper/plugins/sink/opensearch/ConnectionConfigurationTests.java"
+    },
+    {
+      "status": "A",
+      "path": "data-prepper-plugins/opensearch/src/test/java/org/opensearch/dataprepper/plugins/sink/opensearch/ConnectionConfiguration_ServerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "data-prepper-plugins/opensearch/src/test/java/org/opensearch/dataprepper/plugins/source/opensearch/worker/client/OpenSearchClientFactoryTest.java"
+    },
+    {
+      "status": "M",
+      "path": "e2e-test/log/src/integrationTest/java/org/opensearch/dataprepper/integration/log/EndToEndBasicLogTest.java"
+    },
+    {
+      "status": "M",
+      "path": "e2e-test/log/src/integrationTest/java/org/opensearch/dataprepper/integration/log/ParallelGrokStringSubstituteLogTest.java"
+    },
+    {
+      "status": "M",
+      "path": "e2e-test/peerforwarder/src/integrationTest/java/org/opensearch/dataprepper/integration/peerforwarder/EndToEndLogMetricsTest.java"
+    },
+    {
+      "status": "M",
+      "path": "e2e-test/peerforwarder/src/integrationTest/java/org/opensearch/dataprepper/integration/peerforwarder/EndToEndPeerForwarderTest.java"
+    },
+    {
+      "status": "M",
+      "path": "e2e-test/trace/src/integrationTest/java/org/opensearch/dataprepper/integration/trace/EndToEndRawSpanTest.java"
+    },
+    {
+      "status": "M",
+      "path": "e2e-test/trace/src/integrationTest/java/org/opensearch/dataprepper/integration/trace/EndToEndServiceMapTest.java"
+    }
+  ]
+}

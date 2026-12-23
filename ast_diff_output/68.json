@@ -1,0 +1,656 @@
+[
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "NBasicController.checkServer(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void checkServer(String host) {\n        if (StringUtils.isBlank(host)) {\n            throw new KylinRuntimeException(\"Server cannot be null or empty\");\n        }\n\n        val rgManager = ResourceGroupManager.getInstance(KylinConfig.getInstanceFromEnv());\n        val serverNotFoundInCluster = clusterManager.checkServer(host);\n\n        if (rgManager.isResourceGroupEnabled()) {\n            val serverNotFoundInResourceGroup = rgManager.checkServer(host);\n            if (serverNotFoundInCluster && serverNotFoundInResourceGroup) {\n                throw new KylinRuntimeException(String.format(Locale.ROOT, \"Server <%s> not found\", host));\n            }\n        } else {\n            if (serverNotFoundInCluster) {\n                throw new KylinRuntimeException(String.format(Locale.ROOT, \"Server <%s> not found\", host));\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "NBasicController.clusterManager",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@Autowired\n    protected ClusterManager clusterManager;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "org.apache.kylin.metadata.resourcegroup.ResourceGroupManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.metadata.resourcegroup.ResourceGroupManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "org.apache.kylin.common.exception.KylinRuntimeException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.exception.KylinRuntimeException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "org.apache.kylin.rest.cluster.ClusterManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.rest.cluster.ClusterManager",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NBasicController.java",
+        "symbol": "NBasicController.@Autowired",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Autowired",
+        "after_fix": "@Autowired",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-server/src/main/java/org/apache/kylin/rest/controller/NSystemController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/main/java/org/apache/kylin/rest/controller/NSystemController.java",
+        "symbol": "NSystemController.broadcastMetadataBackup(MetadataBackupRequest)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * RPC Call\n     *\n     * @param request\n     * @return\n     */\n    @PostMapping(value = \"broadcast_metadata_backup\")\n    @ResponseBody\n    public EnvelopeResponse<String> broadcastMetadataBackup(@RequestBody MetadataBackupRequest request) {\n        log.info(\"ResourceGroup[{}] broadcastMetadataBackup tmpFilePath : {}\", request.getResourceGroupId(),\n                request.getTmpFilePath());\n        fileService.saveBroadcastMetadataBackup(request.getBackupDir(), request.getTmpFilePath(),\n                request.getTmpFileSize(), request.getResourceGroupId(), request.getFromHost());\n        return new EnvelopeResponse<>(CODE_SUCCESS, \"\", \"\");\n    }",
+        "after_fix": "/**\n     * RPC Call\n     *\n     * @param request\n     * @return\n     */\n    @PostMapping(value = \"broadcast_metadata_backup\")\n    @ResponseBody\n    public EnvelopeResponse<String> broadcastMetadataBackup(@RequestBody MetadataBackupRequest request) {\n        log.info(\"ResourceGroup[{}] broadcastMetadataBackup tmpFilePath : {}\", request.getResourceGroupId(),\n                request.getTmpFilePath());\n        checkServer(request.getFromHost());\n        fileService.saveBroadcastMetadataBackup(request.getBackupDir(), request.getTmpFilePath(),\n                request.getTmpFileSize(), request.getResourceGroupId(), request.getFromHost());\n        return new EnvelopeResponse<>(CODE_SUCCESS, \"\", \"\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "FileService.getSafeAbsolutePath(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static String getSafeAbsolutePath(String filePath) {\n        val basePath = Paths.get(SYSTEM_TMP_DIR).toAbsolutePath().normalize();\n        val targetPath = Paths.get(filePath).toAbsolutePath().normalize();\n\n        if (!targetPath.startsWith(basePath)) {\n            throw new SecurityException(\"Path outside base directory: \" + filePath);\n        }\n\n        val metadataTmpPrefix = Paths.get(basePath.toString(), METADATA_TMP_PREFIX).toAbsolutePath().normalize();\n        if (!StringUtils.startsWith(targetPath.toString(), metadataTmpPrefix.toString())) {\n            throw new SecurityException(\"Path not kylin metadata tmp directory: \" + filePath);\n        }\n\n        return targetPath.toString();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "FileService.METADATA_TMP_PREFIX",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected static final String METADATA_TMP_PREFIX = \"KylinMetadataBackupTmp-\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "org.apache.kylin.common.constant.Constants.SYSTEM_TMP_DIR",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.constant.Constants.SYSTEM_TMP_DIR",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "java.nio.file.Paths",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.file.Paths",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "FileService.saveMetadataBackupTmpFromRequest(Long,InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String saveMetadataBackupTmpFromRequest(Long fileSize, InputStream inputStream) throws IOException {\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        try (val os = new FileOutputStream(tmpFile)) {\n            IOUtils.copy(inputStream, os);\n            val actualFileSize = tmpFile.length();\n            if (actualFileSize != fileSize) {\n                throw new FileNotFoundException(\"Metadata backup temp file length does not right: \"\n                        + tmpFile.getAbsolutePath() + \" length :\" + actualFileSize);\n            }\n            return tmpFile.getAbsolutePath();\n        }\n    }",
+        "after_fix": "public String saveMetadataBackupTmpFromRequest(Long fileSize, InputStream inputStream) throws IOException {\n        val tmpDirectory = Files.createTempDirectory(METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        try (val os = new FileOutputStream(tmpFile)) {\n            IOUtils.copy(inputStream, os);\n            val actualFileSize = tmpFile.length();\n            if (actualFileSize != fileSize) {\n                throw new FileNotFoundException(\"Metadata backup temp file length does not right: \"\n                        + tmpFile.getAbsolutePath() + \" length :\" + actualFileSize);\n            }\n            return tmpFile.getAbsolutePath();\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "FileService.getMetadataBackupFromTmpPath(String,Long)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public InputStream getMetadataBackupFromTmpPath(String tmpFilePath, Long fileSize) throws IOException {\n        val metadataBackupTmp = new File(tmpFilePath);\n        if (metadataBackupTmp.isFile()) {\n            if (metadataBackupTmp.length() != fileSize) {\n                throw new FileNotFoundException(\"Metadata backup temp file length does not right: \" + tmpFilePath\n                        + \", length :\" + metadataBackupTmp.length());\n            }\n            return Files.newInputStream(metadataBackupTmp.toPath());\n        }\n        throw new FileNotFoundException(\"Metadata backup temp file is not a file: \" + tmpFilePath);\n    }",
+        "after_fix": "public InputStream getMetadataBackupFromTmpPath(String tmpFilePath, Long fileSize) throws IOException {\n        val realTempPath = getSafeAbsolutePath(tmpFilePath);\n        val metadataBackupTmp = new File(realTempPath);\n        if (metadataBackupTmp.isFile()) {\n            if (metadataBackupTmp.length() != fileSize) {\n                throw new FileNotFoundException(\"Metadata backup temp file length does not right: \" + tmpFilePath\n                        + \", length :\" + metadataBackupTmp.length());\n            }\n            return Files.newInputStream(metadataBackupTmp.toPath());\n        }\n        throw new FileNotFoundException(\"Metadata backup temp file is not a file: \" + tmpFilePath);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/FileService.java",
+        "symbol": "FileService.saveMetadataBackupInTmpPath(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * path must is metadata zip file path, if not will throw FileNotFoundException\n     */\n    public Pair<String, Long> saveMetadataBackupInTmpPath(String path) throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val filePath = new Path(path);\n        if (fileSystem.isFile(filePath)) {\n            val fileStatus = fileSystem.getFileStatus(filePath);\n            val tempDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n            fileSystem.copyToLocalFile(false, filePath, new Path(tempDirectory.getAbsolutePath()), true);\n            val tmpFile = new File(tempDirectory, METADATA_FILE);\n            if (fileStatus.getLen() != tmpFile.length()) {\n                throw new FileNotFoundException(\"Metadata backup temp file length does not right.\\n File: \"\n                        + tmpFile.getAbsolutePath() + \", length :\" + tmpFile.length() + \";\\n HDFS backup file:\" + path\n                        + \", len: \" + fileStatus.getLen());\n            }\n            log.info(\"Metadata backup temp file path is [{}]\", tmpFile.getAbsolutePath());\n            return Pair.newPair(tmpFile.getAbsolutePath(), tmpFile.length());\n        }\n        throw new FileNotFoundException(\"Metadata backup file is not a file: \" + path);\n    }",
+        "after_fix": "/**\n     * path must is metadata zip file path, if not will throw FileNotFoundException\n     */\n    public Pair<String, Long> saveMetadataBackupInTmpPath(String path) throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val filePath = new Path(path);\n        if (fileSystem.isFile(filePath)) {\n            val fileStatus = fileSystem.getFileStatus(filePath);\n            val tempDirectory = Files.createTempDirectory(Paths.get(SYSTEM_TMP_DIR), METADATA_TMP_PREFIX).toFile();\n            fileSystem.copyToLocalFile(false, filePath, new Path(tempDirectory.getAbsolutePath()), true);\n            val tmpFile = new File(tempDirectory, METADATA_FILE);\n            if (fileStatus.getLen() != tmpFile.length()) {\n                throw new FileNotFoundException(\"Metadata backup temp file length does not right.\\n File: \"\n                        + tmpFile.getAbsolutePath() + \", length :\" + tmpFile.length() + \";\\n HDFS backup file:\" + path\n                        + \", len: \" + fileStatus.getLen());\n            }\n            log.info(\"Metadata backup temp file path is [{}]\", tmpFile.getAbsolutePath());\n            return Pair.newPair(tmpFile.getAbsolutePath(), tmpFile.length());\n        }\n        throw new FileNotFoundException(\"Metadata backup file is not a file: \" + path);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "ProjectService.checkPrincipal(String,Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void checkPrincipal(String principal, Message msg) {\n        if (null == principal || principal.isEmpty()) {\n            throw new KylinException(EMPTY_PARAMETER, msg.getPrincipalEmpty());\n        }\n\n        // principal length\n        if (principal.length() > MAX_FILENAME_LENGTH - KerberosLoginManager.TMP_KEYTAB_SUFFIX.length()) {\n            throw new KylinException(INVALID_KERBEROS_FILE, msg.getKerberosInfoError());\n        }\n\n        // invalid characters\n        if (INVALID_FILENAME_CHARS.matcher(principal).find()) {\n            throw new KylinException(INVALID_KERBEROS_FILE, msg.getKerberosInfoError());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "ProjectService.INVALID_FILENAME_CHARS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Pattern INVALID_FILENAME_CHARS = Pattern.compile(\"[\\\\\\\\/:*?\\\"'<>|\\\\u0000-\\\\u001F\\\\s]|^[.]+$|[.]$\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "org.apache.kylin.common.exception.ServerErrorCode.INVALID_KERBEROS_FILE",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.exception.ServerErrorCode.INVALID_KERBEROS_FILE",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "org.apache.kylin.common.constant.Constants.MAX_FILENAME_LENGTH",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.constant.Constants.MAX_FILENAME_LENGTH",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "ProjectService.generateTempKeytab(String,MultipartFile)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public File generateTempKeytab(String principal, MultipartFile keytabFile) throws IOException {\n        Message msg = MsgPicker.getMsg();\n        if (null == principal || principal.isEmpty()) {\n            throw new KylinException(EMPTY_PARAMETER, msg.getPrincipalEmpty());\n        }\n        val originalFilename = keytabFile.getOriginalFilename();\n        if (originalFilename == null || !originalFilename.endsWith(\".keytab\")) {\n            throw new KylinException(FILE_TYPE_MISMATCH, msg.getKeytabFileTypeMismatch());\n        }\n        String kylinConfHome = KapConfig.getKylinConfDirAtBestEffort();\n        File kFile = new File(kylinConfHome, principal + KerberosLoginManager.TMP_KEYTAB_SUFFIX);\n        FileUtils.copyInputStreamToFile(keytabFile.getInputStream(), kFile);\n        return kFile;\n    }",
+        "after_fix": "public File generateTempKeytab(String principal, MultipartFile keytabFile) throws IOException {\n        Message msg = MsgPicker.getMsg();\n        checkPrincipal(principal, msg);\n\n        val originalFilename = keytabFile.getOriginalFilename();\n        if (originalFilename == null || !originalFilename.endsWith(\".keytab\")) {\n            throw new KylinException(FILE_TYPE_MISMATCH, msg.getKeytabFileTypeMismatch());\n        }\n        String kylinConfHome = KapConfig.getKylinConfDirAtBestEffort();\n        File kFile = new File(kylinConfHome, principal + KerberosLoginManager.TMP_KEYTAB_SUFFIX);\n        FileUtils.copyInputStreamToFile(keytabFile.getInputStream(), kFile);\n        return kFile;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "ProjectService.backupAndDeleteKeytab(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public File backupAndDeleteKeytab(String principal) throws IOException {\n        String kylinConfHome = KapConfig.getKylinConfDirAtBestEffort();\n        File kTempFile = new File(kylinConfHome, principal + KerberosLoginManager.TMP_KEYTAB_SUFFIX);\n        File kFile = new File(kylinConfHome, principal + KerberosLoginManager.KEYTAB_SUFFIX);\n        if (kTempFile.exists()) {\n            FileUtils.copyFile(kTempFile, kFile);\n            FileUtils.forceDelete(kTempFile);\n        }\n        return kFile;\n    }",
+        "after_fix": "public File backupAndDeleteKeytab(String principal) throws IOException {\n        String kylinConfHome = KapConfig.getKylinConfDirAtBestEffort();\n        File kTempFile = new File(kylinConfHome, principal + KerberosLoginManager.TMP_KEYTAB_SUFFIX);\n        File kFile = new File(kylinConfHome, principal + KerberosLoginManager.KEYTAB_SUFFIX);\n        if (kTempFile.exists()) {\n            FileUtils.copyFile(kTempFile, kFile);\n            FileUtils.forceDelete(kTempFile);\n        }\n        return kFile;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/constant/Constants.java",
+        "symbol": "Constants.SYSTEM_TMP_DIR",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String SYSTEM_TMP_DIR = \"/tmp\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/constant/Constants.java",
+        "symbol": "Constants.MAX_FILENAME_LENGTH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final int MAX_FILENAME_LENGTH = 255;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/util/AddressUtil.java",
+        "symbol": "AddressUtil.extractIpAndPort(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static String extractIpAndPort(String urlString) {\n        try {\n            URL url = new URL(urlString);\n            String host = url.getHost();\n            int port = url.getPort();\n            if (StringUtils.isEmpty(host)) {\n                throw new KylinRuntimeException(String.format(Locale.ROOT, \"Invalid or illegal URL: %s\", urlString));\n            }\n            return host + \":\" + port;\n        } catch (MalformedURLException e) {\n            throw new KylinRuntimeException(String.format(Locale.ROOT, \"Invalid or illegal URL: %s\", urlString), e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/util/AddressUtil.java",
+        "symbol": "java.net.MalformedURLException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.MalformedURLException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/util/AddressUtil.java",
+        "symbol": "org.apache.kylin.common.exception.KylinRuntimeException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.exception.KylinRuntimeException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/util/AddressUtil.java",
+        "symbol": "java.util.Locale",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Locale",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/main/java/org/apache/kylin/common/util/AddressUtil.java",
+        "symbol": "java.net.URL",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URL",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-metadata/src/main/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManager.java",
+        "symbol": "ResourceGroupManager.checkServer(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean checkServer(String host) {\n        if (StringUtils.isBlank(host)) {\n            return true;\n        }\n        if (isResourceGroupEnabled()) {\n            return getResourceGroup().getKylinInstances().stream().map(KylinInstance::getInstance)\n                    .noneMatch(server -> StringUtils.equals(server, host));\n        }\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-metadata/src/main/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManager.java",
+        "symbol": "org.apache.commons.lang3.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.lang3.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "OpsController.clusterManager",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@Autowired\n    private ClusterManager clusterManager;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "org.apache.kylin.rest.cluster.ClusterManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.kylin.rest.cluster.ClusterManager",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "OpsController.remoteDownloadPackage(String,String,String,HttpServletRequest,HttpServletResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ApiOperation(value = \"diagDownload\", tags = { \"SM\" })\n    @GetMapping(value = \"/diag\")\n    @ResponseBody\n    public void remoteDownloadPackage(@RequestParam(value = \"host\", required = false) String host,\n            @RequestParam(value = \"id\") String id, @RequestParam(value = \"project\", required = false) String project,\n            final HttpServletRequest request, final HttpServletResponse response) throws IOException {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            setDownloadResponse(systemService.getDiagPackagePath(id, project), MediaType.APPLICATION_OCTET_STREAM_VALUE,\n                    response);\n        } else {\n            String url = host + \"/kylin/api/system/diag?id=\" + id;\n            if (StringUtils.isNotEmpty(project)) {\n                url = url + \"&project=\" + project;\n            }\n            downloadFromRemoteHost(request, url, response);\n        }\n    }",
+        "after_fix": "@ApiOperation(value = \"diagDownload\", tags = { \"SM\" })\n    @GetMapping(value = \"/diag\")\n    @ResponseBody\n    public void remoteDownloadPackage(@RequestParam(value = \"host\", required = false) String host,\n            @RequestParam(value = \"id\") String id, @RequestParam(value = \"project\", required = false) String project,\n            final HttpServletRequest request, final HttpServletResponse response) throws IOException {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            setDownloadResponse(systemService.getDiagPackagePath(id, project), MediaType.APPLICATION_OCTET_STREAM_VALUE,\n                    response);\n        } else {\n            checkServer(AddressUtil.extractIpAndPort(host));\n            String url = host + \"/kylin/api/system/diag?id=\" + id;\n            if (StringUtils.isNotEmpty(project)) {\n                url = url + \"&project=\" + project;\n            }\n            downloadFromRemoteHost(request, url, response);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "OpsController.getRemoteDumpQueryDiagPackage(String,QueryDiagPackageRequest,HttpHeaders,HttpServletRequest)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ApiOperation(value = \"queryDiag\", tags = { \"QE\" })\n    @PostMapping(value = \"/diag/query\")\n    @ResponseBody\n    public EnvelopeResponse<String> getRemoteDumpQueryDiagPackage(\n            @RequestParam(value = \"host\", required = false) String host,\n            @RequestBody QueryDiagPackageRequest queryDiagPackageRequest, @RequestHeader HttpHeaders headers,\n            final HttpServletRequest request) throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            String uuid = systemService.dumpLocalQueryDiagPackage(queryDiagPackageRequest.getQueryId(),\n                    queryDiagPackageRequest.getProject(), headers);\n            return new EnvelopeResponse<>(CODE_SUCCESS, uuid, \"\");\n        } else {\n            String url = host + \"/kylin/api/system/diag/query\";\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "after_fix": "@ApiOperation(value = \"queryDiag\", tags = { \"QE\" })\n    @PostMapping(value = \"/diag/query\")\n    @ResponseBody\n    public EnvelopeResponse<String> getRemoteDumpQueryDiagPackage(\n            @RequestParam(value = \"host\", required = false) String host,\n            @RequestBody QueryDiagPackageRequest queryDiagPackageRequest, @RequestHeader HttpHeaders headers,\n            final HttpServletRequest request) throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            String uuid = systemService.dumpLocalQueryDiagPackage(queryDiagPackageRequest.getQueryId(),\n                    queryDiagPackageRequest.getProject(), headers);\n            return new EnvelopeResponse<>(CODE_SUCCESS, uuid, \"\");\n        } else {\n            checkServer(AddressUtil.extractIpAndPort(host));\n            String url = host + \"/kylin/api/system/diag/query\";\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "OpsController.getRemoteDumpDiagPackage(String,DiagPackageRequest,HttpHeaders,HttpServletRequest)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ApiOperation(value = \"/diag\", tags = { \"SM\" })\n    @PostMapping(value = \"/diag\")\n    @ResponseBody\n    public EnvelopeResponse<String> getRemoteDumpDiagPackage(\n            @RequestParam(value = \"host\", required = false) String host,\n            @RequestBody DiagPackageRequest diagPackageRequest, @RequestHeader HttpHeaders headers,\n            final HttpServletRequest request) throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isNotBlank(diagPackageRequest.getJobId())) {\n            diagPackageRequest.setStart(\"\");\n            diagPackageRequest.setEnd(\"\");\n        } else {\n            if (StringUtils.isBlank(diagPackageRequest.getStart())\n                    || StringUtils.isBlank(diagPackageRequest.getEnd())) {\n                throw new KylinException(TIME_INVALID_RANGE_NOT_CONSISTENT);\n            }\n        }\n        validateDataRange(diagPackageRequest.getStart(), diagPackageRequest.getEnd());\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            String uuid = systemService.dumpLocalDiagPackage(diagPackageRequest.getStart(), diagPackageRequest.getEnd(),\n                    diagPackageRequest.getJobId(), diagPackageRequest.getProject(), headers);\n            return new EnvelopeResponse<>(CODE_SUCCESS, uuid, \"\");\n        } else {\n            String url = host + \"/kylin/api/system/diag\";\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "after_fix": "@ApiOperation(value = \"/diag\", tags = { \"SM\" })\n    @PostMapping(value = \"/diag\")\n    @ResponseBody\n    public EnvelopeResponse<String> getRemoteDumpDiagPackage(\n            @RequestParam(value = \"host\", required = false) String host,\n            @RequestBody DiagPackageRequest diagPackageRequest, @RequestHeader HttpHeaders headers,\n            final HttpServletRequest request) throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isNotBlank(diagPackageRequest.getJobId())) {\n            diagPackageRequest.setStart(\"\");\n            diagPackageRequest.setEnd(\"\");\n        } else {\n            if (StringUtils.isBlank(diagPackageRequest.getStart())\n                    || StringUtils.isBlank(diagPackageRequest.getEnd())) {\n                throw new KylinException(TIME_INVALID_RANGE_NOT_CONSISTENT);\n            }\n        }\n        validateDataRange(diagPackageRequest.getStart(), diagPackageRequest.getEnd());\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            String uuid = systemService.dumpLocalDiagPackage(diagPackageRequest.getStart(), diagPackageRequest.getEnd(),\n                    diagPackageRequest.getJobId(), diagPackageRequest.getProject(), headers);\n            return new EnvelopeResponse<>(CODE_SUCCESS, uuid, \"\");\n        } else {\n            checkServer(AddressUtil.extractIpAndPort(host));\n            String url = host + \"/kylin/api/system/diag\";\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "OpsController.remoteStopPackage(String,String,HttpServletRequest)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ApiOperation(value = \"cancelDiag\", tags = { \"SM\" })\n    @DeleteMapping(value = \"/diag\")\n    @ResponseBody\n    public EnvelopeResponse<String> remoteStopPackage(@RequestParam(value = \"host\", required = false) String host,\n            @RequestParam(value = \"id\") String id, final HttpServletRequest request) throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            systemService.stopDiagTask(id);\n            return new EnvelopeResponse<>(CODE_SUCCESS, \"\", \"\");\n        } else {\n            String url = host + \"/kylin/api/system/diag?id=\" + id;\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "after_fix": "@ApiOperation(value = \"cancelDiag\", tags = { \"SM\" })\n    @DeleteMapping(value = \"/diag\")\n    @ResponseBody\n    public EnvelopeResponse<String> remoteStopPackage(@RequestParam(value = \"host\", required = false) String host,\n            @RequestParam(value = \"id\") String id, final HttpServletRequest request) throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            systemService.stopDiagTask(id);\n            return new EnvelopeResponse<>(CODE_SUCCESS, \"\", \"\");\n        } else {\n            checkServer(AddressUtil.extractIpAndPort(host));\n            String url = host + \"/kylin/api/system/diag?id=\" + id;\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/main/java/org/apache/kylin/rest/controller/OpsController.java",
+        "symbol": "OpsController.getRemotePackageStatus(String,String,String,HttpServletRequest)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ApiOperation(value = \"diagStatus\", tags = { \"SM\" })\n    @GetMapping(value = \"/diag/status\")\n    @ResponseBody\n    public EnvelopeResponse<DiagStatusResponse> getRemotePackageStatus(\n            @RequestParam(value = \"host\", required = false) String host, @RequestParam(value = \"id\") String id,\n            @RequestParam(value = \"project\", required = false) String project, final HttpServletRequest request)\n            throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            return systemService.getExtractorStatus(id, project);\n        } else {\n            String url = host + \"/kylin/api/system/diag/status?id=\" + id;\n            if (StringUtils.isNotEmpty(project)) {\n                url = url + \"&project=\" + project;\n            }\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "after_fix": "@ApiOperation(value = \"diagStatus\", tags = { \"SM\" })\n    @GetMapping(value = \"/diag/status\")\n    @ResponseBody\n    public EnvelopeResponse<DiagStatusResponse> getRemotePackageStatus(\n            @RequestParam(value = \"host\", required = false) String host, @RequestParam(value = \"id\") String id,\n            @RequestParam(value = \"project\", required = false) String project, final HttpServletRequest request)\n            throws Exception {\n        host = decodeHost(host);\n        AddressUtil.validateHost(host);\n        if (StringUtils.isEmpty(host) || KylinConfig.getInstanceFromEnv().getMicroServiceMode() != null) {\n            return systemService.getExtractorStatus(id, project);\n        } else {\n            checkServer(AddressUtil.extractIpAndPort(host));\n            String url = host + \"/kylin/api/system/diag/status?id=\" + id;\n            if (StringUtils.isNotEmpty(project)) {\n                url = url + \"&project=\" + project;\n            }\n            return generateTaskForRemoteHost(request, url);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/query-server/src/main/java/org/apache/kylin/rest/controller/NQueryController.java",
+        "symbol": "NQueryController.clusterManager",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@Autowired\n    private ClusterManager clusterManager;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/query-server/src/main/java/org/apache/kylin/rest/controller/NQueryController.java",
+        "symbol": "org.apache.kylin.rest.cluster.ClusterManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.kylin.rest.cluster.ClusterManager",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/server/src/main/java/org/apache/kylin/rest/ResourceGroupLoadBalancer.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/server/src/main/java/org/apache/kylin/rest/ResourceGroupLoadBalancer.java",
+        "symbol": "ResourceGroupLoadBalancer.getInstanceResponse()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Response<ServiceInstance> getInstanceResponse() {\n        HttpServletRequest httpServletRequest = ((ServletRequestAttributes) Objects\n                .requireNonNull(RequestContextHolder.getRequestAttributes())).getRequest();\n        ResourceGroupManager rgManager = ResourceGroupManager.getInstance(KylinConfig.getInstanceFromEnv());\n        List<String> jobNodes = clusterManager.getJobServers().stream().map(ServerInfoResponse::getHost)\n                .collect(Collectors.toList());\n        String project = ProjectInfoParser.parseProjectInfo(httpServletRequest).getFirst();\n        if (rgManager.isResourceGroupEnabled() && !project.equals(UnitOfWork.GLOBAL_UNIT)) {\n            jobNodes.retainAll(rgManager.getInstancesForProject(project));\n        }\n\n        if (jobNodes.isEmpty()) {\n            Message msg = MsgPicker.getMsg();\n            throw new KylinException(SYSTEM_IS_RECOVER, msg.getLeadersHandleOver());\n        }\n        String randomNode = jobNodes.get(RandomUtil.nextInt(jobNodes.size()));\n        String[] host = randomNode.split(\":\");\n        val serviceInstance = new DefaultServiceInstance(\"all\", \"all\", host[0], Integer.parseInt(host[1]), false);\n        log.info(\"Request {} is redirecting to random job node {}.\", httpServletRequest.getRequestURI(),\n                serviceInstance);\n\n        return new DefaultResponse(serviceInstance);\n    }",
+        "after_fix": "private Response<ServiceInstance> getInstanceResponse() {\n        HttpServletRequest httpServletRequest = ((ServletRequestAttributes) Objects\n                .requireNonNull(RequestContextHolder.getRequestAttributes())).getRequest();\n        ResourceGroupManager rgManager = ResourceGroupManager.getInstance(KylinConfig.getInstanceFromEnv());\n        List<String> jobNodes = clusterManager.getJobServers().stream().map(ServerInfoResponse::getHost)\n                .collect(Collectors.toList());\n        String project = ProjectInfoParser.parseProjectInfo(httpServletRequest).getFirst();\n        if (rgManager.isResourceGroupEnabled() && !project.equals(UnitOfWork.GLOBAL_UNIT)) {\n            jobNodes = rgManager.getInstancesForProject(project);\n        }\n\n        if (jobNodes.isEmpty()) {\n            Message msg = MsgPicker.getMsg();\n            throw new KylinException(SYSTEM_IS_RECOVER, msg.getLeadersHandleOver());\n        }\n        String randomNode = jobNodes.get(RandomUtil.nextInt(jobNodes.size()));\n        String[] host = randomNode.split(\":\");\n        val serviceInstance = new DefaultServiceInstance(\"all\", \"all\", host[0], Integer.parseInt(host[1]), false);\n        log.info(\"Request {} is redirecting to random job node {}.\", httpServletRequest.getRequestURI(),\n                serviceInstance);\n\n        return new DefaultResponse(serviceInstance);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/tool/src/main/java/org/apache/kylin/rest/cluster/ClusterManager.java",
+        "symbol": "ClusterManager.checkServer(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "default boolean checkServer(String host) {\n        if (StringUtils.isBlank(host)) {\n            return true;\n        }\n        return getServers().stream().noneMatch(server -> StringUtils.equals(server.getHost(), host));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/tool/src/main/java/org/apache/kylin/rest/cluster/ClusterManager.java",
+        "symbol": "org.apache.commons.lang3.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.lang3.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/test/java/org/apache/kylin/rest/controller/NBasicControllerTest.java",
+        "symbol": "NBasicControllerTest.testCheckServerWithoutResourceGroupEnable()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testCheckServerWithoutResourceGroupEnable() {\n        ClusterManager clusterManager = new MockClusterManager();\n\n        ReflectionTestUtils.setField(nBasicController, \"clusterManager\", clusterManager);\n\n        // Test valid server - should not throw exception\n        Assertions.assertDoesNotThrow(() -> nBasicController.checkServer(\"127.0.0.1:7070\"));\n\n        // Test null host - should throw KylinRuntimeException\n        KylinRuntimeException nullException = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(null));\n        Assertions.assertEquals(\"Server cannot be null or empty\", nullException.getMessage());\n\n        // Test empty host - should throw KylinRuntimeException\n        KylinRuntimeException emptyException = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(\"\"));\n        Assertions.assertEquals(\"Server cannot be null or empty\", emptyException.getMessage());\n        KylinRuntimeException emptyException2 = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(\" \"));\n        Assertions.assertEquals(\"Server cannot be null or empty\", emptyException2.getMessage());\n\n        // Test host not found in servers - should throw KylinRuntimeException\n        KylinRuntimeException notFoundException = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(\"192.168.1.1:8080\"));\n        Assertions.assertEquals(\"Server <192.168.1.1:8080> not found\", notFoundException.getMessage());\n\n        // Test current host not found in servers - should throw KylinRuntimeException\n        KylinRuntimeException notFoundException2 = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(AddressUtil.getLocalInstance()));\n        Assertions.assertEquals(\"Server <\" + AddressUtil.getLocalInstance() + \"> not found\",\n                notFoundException2.getMessage());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-server/src/test/java/org/apache/kylin/rest/controller/NBasicControllerTest.java",
+        "symbol": "NBasicControllerTest.testCheckServerWithResourceGroupEnable()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testCheckServerWithResourceGroupEnable() {\n        ClusterManager clusterManager = new MockClusterManager();\n\n        String project = \"default\";\n        ResourceGroupManagerTest.mockResourceGroup(AddressUtil.getLocalInstance(), project);\n        ReflectionTestUtils.setField(nBasicController, \"clusterManager\", clusterManager);\n\n        // Test valid server - should not throw exception\n        Assertions.assertDoesNotThrow(() -> nBasicController.checkServer(AddressUtil.getLocalInstance()));\n        Assertions.assertDoesNotThrow(() -> nBasicController.checkServer(\"127.0.0.1:7070\"));\n\n        // Test null host - should throw KylinRuntimeException\n        KylinRuntimeException nullException = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(null));\n        Assertions.assertEquals(\"Server cannot be null or empty\", nullException.getMessage());\n\n        // Test empty host - should throw KylinRuntimeException\n        KylinRuntimeException emptyException = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(\"\"));\n        Assertions.assertEquals(\"Server cannot be null or empty\", emptyException.getMessage());\n        KylinRuntimeException emptyException2 = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(\" \"));\n        Assertions.assertEquals(\"Server cannot be null or empty\", emptyException2.getMessage());\n\n        // Test host not found in servers - should throw KylinRuntimeException\n        KylinRuntimeException notFoundException = Assertions.assertThrows(KylinRuntimeException.class,\n                () -> nBasicController.checkServer(\"192.168.1.1:8080\"));\n        Assertions.assertEquals(\"Server <192.168.1.1:8080> not found\", notFoundException.getMessage());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.testGetSafeAbsolutePath()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testGetSafeAbsolutePath() {\n        val tmpPath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX);\n        val tmpDir = tmpPath.toAbsolutePath().normalize().toString();\n        val validFilePath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"validFile.txt\");\n        {\n            String filePath = tmpPath.toString();\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(Paths.get(filePath).toAbsolutePath().normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"subdir\", \"file.txt\").toString();\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(Paths.get(filePath).toAbsolutePath().normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n        {\n            String result = FileService.getSafeAbsolutePath(SYSTEM_TMP_DIR + BACKSLASH + METADATA_TMP_PREFIX);\n\n            assertEquals(tmpDir, result);\n        }\n        {\n            String filePath = SYSTEM_TMP_DIR + BACKSLASH + METADATA_TMP_PREFIX + \"/./validFile.txt\";\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(validFilePath.toAbsolutePath().normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"subdir1\", \"..\", \"subdir2\", \"file.txt\")\n                    .toString();\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"subdir2\", \"file.txt\").toAbsolutePath()\n                    .normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"level1\", \"level2\", \"level3\", \"file.txt\")\n                    .toString();\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(Paths.get(filePath).toAbsolutePath().normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n        {\n            String filePath = Paths\n                    .get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"..\", tmpPath.getFileName().toString(), \"validFile.txt\")\n                    .toString();\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(validFilePath.toAbsolutePath().normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n        {\n            String filePath = Paths\n                    .get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"..\", \"..\", tmpPath.toString(), \"validFile.txt\")\n                    .toString();\n            String result = FileService.getSafeAbsolutePath(filePath);\n\n            assertEquals(validFilePath.toAbsolutePath().normalize().toString(), result);\n            assertTrue(result.startsWith(tmpDir));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.saveAndGet()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void saveAndGet() throws IOException {\n        InputStream is = null;\n        val tmpDirectory = Files.createTempDirectory(Paths.get(SYSTEM_TMP_DIR), METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n        }\n\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n\n            val tempPath = fileService.saveMetadataBackupTmpFromRequest(3L, is);\n            val tempFile = new File(tempPath);\n            assertEquals(3, tempFile.length());\n\n            try (val iss = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L)) {\n                val tempPath2 = fileService.saveMetadataBackupTmpFromRequest(3L, iss);\n                val tempFile2 = new File(tempPath2);\n                assertEquals(3, tempFile2.length());\n            }\n        } finally {\n            close(is);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.testGetSafeAbsolutePathError()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testGetSafeAbsolutePathError() {\n        {\n            String filePath = \"/etc/passwd\";\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n            assertTrue(exception.getMessage().contains(filePath));\n        }\n        {\n            String filePath = \"\";\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n        }\n        {\n            // Test with null path\n            assertThrows(Exception.class, () -> {\n                FileService.getSafeAbsolutePath(null);\n            });\n        }\n        {\n            // Test path with only dots (current directory reference)\n            String filePath = \".\";\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n        }\n        {\n            // Test path with only double dots (parent directory reference)\n            String filePath = \"..\";\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, \"malicious.txt\").toString();\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path not kylin metadata tmp directory\"));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.testGetSafeAbsolutePathErrorWithDot()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testGetSafeAbsolutePathErrorWithDot() {\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, \"..\", \"..\", \"etc\", \"passwd\").toString();\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n            assertTrue(exception.getMessage().contains(filePath));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"..\", \"..\", \"..\", \"etc\", \"passwd\")\n                    .toString();\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n            assertTrue(exception.getMessage().contains(filePath));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, \"..\", \"malicious.txt\").toString();\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n        }\n        {\n            String filePath = Paths.get(SYSTEM_TMP_DIR, METADATA_TMP_PREFIX, \"..\", \"malicious.txt\").toString();\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path not kylin metadata tmp directory\"));\n        }\n        {\n            String filePath = String.format(Locale.ROOT, \"%s/%s/subdir/../../../../../../etc/passwd\", SYSTEM_TMP_DIR,\n                    METADATA_TMP_PREFIX);\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n        }\n        {\n            String filePath = \"../../../etc/passwd\";\n            SecurityException exception = assertThrows(SecurityException.class,\n                    () -> FileService.getSafeAbsolutePath(filePath));\n\n            assertTrue(exception.getMessage().contains(\"Path outside base directory\"));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.saveMetadataBackupInTmpPath()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void saveMetadataBackupInTmpPath() throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()),\n                new Path(RandomUtil.randomUUIDStr(), METADATA_FILE));\n        Pair<String, Long> result = null;\n        try {\n            result = fileService.saveMetadataBackupInTmpPath(path.toString());\n            fail();\n        } catch (IOException e) {\n            assertTrue(e instanceof FileNotFoundException);\n            assertEquals(\"Metadata backup file is not a file: \" + path, e.getMessage());\n            assertNull(result);\n        }\n\n        try (val out = fileSystem.create(path, true)) {\n            out.write(\"123\".getBytes(UTF_8));\n        }\n        result = fileService.saveMetadataBackupInTmpPath(path.toString());\n        assertEquals(3, result.getSecond());\n        val tmpPath = result.getFirst();\n        val tmpFile = new File(tmpPath);\n        assertEquals(3, tmpFile.length());\n    }",
+        "after_fix": "@Test\n    void saveMetadataBackupInTmpPath() throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()),\n                new Path(RandomUtil.randomUUIDStr(), METADATA_FILE));\n        Pair<String, Long> result = null;\n        try {\n            result = fileService.saveMetadataBackupInTmpPath(path.toString());\n            fail();\n        } catch (IOException e) {\n            assertInstanceOf(FileNotFoundException.class, e);\n            assertEquals(\"Metadata backup file is not a file: \" + path, e.getMessage());\n            assertNull(result);\n        }\n\n        try (val out = fileSystem.create(path, true)) {\n            out.write(\"123\".getBytes(UTF_8));\n        }\n        result = fileService.saveMetadataBackupInTmpPath(path.toString());\n        assertEquals(3, result.getSecond());\n        val tmpPath = result.getFirst();\n        val tmpFile = new File(tmpPath);\n        assertEquals(3, tmpFile.length());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.saveMetadataBackupTmpFromRequest()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void saveMetadataBackupTmpFromRequest() throws IOException {\n        InputStream is = null;\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n        }\n        try {\n            fileService.saveMetadataBackupTmpFromRequest(0L, is);\n            fail();\n        } catch (IOException e) {\n            assertTrue(e instanceof FileNotFoundException);\n            assertTrue(e.getMessage().startsWith(\"Metadata backup temp file length does not right: \"));\n            assertTrue(e.getMessage().endsWith(\" length :\" + 3));\n        } finally {\n            close(is);\n        }\n\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n\n            val tempPath = fileService.saveMetadataBackupTmpFromRequest(3L, is);\n            val tempFile = new File(tempPath);\n            assertEquals(3, tempFile.length());\n        } finally {\n            close(is);\n        }\n    }",
+        "after_fix": "@Test\n    void saveMetadataBackupTmpFromRequest() throws IOException {\n        InputStream is = null;\n        val tmpDirectory = Files.createTempDirectory(Paths.get(SYSTEM_TMP_DIR), METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n        }\n        try {\n            fileService.saveMetadataBackupTmpFromRequest(0L, is);\n            fail();\n        } catch (IOException e) {\n            assertInstanceOf(FileNotFoundException.class, e);\n            assertTrue(e.getMessage().startsWith(\"Metadata backup temp file length does not right: \"));\n            assertTrue(e.getMessage().endsWith(\" length :\" + 3));\n        } finally {\n            close(is);\n        }\n\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n\n            val tempPath = fileService.saveMetadataBackupTmpFromRequest(3L, is);\n            val tempFile = new File(tempPath);\n            assertEquals(3, tempFile.length());\n        } finally {\n            close(is);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.getMetadataBackupFromTmpPath()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void getMetadataBackupFromTmpPath() throws IOException {\n        InputStream is = null;\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 0L);\n            fail();\n        } catch (IOException e) {\n            assertTrue(e instanceof FileNotFoundException);\n            assertEquals(\"Metadata backup temp file is not a file: \" + tmpFilePath, e.getMessage());\n        } finally {\n            close(is);\n        }\n\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n        } finally {\n            close(is);\n        }\n\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 0L);\n            fail();\n        } catch (IOException e) {\n            assertTrue(e instanceof FileNotFoundException);\n            assertEquals(\"Metadata backup temp file length does not right: \" + tmpFilePath + \", length :\" + 3,\n                    e.getMessage());\n        } finally {\n            close(is);\n        }\n    }",
+        "after_fix": "@Test\n    void getMetadataBackupFromTmpPath() throws IOException {\n        InputStream is = null;\n        val tmpDirectory = Files.createTempDirectory(Paths.get(SYSTEM_TMP_DIR), METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 0L);\n            fail();\n        } catch (IOException e) {\n            assertInstanceOf(FileNotFoundException.class, e);\n            assertEquals(\"Metadata backup temp file is not a file: \" + tmpFilePath, e.getMessage());\n        } finally {\n            close(is);\n        }\n\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 3L);\n        } finally {\n            close(is);\n        }\n\n        try {\n            is = fileService.getMetadataBackupFromTmpPath(tmpFilePath, 0L);\n            fail();\n        } catch (IOException e) {\n            assertInstanceOf(FileNotFoundException.class, e);\n            assertEquals(\"Metadata backup temp file length does not right: \" + tmpFilePath + \", length :\" + 3,\n                    e.getMessage());\n        } finally {\n            close(is);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.downloadMetadataBackTmpFile()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void downloadMetadataBackTmpFile() throws IOException {\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n        val restTemplate = Mockito.spy(RestTemplate.class);\n        ReflectionTestUtils.setField(fileService, \"restTemplate\", restTemplate);\n        Mockito.doReturn(\"123\").when(restTemplate).execute(anyString(), any(HttpMethod.class),\n                ArgumentMatchers.<RequestCallback> any(), ArgumentMatchers.<ResponseExtractor<String>> any());\n        val result = fileService.downloadMetadataBackTmpFile(tmpFilePath, 3L, RandomUtil.randomUUIDStr(),\n                AddressUtil.getLocalInstance());\n        assertEquals(\"123\", result);\n    }",
+        "after_fix": "@Test\n    void downloadMetadataBackTmpFile() throws IOException {\n        val tmpDirectory = Files.createTempDirectory(METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n        val restTemplate = Mockito.spy(RestTemplate.class);\n        ReflectionTestUtils.setField(fileService, \"restTemplate\", restTemplate);\n        Mockito.doReturn(\"123\").when(restTemplate).execute(anyString(), any(HttpMethod.class),\n                ArgumentMatchers.<RequestCallback> any(), ArgumentMatchers.<ResponseExtractor<String>> any());\n        val result = fileService.downloadMetadataBackTmpFile(tmpFilePath, 3L, RandomUtil.randomUUIDStr(),\n                AddressUtil.getLocalInstance());\n        assertEquals(\"123\", result);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.saveMetadataBackupInTmpPathWithoutMetadataZipFile()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void saveMetadataBackupInTmpPathWithoutMetadataZipFile() throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()), RandomUtil.randomUUIDStr());\n        try (val out = fileSystem.create(path, true)) {\n            out.write(\"123\".getBytes(UTF_8));\n        }\n        try {\n            fileService.saveMetadataBackupInTmpPath(path.toString());\n            fail();\n        } catch (IOException e) {\n            assertTrue(e instanceof FileNotFoundException);\n            assertTrue(e.getMessage().endsWith(\"HDFS backup file:\" + path + \", len: \" + 3));\n        }\n    }",
+        "after_fix": "@Test\n    void saveMetadataBackupInTmpPathWithoutMetadataZipFile() throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()), RandomUtil.randomUUIDStr());\n        try (val out = fileSystem.create(path, true)) {\n            out.write(\"123\".getBytes(UTF_8));\n        }\n        try {\n            fileService.saveMetadataBackupInTmpPath(path.toString());\n            fail();\n        } catch (IOException e) {\n            assertInstanceOf(FileNotFoundException.class, e);\n            assertTrue(e.getMessage().endsWith(\"HDFS backup file:\" + path + \", len: \" + 3));\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.saveBroadcastMetadataBackup()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void saveBroadcastMetadataBackup() throws IOException {\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n        val restTemplate = Mockito.spy(RestTemplate.class);\n        ReflectionTestUtils.setField(fileService, \"restTemplate\", restTemplate);\n        Mockito.doReturn(tmpFilePath).when(restTemplate).execute(anyString(), any(HttpMethod.class),\n                ArgumentMatchers.<RequestCallback> any(), ArgumentMatchers.<ResponseExtractor<String>> any());\n\n        val backupDIr = RandomUtil.randomUUIDStr();\n        fileService.saveBroadcastMetadataBackup(backupDIr, tmpFilePath, 3L, RandomUtil.randomUUIDStr(),\n                AddressUtil.getLocalInstance());\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()),\n                new Path(backupDIr, METADATA_FILE));\n        assertTrue(fileSystem.isFile(path));\n        val fileStatus = fileSystem.getFileStatus(path);\n        assertEquals(3, fileStatus.getLen());\n    }",
+        "after_fix": "@Test\n    void saveBroadcastMetadataBackup() throws IOException {\n        val tmpDirectory = Files.createTempDirectory(METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n        val restTemplate = Mockito.spy(RestTemplate.class);\n        ReflectionTestUtils.setField(fileService, \"restTemplate\", restTemplate);\n        Mockito.doReturn(tmpFilePath).when(restTemplate).execute(anyString(), any(HttpMethod.class),\n                ArgumentMatchers.<RequestCallback> any(), ArgumentMatchers.<ResponseExtractor<String>> any());\n\n        val backupDIr = RandomUtil.randomUUIDStr();\n        fileService.saveBroadcastMetadataBackup(backupDIr, tmpFilePath, 3L, RandomUtil.randomUUIDStr(),\n                AddressUtil.getLocalInstance());\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()),\n                new Path(backupDIr, METADATA_FILE));\n        assertTrue(fileSystem.isFile(path));\n        val fileStatus = fileSystem.getFileStatus(path);\n        assertEquals(3, fileStatus.getLen());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.deleteTmpDir()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void deleteTmpDir() throws IOException {\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n        fileService.deleteTmpDir(tmpFilePath);\n        assertFalse(tmpDirectory.isDirectory());\n    }",
+        "after_fix": "@Test\n    void deleteTmpDir() throws IOException {\n        val tmpDirectory = Files.createTempDirectory(METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n        fileService.deleteTmpDir(tmpFilePath);\n        assertFalse(tmpDirectory.isDirectory());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/common-service/src/test/java/org/apache/kylin/rest/service/FileServiceTest.java",
+        "symbol": "FileServiceTest.saveMetadataBackupInHDFS()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void saveMetadataBackupInHDFS() throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()),\n                new Path(RandomUtil.randomUUIDStr(), METADATA_FILE));\n        val tmpDirectory = Files.createTempDirectory(\"MetadataBackupTmp-\").toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n\n        try {\n            fileService.saveMetadataBackupInHDFS(path.toString(), tmpFilePath, 0L);\n            fail();\n        } catch (IOException e) {\n            assertTrue(e instanceof FileNotFoundException);\n            assertEquals(\"Metadata backup temp file length does not right.\\n Tmp file: \" + tmpFilePath + \" length: \" + 0\n                    + \"\\n DFS file: \" + path + \" length: \" + 3, e.getMessage());\n        }\n\n        fileService.saveMetadataBackupInHDFS(path.toString(), tmpFilePath, 3L);\n        val fileStatus = fileSystem.getFileStatus(path);\n        assertEquals(3, fileStatus.getLen());\n    }",
+        "after_fix": "@Test\n    void saveMetadataBackupInHDFS() throws IOException {\n        val fileSystem = HadoopUtil.getWorkingFileSystem();\n        val path = new Path(HadoopUtil.getBackupFolder(KylinConfig.getInstanceFromEnv()),\n                new Path(RandomUtil.randomUUIDStr(), METADATA_FILE));\n        val tmpDirectory = Files.createTempDirectory(METADATA_TMP_PREFIX).toFile();\n        val tmpFile = new File(tmpDirectory, METADATA_FILE);\n        val tmpFilePath = tmpFile.getAbsolutePath();\n        try (val os = new FileOutputStream(tmpFile)) {\n            os.write(\"123\".getBytes(UTF_8));\n        }\n\n        try {\n            fileService.saveMetadataBackupInHDFS(path.toString(), tmpFilePath, 0L);\n            fail();\n        } catch (IOException e) {\n            assertInstanceOf(FileNotFoundException.class, e);\n            assertEquals(\"Metadata backup temp file length does not right.\\n Tmp file: \" + tmpFilePath + \" length: \" + 0\n                    + \"\\n DFS file: \" + path + \" length: \" + 3, e.getMessage());\n        }\n\n        fileService.saveMetadataBackupInHDFS(path.toString(), tmpFilePath, 3L);\n        val fileStatus = fileSystem.getFileStatus(path);\n        assertEquals(3, fileStatus.getLen());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/test/java/org/apache/kylin/common/util/AddressUtilTest.java",
+        "symbol": "AddressUtilTest.testExtractIpAndPortMalformedUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testExtractIpAndPortMalformedUrl() {\n        // Test malformed URL - missing protocol\n        Assertions.assertThrows(KylinRuntimeException.class, () -> AddressUtil.extractIpAndPort(\"example.com:8080\"));\n\n        // Test malformed URL - empty string\n        Assertions.assertThrows(KylinRuntimeException.class, () -> AddressUtil.extractIpAndPort(\"\"));\n\n        // Test malformed URL - null (will throw NPE before reaching method)\n        Assertions.assertThrows(Exception.class, () -> AddressUtil.extractIpAndPort(null));\n\n        // Test malformed URL - invalid protocol format\n        Assertions.assertThrows(KylinRuntimeException.class,\n                () -> AddressUtil.extractIpAndPort(\"http:example.com:8080\"));\n\n        // Test malformed URL - incomplete protocol\n        Assertions.assertThrows(KylinRuntimeException.class,\n                () -> AddressUtil.extractIpAndPort(\"http:/example.com:8080\"));\n\n        // Test malformed URL - unclosed bracket in host\n        Assertions.assertThrows(KylinRuntimeException.class, () -> AddressUtil.extractIpAndPort(\"http://[invalid\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-common/src/test/java/org/apache/kylin/common/util/AddressUtilTest.java",
+        "symbol": "AddressUtilTest.testExtractIpAndPort()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testExtractIpAndPort() {\n        // Test valid HTTP URL with port\n        Assertions.assertEquals(\"example.com:8080\", AddressUtil.extractIpAndPort(\"http://example.com:8080/path\"));\n\n        // Test valid HTTPS URL with port\n        Assertions.assertEquals(\"example.com:443\", AddressUtil.extractIpAndPort(\"https://example.com:443/path\"));\n\n        // Test URL without explicit port (default port -1)\n        Assertions.assertEquals(\"example.com:-1\", AddressUtil.extractIpAndPort(\"http://example.com/path\"));\n\n        // Test IP address with port\n        Assertions.assertEquals(\"192.168.1.1:9090\", AddressUtil.extractIpAndPort(\"http://192.168.1.1:9090\"));\n\n        // Test localhost with port\n        Assertions.assertEquals(\"localhost:7070\", AddressUtil.extractIpAndPort(\"http://localhost:7070\"));\n\n        // Test URL with query parameters\n        Assertions.assertEquals(\"example.com:8080\",\n                AddressUtil.extractIpAndPort(\"http://example.com:8080/path?param=value\"));\n\n        // Test URL with fragment\n        Assertions.assertEquals(\"example.com:8080\",\n                AddressUtil.extractIpAndPort(\"http://example.com:8080/path#section\"));\n\n        Assertions.assertEquals(\"example .com:8080\",\n                AddressUtil.extractIpAndPort(\"http://example .com:8080/path#section\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-metadata/src/test/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManagerTest.java",
+        "symbol": "ResourceGroupManagerTest.testCheckServer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testCheckServer() {\n        String project = \"default\";\n        mockResourceGroup(AddressUtil.getLocalInstance(), project);\n        ResourceGroupManager manager = ResourceGroupManager.getInstance(getTestConfig());\n\n        // Test valid server\n        Assertions.assertFalse(manager.checkServer(AddressUtil.getLocalInstance()));\n\n        // Test null host\n        Assertions.assertTrue(manager.checkServer(null));\n\n        // Test empty host\n        Assertions.assertTrue(manager.checkServer(\"\"));\n        Assertions.assertTrue(manager.checkServer(\" \"));\n\n        // Test host not found in servers\n        Assertions.assertTrue(manager.checkServer(\"192.168.1.1:8080\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/core-metadata/src/test/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManagerTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/core-metadata/src/test/java/org/apache/kylin/metadata/resourcegroup/ResourceGroupManagerTest.java",
+        "symbol": "ResourceGroupManagerTest.mockResourceGroup(String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void mockResourceGroup(String host, String project) {\n        ResourceGroupManager manager = ResourceGroupManager.getInstance(getTestConfig());\n        manager.updateResourceGroup(copyForWrite -> {\n            copyForWrite.setResourceGroupEnabled(true);\n            String rgId = RandomUtil.randomUUIDStr();\n            byte[] instanceBytes = String\n                    .format(Locale.ROOT, \"{\\\"instance\\\":\\\"%s\\\", \\\"resource_group_id\\\":\\\"%s\\\"}\", host, rgId).getBytes();\n            KylinInstance instance = JsonUtil.readValueQuietly(instanceBytes, KylinInstance.class);\n            copyForWrite.setKylinInstances(Collections.singletonList(instance));\n\n            byte[] infoString = String.format(Locale.ROOT,\n                    \"{\\\"project\\\":\\\"%s\\\", \\\"resource_group_id\\\":\\\"%s\\\", \\\"request_type\\\":\\\"%s\\\"}\", project, rgId, BUILD)\n                    .getBytes();\n            ResourceGroupMappingInfo mappingInfo = JsonUtil.readValueQuietly(infoString,\n                    ResourceGroupMappingInfo.class);\n            copyForWrite.setResourceGroupMappingInfoList(Collections.singletonList(mappingInfo));\n        });\n    }",
+        "after_fix": "public static void mockResourceGroup(String host, String project) {\n        ResourceGroupManager manager = ResourceGroupManager.getInstance(getTestConfig());\n        manager.updateResourceGroup(copyForWrite -> {\n            copyForWrite.setResourceGroupEnabled(true);\n            String rgId = RandomUtil.randomUUIDStr();\n            byte[] instanceBytes = String\n                    .format(Locale.ROOT, \"{\\\"instance\\\":\\\"%s\\\", \\\"resource_group_id\\\":\\\"%s\\\"}\", host, rgId).getBytes();\n            KylinInstance instance = JsonUtil.readValueQuietly(instanceBytes, KylinInstance.class);\n            copyForWrite.setKylinInstances(Collections.singletonList(instance));\n\n            byte[] infoString = String.format(Locale.ROOT,\n                    \"{\\\"project\\\":\\\"%s\\\", \\\"resource_group_id\\\":\\\"%s\\\", \\\"request_type\\\":\\\"%s\\\"}\", project, rgId, BUILD)\n                    .getBytes();\n            ResourceGroupMappingInfo mappingInfo = JsonUtil.readValueQuietly(infoString,\n                    ResourceGroupMappingInfo.class);\n            copyForWrite.setResourceGroupMappingInfoList(Collections.singletonList(mappingInfo));\n        });\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithFileNameLengthLimitation(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithFileNameLengthLimitation(Message msg) {\n        // Test length exceeds limit（MAX_FILENAME_LENGTH - TMP_KEYTAB_SUFFIX.length()）\n        int maxLength = MAX_FILENAME_LENGTH - KerberosLoginManager.TMP_KEYTAB_SUFFIX.length();\n        String longPrincipal = StringUtils.repeat(\"a\", maxLength + 1);\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(longPrincipal, msg));\n        // Test boundary length (just reached limit)\n        String boundaryPrincipal = StringUtils.repeat(\"a\", maxLength);\n        ProjectService.checkPrincipal(boundaryPrincipal, msg);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithControlCharacters(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithControlCharacters(Message msg) {\n        // Test control characters（\\u0000-\\u001F）\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\u0000name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\u0001name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\u000Fname\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\u001Fname\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\tname\", msg)); // \\u0009\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\nname\", msg)); //\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\rname\", msg)); //\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithVariousEffectiveCharacterCombinations(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithVariousEffectiveCharacterCombinations(Message msg) {\n        // Test various effective character combinations\n        ProjectService.checkPrincipal(\"user123\", msg);\n        ProjectService.checkPrincipal(\"user_name\", msg);\n        ProjectService.checkPrincipal(\"user-name\", msg);\n        ProjectService.checkPrincipal(\"USER\", msg);\n        ProjectService.checkPrincipal(\"User\", msg);\n        ProjectService.checkPrincipal(\"123user\", msg);\n        ProjectService.checkPrincipal(\"user123name\", msg);\n        ProjectService.checkPrincipal(\"user_123-name\", msg);\n        ProjectService.checkPrincipal(\"a\", msg);\n        ProjectService.checkPrincipal(\"A\", msg);\n        ProjectService.checkPrincipal(\"1\", msg);\n        ProjectService.checkPrincipal(\"_\", msg);\n        ProjectService.checkPrincipal(\"-\", msg);\n        ProjectService.checkPrincipal(\"u0\", msg);\n        ProjectService.checkPrincipal(\"u0000\", msg);\n        ProjectService.checkPrincipal(\"u001F\", msg);\n        ProjectService.checkPrincipal(\"1F\", msg);\n\n        // Unicode character (non-control character)\n        ProjectService.checkPrincipal(\"用户名\", msg);\n        ProjectService.checkPrincipal(\"usuário\", msg);\n\n        // Containing Dot but Valid\n        ProjectService.checkPrincipal(\"user.domain\", msg);\n        ProjectService.checkPrincipal(\".user\", msg);\n        ProjectService.checkPrincipal(\"u.s.e.r\", msg);\n        ProjectService.checkPrincipal(\"u.s..e.r\", msg);\n        ProjectService.checkPrincipal(\"u.s...e.r\", msg);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipal()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testCheckPrincipal() {\n        Message msg = MsgPicker.getMsg();\n        testCheckPrincipalNormal(msg);\n        testCheckPrincipalWithEmpty(msg);\n        testCheckPrincipalWithFileNameLengthLimitation(msg);\n        testCheckPrincipalWithIllegalPunctuationSymbols(msg);\n        testCheckPrincipalWithControlCharacters(msg);\n        testCheckPrincipalWithWhitespace(msg);\n        testCheckPrincipalWithDot(msg);\n        testCheckPrincipalWithVariousEffectiveCharacterCombinations(msg);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithDot(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithDot(Message msg) {\n        // Test only the case with periods.（^[.]+$）\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\".\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"..\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"...\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"....\", msg));\n\n        // Test cases ending with a period（[.]$）\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"username.\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user.name.\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"a.\", msg));\n\n        // Test valid cases with dots (not all dots, not at the end)\n        ProjectService.checkPrincipal(\"user.name\", msg);\n        ProjectService.checkPrincipal(\"user.sub.domain\", msg);\n        ProjectService.checkPrincipal(\".validuser\", msg); // 以点开头但不是全点\n        ProjectService.checkPrincipal(\"user.123\", msg);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalNormal(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalNormal(Message msg) {\n        // Test normal condition\n        ProjectService.checkPrincipal(\"validuser\", msg);\n        ProjectService.checkPrincipal(\"user123\", msg);\n        ProjectService.checkPrincipal(\"user_name\", msg);\n        ProjectService.checkPrincipal(\"user-name\", msg);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithIllegalPunctuationSymbols(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithIllegalPunctuationSymbols(Message msg) {\n        // Test backslash and forward slash\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\\\name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user/name\", msg));\n\n        // Test colon\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user:name\", msg));\n\n        // Test asterisks and question marks\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user*name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user?name\", msg));\n\n        // Test double quotes and single quotes\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user\\\"name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user'name\", msg));\n\n        // Test angle brackets and vertical line\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user<name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user>name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user|name\", msg));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithEmpty(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithEmpty(Message msg) {\n        // Test null and empty string\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(null, msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"\", msg));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testCheckPrincipalWithWhitespace(Message)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testCheckPrincipalWithWhitespace(Message msg) {\n        // Test whitespace characters\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"user name\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\" username\", msg));\n        Assert.assertThrows(KylinException.class, () -> ProjectService.checkPrincipal(\"username \", msg));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/modeling-service/src/test/java/org/apache/kylin/rest/service/ProjectServiceTest.java",
+        "symbol": "ProjectServiceTest.testGenerateTempKeytab()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGenerateTempKeytab() {\n        Assert.assertThrows(KylinException.class, () -> projectService.generateTempKeytab(null, null));\n        MultipartFile multipartFile = new MockMultipartFile(\"234\", new byte[] {});\n        Assert.assertThrows(KylinException.class, () -> projectService.generateTempKeytab(\"test\", multipartFile));\n    }",
+        "after_fix": "@Test\n    public void testGenerateTempKeytab() {\n        Assert.assertThrows(KylinException.class, () -> projectService.generateTempKeytab(null, null));\n        MultipartFile multipartFile = new MockMultipartFile(\"234\", new byte[] {});\n        Assert.assertThrows(KylinException.class, () -> projectService.generateTempKeytab(\"test\", multipartFile));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "symbol": "OpsControllerTest.mockHost()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String mockHost() {\n        return \"http://\" + AddressUtil.getLocalInstance();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "symbol": "OpsControllerTest.testRemoteStopPackage()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testRemoteStopPackage() throws Exception {\n        Mockito.doAnswer(x -> null).when(opsController).generateTaskForRemoteHost(Mockito.any(), Mockito.anyString());\n        mockMvc.perform(MockMvcRequestBuilders.delete(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .param(\"host\", \"ip\").param(\"id\", \"id\").accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)))\n                .andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController).remoteStopPackage(Mockito.anyString(), Mockito.anyString(), Mockito.any());\n    }",
+        "after_fix": "@Test\n    public void testRemoteStopPackage() throws Exception {\n        Mockito.doAnswer(x -> null).when(opsController).generateTaskForRemoteHost(Mockito.any(), Mockito.anyString());\n        mockMvc.perform(MockMvcRequestBuilders.delete(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .param(\"host\", mockHost()).param(\"id\", \"id\")\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)))\n                .andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController).remoteStopPackage(Mockito.anyString(), Mockito.anyString(), Mockito.any());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "symbol": "OpsControllerTest.testRemoteDumpDiagPackage()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testRemoteDumpDiagPackage() throws Exception {\n        DiagPackageRequest request = new DiagPackageRequest();\n        Mockito.doAnswer(x -> null).when(opsController).generateTaskForRemoteHost(Mockito.any(), Mockito.any());\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)).param(\"host\", \"ip\")\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        request.setStart(\"start\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n        request.setStart(\"-1\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n        Random random = new Random();\n        LocalDateTime randomStartLocalDateTime = LocalDateTime.now().minus(random.nextInt(100), ChronoUnit.MONTHS);\n        request.setStart(\n                String.valueOf(randomStartLocalDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        request.setEnd(\"end\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n        request.setEnd(\"-2\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        final LocalDateTime endLocalDateTimeFiveMinute = randomStartLocalDateTime.plus(5, ChronoUnit.MINUTES);\n        request.setEnd(String\n                .valueOf(endLocalDateTimeFiveMinute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        final LocalDateTime endLocalDateTimeOneMouth = randomStartLocalDateTime.plus(30, ChronoUnit.DAYS);\n        request.setEnd(\n                String.valueOf(endLocalDateTimeOneMouth.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        request.setEnd(\n                String.valueOf(endLocalDateTimeFiveMinute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());\n\n        request.setEnd(\n                String.valueOf(endLocalDateTimeOneMouth.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController, Mockito.times(10)).getRemoteDumpDiagPackage(Mockito.any(), Mockito.any(),\n                Mockito.any(), Mockito.any());\n    }",
+        "after_fix": "@Test\n    public void testRemoteDumpDiagPackage() throws Exception {\n        DiagPackageRequest request = new DiagPackageRequest();\n        Mockito.doAnswer(x -> null).when(opsController).generateTaskForRemoteHost(Mockito.any(), Mockito.any());\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)).param(\"host\", mockHost())\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        request.setStart(\"start\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n        request.setStart(\"-1\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n        Random random = new Random();\n        LocalDateTime randomStartLocalDateTime = LocalDateTime.now().minus(random.nextInt(100), ChronoUnit.MONTHS);\n        request.setStart(\n                String.valueOf(randomStartLocalDateTime.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        request.setEnd(\"end\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n        request.setEnd(\"-2\");\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        final LocalDateTime endLocalDateTimeFiveMinute = randomStartLocalDateTime.plus(5, ChronoUnit.MINUTES);\n        request.setEnd(String\n                .valueOf(endLocalDateTimeFiveMinute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        final LocalDateTime endLocalDateTimeOneMouth = randomStartLocalDateTime.plus(30, ChronoUnit.DAYS);\n        request.setEnd(\n                String.valueOf(endLocalDateTimeOneMouth.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli() + 1));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request)))\n                .andExpect(MockMvcResultMatchers.status().is5xxServerError());\n\n        request.setEnd(\n                String.valueOf(endLocalDateTimeFiveMinute.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());\n\n        request.setEnd(\n                String.valueOf(endLocalDateTimeOneMouth.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()));\n        mockMvc.perform(MockMvcRequestBuilders.post(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON))\n                .content(JsonUtil.writeValueAsString(request))).andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController, Mockito.times(10)).getRemoteDumpDiagPackage(Mockito.any(), Mockito.any(),\n                Mockito.any(), Mockito.any());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "symbol": "OpsControllerTest.testRemoteDownloadPackage()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testRemoteDownloadPackage() throws Exception {\n        Mockito.doNothing().when(opsController).downloadFromRemoteHost(Mockito.any(), Mockito.any(), Mockito.any());\n        mockMvc.perform(MockMvcRequestBuilders.get(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .param(\"id\", \"id\").param(\"host\", \"ip\").param(\"project\", \"project\")\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)))\n                .andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController).remoteDownloadPackage(Mockito.anyString(), Mockito.anyString(),\n                Mockito.anyString(), Mockito.any(), Mockito.any());\n    }",
+        "after_fix": "@Test\n    public void testRemoteDownloadPackage() throws Exception {\n        Mockito.doNothing().when(opsController).downloadFromRemoteHost(Mockito.any(), Mockito.any(), Mockito.any());\n        mockMvc.perform(MockMvcRequestBuilders.get(\"/api/system/diag\").contentType(MediaType.APPLICATION_JSON)\n                .param(\"id\", \"id\").param(\"host\", mockHost()).param(\"project\", \"project\")\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)))\n                .andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController).remoteDownloadPackage(Mockito.anyString(), Mockito.anyString(),\n                Mockito.anyString(), Mockito.any(), Mockito.any());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/068_apache_kylin_22eb8fd5/before/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "after_path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-server/src/test/java/org/apache/kylin/rest/controller/OpsControllerTest.java",
+        "symbol": "OpsControllerTest.testGetRemoteDumpDiagPackage()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testGetRemoteDumpDiagPackage() throws Exception {\n        Mockito.doAnswer(x -> null).when(opsController).generateTaskForRemoteHost(Mockito.any(), Mockito.anyString());\n        mockMvc.perform(MockMvcRequestBuilders.get(\"/api/system/diag/status\").contentType(MediaType.APPLICATION_JSON)\n                .param(\"id\", \"id\").param(\"host\", \"ip\").param(\"project\", \"project\")\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)))\n                .andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController).getRemotePackageStatus(Mockito.anyString(), Mockito.anyString(),\n                Mockito.anyString(), Mockito.any());\n    }",
+        "after_fix": "@Test\n    public void testGetRemoteDumpDiagPackage() throws Exception {\n        Mockito.doAnswer(x -> null).when(opsController).generateTaskForRemoteHost(Mockito.any(), Mockito.anyString());\n        mockMvc.perform(MockMvcRequestBuilders.get(\"/api/system/diag/status\").contentType(MediaType.APPLICATION_JSON)\n                .param(\"id\", \"id\").param(\"host\", mockHost()).param(\"project\", \"project\")\n                .accept(MediaType.parseMediaType(HTTP_VND_APACHE_KYLIN_JSON)))\n                .andExpect(MockMvcResultMatchers.status().isOk());\n        Mockito.verify(opsController).getRemotePackageStatus(Mockito.anyString(), Mockito.anyString(),\n                Mockito.anyString(), Mockito.any());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/068_apache_kylin_22eb8fd5/after/src/ops-service/src/test/java/org/apache/kylin/rest/MockClusterManagerTest.java",
+        "symbol": "MockClusterManagerTest.testCheckServer()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testCheckServer() {\n        ClusterManager clusterManager = new MockClusterManager();\n\n        // Test valid server\n        Assertions.assertFalse(clusterManager.checkServer(\"127.0.0.1:7070\"));\n\n        // Test null host\n        Assertions.assertTrue(clusterManager.checkServer(null));\n\n        // Test empty host\n        Assertions.assertTrue(clusterManager.checkServer(\"\"));\n        Assertions.assertTrue(clusterManager.checkServer(\" \"));\n\n        // Test host not found in servers\n        Assertions.assertTrue(clusterManager.checkServer(\"192.168.1.1:8080\"));\n    }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,17 @@
+{
+  "fix_commit": "b8eaadc5e6f35603406efec11276fa7ea0dddd7d",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java"
+    },
+    {
+      "status": "A",
+      "path": "src/main/test/UrlValidatorTests.java"
+    }
+  ]
+}

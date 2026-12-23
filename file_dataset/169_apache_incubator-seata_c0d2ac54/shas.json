@@ -1,0 +1,9 @@
+{
+  "fix_commit": "c0d2ac540b5579e909ae3240f112575313fcad34",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "config/seata-config-core/src/main/java/org/apache/seata/config/processor/ProcessorYaml.java"
+    }
+  ]
+}

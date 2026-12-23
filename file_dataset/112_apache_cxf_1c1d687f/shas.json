@@ -1,0 +1,9 @@
+{
+  "fix_commit": "1c1d687f8e295f433a3592a3bc0b0a63c432bfde",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java"
+    }
+  ]
+}

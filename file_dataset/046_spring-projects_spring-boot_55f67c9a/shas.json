@@ -1,0 +1,13 @@
+{
+  "fix_commit": "55f67c9a522647039fd3294dee5cb83f4888160a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java"
+    }
+  ]
+}

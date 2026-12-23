@@ -1,0 +1,17 @@
+{
+  "fix_commit": "066bf6b6a15a4e7e0941d4acf096841165b97098",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/connector/CoyoteAdapter.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/valves/rewrite/RewriteValve.java"
+    },
+    {
+      "status": "M",
+      "path": "test/org/apache/catalina/valves/rewrite/TestRewriteValve.java"
+    }
+  ]
+}

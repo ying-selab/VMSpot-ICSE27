@@ -1,0 +1,13 @@
+{
+  "fix_commit": "be2b3e6132bb1483bd80e5b90c0d59106953f0da",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-rendering-transformations/xwiki-rendering-transformation-macro/src/main/java/org/xwiki/rendering/internal/macro/DefaultMacroContentParser.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-rendering-transformations/xwiki-rendering-transformation-macro/src/test/java/org/xwiki/rendering/internal/macro/DefaultMacroContentParserTest.java"
+    }
+  ]
+}

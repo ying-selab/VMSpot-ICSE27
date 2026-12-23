@@ -1,0 +1,33 @@
+{
+  "fix_commit": "9f653d7e64a49dc7fa538db88aa504a6b575055a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "operator/src/test/java/org/keycloak/operator/testsuite/integration/RealmImportTest.java"
+    },
+    {
+      "status": "M",
+      "path": "server-spi-private/src/main/java/org/keycloak/email/EmailSenderProvider.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/services/managers/RealmManager.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/services/resources/admin/RealmAdminResource.java"
+    },
+    {
+      "status": "A",
+      "path": "services/src/main/java/org/keycloak/utils/SMTPUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java"
+    }
+  ]
+}

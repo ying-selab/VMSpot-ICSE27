@@ -1,0 +1,13 @@
+{
+  "fix_commit": "07d00f6dfcb27f9972e3fd0cdbaa6a5724e802c5",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "org.eclipse.jgit.test/tst/org/eclipse/jgit/gitrepo/ManifestParserTest.java"
+    },
+    {
+      "status": "M",
+      "path": "org.eclipse.jgit/src/org/eclipse/jgit/gitrepo/ManifestParser.java"
+    }
+  ]
+}

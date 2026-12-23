@@ -1,0 +1,538 @@
+[
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "CliGitInfoCollector",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class CliGitInfoCollector added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitUrl",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class GitUrl added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "ProcessExecutor",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class ProcessExecutor added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class GitInfoCollector added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.exec(String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Optional<String> exec(String... args) {\n\n\t\t\tProcess process = startProcess(args);\n\n\t\t\ttry (Reader out = newBufferedReader(process.getInputStream());\n\t\t\t\t\tReader err = newBufferedReader(process.getErrorStream())) {\n\n\t\t\t\tStringBuilder output = new StringBuilder();\n\t\t\t\treadAllChars(out, (chars, numChars) -> output.append(chars, 0, numChars));\n\n\t\t\t\treadAllChars(err, (__, ___) -> {\n\t\t\t\t\t// ignore\n\t\t\t\t});\n\n\t\t\t\tboolean terminated = process.waitFor(10, TimeUnit.SECONDS);\n\t\t\t\treturn terminated && process.exitValue() == 0 ? Optional.of(trimAtEnd(output)) : Optional.empty();\n\t\t\t}\n\t\t\tcatch (InterruptedException e) {\n\t\t\t\tthrow ExceptionUtils.throwAsUncheckedException(e);\n\t\t\t}\n\t\t\tcatch (IOException ignore) {\n\t\t\t\treturn Optional.empty();\n\t\t\t}\n\t\t\tfinally {\n\t\t\t\tprocess.destroyForcibly();\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.getOriginUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic Optional<String> getOriginUrl() {\n\t\t\treturn executor.exec(\"git\", \"config\", \"--get\", \"remote.origin.url\") //\n\t\t\t\t\t.filter(StringUtils::isNotBlank) //\n\t\t\t\t\t.flatMap(this::toGitUrl) //\n\t\t\t\t\t.flatMap(this::obfuscateUserInfo);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.toGitUrl(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Optional<GitUrl> toGitUrl(String remoteUrl) {\n\t\t\ttry {\n\t\t\t\treturn Optional.of(new GitUrl(remoteUrl, new URI(remoteUrl), \"\"));\n\t\t\t}\n\t\t\tcatch (URISyntaxException ex) {\n\t\t\t\ttry {\n\t\t\t\t\treturn Optional.of(new GitUrl(remoteUrl, new URI(\"ssh://\" + remoteUrl), \"ssh://\"));\n\t\t\t\t}\n\t\t\t\tcatch (URISyntaxException ignore) {\n\t\t\t\t\treturn Optional.empty();\n\t\t\t\t}\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.obfuscateUserInfo(GitUrl)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Optional<String> obfuscateUserInfo(GitUrl gitUrl) {\n\t\t\ttry {\n\t\t\t\tif (gitUrl.uri.getUserInfo() != null) {\n\t\t\t\t\tURI newUri = new URI(gitUrl.uri.getScheme(), USER_INFO_REPLACEMENT, gitUrl.uri.getHost(),\n\t\t\t\t\t\tgitUrl.uri.getPort(), gitUrl.uri.getPath(), gitUrl.uri.getQuery(), gitUrl.uri.getFragment());\n\t\t\t\t\treturn Optional.of(newUri.toString().substring(gitUrl.addedPrefix.length()));\n\t\t\t\t}\n\t\t\t\tif (gitUrl.uri.getAuthority() != null && gitUrl.uri.getAuthority().contains(USER_INFO_SEPARATOR)) {\n\t\t\t\t\tString oldAuthority = gitUrl.uri.getAuthority();\n\t\t\t\t\tString[] parts = oldAuthority.split(USER_INFO_SEPARATOR, 2);\n\t\t\t\t\tif (!ALLOWED_USERNAME.equals(parts[0])) {\n\t\t\t\t\t\tString newAuthority = USER_INFO_REPLACEMENT + USER_INFO_SEPARATOR + parts[1];\n\t\t\t\t\t\tURI newUri = new URI(gitUrl.uri.getScheme(), newAuthority, gitUrl.uri.getPath(),\n\t\t\t\t\t\t\tgitUrl.uri.getQuery(), gitUrl.uri.getFragment());\n\t\t\t\t\t\treturn Optional.of(newUri.toString().substring(gitUrl.addedPrefix.length()));\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\treturn Optional.of(gitUrl.rawValue);\n\t\t\t}\n\t\t\tcatch (URISyntaxException e) {\n\t\t\t\treturn Optional.empty();\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.newBufferedReader(InputStream)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static BufferedReader newBufferedReader(InputStream stream) {\n\t\t\treturn new BufferedReader(new InputStreamReader(stream, Charset.defaultCharset()));\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$GitUrl.GitUrl(String,URI,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "GitUrl(String rawValue, URI uri, String addedPrefix) {\n\t\t\tthis.rawValue = rawValue;\n\t\t\tthis.uri = uri;\n\t\t\tthis.addedPrefix = addedPrefix;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector.getOriginUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Optional<String> getOriginUrl();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.getBranch()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic Optional<String> getBranch() {\n\t\t\treturn executor.exec(\"git\", \"rev-parse\", \"--abbrev-ref\", \"HEAD\") //\n\t\t\t\t\t.filter(StringUtils::isNotBlank);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.getCommitHash()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic Optional<String> getCommitHash() {\n\t\t\treturn executor.exec(\"git\", \"rev-parse\", \"--verify\", \"HEAD\") //\n\t\t\t\t\t.filter(StringUtils::isNotBlank);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.startProcess(String[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Process startProcess(String[] command) {\n\t\t\tProcess process;\n\t\t\ttry {\n\t\t\t\tprocess = new ProcessBuilder().directory(workingDir.toFile()).command(command).start();\n\t\t\t}\n\t\t\tcatch (IOException e) {\n\t\t\t\tthrow new UncheckedIOException(\"Failed to start process\", e);\n\t\t\t}\n\t\t\treturn process;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector.getCommitHash()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Optional<String> getCommitHash();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector.getStatus()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Optional<String> getStatus();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector.getBranch()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Optional<String> getBranch();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.readAllChars(Reader,BiConsumer<char[], Integer>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void readAllChars(Reader reader, BiConsumer<char[], Integer> consumer) throws IOException {\n\t\t\tchar[] buffer = new char[1024];\n\t\t\tint numChars;\n\t\t\twhile ((numChars = reader.read(buffer)) != -1) {\n\t\t\t\tconsumer.accept(buffer, numChars);\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector.get(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static Optional<GitInfoCollector> get(Path workingDir) {\n\t\tProcessExecutor executor = new ProcessExecutor(workingDir);\n\t\tboolean gitInstalled = executor.exec(\"git\", \"--version\").isPresent();\n\t\treturn gitInstalled ? Optional.of(new CliGitInfoCollector(executor)) : Optional.empty();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.trimAtEnd(StringBuilder)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String trimAtEnd(StringBuilder value) {\n\t\t\tint endIndex = value.length();\n\t\t\tfor (int i = value.length() - 1; i >= 0; i--) {\n\t\t\t\tif (Character.isWhitespace(value.charAt(i))) {\n\t\t\t\t\tendIndex--;\n\t\t\t\t\tbreak;\n\t\t\t\t}\n\t\t\t}\n\t\t\treturn value.substring(0, endIndex);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.getStatus()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic Optional<String> getStatus() {\n\t\t\treturn executor.exec(\"git\", \"status\", \"--porcelain\");\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.ProcessExecutor(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "ProcessExecutor(Path workingDir) {\n\t\t\tthis.workingDir = workingDir;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.CliGitInfoCollector(ProcessExecutor)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public CliGitInfoCollector(ProcessExecutor executor) {\n\t\t\tthis.executor = executor;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$ProcessExecutor.workingDir",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Path workingDir;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.ALLOWED_USERNAME",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String ALLOWED_USERNAME = \"git\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$GitUrl.uri",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final URI uri;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.USER_INFO_REPLACEMENT",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String USER_INFO_REPLACEMENT = \"***\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$GitUrl.addedPrefix",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final String addedPrefix;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$GitUrl.rawValue",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final String rawValue;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.executor",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final ProcessExecutor executor;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.USER_INFO_SEPARATOR",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String USER_INFO_SEPARATOR = \"@\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "GitInfoCollector$CliGitInfoCollector.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.net.URI",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URI",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.io.UncheckedIOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.UncheckedIOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.io.Reader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.Reader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.io.BufferedReader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.BufferedReader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.nio.charset.Charset",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.Charset",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.net.URISyntaxException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URISyntaxException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.io.InputStreamReader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStreamReader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.util.Optional",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Optional",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.util.concurrent.TimeUnit",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.concurrent.TimeUnit",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.util.function.BiConsumer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.function.BiConsumer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "org.junit.platform.commons.util.ExceptionUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.junit.platform.commons.util.ExceptionUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.nio.file.Path",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.file.Path",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "org.junit.platform.commons.util.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.junit.platform.commons.util.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java",
+        "symbol": "java.io.InputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.addGitInfo(Infrastructure,GitInfoCollector)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void addGitInfo(Infrastructure infrastructure, GitInfoCollector git) {\n\t\tgit.getOriginUrl() //\n\t\t\t\t.ifPresent(\n\t\t\t\t\tgitUrl -> infrastructure.append(repository(), repository -> repository.withOriginUrl(gitUrl)));\n\t\tgit.getBranch() //\n\t\t\t\t.ifPresent(branch -> infrastructure.append(branch(branch)));\n\t\tgit.getCommitHash() //\n\t\t\t\t.ifPresent(gitCommitHash -> infrastructure.append(commit(gitCommitHash)));\n\t\tgit.getStatus() //\n\t\t\t\t.ifPresent(statusOutput -> infrastructure.append(status(statusOutput),\n\t\t\t\t\tstatus -> status.withClean(statusOutput.isEmpty())));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.isGitEnabled(ConfigurationParameters)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private boolean isGitEnabled(ConfigurationParameters config) {\n\t\treturn config.getBoolean(GIT_ENABLED_PROPERTY_NAME).orElse(false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.reportInfrastructure(ConfigurationParameters)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void reportInfrastructure(ConfigurationParameters config) {\n\t\teventsFileWriter.append(infrastructure(), infrastructure -> {\n\t\t\ttry {\n\t\t\t\tString hostName = InetAddress.getLocalHost().getHostName();\n\t\t\t\tinfrastructure.append(hostName(hostName));\n\t\t\t}\n\t\t\tcatch (UnknownHostException ignored) {\n\t\t\t}\n\t\t\tinfrastructure //\n\t\t\t\t\t.append(userName(System.getProperty(\"user.name\"))) //\n\t\t\t\t\t.append(operatingSystem(System.getProperty(\"os.name\"))) //\n\t\t\t\t\t.append(cpuCores(Runtime.getRuntime().availableProcessors())) //\n\t\t\t\t\t.append(javaVersion(System.getProperty(\"java.version\"))) //\n\t\t\t\t\t.append(fileEncoding(System.getProperty(\"file.encoding\"))) //\n\t\t\t\t\t.append(heapSize(), heapSize -> heapSize.withMax(Runtime.getRuntime().maxMemory()));\n\n\t\t\tif (isGitEnabled(config)) {\n\t\t\t\tGitInfoCollector.get(workingDir).ifPresent(git -> addGitInfo(infrastructure, git));\n\t\t\t}\n\t\t});\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.addGitInfo(Infrastructure)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void addGitInfo(Infrastructure infrastructure) {\n\t\tboolean gitInstalled = exec(\"git\", \"--version\").isPresent();\n\t\tif (gitInstalled) {\n\t\t\texec(\"git\", \"config\", \"--get\", \"remote.origin.url\") //\n\t\t\t\t\t.filter(StringUtils::isNotBlank) //\n\t\t\t\t\t.ifPresent(\n\t\t\t\t\t\tgitUrl -> infrastructure.append(repository(), repository -> repository.withOriginUrl(gitUrl)));\n\t\t\texec(\"git\", \"rev-parse\", \"--abbrev-ref\", \"HEAD\") //\n\t\t\t\t\t.filter(StringUtils::isNotBlank) //\n\t\t\t\t\t.ifPresent(branch -> infrastructure.append(branch(branch)));\n\t\t\texec(\"git\", \"rev-parse\", \"--verify\", \"HEAD\") //\n\t\t\t\t\t.filter(StringUtils::isNotBlank) //\n\t\t\t\t\t.ifPresent(gitCommitHash -> infrastructure.append(commit(gitCommitHash)));\n\t\t\texec(\"git\", \"status\", \"--porcelain\") //\n\t\t\t\t\t.ifPresent(statusOutput -> infrastructure.append(status(statusOutput),\n\t\t\t\t\t\tstatus -> status.withClean(statusOutput.isEmpty())));\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.readAllChars(Reader,BiConsumer<char[], Integer>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void readAllChars(Reader reader, BiConsumer<char[], Integer> consumer) throws IOException {\n\t\tchar[] buffer = new char[1024];\n\t\tint numChars;\n\t\twhile ((numChars = reader.read(buffer)) != -1) {\n\t\t\tconsumer.accept(buffer, numChars);\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.newBufferedReader(InputStream)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static BufferedReader newBufferedReader(InputStream stream) {\n\t\treturn new BufferedReader(new InputStreamReader(stream, Charset.defaultCharset()));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.reportInfrastructure()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void reportInfrastructure() {\n\t\teventsFileWriter.append(infrastructure(), infrastructure -> {\n\t\t\ttry {\n\t\t\t\tString hostName = InetAddress.getLocalHost().getHostName();\n\t\t\t\tinfrastructure.append(hostName(hostName));\n\t\t\t}\n\t\t\tcatch (UnknownHostException ignored) {\n\t\t\t}\n\t\t\tinfrastructure //\n\t\t\t\t\t.append(userName(System.getProperty(\"user.name\"))) //\n\t\t\t\t\t.append(operatingSystem(System.getProperty(\"os.name\"))) //\n\t\t\t\t\t.append(cpuCores(Runtime.getRuntime().availableProcessors())) //\n\t\t\t\t\t.append(javaVersion(System.getProperty(\"java.version\"))) //\n\t\t\t\t\t.append(fileEncoding(System.getProperty(\"file.encoding\"))) //\n\t\t\t\t\t.append(heapSize(), heapSize -> heapSize.withMax(Runtime.getRuntime().maxMemory()));\n\n\t\t\taddGitInfo(infrastructure);\n\t\t});\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.exec(String...)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "Optional<String> exec(String... args) {\n\n\t\tProcess process = startProcess(args);\n\n\t\ttry (Reader out = newBufferedReader(process.getInputStream());\n\t\t\t\tReader err = newBufferedReader(process.getErrorStream())) {\n\n\t\t\tStringBuilder output = new StringBuilder();\n\t\t\treadAllChars(out, (chars, numChars) -> output.append(chars, 0, numChars));\n\n\t\t\treadAllChars(err, (__, ___) -> {\n\t\t\t\t// ignore\n\t\t\t});\n\n\t\t\tboolean terminated = process.waitFor(10, TimeUnit.SECONDS);\n\t\t\treturn terminated && process.exitValue() == 0 ? Optional.of(trimAtEnd(output)) : Optional.empty();\n\t\t}\n\t\tcatch (InterruptedException e) {\n\t\t\tthrow ExceptionUtils.throwAsUncheckedException(e);\n\t\t}\n\t\tcatch (IOException ignore) {\n\t\t\treturn Optional.empty();\n\t\t}\n\t\tfinally {\n\t\t\tprocess.destroyForcibly();\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.trimAtEnd(StringBuilder)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static String trimAtEnd(StringBuilder value) {\n\t\tint endIndex = value.length();\n\t\tfor (int i = value.length() - 1; i >= 0; i--) {\n\t\t\tif (Character.isWhitespace(value.charAt(i))) {\n\t\t\t\tendIndex--;\n\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t\treturn value.substring(0, endIndex);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.startProcess(String[])",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private Process startProcess(String[] command) {\n\t\tProcess process;\n\t\ttry {\n\t\t\tprocess = new ProcessBuilder().directory(workingDir.toFile()).command(command).start();\n\t\t}\n\t\tcatch (IOException e) {\n\t\t\tthrow new UncheckedIOException(\"Failed to start process\", e);\n\t\t}\n\t\treturn process;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/before/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "after_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.testPlanExecutionStarted(TestPlan)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n\tpublic void testPlanExecutionStarted(TestPlan testPlan) {\n\t\tConfigurationParameters config = testPlan.getConfigurationParameters();\n\t\tif (isEnabled(config)) {\n\t\t\tNamespaceRegistry namespaceRegistry = NamespaceRegistry.builder(Namespace.REPORTING_CORE) //\n\t\t\t\t\t.add(\"e\", Namespace.REPORTING_EVENTS) //\n\t\t\t\t\t.add(\"git\", Namespace.REPORTING_GIT) //\n\t\t\t\t\t.add(\"java\", Namespace.REPORTING_JAVA) //\n\t\t\t\t\t.add(\"junit\", JUnitFactory.NAMESPACE, \"https://schemas.junit.org/open-test-reporting/junit-1.9.xsd\") //\n\t\t\t\t\t.build();\n\t\t\toutputDir = testPlan.getOutputDirectoryProvider().getRootDirectory();\n\t\t\tPath eventsXml = outputDir.resolve(\"open-test-report.xml\");\n\t\t\ttry {\n\t\t\t\teventsFileWriter = Events.createDocumentWriter(namespaceRegistry, eventsXml);\n\t\t\t\treportInfrastructure();\n\t\t\t}\n\t\t\tcatch (Exception e) {\n\t\t\t\tthrow new JUnitException(\"Failed to initialize XML events file: \" + eventsXml, e);\n\t\t\t}\n\t\t}\n\t}",
+        "after_fix": "@Override\n\tpublic void testPlanExecutionStarted(TestPlan testPlan) {\n\t\tConfigurationParameters config = testPlan.getConfigurationParameters();\n\t\tif (isEnabled(config)) {\n\t\t\tNamespaceRegistry namespaceRegistry = NamespaceRegistry.builder(Namespace.REPORTING_CORE) //\n\t\t\t\t\t.add(\"e\", Namespace.REPORTING_EVENTS) //\n\t\t\t\t\t.add(\"git\", Namespace.REPORTING_GIT) //\n\t\t\t\t\t.add(\"java\", Namespace.REPORTING_JAVA) //\n\t\t\t\t\t.add(\"junit\", JUnitFactory.NAMESPACE, \"https://schemas.junit.org/open-test-reporting/junit-1.9.xsd\") //\n\t\t\t\t\t.build();\n\t\t\toutputDir = testPlan.getOutputDirectoryProvider().getRootDirectory();\n\t\t\tPath eventsXml = outputDir.resolve(\"open-test-report.xml\");\n\t\t\ttry {\n\t\t\t\teventsFileWriter = Events.createDocumentWriter(namespaceRegistry, eventsXml);\n\t\t\t\treportInfrastructure(config);\n\t\t\t}\n\t\t\tcatch (Exception e) {\n\t\t\t\tthrow new JUnitException(\"Failed to initialize XML events file: \" + eventsXml, e);\n\t\t\t}\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/before/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "after_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java",
+        "symbol": "OpenTestReportGeneratingListener.isEnabled(ConfigurationParameters)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Boolean isEnabled(ConfigurationParameters config) {\n\t\treturn config.getBoolean(ENABLED_PROPERTY_NAME).orElse(false);\n\t}",
+        "after_fix": "private boolean isEnabled(ConfigurationParameters config) {\n\t\treturn config.getBoolean(ENABLED_PROPERTY_NAME).orElse(false);\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.assertThatXml(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static XmlAssert assertThatXml(Path xmlFile) {\n\t\treturn XmlAssert.assertThat(xmlFile) //\n\t\t\t\t.withNamespaceContext(NAMESPACE_CONTEXT);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.stripsCredentialsFromOriginUrl(String,String,Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ParameterizedTest\n\t@CsvSource(textBlock = \"\"\"\n\t\t\t\thttps://foo:bar@github.com/junit-team/junit5.git, https://***@github.com/junit-team/junit5.git\n\t\t\t\thttps://token@github.com/junit-team/junit5.git,   https://***@github.com/junit-team/junit5.git\n\t\t\t\tfoo@github.com:junit-team/junit5.git,             ***@github.com:junit-team/junit5.git\n\t\t\t\tssh://foo@github.com:junit-team/junit5.git,       ssh://***@github.com:junit-team/junit5.git\n\t\t\t\tgit@github.com:junit-team/junit5.git,             git@github.com:junit-team/junit5.git\n\t\t\t\tssh://git@github.com:junit-team/junit5.git,       ssh://git@github.com:junit-team/junit5.git\n\t\t\t\"\"\")\n\tvoid stripsCredentialsFromOriginUrl(String configuredUrl, String reportedUrl, @TempDir Path tempDirectory)\n\t\t\tthrows Exception {\n\n\t\tassumeTrue(tryExecGit(tempDirectory, \"--version\").exitCode() == 0, \"git not installed\");\n\t\texecGit(tempDirectory, \"init\", \"--initial-branch=my_branch\");\n\t\texecGit(tempDirectory, \"remote\", \"add\", \"origin\", configuredUrl);\n\n\t\tvar engine = new DemoHierarchicalTestEngine(\"dummy\");\n\n\t\texecuteTests(tempDirectory, engine, tempDirectory.resolve(\"junit-reports\"),\n\t\t\tMap.of(GIT_ENABLED_PROPERTY_NAME, \"true\"));\n\n\t\tvar xmlFile = findPath(tempDirectory, \"glob:**/open-test-report.xml\");\n\t\tassertThat(validate(xmlFile)).isEmpty();\n\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:repository/@originUrl\") //\n\t\t\t\t.isEqualTo(reportedUrl);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.executeTests(Path,TestEngine,Path,Map<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void executeTests(Path tempDirectory, TestEngine engine, Path outputDir,\n\t\t\tMap<String, String> extraConfigurationParameters) {\n\t\tvar request = request() //\n\t\t\t\t.selectors(selectUniqueId(UniqueId.forEngine(engine.getId()))) //\n\t\t\t\t.enableImplicitConfigurationParameters(false) //\n\t\t\t\t.configurationParameter(ENABLED_PROPERTY_NAME, String.valueOf(true)) //\n\t\t\t\t.configurationParameter(CAPTURE_STDOUT_PROPERTY_NAME, String.valueOf(true)) //\n\t\t\t\t.configurationParameter(CAPTURE_STDERR_PROPERTY_NAME, String.valueOf(true)) //\n\t\t\t\t.configurationParameter(OUTPUT_DIR_PROPERTY_NAME, outputDir.toString()) //\n\t\t\t\t.configurationParameters(extraConfigurationParameters) //\n\t\t\t\t.build();\n\t\tcreateLauncher(engine).execute(request, new OpenTestReportGeneratingListener(tempDirectory));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.includesGitInfoWhenEnabled(String,Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ParameterizedTest\n\t@ValueSource(strings = { \"https://github.com/junit-team/junit-framework.git\",\n\t\t\t\"git@github.com:junit-team/junit-framework.git\" })\n\tvoid includesGitInfoWhenEnabled(String originUrl, @TempDir Path tempDirectory) throws Exception {\n\n\t\tassumeTrue(tryExecGit(tempDirectory, \"--version\").exitCode() == 0, \"git not installed\");\n\t\texecGit(tempDirectory, \"init\", \"--initial-branch=my_branch\");\n\t\texecGit(tempDirectory, \"remote\", \"add\", \"origin\", originUrl);\n\n\t\tFiles.writeString(tempDirectory.resolve(\"README.md\"), \"Hello, world!\");\n\t\texecGit(tempDirectory, \"add\", \".\");\n\n\t\texecGit(tempDirectory, \"config\", \"user.name\", \"Alice\");\n\t\texecGit(tempDirectory, \"config\", \"user.email\", \"alice@example.org\");\n\t\texecGit(tempDirectory, \"commit\", \"-m\", \"Initial commit\");\n\n\t\tvar engine = new DemoHierarchicalTestEngine(\"dummy\");\n\n\t\texecuteTests(tempDirectory, engine, tempDirectory.resolve(\"junit-reports\"));\n\n\t\tvar xmlFile = findPath(tempDirectory, \"glob:**/open-test-report.xml\");\n\t\tassertThat(validate(xmlFile)).isEmpty();\n\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.doesNotHaveXPath(\"/e:events/core:infrastructure/git:repository\");\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.doesNotHaveXPath(\"/e:events/core:infrastructure/git:branch\");\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.doesNotHaveXPath(\"/e:events/core:infrastructure/git:commit\");\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.doesNotHaveXPath(\"/e:events/core:infrastructure/git:status\");\n\n\t\texecuteTests(tempDirectory, engine, tempDirectory.resolve(\"junit-reports\"),\n\t\t\tMap.of(GIT_ENABLED_PROPERTY_NAME, \"true\"));\n\n\t\tassertThat(validate(xmlFile)).isEmpty();\n\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:repository/@originUrl\") //\n\t\t\t\t.isEqualTo(originUrl);\n\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:branch\") //\n\t\t\t\t.isEqualTo(\"my_branch\");\n\n\t\tvar commitHash = execGit(tempDirectory, \"rev-parse\", \"--verify\", \"HEAD\").stdOut().trim();\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:commit\") //\n\t\t\t\t.isEqualTo(commitHash);\n\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:status/@clean\") //\n\t\t\t\t.isEqualTo(false);\n\n\t\tassertThatXml(xmlFile) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:status\") //\n\t\t\t\t.startsWith(\"?? junit-reports\");\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.includesGitInfo(String,Path)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@ParameterizedTest\n\t@ValueSource(strings = { \"https://github.com/junit-team/junit-framework.git\",\n\t\t\t\"git@github.com:junit-team/junit-framework.git\" })\n\tvoid includesGitInfo(String originUrl, @TempDir Path tempDirectory) throws Exception {\n\n\t\tassumeTrue(tryExecGit(tempDirectory, \"--version\").exitCode() == 0, \"git not installed\");\n\t\texecGit(tempDirectory, \"init\", \"--initial-branch=my_branch\");\n\t\texecGit(tempDirectory, \"remote\", \"add\", \"origin\", originUrl);\n\n\t\tFiles.writeString(tempDirectory.resolve(\"README.md\"), \"Hello, world!\");\n\t\texecGit(tempDirectory, \"add\", \".\");\n\n\t\texecGit(tempDirectory, \"config\", \"user.name\", \"Alice\");\n\t\texecGit(tempDirectory, \"config\", \"user.email\", \"alice@example.org\");\n\t\texecGit(tempDirectory, \"commit\", \"-m\", \"Initial commit\");\n\n\t\tvar engine = new DemoHierarchicalTestEngine(\"dummy\");\n\n\t\texecuteTests(tempDirectory, engine, tempDirectory.resolve(\"junit-reports\"));\n\n\t\tvar xmlFile = findPath(tempDirectory, \"glob:**/open-test-report.xml\");\n\t\tassertThat(validate(xmlFile)).isEmpty();\n\n\t\tvar namespaceContext = Map.of(\"core\", Namespace.REPORTING_CORE.getUri(), \"e\",\n\t\t\tNamespace.REPORTING_EVENTS.getUri(), \"git\", Namespace.REPORTING_GIT.getUri());\n\n\t\tXmlAssert.assertThat(xmlFile) //\n\t\t\t\t.withNamespaceContext(namespaceContext) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:repository/@originUrl\") //\n\t\t\t\t.isEqualTo(originUrl);\n\n\t\tXmlAssert.assertThat(xmlFile) //\n\t\t\t\t.withNamespaceContext(namespaceContext) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:branch\") //\n\t\t\t\t.isEqualTo(\"my_branch\");\n\n\t\tvar commitHash = execGit(tempDirectory, \"rev-parse\", \"--verify\", \"HEAD\").stdOut().trim();\n\t\tXmlAssert.assertThat(xmlFile) //\n\t\t\t\t.withNamespaceContext(namespaceContext) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:commit\") //\n\t\t\t\t.isEqualTo(commitHash);\n\n\t\tXmlAssert.assertThat(xmlFile) //\n\t\t\t\t.withNamespaceContext(namespaceContext) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:status/@clean\") //\n\t\t\t\t.isEqualTo(false);\n\n\t\tXmlAssert.assertThat(xmlFile) //\n\t\t\t\t.withNamespaceContext(namespaceContext) //\n\t\t\t\t.valueByXPath(\"/e:events/core:infrastructure/git:status\") //\n\t\t\t\t.startsWith(\"?? junit-reports\");\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/before/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "after_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.executeTests(Path,TestEngine,Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void executeTests(Path tempDirectory, TestEngine engine, Path outputDir) {\n\t\tvar build = request() //\n\t\t\t\t.selectors(selectUniqueId(UniqueId.forEngine(engine.getId()))) //\n\t\t\t\t.configurationParameter(ENABLED_PROPERTY_NAME, String.valueOf(true)) //\n\t\t\t\t.configurationParameter(CAPTURE_STDOUT_PROPERTY_NAME, String.valueOf(true)) //\n\t\t\t\t.configurationParameter(CAPTURE_STDERR_PROPERTY_NAME, String.valueOf(true)) //\n\t\t\t\t.configurationParameter(OUTPUT_DIR_PROPERTY_NAME, outputDir.toString()) //\n\t\t\t\t.build();\n\t\tcreateLauncher(engine).execute(build, new OpenTestReportGeneratingListener(tempDirectory));\n\t}",
+        "after_fix": "private static void executeTests(Path tempDirectory, TestEngine engine, Path outputDir) {\n\t\texecuteTests(tempDirectory, engine, outputDir, Map.of());\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/before/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "after_path": "file_dataset/104_junit-team_junit-framework_d4fc834c/after/platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java",
+        "symbol": "OpenTestReportGeneratingListenerTests.validate(Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private ValidationResult validate(Path xmlFile) throws URISyntaxException {\n\t\tvar catalogUri = requireNonNull(getClass().getResource(\"catalog.xml\")).toURI();\n\t\treturn new DefaultValidator(catalogUri).validate(xmlFile);\n\t}",
+        "after_fix": "private ValidationResult validate(Path xmlFile) throws URISyntaxException {\n\t\tvar catalogUri = requireNonNull(getClass().getResource(\"catalog.xml\")).toURI();\n\t\treturn new DefaultValidator(catalogUri).validate(xmlFile);\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

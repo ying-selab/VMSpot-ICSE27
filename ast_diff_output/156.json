@@ -1,0 +1,140 @@
+[
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.findMethod(Method,Class<?>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Method findMethod(Method method, Class<?> targetClass) {\n\t\tfor (Method candidate : targetClass.getDeclaredMethods()) {\n\t\t\tif (candidate == method) {\n\t\t\t\treturn candidate;\n\t\t\t}\n\t\t\tif (isOverride(method, candidate)) {\n\t\t\t\treturn candidate;\n\t\t\t}\n\t\t}\n\t\treturn null;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.hasSameParameterTypes(Method,Method)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean hasSameParameterTypes(Method rootMethod, Method candidateMethod) {\n\t\tif (candidateMethod.getParameterCount() != rootMethod.getParameterCount()) {\n\t\t\treturn false;\n\t\t}\n\t\tClass<?>[] rootParameterTypes = rootMethod.getParameterTypes();\n\t\tClass<?>[] candidateParameterTypes = candidateMethod.getParameterTypes();\n\t\tif (Arrays.equals(candidateParameterTypes, rootParameterTypes)) {\n\t\t\treturn true;\n\t\t}\n\t\treturn hasSameGenericTypeParameters(rootMethod, candidateMethod, rootParameterTypes);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.isOverride(Method,Method)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isOverride(Method rootMethod, Method candidateMethod) {\n\t\treturn (!Modifier.isPrivate(candidateMethod.getModifiers())\n\t\t\t\t&& candidateMethod.getName().equals(rootMethod.getName())\n\t\t\t\t&& hasSameParameterTypes(rootMethod, candidateMethod));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.hasSameGenericTypeParameters(Method,Method,Class<?>[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean hasSameGenericTypeParameters(Method rootMethod, Method candidateMethod,\n\t\t\tClass<?>[] rootParameterTypes) {\n\n\t\tClass<?> sourceDeclaringClass = rootMethod.getDeclaringClass();\n\t\tClass<?> candidateDeclaringClass = candidateMethod.getDeclaringClass();\n\t\tif (!candidateDeclaringClass.isAssignableFrom(sourceDeclaringClass)) {\n\t\t\treturn false;\n\t\t}\n\t\tfor (int i = 0; i < rootParameterTypes.length; i++) {\n\t\t\tClass<?> resolvedParameterType = ResolvableType.forMethodParameter(candidateMethod, i, sourceDeclaringClass)\n\t\t\t\t.resolve();\n\t\t\tif (rootParameterTypes[i] != resolvedParameterType) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "java.lang.reflect.Modifier",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.lang.reflect.Modifier",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "org.springframework.core.ResolvableType",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.core.ResolvableType",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/before/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "after_path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/main/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScanner.java",
+        "symbol": "UniqueSecurityAnnotationScanner.findClosestMethodAnnotations(Method,Class<?>,Set<Class<?>>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private List<MergedAnnotation<A>> findClosestMethodAnnotations(Method method, Class<?> targetClass,\n\t\t\tSet<Class<?>> classesToSkip) {\n\t\tif (targetClass == null || classesToSkip.contains(targetClass) || targetClass == Object.class) {\n\t\t\treturn Collections.emptyList();\n\t\t}\n\t\tclassesToSkip.add(targetClass);\n\t\ttry {\n\t\t\tMethod methodToUse = targetClass.getDeclaredMethod(method.getName(), method.getParameterTypes());\n\t\t\tList<MergedAnnotation<A>> annotations = findDirectAnnotations(methodToUse);\n\t\t\tif (!annotations.isEmpty()) {\n\t\t\t\treturn annotations;\n\t\t\t}\n\t\t}\n\t\tcatch (NoSuchMethodException ex) {\n\t\t\t// move on\n\t\t}\n\t\tList<MergedAnnotation<A>> annotations = new ArrayList<>();\n\t\tannotations.addAll(findClosestMethodAnnotations(method, targetClass.getSuperclass(), classesToSkip));\n\t\tfor (Class<?> inter : targetClass.getInterfaces()) {\n\t\t\tannotations.addAll(findClosestMethodAnnotations(method, inter, classesToSkip));\n\t\t}\n\t\treturn annotations;\n\t}",
+        "after_fix": "private List<MergedAnnotation<A>> findClosestMethodAnnotations(Method method, Class<?> targetClass,\n\t\t\tSet<Class<?>> classesToSkip) {\n\t\tif (targetClass == null || classesToSkip.contains(targetClass) || targetClass == Object.class) {\n\t\t\treturn Collections.emptyList();\n\t\t}\n\t\tclassesToSkip.add(targetClass);\n\t\tMethod methodToUse = findMethod(method, targetClass);\n\t\tif (methodToUse != null) {\n\t\t\tList<MergedAnnotation<A>> annotations = findDirectAnnotations(methodToUse);\n\t\t\tif (!annotations.isEmpty()) {\n\t\t\t\treturn annotations;\n\t\t\t}\n\t\t}\n\t\tList<MergedAnnotation<A>> annotations = new ArrayList<>(\n\t\t\t\tfindClosestMethodAnnotations(method, targetClass.getSuperclass(), classesToSkip));\n\t\tfor (Class<?> inter : targetClass.getInterfaces()) {\n\t\t\tannotations.addAll(findClosestMethodAnnotations(method, inter, classesToSkip));\n\t\t}\n\t\treturn annotations;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$MyServiceExt.getExt(T)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@PreAuthorize(\"thirtyone\")\n\t\tabstract T getExt(T t);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests.scanWhenAnnotationOnParameterizedInterfaceTheLocates()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// gh-16751\n\t@Test\n\tvoid scanWhenAnnotationOnParameterizedInterfaceTheLocates() throws Exception {\n\t\tMethod method = MyServiceImpl.class.getDeclaredMethod(\"get\", String.class);\n\t\tPreAuthorize pre = this.scanner.scan(method, method.getDeclaringClass());\n\t\tassertThat(pre).isNotNull();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$MyServiceExt.getExtByClass(Class<S>,T)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@PreAuthorize(\"thirtytwo\")\n\t\tabstract <S extends Number> S getExtByClass(Class<S> clazz, T t);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests.scanWhenAnnotationOnParameterizedMethodThenLocates()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// gh-16751\n\t@Test\n\tvoid scanWhenAnnotationOnParameterizedMethodThenLocates() throws Exception {\n\t\tMethod method = MyServiceImpl.class.getDeclaredMethod(\"getExtByClass\", Class.class, Long.class);\n\t\tPreAuthorize pre = this.scanner.scan(method, method.getDeclaringClass());\n\t\tassertThat(pre).isNotNull();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$MyServiceImpl.get(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic Integer get(final String s) {\n\t\t\treturn 0;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$MyServiceImpl.getExtByClass(Class<S>,Long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\t<S extends Number> S getExtByClass(Class<S> clazz, Long l) {\n\t\t\treturn null;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$MyServiceImpl.getExt(Long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tLong getExt(Long o) {\n\t\t\treturn 0L;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests.scanWhenAnnotationOnParameterizedSuperClassThenLocates()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// gh-16751\n\t@Test\n\tvoid scanWhenAnnotationOnParameterizedSuperClassThenLocates() throws Exception {\n\t\tMethod method = MyServiceImpl.class.getDeclaredMethod(\"getExt\", Long.class);\n\t\tPreAuthorize pre = this.scanner.scan(method, method.getDeclaringClass());\n\t\tassertThat(pre).isNotNull();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/156_spring-projects_spring-security_dc2e1af2/after/core/src/test/java/org/springframework/security/core/annotation/UniqueSecurityAnnotationScannerTests.java",
+        "symbol": "UniqueSecurityAnnotationScannerTests$MyService.get(U)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@PreAuthorize(\"thirty\")\n\t\tC get(U u);",
+        "source": "tree-sitter"
+    }
+]

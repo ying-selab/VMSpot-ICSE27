@@ -1,0 +1,13 @@
+{
+  "fix_commit": "d8398f689a5ccd505bd62eee2bd6670a29133110",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "iidm/iidm-criteria/src/main/java/com/powsybl/iidm/criteria/RegexCriterion.java"
+    },
+    {
+      "status": "A",
+      "path": "iidm/iidm-criteria/src/test/java/com/powsybl/iidm/criteria/RegexCriterionTest.java"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+    {
+        "before_path": "file_dataset/111_apache_cxf_24e50ffe/before/rt/transports/jms/src/main/java/org/apache/cxf/transport/jms/util/JndiHelper.java",
+        "after_path": "file_dataset/111_apache_cxf_24e50ffe/after/rt/transports/jms/src/main/java/org/apache/cxf/transport/jms/util/JndiHelper.java",
+        "symbol": "JndiHelper.JndiHelper(Properties)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Create a new JndiTemplate instance, using the given environment.\n     */\n    public JndiHelper(Properties environment) {\n        this.environment = environment;\n    }",
+        "after_fix": "/**\n     * Create a new JndiTemplate instance, using the given environment.\n     */\n    public JndiHelper(Properties environment) {\n        this.environment = environment;\n\n        // Avoid unsafe protocols if they are somehow misconfigured\n        String providerUrl = environment.getProperty(Context.PROVIDER_URL);\n        if (providerUrl != null && (providerUrl.startsWith(\"ldap://\")\n                || providerUrl.startsWith(\"rmi://\"))) {\n            throw new IllegalArgumentException(\"Unsafe protocol in JNDI URL: \" + providerUrl);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/111_apache_cxf_24e50ffe/after/rt/transports/jms/src/test/java/org/apache/cxf/transport/jms/JMSConfigFactoryTest.java",
+        "symbol": "JMSConfigFactoryTest.testJndiForbiddenProtocol()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testJndiForbiddenProtocol() throws Exception {\n        Properties env = new Properties();\n        env.put(Context.INITIAL_CONTEXT_FACTORY, \"com.sun.jndi.ldap.LdapCtxFactory\");\n        env.put(Context.PROVIDER_URL, \"ldap://127.0.0.1:12345\");\n        // Allow following referrals (important for LDAP injection)\n        env.put(Context.REFERRAL, \"follow\");\n        \n        JMSConfiguration jmsConfig = new JMSConfiguration();\n        jmsConfig.setJndiEnvironment(env);\n        jmsConfig.setConnectionFactoryName(\"objectName\");\n        \n        try {\n            jmsConfig.getConnectionFactory();\n            Assert.fail(\"JNDI lookup should have failed\");\n        } catch (Exception e) {\n            Assert.assertTrue(e.getMessage().contains(\"Unsafe protocol in JNDI URL\"));\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

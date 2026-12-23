@@ -1,0 +1,13 @@
+{
+  "fix_commit": "fd75d5b614e925412d0cbeda6ed703450076d65a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "commons-vfs2/src/main/java/org/apache/commons/vfs2/cache/SoftRefFilesCache.java"
+    },
+    {
+      "status": "M",
+      "path": "commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/sftp/SftpFileSystem.java"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[
+    {
+        "before_path": "file_dataset/115_apache_geode_57099090/before/geode-web/src/main/java/org/apache/geode/management/internal/web/controllers/ShellCommandsController.java",
+        "after_path": "file_dataset/115_apache_geode_57099090/after/geode-web/src/main/java/org/apache/geode/management/internal/web/controllers/ShellCommandsController.java",
+        "symbol": "ShellCommandsController.command(String,MultipartFile[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@RequestMapping(method = {RequestMethod.GET, RequestMethod.POST}, value = \"/management/commands\")\n  public ResponseEntity<InputStreamResource> command(@RequestParam(value = \"cmd\") String command,\n      @RequestParam(value = \"resources\", required = false) MultipartFile[] fileResource)\n      throws IOException {\n    String result = processCommand(command, getEnvironment(), fileResource);\n    return getResponse(result);\n  }",
+        "after_fix": "@RequestMapping(method = {RequestMethod.POST}, value = \"/management/commands\")\n  public ResponseEntity<InputStreamResource> command(@RequestParam(value = \"cmd\") String command,\n      @RequestParam(value = \"resources\", required = false) MultipartFile[] fileResource)\n      throws IOException {\n    String result = processCommand(command, getEnvironment(), fileResource);\n    return getResponse(result);\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

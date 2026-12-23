@@ -1,0 +1,96 @@
+[
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "java.net.MalformedURLException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.MalformedURLException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "org.owasp.encoder.Encode",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.owasp.encoder.Encode",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/before/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "after_path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "ApplitoolsBuildWrapper$DescriptorImpl.validURL(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static boolean validURL(String url)\n        {\n            // Just making sure the URL is valid.\n            try {\n                new URL(url);\n            } catch (Exception ex) {\n                return false;\n            }\n            return true;\n        }",
+        "after_fix": "public static boolean validURL(String url) {\n            if (url != null) {\n                url = url.trim();\n                if (!url.isEmpty()) {\n                    String sanitizedUrl = Encode.forHtmlAttribute(url);\n                    if (sanitizedUrl.equals(url)) {\n                        try {\n                            URL uri = new URL(url);\n                            return uri.getQuery() == null && uri.getHost() != null && !uri.getHost().isEmpty();\n                        } catch (MalformedURLException e) {\n                            return false;\n                        }\n                    }\n                }\n            }\n            return false;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/before/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "after_path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.setServerURL(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void setServerURL(String serverURL)\n    {\n        this.serverURL = serverURL;\n    }",
+        "after_fix": "public void setServerURL(String serverURL)\n    {\n        if (ApplitoolsBuildWrapper.DescriptorImpl.validURL(serverURL)) {\n            this.serverURL = serverURL.trim();\n        } else {\n            this.serverURL = ApplitoolsCommon.APPLITOOLS_DEFAULT_URL;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/before/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "after_path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.ApplitoolsProjectConfigProperty(String,boolean,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public ApplitoolsProjectConfigProperty(String serverURL, boolean notifyOnCompletion, String applitoolsApiKey,\n                                           boolean dontCloseBatches, boolean eyesScmIntegrationEnabled) {\n        this.serverURL = serverURL;\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n    }",
+        "after_fix": "public ApplitoolsProjectConfigProperty(String serverURL, boolean notifyOnCompletion, String applitoolsApiKey,\n                                           boolean dontCloseBatches, boolean eyesScmIntegrationEnabled) {\n        this.setServerURL(serverURL);\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/test/UrlValidatorTests.java",
+        "symbol": "UrlValidatorTests.TestInvalidUrlExpectFalse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void TestInvalidUrlExpectFalse()\n    {\n        boolean result = ApplitoolsBuildWrapper.DescriptorImpl.validURL(\"https://\");\n        Assert.assertFalse(result);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/test/UrlValidatorTests.java",
+        "symbol": "UrlValidatorTests.TestInvalidUrlWithXssInjectionExpectFalse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void TestInvalidUrlWithXssInjectionExpectFalse()\n    {\n        boolean result = ApplitoolsBuildWrapper.DescriptorImpl.validURL(\"https://eyes.applitools.com/\\\"></iframe><script>alert(1337)</script><div x=\\\"\");\n        Assert.assertFalse(result);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/test/UrlValidatorTests.java",
+        "symbol": "UrlValidatorTests.TestValidUrlExpectTrue()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void TestValidUrlExpectTrue()\n    {\n        boolean result = ApplitoolsBuildWrapper.DescriptorImpl.validURL(\"https://eyes.applitools.com\");\n        Assert.assertTrue(result);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/test/UrlValidatorTests.java",
+        "symbol": "UrlValidatorTests.TesEmptyUrlExpectFalse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void TesEmptyUrlExpectFalse()\n    {\n        boolean result = ApplitoolsBuildWrapper.DescriptorImpl.validURL(\"\");\n        Assert.assertFalse(result);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/test/UrlValidatorTests.java",
+        "symbol": "UrlValidatorTests.TestValidUrlWithQueryExpectFalse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void TestValidUrlWithQueryExpectFalse()\n    {\n        boolean result = ApplitoolsBuildWrapper.DescriptorImpl.validURL(\"https://eyes.applitools.com?a=b\");\n        Assert.assertFalse(result);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/100_jenkinsci_applitools-eyes-plugin_b8eaadc5/after/src/main/test/UrlValidatorTests.java",
+        "symbol": "UrlValidatorTests.TesNullUrlExpectFalse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void TesNullUrlExpectFalse()\n    {\n        boolean result = ApplitoolsBuildWrapper.DescriptorImpl.validURL(null);\n        Assert.assertFalse(result);\n    }",
+        "source": "tree-sitter"
+    }
+]

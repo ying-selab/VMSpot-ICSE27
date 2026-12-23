@@ -1,0 +1,84 @@
+diff --git a/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java b/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java
+index 89fbb6d78cb0..7685ffc8f323 100644
+--- a/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java
++++ b/dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java
+@@ -1010,6 +1010,34 @@ protected void addDCValue(Context c, Item i, String schema, Node n)
+         }
+     }
+ 
++    /**
++     * Ensures a file path does not attempt to access files outside the designated parent directory.
++     *
++     * @param parentDir          The absolute path to the parent directory that should contain the file
++     * @param fileName           The name or path of the file to validate
++     * @throws IOException       If an error occurs while resolving canonical paths, or the file path attempts
++     *                           to access a location outside the parent directory
++     */
++    private void validateFilePath(String parentDir, String fileName) throws IOException {
++        File parent = new File(parentDir);
++        File file = new File(fileName);
++
++        // If the fileName is not an absolute path, we resolve it against the parentDir
++        if (!file.isAbsolute()) {
++            file = new File(parent, fileName);
++        }
++
++        String parentCanonicalPath = parent.getCanonicalPath();
++        String fileCanonicalPath = file.getCanonicalPath();
++
++        if (!fileCanonicalPath.startsWith(parentCanonicalPath)) {
++            log.error("File path outside of canonical root requested: fileCanonicalPath={} does not begin " +
++                "with parentCanonicalPath={}", fileCanonicalPath, parentCanonicalPath);
++            throw new IOException("Illegal file path '" + fileName + "' encountered. This references a path " +
++                "outside of the import package. Please see the system logs for more details.");
++        }
++    }
++
+     /**
+      * Read the collections file inside the item directory. If there
+      * is one and it is not empty return a list of collections in
+@@ -1210,6 +1238,7 @@ protected List<String> processContentsFile(Context c, Item i, String path,
+                             sDescription = sDescription.replaceFirst("description:", "");
+                         }
+ 
++                        validateFilePath(path, sFilePath);
+                         registerBitstream(c, i, iAssetstore, sFilePath, sBundle, sDescription);
+                         logInfo("\tRegistering Bitstream: " + sFilePath
+                             + "\tAssetstore: " + iAssetstore
+@@ -1423,6 +1452,7 @@ protected void processContentFileEntry(Context c, Item i, String path,
+             return;
+         }
+ 
++        validateFilePath(path, fileName);
+         String fullpath = path + File.separatorChar + fileName;
+ 
+         // get an input stream
+diff --git a/dspace-api/src/main/java/org/dspace/storage/bitstore/DSBitStoreService.java b/dspace-api/src/main/java/org/dspace/storage/bitstore/DSBitStoreService.java
+index 6fef7365e482..7743b93ca4ba 100644
+--- a/dspace-api/src/main/java/org/dspace/storage/bitstore/DSBitStoreService.java
++++ b/dspace-api/src/main/java/org/dspace/storage/bitstore/DSBitStoreService.java
+@@ -12,6 +12,7 @@
+ import java.io.FileOutputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
++import java.nio.file.Path;
+ import java.security.DigestInputStream;
+ import java.security.MessageDigest;
+ import java.security.NoSuchAlgorithmException;
+@@ -249,7 +250,15 @@ protected File getFile(Bitstream bitstream) throws IOException {
+             log.debug("Local filename for " + sInternalId + " is "
+                           + bufFilename.toString());
+         }
+-        return new File(bufFilename.toString());
++        File bitstreamFile = new File(bufFilename.toString());
++        Path normalizedPath = bitstreamFile.toPath().normalize();
++        if (!normalizedPath.startsWith(baseDir.getAbsolutePath())) {
++            log.error("Bitstream path outside of assetstore root requested:" +
++                    "bitstream={}, path={}, assetstore={}",
++                    bitstream.getID(), normalizedPath, baseDir.getAbsolutePath());
++            throw new IOException("Illegal bitstream path constructed");
++        }
++        return bitstreamFile;
+     }
+ 
+     public boolean isRegisteredBitstream(String internalId) {

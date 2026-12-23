@@ -1,0 +1,78 @@
+[
+    {
+        "before_path": "file_dataset/058_vaadin_flow-components_bfe9e507/before/vaadin-upload-flow-parent/vaadin-upload-flow/src/main/java/com/vaadin/flow/component/upload/Upload.java",
+        "after_path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow/src/main/java/com/vaadin/flow/component/upload/Upload.java",
+        "symbol": "Upload.endUpload()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void endUpload() {\n        activeUploads--;\n        interrupted = false;\n    }",
+        "after_fix": "private void endUpload() {\n        activeUploads--;\n        if (activeUploads == 0) {\n            interrupted = false;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/058_vaadin_flow-components_bfe9e507/before/vaadin-upload-flow-parent/vaadin-upload-flow/src/main/java/com/vaadin/flow/component/upload/Upload.java",
+        "after_path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow/src/main/java/com/vaadin/flow/component/upload/Upload.java",
+        "symbol": "Upload.interrupted",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private boolean interrupted = false;",
+        "after_fix": "private volatile boolean interrupted = false;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/main/java/com/vaadin/flow/component/upload/tests/UploadInterruptView.java",
+        "symbol": "UploadInterruptView$SlowOutputStream.SlowOutputStream(OutputStream,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "SlowOutputStream(OutputStream delegate, int delay) {\n            super(delegate);\n            this.delay = delay;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/main/java/com/vaadin/flow/component/upload/tests/UploadInterruptView.java",
+        "symbol": "UploadInterruptView.UploadInterruptView()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public UploadInterruptView() {\n        Div output = new Div();\n        output.setId(\"test-output\");\n        Div eventsOutput = new Div();\n        eventsOutput.setId(\"test-events-output\");\n\n        MultiFileMemoryBuffer buffer = new SlowMultiFileMemoryBuffer();\n        Upload upload = new Upload(buffer);\n        upload.setAcceptedFileTypes(\".txt\");\n        upload.addStartedListener(event -> {\n            if (isInterruptableFile(event.getFileName())) {\n                event.getUpload().interruptUpload();\n            }\n        });\n        upload.addFailedListener(event -> {\n            eventsOutput.add(\"-failed\");\n            output.add(\"FAILED:\" + event.getFileName() + \",\"\n                    + event.getReason().getMessage());\n        });\n        upload.addSucceededListener(event -> eventsOutput.add(\"-succeeded\"));\n        upload.addAllFinishedListener(event -> eventsOutput.add(\"-finished\"));\n\n        add(upload, output, eventsOutput);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/main/java/com/vaadin/flow/component/upload/tests/UploadInterruptView.java",
+        "symbol": "UploadInterruptView$SlowMultiFileMemoryBuffer.receiveUpload(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public OutputStream receiveUpload(String fileName, String MIMEType) {\n            OutputStream outputStream = super.receiveUpload(fileName, MIMEType);\n            // Also delay the interrupted file to allow other uploads to start\n            int delay = isInterruptableFile(fileName) ? 500 : 1000;\n            return new SlowOutputStream(outputStream, delay);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/main/java/com/vaadin/flow/component/upload/tests/UploadInterruptView.java",
+        "symbol": "UploadInterruptView.isInterruptableFile(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isInterruptableFile(String fileName) {\n        return fileName != null && fileName.endsWith(\".interrupt.txt\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/main/java/com/vaadin/flow/component/upload/tests/UploadInterruptView.java",
+        "symbol": "UploadInterruptView$SlowOutputStream.write(byte[],int,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void write(byte[] b, int off, int len) throws IOException {\n            try {\n                Thread.sleep(delay);\n            } catch (InterruptedException e) {\n                Thread.currentThread().interrupt();\n                throw new IOException(\"Interrupted\", e);\n            }\n            super.write(b, off, len);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/test/java/com/vaadin/flow/component/upload/tests/UploadInterruptIT.java",
+        "symbol": "UploadInterruptIT.uploadMultipleFiles_interruptUpload_allOngoingUploadsInterrupted()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void uploadMultipleFiles_interruptUpload_allOngoingUploadsInterrupted()\n            throws Exception {\n\n        List<File> files = List.of(createTempFile(\"txt\"), createTempFile(\"txt\"),\n                createTempFile(\"interrupt.txt\"), createTempFile(\"txt\"),\n                createTempFile(\"txt\"));\n\n        upload.uploadMultiple(files, 10);\n\n        Assert.assertEquals(\"Expected all uploads to be interrupted\",\n                \"-failed-failed-failed-failed-failed-finished\",\n                eventsOutput.getText());\n\n        files.forEach(file -> Assert.assertTrue(\n                \"Expected upload of \" + file.getName() + \" to be failed\",\n                uploadOutput.getText().contains(\n                        \"FAILED:\" + file.getName() + \",Upload interrupted\")));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/058_vaadin_flow-components_bfe9e507/after/vaadin-upload-flow-parent/vaadin-upload-flow-integration-tests/src/test/java/com/vaadin/flow/component/upload/tests/UploadInterruptIT.java",
+        "symbol": "UploadInterruptIT.init()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Before\n    public void init() {\n        open();\n        upload = $(UploadElement.class).waitForFirst();\n        uploadOutput = $(\"div\").id(\"test-output\");\n        eventsOutput = $(\"div\").id(\"test-events-output\");\n    }",
+        "source": "tree-sitter"
+    }
+]

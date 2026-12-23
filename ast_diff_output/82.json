@@ -1,0 +1,546 @@
+[
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpDecoderConfig.java",
+        "symbol": "HttpDecoderConfig.isStrictLineParsing()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean isStrictLineParsing() {\n        return strictLineParsing;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpDecoderConfig.java",
+        "symbol": "HttpDecoderConfig.setStrictLineParsing(boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * The RFC 9112 specification for the HTTP protocol says that the initial start-line, and the following header\n     * field-lines, must be separated by a Carriage Return (CR) and Line Feed (LF) octet pair, but also offers that\n     * implementations \"MAY\" accept just a Line Feed octet as a separator.\n     * <p>\n     * Parsing leniencies can increase compatibility with a wider range of implementations, but can also cause\n     * security vulnerabilities, when multiple systems disagree on the meaning of leniently parsed messages.\n     * <p>\n     * When <em>strict line parsing</em> is enabled ({@code true}), then Netty will enforce that start- and header\n     * field-lines MUST be separated by a CR LF octet pair, and will produce messagas with failed\n     * {@link io.netty.handler.codec.DecoderResult}s.\n     * <p>\n     * When <em>strict line parsing</em> is disabled ({@code false}), then Netty will accept lone LF octets as line\n     * seperators for the start- and header field-lines.\n     * <p>\n     * See <a href=\"https://datatracker.ietf.org/doc/html/rfc9112#name-message-format\">RFC 9112 Section 2.1</a>.\n     * @param strictLineParsing Whether <em>strict line parsing</em> should be enabled ({@code true}),\n     * or not ({@code false}).\n     * @return This decoder config.\n     */\n    public HttpDecoderConfig setStrictLineParsing(boolean strictLineParsing) {\n        this.strictLineParsing = strictLineParsing;\n        return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpDecoderConfig.java",
+        "symbol": "HttpDecoderConfig.strictLineParsing",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean strictLineParsing = HttpObjectDecoder.DEFAULT_STRICT_LINE_PARSING;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder$LineParser.parse(ByteBuf,Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public ByteBuf parse(ByteBuf buffer, Runnable strictCRLFCheck) {\n            // Suppress a warning because HeaderParser.reset() is supposed to be called\n            reset();\n            final int readableBytes = buffer.readableBytes();\n            if (readableBytes == 0) {\n                return null;\n            }\n            if (currentState == State.SKIP_CONTROL_CHARS &&\n                    skipControlChars(buffer, readableBytes, buffer.readerIndex())) {\n                return null;\n            }\n            return super.parse(buffer, strictCRLFCheck);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.run()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public void run() {\n            throw new InvalidLineSeparatorException();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder$HeaderParser.parse(ByteBuf,Runnable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ByteBuf parse(ByteBuf buffer, Runnable strictCRLFCheck) {\n            final int readableBytes = buffer.readableBytes();\n            final int readerIndex = buffer.readerIndex();\n            final int maxBodySize = maxLength - size;\n            assert maxBodySize >= 0;\n            // adding 2 to account for both CR (if present) and LF\n            // don't remove 2L: it's key to cover maxLength = Integer.MAX_VALUE\n            final long maxBodySizeWithCRLF = maxBodySize + 2L;\n            final int toProcess = (int) Math.min(maxBodySizeWithCRLF, readableBytes);\n            final int toIndexExclusive = readerIndex + toProcess;\n            assert toIndexExclusive >= readerIndex;\n            final int indexOfLf = buffer.indexOf(readerIndex, toIndexExclusive, HttpConstants.LF);\n            if (indexOfLf == -1) {\n                if (readableBytes > maxBodySize) {\n                    // TODO: Respond with Bad Request and discard the traffic\n                    //    or close the connection.\n                    //       No need to notify the upstream handlers - just log.\n                    //       If decoding a response, just throw an exception.\n                    throw newException(maxLength);\n                }\n                return null;\n            }\n            final int endOfSeqIncluded;\n            if (indexOfLf > readerIndex && buffer.getByte(indexOfLf - 1) == HttpConstants.CR) {\n                // Drop CR if we had a CRLF pair\n                endOfSeqIncluded = indexOfLf - 1;\n            } else {\n                if (strictCRLFCheck != null) {\n                    strictCRLFCheck.run();\n                }\n                endOfSeqIncluded = indexOfLf;\n            }\n            final int newSize = endOfSeqIncluded - readerIndex;\n            if (newSize == 0) {\n                seq.clear();\n                buffer.readerIndex(indexOfLf + 1);\n                return seq;\n            }\n            int size = this.size + newSize;\n            if (size > maxLength) {\n                throw newException(maxLength);\n            }\n            this.size = size;\n            seq.clear();\n            seq.writeBytes(buffer, readerIndex, newSize);\n            buffer.readerIndex(indexOfLf + 1);\n            return seq;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder$HeaderParser.parse(ByteBuf)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ByteBuf parse(ByteBuf buffer) {\n            final int readableBytes = buffer.readableBytes();\n            final int readerIndex = buffer.readerIndex();\n            final int maxBodySize = maxLength - size;\n            assert maxBodySize >= 0;\n            // adding 2 to account for both CR (if present) and LF\n            // don't remove 2L: it's key to cover maxLength = Integer.MAX_VALUE\n            final long maxBodySizeWithCRLF = maxBodySize + 2L;\n            final int toProcess = (int) Math.min(maxBodySizeWithCRLF, readableBytes);\n            final int toIndexExclusive = readerIndex + toProcess;\n            assert toIndexExclusive >= readerIndex;\n            final int indexOfLf = buffer.indexOf(readerIndex, toIndexExclusive, HttpConstants.LF);\n            if (indexOfLf == -1) {\n                if (readableBytes > maxBodySize) {\n                    // TODO: Respond with Bad Request and discard the traffic\n                    //    or close the connection.\n                    //       No need to notify the upstream handlers - just log.\n                    //       If decoding a response, just throw an exception.\n                    throw newException(maxLength);\n                }\n                return null;\n            }\n            final int endOfSeqIncluded;\n            if (indexOfLf > readerIndex && buffer.getByte(indexOfLf - 1) == HttpConstants.CR) {\n                // Drop CR if we had a CRLF pair\n                endOfSeqIncluded = indexOfLf - 1;\n            } else {\n                endOfSeqIncluded = indexOfLf;\n            }\n            final int newSize = endOfSeqIncluded - readerIndex;\n            if (newSize == 0) {\n                seq.clear();\n                buffer.readerIndex(indexOfLf + 1);\n                return seq;\n            }\n            int size = this.size + newSize;\n            if (size > maxLength) {\n                throw newException(maxLength);\n            }\n            this.size = size;\n            seq.clear();\n            seq.writeBytes(buffer, readerIndex, newSize);\n            buffer.readerIndex(indexOfLf + 1);\n            return seq;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder$LineParser.parse(ByteBuf)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n        public ByteBuf parse(ByteBuf buffer) {\n            // Suppress a warning because HeaderParser.reset() is supposed to be called\n            reset();\n            final int readableBytes = buffer.readableBytes();\n            if (readableBytes == 0) {\n                return null;\n            }\n            final int readerIndex = buffer.readerIndex();\n            if (currentState == State.SKIP_CONTROL_CHARS && skipControlChars(buffer, readableBytes, readerIndex)) {\n                return null;\n            }\n            return super.parse(buffer);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.defaultStrictCRLFCheck",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Runnable defaultStrictCRLFCheck;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.THROW_INVALID_CHUNK_EXTENSION",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Runnable THROW_INVALID_CHUNK_EXTENSION = new Runnable() {\n        @Override\n        public void run() {\n            throw new InvalidChunkExtensionException();\n        }\n    };",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.THROW_INVALID_LINE_SEPARATOR",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Runnable THROW_INVALID_LINE_SEPARATOR = new Runnable() {\n        @Override\n        public void run() {\n            throw new InvalidLineSeparatorException();\n        }\n    };",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.DEFAULT_STRICT_LINE_PARSING",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final boolean DEFAULT_STRICT_LINE_PARSING =\n            SystemPropertyUtil.getBoolean(\"io.netty.handler.codec.http.defaultStrictLineParsing\", true);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "io.netty.util.internal.SystemPropertyUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.util.internal.SystemPropertyUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.readHeaders(ByteBuf)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private State readHeaders(ByteBuf buffer) {\n        final HttpMessage message = this.message;\n        final HttpHeaders headers = message.headers();\n\n        final HeaderParser headerParser = this.headerParser;\n\n        ByteBuf line = headerParser.parse(buffer);\n        if (line == null) {\n            return null;\n        }\n        int lineLength = line.readableBytes();\n        while (lineLength > 0) {\n            final byte[] lineContent = line.array();\n            final int startLine = line.arrayOffset() + line.readerIndex();\n            final byte firstChar = lineContent[startLine];\n            if (name != null && (firstChar == ' ' || firstChar == '\\t')) {\n                //please do not make one line from below code\n                //as it breaks +XX:OptimizeStringConcat optimization\n                String trimmedLine = langAsciiString(lineContent, startLine, lineLength).trim();\n                String valueStr = value;\n                value = valueStr + ' ' + trimmedLine;\n            } else {\n                if (name != null) {\n                    headers.add(name, value);\n                }\n                splitHeader(lineContent, startLine, lineLength);\n            }\n\n            line = headerParser.parse(buffer);\n            if (line == null) {\n                return null;\n            }\n            lineLength = line.readableBytes();\n        }\n\n        // Add the last header.\n        if (name != null) {\n            headers.add(name, value);\n        }\n\n        // reset name and value fields\n        name = null;\n        value = null;\n\n        // Done parsing initial line and headers. Set decoder result.\n        HttpMessageDecoderResult decoderResult = new HttpMessageDecoderResult(lineParser.size, headerParser.size);\n        message.setDecoderResult(decoderResult);\n\n        List<String> contentLengthFields = headers.getAll(HttpHeaderNames.CONTENT_LENGTH);\n        if (!contentLengthFields.isEmpty()) {\n            HttpVersion version = message.protocolVersion();\n            boolean isHttp10OrEarlier = version.majorVersion() < 1 || (version.majorVersion() == 1\n                    && version.minorVersion() == 0);\n            // Guard against multiple Content-Length headers as stated in\n            // https://tools.ietf.org/html/rfc7230#section-3.3.2:\n            contentLength = HttpUtil.normalizeAndGetContentLength(contentLengthFields,\n                    isHttp10OrEarlier, allowDuplicateContentLengths);\n            if (contentLength != -1) {\n                String lengthValue = contentLengthFields.get(0).trim();\n                if (contentLengthFields.size() > 1 || // don't unnecessarily re-order headers\n                        !lengthValue.equals(Long.toString(contentLength))) {\n                    headers.set(HttpHeaderNames.CONTENT_LENGTH, contentLength);\n                }\n            }\n        } else {\n            // We know the content length if it's a Web Socket message even if\n            // Content-Length header is missing.\n            contentLength = HttpUtil.getWebSocketContentLength(message);\n        }\n        if (!isDecodingRequest() && message instanceof HttpResponse) {\n            HttpResponse res = (HttpResponse) message;\n            this.isSwitchingToNonHttp1Protocol = isSwitchingToNonHttp1Protocol(res);\n        }\n        if (isContentAlwaysEmpty(message)) {\n            HttpUtil.setTransferEncodingChunked(message, false);\n            return State.SKIP_CONTROL_CHARS;\n        }\n        if (HttpUtil.isTransferEncodingChunked(message)) {\n            this.chunked = true;\n            if (!contentLengthFields.isEmpty() && message.protocolVersion() == HttpVersion.HTTP_1_1) {\n                handleTransferEncodingChunkedWithContentLength(message);\n            }\n            return State.READ_CHUNK_SIZE;\n        }\n        if (contentLength >= 0) {\n            return State.READ_FIXED_LENGTH_CONTENT;\n        }\n        return State.READ_VARIABLE_LENGTH_CONTENT;\n    }",
+        "after_fix": "private State readHeaders(ByteBuf buffer) {\n        final HttpMessage message = this.message;\n        final HttpHeaders headers = message.headers();\n\n        final HeaderParser headerParser = this.headerParser;\n\n        ByteBuf line = headerParser.parse(buffer, defaultStrictCRLFCheck);\n        if (line == null) {\n            return null;\n        }\n        int lineLength = line.readableBytes();\n        while (lineLength > 0) {\n            final byte[] lineContent = line.array();\n            final int startLine = line.arrayOffset() + line.readerIndex();\n            final byte firstChar = lineContent[startLine];\n            if (name != null && (firstChar == ' ' || firstChar == '\\t')) {\n                //please do not make one line from below code\n                //as it breaks +XX:OptimizeStringConcat optimization\n                String trimmedLine = langAsciiString(lineContent, startLine, lineLength).trim();\n                String valueStr = value;\n                value = valueStr + ' ' + trimmedLine;\n            } else {\n                if (name != null) {\n                    headers.add(name, value);\n                }\n                splitHeader(lineContent, startLine, lineLength);\n            }\n\n            line = headerParser.parse(buffer, defaultStrictCRLFCheck);\n            if (line == null) {\n                return null;\n            }\n            lineLength = line.readableBytes();\n        }\n\n        // Add the last header.\n        if (name != null) {\n            headers.add(name, value);\n        }\n\n        // reset name and value fields\n        name = null;\n        value = null;\n\n        // Done parsing initial line and headers. Set decoder result.\n        HttpMessageDecoderResult decoderResult = new HttpMessageDecoderResult(lineParser.size, headerParser.size);\n        message.setDecoderResult(decoderResult);\n\n        List<String> contentLengthFields = headers.getAll(HttpHeaderNames.CONTENT_LENGTH);\n        if (!contentLengthFields.isEmpty()) {\n            HttpVersion version = message.protocolVersion();\n            boolean isHttp10OrEarlier = version.majorVersion() < 1 || (version.majorVersion() == 1\n                    && version.minorVersion() == 0);\n            // Guard against multiple Content-Length headers as stated in\n            // https://tools.ietf.org/html/rfc7230#section-3.3.2:\n            contentLength = HttpUtil.normalizeAndGetContentLength(contentLengthFields,\n                    isHttp10OrEarlier, allowDuplicateContentLengths);\n            if (contentLength != -1) {\n                String lengthValue = contentLengthFields.get(0).trim();\n                if (contentLengthFields.size() > 1 || // don't unnecessarily re-order headers\n                        !lengthValue.equals(Long.toString(contentLength))) {\n                    headers.set(HttpHeaderNames.CONTENT_LENGTH, contentLength);\n                }\n            }\n        } else {\n            // We know the content length if it's a Web Socket message even if\n            // Content-Length header is missing.\n            contentLength = HttpUtil.getWebSocketContentLength(message);\n        }\n        if (!isDecodingRequest() && message instanceof HttpResponse) {\n            HttpResponse res = (HttpResponse) message;\n            this.isSwitchingToNonHttp1Protocol = isSwitchingToNonHttp1Protocol(res);\n        }\n        if (isContentAlwaysEmpty(message)) {\n            HttpUtil.setTransferEncodingChunked(message, false);\n            return State.SKIP_CONTROL_CHARS;\n        }\n        if (HttpUtil.isTransferEncodingChunked(message)) {\n            this.chunked = true;\n            if (!contentLengthFields.isEmpty() && message.protocolVersion() == HttpVersion.HTTP_1_1) {\n                handleTransferEncodingChunkedWithContentLength(message);\n            }\n            return State.READ_CHUNK_SIZE;\n        }\n        if (contentLength >= 0) {\n            return State.READ_FIXED_LENGTH_CONTENT;\n        }\n        return State.READ_VARIABLE_LENGTH_CONTENT;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.decode(ChannelHandlerContext,ByteBuf,List<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf buffer, List<Object> out) throws Exception {\n        if (resetRequested.get()) {\n            resetNow();\n        }\n\n        switch (currentState) {\n        case SKIP_CONTROL_CHARS:\n            // Fall-through\n        case READ_INITIAL: try {\n            ByteBuf line = lineParser.parse(buffer);\n            if (line == null) {\n                return;\n            }\n            final String[] initialLine = splitInitialLine(line);\n            assert initialLine.length == 3 : \"initialLine::length must be 3\";\n\n            message = createMessage(initialLine);\n            currentState = State.READ_HEADER;\n            // fall-through\n        } catch (Exception e) {\n            out.add(invalidMessage(message, buffer, e));\n            return;\n        }\n        case READ_HEADER: try {\n            State nextState = readHeaders(buffer);\n            if (nextState == null) {\n                return;\n            }\n            currentState = nextState;\n            switch (nextState) {\n            case SKIP_CONTROL_CHARS:\n                // fast-path\n                // No content is expected.\n                addCurrentMessage(out);\n                out.add(LastHttpContent.EMPTY_LAST_CONTENT);\n                resetNow();\n                return;\n            case READ_CHUNK_SIZE:\n                if (!chunkedSupported) {\n                    throw new IllegalArgumentException(\"Chunked messages not supported\");\n                }\n                // Chunked encoding - generate HttpMessage first.  HttpChunks will follow.\n                addCurrentMessage(out);\n                return;\n            default:\n                /*\n                 * RFC 7230, 3.3.3 (https://tools.ietf.org/html/rfc7230#section-3.3.3) states that if a\n                 * request does not have either a transfer-encoding or a content-length header then the message body\n                 * length is 0. However, for a response the body length is the number of octets received prior to the\n                 * server closing the connection. So we treat this as variable length chunked encoding.\n                 */\n                if (contentLength == 0 || contentLength == -1 && isDecodingRequest()) {\n                    addCurrentMessage(out);\n                    out.add(LastHttpContent.EMPTY_LAST_CONTENT);\n                    resetNow();\n                    return;\n                }\n\n                assert nextState == State.READ_FIXED_LENGTH_CONTENT ||\n                        nextState == State.READ_VARIABLE_LENGTH_CONTENT;\n\n                addCurrentMessage(out);\n\n                if (nextState == State.READ_FIXED_LENGTH_CONTENT) {\n                    // chunkSize will be decreased as the READ_FIXED_LENGTH_CONTENT state reads data chunk by chunk.\n                    chunkSize = contentLength;\n                }\n\n                // We return here, this forces decode to be called again where we will decode the content\n                return;\n            }\n        } catch (Exception e) {\n            out.add(invalidMessage(message, buffer, e));\n            return;\n        }\n        case READ_VARIABLE_LENGTH_CONTENT: {\n            // Keep reading data as a chunk until the end of connection is reached.\n            int toRead = Math.min(buffer.readableBytes(), maxChunkSize);\n            if (toRead > 0) {\n                ByteBuf content = buffer.readRetainedSlice(toRead);\n                out.add(new DefaultHttpContent(content));\n            }\n            return;\n        }\n        case READ_FIXED_LENGTH_CONTENT: {\n            int readLimit = buffer.readableBytes();\n\n            // Check if the buffer is readable first as we use the readable byte count\n            // to create the HttpChunk. This is needed as otherwise we may end up with\n            // create an HttpChunk instance that contains an empty buffer and so is\n            // handled like it is the last HttpChunk.\n            //\n            // See https://github.com/netty/netty/issues/433\n            if (readLimit == 0) {\n                return;\n            }\n\n            int toRead = Math.min(readLimit, maxChunkSize);\n            if (toRead > chunkSize) {\n                toRead = (int) chunkSize;\n            }\n            ByteBuf content = buffer.readRetainedSlice(toRead);\n            chunkSize -= toRead;\n\n            if (chunkSize == 0) {\n                // Read all content.\n                out.add(new DefaultLastHttpContent(content, trailersFactory));\n                resetNow();\n            } else {\n                out.add(new DefaultHttpContent(content));\n            }\n            return;\n        }\n        /*\n         * everything else after this point takes care of reading chunked content. basically, read chunk size,\n         * read chunk, read and ignore the CRLF and repeat until 0\n         */\n        case READ_CHUNK_SIZE: try {\n            ByteBuf line = lineParser.parse(buffer);\n            if (line == null) {\n                return;\n            }\n            int chunkSize = getChunkSize(line.array(), line.arrayOffset() + line.readerIndex(), line.readableBytes());\n            this.chunkSize = chunkSize;\n            if (chunkSize == 0) {\n                currentState = State.READ_CHUNK_FOOTER;\n                return;\n            }\n            currentState = State.READ_CHUNKED_CONTENT;\n            // fall-through\n        } catch (Exception e) {\n            out.add(invalidChunk(buffer, e));\n            return;\n        }\n        case READ_CHUNKED_CONTENT: {\n            assert chunkSize <= Integer.MAX_VALUE;\n            int toRead = Math.min((int) chunkSize, maxChunkSize);\n            if (!allowPartialChunks && buffer.readableBytes() < toRead) {\n                return;\n            }\n            toRead = Math.min(toRead, buffer.readableBytes());\n            if (toRead == 0) {\n                return;\n            }\n            HttpContent chunk = new DefaultHttpContent(buffer.readRetainedSlice(toRead));\n            chunkSize -= toRead;\n\n            out.add(chunk);\n\n            if (chunkSize != 0) {\n                return;\n            }\n            currentState = State.READ_CHUNK_DELIMITER;\n            // fall-through\n        }\n        case READ_CHUNK_DELIMITER: {\n            final int wIdx = buffer.writerIndex();\n            int rIdx = buffer.readerIndex();\n            while (wIdx > rIdx) {\n                byte next = buffer.getByte(rIdx++);\n                if (next == HttpConstants.LF) {\n                    currentState = State.READ_CHUNK_SIZE;\n                    break;\n                }\n            }\n            buffer.readerIndex(rIdx);\n            return;\n        }\n        case READ_CHUNK_FOOTER: try {\n            LastHttpContent trailer = readTrailingHeaders(buffer);\n            if (trailer == null) {\n                return;\n            }\n            out.add(trailer);\n            resetNow();\n            return;\n        } catch (Exception e) {\n            out.add(invalidChunk(buffer, e));\n            return;\n        }\n        case BAD_MESSAGE: {\n            // Keep discarding until disconnection.\n            buffer.skipBytes(buffer.readableBytes());\n            break;\n        }\n        case UPGRADED: {\n            int readableBytes = buffer.readableBytes();\n            if (readableBytes > 0) {\n                // Keep on consuming as otherwise we may trigger an DecoderException,\n                // other handler will replace this codec with the upgraded protocol codec to\n                // take the traffic over at some point then.\n                // See https://github.com/netty/netty/issues/2173\n                out.add(buffer.readBytes(readableBytes));\n            }\n            break;\n        }\n        default:\n            break;\n        }\n    }",
+        "after_fix": "@Override\n    protected void decode(ChannelHandlerContext ctx, ByteBuf buffer, List<Object> out) throws Exception {\n        if (resetRequested.get()) {\n            resetNow();\n        }\n\n        switch (currentState) {\n        case SKIP_CONTROL_CHARS:\n            // Fall-through\n        case READ_INITIAL: try {\n            ByteBuf line = lineParser.parse(buffer, defaultStrictCRLFCheck);\n            if (line == null) {\n                return;\n            }\n            final String[] initialLine = splitInitialLine(line);\n            assert initialLine.length == 3 : \"initialLine::length must be 3\";\n\n            message = createMessage(initialLine);\n            currentState = State.READ_HEADER;\n            // fall-through\n        } catch (Exception e) {\n            out.add(invalidMessage(message, buffer, e));\n            return;\n        }\n        case READ_HEADER: try {\n            State nextState = readHeaders(buffer);\n            if (nextState == null) {\n                return;\n            }\n            currentState = nextState;\n            switch (nextState) {\n            case SKIP_CONTROL_CHARS:\n                // fast-path\n                // No content is expected.\n                addCurrentMessage(out);\n                out.add(LastHttpContent.EMPTY_LAST_CONTENT);\n                resetNow();\n                return;\n            case READ_CHUNK_SIZE:\n                if (!chunkedSupported) {\n                    throw new IllegalArgumentException(\"Chunked messages not supported\");\n                }\n                // Chunked encoding - generate HttpMessage first.  HttpChunks will follow.\n                addCurrentMessage(out);\n                return;\n            default:\n                /*\n                 * RFC 7230, 3.3.3 (https://tools.ietf.org/html/rfc7230#section-3.3.3) states that if a\n                 * request does not have either a transfer-encoding or a content-length header then the message body\n                 * length is 0. However, for a response the body length is the number of octets received prior to the\n                 * server closing the connection. So we treat this as variable length chunked encoding.\n                 */\n                if (contentLength == 0 || contentLength == -1 && isDecodingRequest()) {\n                    addCurrentMessage(out);\n                    out.add(LastHttpContent.EMPTY_LAST_CONTENT);\n                    resetNow();\n                    return;\n                }\n\n                assert nextState == State.READ_FIXED_LENGTH_CONTENT ||\n                        nextState == State.READ_VARIABLE_LENGTH_CONTENT;\n\n                addCurrentMessage(out);\n\n                if (nextState == State.READ_FIXED_LENGTH_CONTENT) {\n                    // chunkSize will be decreased as the READ_FIXED_LENGTH_CONTENT state reads data chunk by chunk.\n                    chunkSize = contentLength;\n                }\n\n                // We return here, this forces decode to be called again where we will decode the content\n                return;\n            }\n        } catch (Exception e) {\n            out.add(invalidMessage(message, buffer, e));\n            return;\n        }\n        case READ_VARIABLE_LENGTH_CONTENT: {\n            // Keep reading data as a chunk until the end of connection is reached.\n            int toRead = Math.min(buffer.readableBytes(), maxChunkSize);\n            if (toRead > 0) {\n                ByteBuf content = buffer.readRetainedSlice(toRead);\n                out.add(new DefaultHttpContent(content));\n            }\n            return;\n        }\n        case READ_FIXED_LENGTH_CONTENT: {\n            int readLimit = buffer.readableBytes();\n\n            // Check if the buffer is readable first as we use the readable byte count\n            // to create the HttpChunk. This is needed as otherwise we may end up with\n            // create an HttpChunk instance that contains an empty buffer and so is\n            // handled like it is the last HttpChunk.\n            //\n            // See https://github.com/netty/netty/issues/433\n            if (readLimit == 0) {\n                return;\n            }\n\n            int toRead = Math.min(readLimit, maxChunkSize);\n            if (toRead > chunkSize) {\n                toRead = (int) chunkSize;\n            }\n            ByteBuf content = buffer.readRetainedSlice(toRead);\n            chunkSize -= toRead;\n\n            if (chunkSize == 0) {\n                // Read all content.\n                out.add(new DefaultLastHttpContent(content, trailersFactory));\n                resetNow();\n            } else {\n                out.add(new DefaultHttpContent(content));\n            }\n            return;\n        }\n        /*\n         * Everything else after this point takes care of reading chunked content. Basically, read chunk size,\n         * read chunk, read and ignore the CRLF and repeat until 0\n         */\n        case READ_CHUNK_SIZE: try {\n            ByteBuf line = lineParser.parse(buffer, THROW_INVALID_CHUNK_EXTENSION);\n            if (line == null) {\n                return;\n            }\n            int chunkSize = getChunkSize(line.array(), line.arrayOffset() + line.readerIndex(), line.readableBytes());\n            this.chunkSize = chunkSize;\n            if (chunkSize == 0) {\n                currentState = State.READ_CHUNK_FOOTER;\n                return;\n            }\n            currentState = State.READ_CHUNKED_CONTENT;\n            // fall-through\n        } catch (Exception e) {\n            out.add(invalidChunk(buffer, e));\n            return;\n        }\n        case READ_CHUNKED_CONTENT: {\n            assert chunkSize <= Integer.MAX_VALUE;\n            int toRead = Math.min((int) chunkSize, maxChunkSize);\n            if (!allowPartialChunks && buffer.readableBytes() < toRead) {\n                return;\n            }\n            toRead = Math.min(toRead, buffer.readableBytes());\n            if (toRead == 0) {\n                return;\n            }\n            HttpContent chunk = new DefaultHttpContent(buffer.readRetainedSlice(toRead));\n            chunkSize -= toRead;\n\n            out.add(chunk);\n\n            if (chunkSize != 0) {\n                return;\n            }\n            currentState = State.READ_CHUNK_DELIMITER;\n            // fall-through\n        }\n        case READ_CHUNK_DELIMITER: {\n            if (buffer.readableBytes() >= 2) {\n                int rIdx = buffer.readerIndex();\n                if (buffer.getByte(rIdx) == HttpConstants.CR &&\n                        buffer.getByte(rIdx + 1) == HttpConstants.LF) {\n                    buffer.skipBytes(2);\n                    currentState = State.READ_CHUNK_SIZE;\n                } else {\n                    out.add(invalidChunk(buffer, new InvalidChunkTerminationException()));\n                }\n            }\n            return;\n        }\n        case READ_CHUNK_FOOTER: try {\n            LastHttpContent trailer = readTrailingHeaders(buffer);\n            if (trailer == null) {\n                return;\n            }\n            out.add(trailer);\n            resetNow();\n            return;\n        } catch (Exception e) {\n            out.add(invalidChunk(buffer, e));\n            return;\n        }\n        case BAD_MESSAGE: {\n            // Keep discarding until disconnection.\n            buffer.skipBytes(buffer.readableBytes());\n            break;\n        }\n        case UPGRADED: {\n            int readableBytes = buffer.readableBytes();\n            if (readableBytes > 0) {\n                // Keep on consuming as otherwise we may trigger an DecoderException,\n                // other handler will replace this codec with the upgraded protocol codec to\n                // take the traffic over at some point then.\n                // See https://github.com/netty/netty/issues/2173\n                out.add(buffer.readBytes(readableBytes));\n            }\n            break;\n        }\n        default:\n            break;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.readTrailingHeaders(ByteBuf)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private LastHttpContent readTrailingHeaders(ByteBuf buffer) {\n        final HeaderParser headerParser = this.headerParser;\n        ByteBuf line = headerParser.parse(buffer);\n        if (line == null) {\n            return null;\n        }\n        LastHttpContent trailer = this.trailer;\n        int lineLength = line.readableBytes();\n        if (lineLength == 0 && trailer == null) {\n            // We have received the empty line which signals the trailer is complete and did not parse any trailers\n            // before. Just return an empty last content to reduce allocations.\n            return LastHttpContent.EMPTY_LAST_CONTENT;\n        }\n\n        CharSequence lastHeader = null;\n        if (trailer == null) {\n            trailer = this.trailer = new DefaultLastHttpContent(Unpooled.EMPTY_BUFFER, trailersFactory);\n        }\n        while (lineLength > 0) {\n            final byte[] lineContent = line.array();\n            final int startLine = line.arrayOffset() + line.readerIndex();\n            final byte firstChar = lineContent[startLine];\n            if (lastHeader != null && (firstChar == ' ' || firstChar == '\\t')) {\n                List<String> current = trailer.trailingHeaders().getAll(lastHeader);\n                if (!current.isEmpty()) {\n                    int lastPos = current.size() - 1;\n                    //please do not make one line from below code\n                    //as it breaks +XX:OptimizeStringConcat optimization\n                    String lineTrimmed = langAsciiString(lineContent, startLine, line.readableBytes()).trim();\n                    String currentLastPos = current.get(lastPos);\n                    current.set(lastPos, currentLastPos + lineTrimmed);\n                }\n            } else {\n                splitHeader(lineContent, startLine, lineLength);\n                AsciiString headerName = name;\n                if (!HttpHeaderNames.CONTENT_LENGTH.contentEqualsIgnoreCase(headerName) &&\n                        !HttpHeaderNames.TRANSFER_ENCODING.contentEqualsIgnoreCase(headerName) &&\n                        !HttpHeaderNames.TRAILER.contentEqualsIgnoreCase(headerName)) {\n                    trailer.trailingHeaders().add(headerName, value);\n                }\n                lastHeader = name;\n                // reset name and value fields\n                name = null;\n                value = null;\n            }\n            line = headerParser.parse(buffer);\n            if (line == null) {\n                return null;\n            }\n            lineLength = line.readableBytes();\n        }\n\n        this.trailer = null;\n        return trailer;\n    }",
+        "after_fix": "private LastHttpContent readTrailingHeaders(ByteBuf buffer) {\n        final HeaderParser headerParser = this.headerParser;\n        ByteBuf line = headerParser.parse(buffer, defaultStrictCRLFCheck);\n        if (line == null) {\n            return null;\n        }\n        LastHttpContent trailer = this.trailer;\n        int lineLength = line.readableBytes();\n        if (lineLength == 0 && trailer == null) {\n            // We have received the empty line which signals the trailer is complete and did not parse any trailers\n            // before. Just return an empty last content to reduce allocations.\n            return LastHttpContent.EMPTY_LAST_CONTENT;\n        }\n\n        CharSequence lastHeader = null;\n        if (trailer == null) {\n            trailer = this.trailer = new DefaultLastHttpContent(Unpooled.EMPTY_BUFFER, trailersFactory);\n        }\n        while (lineLength > 0) {\n            final byte[] lineContent = line.array();\n            final int startLine = line.arrayOffset() + line.readerIndex();\n            final byte firstChar = lineContent[startLine];\n            if (lastHeader != null && (firstChar == ' ' || firstChar == '\\t')) {\n                List<String> current = trailer.trailingHeaders().getAll(lastHeader);\n                if (!current.isEmpty()) {\n                    int lastPos = current.size() - 1;\n                    //please do not make one line from below code\n                    //as it breaks +XX:OptimizeStringConcat optimization\n                    String lineTrimmed = langAsciiString(lineContent, startLine, line.readableBytes()).trim();\n                    String currentLastPos = current.get(lastPos);\n                    current.set(lastPos, currentLastPos + lineTrimmed);\n                }\n            } else {\n                splitHeader(lineContent, startLine, lineLength);\n                AsciiString headerName = name;\n                if (!HttpHeaderNames.CONTENT_LENGTH.contentEqualsIgnoreCase(headerName) &&\n                        !HttpHeaderNames.TRANSFER_ENCODING.contentEqualsIgnoreCase(headerName) &&\n                        !HttpHeaderNames.TRAILER.contentEqualsIgnoreCase(headerName)) {\n                    trailer.trailingHeaders().add(headerName, value);\n                }\n                lastHeader = name;\n                // reset name and value fields\n                name = null;\n                value = null;\n            }\n            line = headerParser.parse(buffer, defaultStrictCRLFCheck);\n            if (line == null) {\n                return null;\n            }\n            lineLength = line.readableBytes();\n        }\n\n        this.trailer = null;\n        return trailer;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java",
+        "symbol": "HttpObjectDecoder.HttpObjectDecoder(HttpDecoderConfig)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Creates a new instance with the specified configuration.\n     */\n    protected HttpObjectDecoder(HttpDecoderConfig config) {\n        checkNotNull(config, \"config\");\n\n        parserScratchBuffer = Unpooled.buffer(config.getInitialBufferSize());\n        lineParser = new LineParser(parserScratchBuffer, config.getMaxInitialLineLength());\n        headerParser = new HeaderParser(parserScratchBuffer, config.getMaxHeaderSize());\n        maxChunkSize = config.getMaxChunkSize();\n        chunkedSupported = config.isChunkedSupported();\n        headersFactory = config.getHeadersFactory();\n        trailersFactory = config.getTrailersFactory();\n        validateHeaders = isValidating(headersFactory);\n        allowDuplicateContentLengths = config.isAllowDuplicateContentLengths();\n        allowPartialChunks = config.isAllowPartialChunks();\n    }",
+        "after_fix": "/**\n     * Creates a new instance with the specified configuration.\n     */\n    protected HttpObjectDecoder(HttpDecoderConfig config) {\n        checkNotNull(config, \"config\");\n\n        parserScratchBuffer = Unpooled.buffer(config.getInitialBufferSize());\n        defaultStrictCRLFCheck = config.isStrictLineParsing() ? THROW_INVALID_LINE_SEPARATOR : null;\n        lineParser = new LineParser(parserScratchBuffer, config.getMaxInitialLineLength());\n        headerParser = new HeaderParser(parserScratchBuffer, config.getMaxHeaderSize());\n        maxChunkSize = config.getMaxChunkSize();\n        chunkedSupported = config.isChunkedSupported();\n        headersFactory = config.getHeadersFactory();\n        trailersFactory = config.getTrailersFactory();\n        validateHeaders = isValidating(headersFactory);\n        allowDuplicateContentLengths = config.isAllowDuplicateContentLengths();\n        allowPartialChunks = config.isAllowPartialChunks();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "InvalidChunkExtensionException",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class InvalidChunkExtensionException added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "InvalidChunkExtensionException.InvalidChunkExtensionException(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkExtensionException(String message) {\n        super(message);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "InvalidChunkExtensionException.InvalidChunkExtensionException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkExtensionException() {\n        super(\"Line Feed must be preceded by Carriage Return when terminating HTTP chunk header lines\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "InvalidChunkExtensionException.InvalidChunkExtensionException(Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkExtensionException(Throwable cause) {\n        super(cause);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "InvalidChunkExtensionException.InvalidChunkExtensionException(String,Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkExtensionException(String message, Throwable cause) {\n        super(message, cause);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "InvalidChunkExtensionException.serialVersionUID",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long serialVersionUID = 536224937231200736L;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java",
+        "symbol": "io.netty.handler.codec.CorruptedFrameException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.handler.codec.CorruptedFrameException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "InvalidChunkTerminationException",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class InvalidChunkTerminationException added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "InvalidChunkTerminationException.InvalidChunkTerminationException(Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkTerminationException(Throwable cause) {\n        super(cause);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "InvalidChunkTerminationException.InvalidChunkTerminationException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkTerminationException() {\n        super(\"Chunk data sections must be terminated by a CR LF octet pair\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "InvalidChunkTerminationException.InvalidChunkTerminationException(String,Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkTerminationException(String message, Throwable cause) {\n        super(message, cause);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "InvalidChunkTerminationException.InvalidChunkTerminationException(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidChunkTerminationException(String message) {\n        super(message);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "InvalidChunkTerminationException.serialVersionUID",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long serialVersionUID = 536224937231200736L;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java",
+        "symbol": "io.netty.handler.codec.CorruptedFrameException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.handler.codec.CorruptedFrameException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "InvalidLineSeparatorException",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class InvalidLineSeparatorException added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "InvalidLineSeparatorException.InvalidLineSeparatorException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidLineSeparatorException() {\n        super(\"Line Feed must be preceded by Carriage Return when terminating HTTP start- and header field-lines\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "InvalidLineSeparatorException.InvalidLineSeparatorException(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidLineSeparatorException(String message) {\n        super(message);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "InvalidLineSeparatorException.InvalidLineSeparatorException(Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidLineSeparatorException(Throwable cause) {\n        super(cause);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "InvalidLineSeparatorException.InvalidLineSeparatorException(String,Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public InvalidLineSeparatorException(String message, Throwable cause) {\n        super(message, cause);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "InvalidLineSeparatorException.serialVersionUID",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long serialVersionUID = 536224937231200736L;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java",
+        "symbol": "io.netty.handler.codec.DecoderException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.handler.codec.DecoderException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestAtOnceFailsWithMixedDelimiters()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testDecodeWholeRequestAtOnceFailsWithMixedDelimiters() {\n        testDecodeWholeRequestAtOnce(CONTENT_MIXED_DELIMITERS, HttpObjectDecoder.DEFAULT_MAX_HEADER_SIZE, true, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.mustRejectImproperlyTerminatedChunkExtensions()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void mustRejectImproperlyTerminatedChunkExtensions() throws Exception {\n        // See full explanation: https://w4ke.info/2025/06/18/funky-chunks.html\n        String requestStr = \"GET /one HTTP/1.1\\r\\n\" +\n                \"Host: localhost\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"2;\\n\" + // Chunk size followed by illegal single newline (not preceded by carraige return)\n                \"xx\\r\\n\" +\n                \"45\\r\\n\" +\n                \"0\\r\\n\\r\\n\" +\n                \"GET /two HTTP/1.1\\r\\n\" +\n                \"Host: localhost\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"0\\r\\n\\r\\n\";\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder());\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpRequest request = channel.readInbound();\n        assertFalse(request.decoderResult().isFailure()); // We parse the headers just fine.\n        assertTrue(request.headers().names().contains(\"Transfer-Encoding\"));\n        assertTrue(request.headers().contains(\"Transfer-Encoding\", \"chunked\", false));\n        HttpContent content = channel.readInbound();\n        DecoderResult decoderResult = content.decoderResult();\n        assertTrue(decoderResult.isFailure()); // But parsing the chunk must fail.\n        assertThat(decoderResult.cause()).isInstanceOf(InvalidChunkExtensionException.class);\n        content.release();\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleSteps(byte[],boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void testDecodeWholeRequestInMultipleSteps(\n            byte[] content, boolean strictLineParsing, boolean expectFailure) {\n        for (int i = 1; i < content.length; i++) {\n            testDecodeWholeRequestInMultipleSteps(content, i, strictLineParsing, expectFailure);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestAtOnce(byte[],int,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void testDecodeWholeRequestAtOnce(byte[] content, int maxHeaderSize, boolean strictLineParsing,\n                                                     boolean expectFailure) {\n        HttpDecoderConfig config = new HttpDecoderConfig()\n                .setMaxHeaderSize(maxHeaderSize)\n                .setStrictLineParsing(strictLineParsing);\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder(config));\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(content)));\n        HttpRequest req = channel.readInbound();\n        assertNotNull(req);\n        if (expectFailure) {\n            assertTrue(req.decoderResult().isFailure());\n            assertThat(req.decoderResult().cause()).isInstanceOf(InvalidLineSeparatorException.class);\n        } else {\n            assertFalse(req.decoderResult().isFailure());\n            checkHeaders(req.headers());\n            LastHttpContent c = channel.readInbound();\n            assertEquals(CONTENT_LENGTH, c.content().readableBytes());\n            assertEquals(\n                    Unpooled.wrappedBuffer(content, content.length - CONTENT_LENGTH, CONTENT_LENGTH),\n                    c.content().readSlice(CONTENT_LENGTH));\n            c.release();\n        }\n\n        assertFalse(channel.finish());\n        assertNull(channel.readInbound());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestAtOnceFailesWithLFDelimiters()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testDecodeWholeRequestAtOnceFailesWithLFDelimiters() {\n        testDecodeWholeRequestAtOnce(CONTENT_LF_DELIMITERS, HttpObjectDecoder.DEFAULT_MAX_HEADER_SIZE, true, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleSteps(byte[],int,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void testDecodeWholeRequestInMultipleSteps(\n            byte[] content, int fragmentSize, boolean strictLineParsing, boolean expectFailure) {\n        HttpDecoderConfig config = new HttpDecoderConfig()\n                .setStrictLineParsing(strictLineParsing);\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder(config));\n        int headerLength = content.length - CONTENT_LENGTH;\n\n        // split up the header\n        for (int a = 0; a < headerLength;) {\n            int amount = fragmentSize;\n            if (a + amount > headerLength) {\n                amount = headerLength -  a;\n            }\n\n            // if header is done it should produce an HttpRequest\n            channel.writeInbound(Unpooled.copiedBuffer(content, a, amount));\n            a += amount;\n        }\n\n        for (int i = CONTENT_LENGTH; i > 0; i --) {\n            // Should produce HttpContent\n            channel.writeInbound(Unpooled.copiedBuffer(content, content.length - i, 1));\n        }\n\n        HttpRequest req = channel.readInbound();\n        assertNotNull(req);\n        if (expectFailure) {\n            assertTrue(req.decoderResult().isFailure());\n            assertThat(req.decoderResult().cause()).isInstanceOf(InvalidLineSeparatorException.class);\n            return; // No more messages will be produced.\n        }\n        assertFalse(req.decoderResult().isFailure());\n        checkHeaders(req.headers());\n\n        for (int i = CONTENT_LENGTH; i > 1; i --) {\n            HttpContent c = channel.readInbound();\n            assertEquals(1, c.content().readableBytes());\n            assertEquals(content[content.length - i], c.content().readByte());\n            c.release();\n        }\n\n        LastHttpContent c = channel.readInbound();\n        assertEquals(1, c.content().readableBytes());\n        assertEquals(content[content.length - 1], c.content().readByte());\n        c.release();\n\n        assertFalse(channel.finish());\n        assertNull(channel.readInbound());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleStepsFailsWithLFDelimiters()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testDecodeWholeRequestInMultipleStepsFailsWithLFDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_LF_DELIMITERS, true, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleStepsFailsWithMixedDelimiters()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testDecodeWholeRequestInMultipleStepsFailsWithMixedDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_MIXED_DELIMITERS, true, true);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.mustRejectImproperlyTerminatedChunkBodies()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void mustRejectImproperlyTerminatedChunkBodies() throws Exception {\n        // See full explanation: https://w4ke.info/2025/06/18/funky-chunks.html\n        String requestStr = \"GET /one HTTP/1.1\\r\\n\" +\n                \"Host: localhost\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"5\\r\\n\" +\n                \"AAAAAXX\" + // Chunk body contains extra (XX) bytes, and no CRLF terminator.\n                \"45\\r\\n\" +\n                \"0\\r\\n\" +\n                \"GET /two HTTP/1.1\\r\\n\" +\n                \"Host: localhost\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"0\\r\\n\\r\\n\";\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder());\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpRequest request = channel.readInbound();\n        assertFalse(request.decoderResult().isFailure()); // We parse the headers just fine.\n        assertTrue(request.headers().names().contains(\"Transfer-Encoding\"));\n        assertTrue(request.headers().contains(\"Transfer-Encoding\", \"chunked\", false));\n        HttpContent content = channel.readInbound();\n        assertFalse(content.decoderResult().isFailure()); // We parse the content promised by the chunk length.\n        content.release();\n\n        content = channel.readInbound();\n        DecoderResult decoderResult = content.decoderResult();\n        assertTrue(decoderResult.isFailure()); // But then parsing the chunk delimiter must fail.\n        assertThat(decoderResult.cause()).isInstanceOf(InvalidChunkTerminationException.class);\n        content.release();\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleSteps(byte[],int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void testDecodeWholeRequestInMultipleSteps(byte[] content, int fragmentSize) {\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder());\n        int headerLength = content.length - CONTENT_LENGTH;\n\n        // split up the header\n        for (int a = 0; a < headerLength;) {\n            int amount = fragmentSize;\n            if (a + amount > headerLength) {\n                amount = headerLength -  a;\n            }\n\n            // if header is done it should produce an HttpRequest\n            channel.writeInbound(Unpooled.copiedBuffer(content, a, amount));\n            a += amount;\n        }\n\n        for (int i = CONTENT_LENGTH; i > 0; i --) {\n            // Should produce HttpContent\n            channel.writeInbound(Unpooled.copiedBuffer(content, content.length - i, 1));\n        }\n\n        HttpRequest req = channel.readInbound();\n        assertNotNull(req);\n        checkHeaders(req.headers());\n\n        for (int i = CONTENT_LENGTH; i > 1; i --) {\n            HttpContent c = channel.readInbound();\n            assertEquals(1, c.content().readableBytes());\n            assertEquals(content[content.length - i], c.content().readByte());\n            c.release();\n        }\n\n        LastHttpContent c = channel.readInbound();\n        assertEquals(1, c.content().readableBytes());\n        assertEquals(content[content.length - 1], c.content().readByte());\n        c.release();\n\n        assertFalse(channel.finish());\n        assertNull(channel.readInbound());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestAtOnce(byte[],int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void testDecodeWholeRequestAtOnce(byte[] content, int maxHeaderSize) {\n        EmbeddedChannel channel =\n                new EmbeddedChannel(new HttpRequestDecoder(HttpObjectDecoder.DEFAULT_MAX_INITIAL_LINE_LENGTH,\n                                                           maxHeaderSize,\n                                                           HttpObjectDecoder.DEFAULT_MAX_CHUNK_SIZE));\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(content)));\n        HttpRequest req = channel.readInbound();\n        assertNotNull(req);\n        checkHeaders(req.headers());\n        LastHttpContent c = channel.readInbound();\n        assertEquals(CONTENT_LENGTH, c.content().readableBytes());\n        assertEquals(\n                Unpooled.wrappedBuffer(content, content.length - CONTENT_LENGTH, CONTENT_LENGTH),\n                c.content().readSlice(CONTENT_LENGTH));\n        c.release();\n\n        assertFalse(channel.finish());\n        assertNull(channel.readInbound());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleSteps(byte[])",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void testDecodeWholeRequestInMultipleSteps(byte[] content) {\n        for (int i = 1; i < content.length; i++) {\n            testDecodeWholeRequestInMultipleSteps(content, i);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testChunkSizeOverflow2()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testChunkSizeOverflow2() {\n        String requestStr = \"PUT /some/path HTTP/1.1\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"bbbbbbbe;\\n\\r\\n\";\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder());\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpRequest request = channel.readInbound();\n        assertTrue(request.decoderResult().isSuccess());\n        HttpContent c = channel.readInbound();\n        c.release();\n        assertTrue(c.decoderResult().isFailure());\n        assertInstanceOf(NumberFormatException.class, c.decoderResult().cause());\n        assertFalse(channel.finish());\n    }",
+        "after_fix": "@Test\n    public void testChunkSizeOverflow2() {\n        String requestStr = \"PUT /some/path HTTP/1.1\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"bbbbbbbe;\\r\\n\\r\\n\";\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpRequestDecoder());\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpRequest request = channel.readInbound();\n        assertTrue(request.decoderResult().isSuccess());\n        HttpContent c = channel.readInbound();\n        c.release();\n        assertTrue(c.decoderResult().isFailure());\n        assertInstanceOf(NumberFormatException.class, c.decoderResult().cause());\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testNulInInitialLine()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testNulInInitialLine() {\n        testInvalidHeaders0(\"GET / HTTP/1.1\\r\\u0000\\nHost: whatever\\r\\n\\r\\n\");\n    }",
+        "after_fix": "@Test\n    public void testNulInInitialLine() {\n        testInvalidHeaders0(\"GET / HTTP/1.1\\u0000\\r\\nHost: whatever\\r\\n\\r\\n\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleStepsMixedDelimiters()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testDecodeWholeRequestInMultipleStepsMixedDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_MIXED_DELIMITERS);\n    }",
+        "after_fix": "@Test\n    public void testDecodeWholeRequestInMultipleStepsMixedDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_MIXED_DELIMITERS, false, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleStepsCRLFDelimiters()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testDecodeWholeRequestInMultipleStepsCRLFDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_CRLF_DELIMITERS);\n    }",
+        "after_fix": "@Test\n    public void testDecodeWholeRequestInMultipleStepsCRLFDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_CRLF_DELIMITERS, true, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestAtOnceMixedDelimitersWithIntegerOverflowOnMaxBodySize()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testDecodeWholeRequestAtOnceMixedDelimitersWithIntegerOverflowOnMaxBodySize() {\n        testDecodeWholeRequestAtOnce(CONTENT_MIXED_DELIMITERS, Integer.MAX_VALUE);\n        testDecodeWholeRequestAtOnce(CONTENT_MIXED_DELIMITERS, Integer.MAX_VALUE - 1);\n    }",
+        "after_fix": "@Test\n    public void testDecodeWholeRequestAtOnceMixedDelimitersWithIntegerOverflowOnMaxBodySize() {\n        testDecodeWholeRequestAtOnce(CONTENT_MIXED_DELIMITERS, Integer.MAX_VALUE, false, false);\n        testDecodeWholeRequestAtOnce(CONTENT_MIXED_DELIMITERS, Integer.MAX_VALUE - 1, false, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestInMultipleStepsLFDelimiters()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testDecodeWholeRequestInMultipleStepsLFDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_LF_DELIMITERS);\n    }",
+        "after_fix": "@Test\n    public void testDecodeWholeRequestInMultipleStepsLFDelimiters() {\n        testDecodeWholeRequestInMultipleSteps(CONTENT_LF_DELIMITERS, false, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java",
+        "symbol": "HttpRequestDecoderTest.testDecodeWholeRequestAtOnce(byte[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void testDecodeWholeRequestAtOnce(byte[] content) {\n        testDecodeWholeRequestAtOnce(content, HttpRequestDecoder.DEFAULT_MAX_HEADER_SIZE);\n    }",
+        "after_fix": "private static void testDecodeWholeRequestAtOnce(byte[] content) {\n        testDecodeWholeRequestAtOnce(content, HttpObjectDecoder.DEFAULT_MAX_HEADER_SIZE, false, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "symbol": "HttpResponseDecoderTest.mustRejectImproperlyTerminatedChunkExtensions()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void mustRejectImproperlyTerminatedChunkExtensions() throws Exception {\n        // See full explanation: https://w4ke.info/2025/06/18/funky-chunks.html\n        String requestStr = \"HTTP/1.1 200 OK\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\" +\n                \"\\r\\n\" +\n                \"2;\\n\" + // Chunk size followed by illegal single newline (not preceded by carraige return)\n                \"xx\\r\\n\" +\n                \"1D\\r\\n\" +\n                \"0\\r\\n\\r\\n\" +\n                \"HTTP/1.1 200 OK\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"0\\r\\n\\r\\n\";\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpResponseDecoder());\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpResponse response = channel.readInbound();\n        assertFalse(response.decoderResult().isFailure()); // We parse the headers just fine.\n        assertTrue(response.headers().names().contains(\"Transfer-Encoding\"));\n        assertTrue(response.headers().contains(\"Transfer-Encoding\", \"chunked\", false));\n        HttpContent content = channel.readInbound();\n        DecoderResult decoderResult = content.decoderResult();\n        assertTrue(decoderResult.isFailure()); // But parsing the chunk must fail.\n        assertThat(decoderResult.cause()).isInstanceOf(InvalidChunkExtensionException.class);\n        content.release();\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "symbol": "HttpResponseDecoderTest.mustRejectImproperlyTerminatedChunkBodies()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void mustRejectImproperlyTerminatedChunkBodies() throws Exception {\n        // See full explanation: https://w4ke.info/2025/06/18/funky-chunks.html\n        String requestStr = \"HTTP/1.1 200 OK\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"5\\r\\n\" +\n                \"AAAAXX\" + // Chunk body contains extra (XX) bytes, and no CRLF terminator.\n                \"1D\\r\\n\" +\n                \"0\\r\\n\" +\n                \"HTTP/1.1 200 OK\\r\\n\" +\n                \"Transfer-Encoding: chunked\\r\\n\\r\\n\" +\n                \"0\\r\\n\\r\\n\";\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpResponseDecoder());\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpResponse response = channel.readInbound();\n        assertFalse(response.decoderResult().isFailure()); // We parse the headers just fine.\n        assertTrue(response.headers().names().contains(\"Transfer-Encoding\"));\n        assertTrue(response.headers().contains(\"Transfer-Encoding\", \"chunked\", false));\n        HttpContent content = channel.readInbound();\n        assertFalse(content.decoderResult().isFailure()); // We parse the content promised by the chunk length.\n        content.release();\n\n        content = channel.readInbound();\n        DecoderResult decoderResult = content.decoderResult();\n        assertTrue(decoderResult.isFailure()); // But then parsing the chunk delimiter must fail.\n        assertThat(decoderResult.cause()).isInstanceOf(InvalidChunkTerminationException.class);\n        content.release();\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "symbol": "HttpResponseDecoderTest.testInvalidVersion(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ParameterizedTest\n    @ValueSource(strings = { \"HTP/1.1\", \"HTTP\", \"HTTP/1x\", \"Something/1.1\", \"HTTP/1\",\n            \"HTTP/1.11\", \"HTTP/11.1\", \"HTTP/A.1\", \"HTTP/1.B\"})\n    public void testInvalidVersion(String version) {\n        testInvalidHeaders0(Unpooled.copiedBuffer(\n                version + \" 200 OK\\n\\r\\nHost: whatever\\r\\n\\r\\n\", CharsetUtil.US_ASCII));\n    }",
+        "after_fix": "@ParameterizedTest\n    @ValueSource(strings = { \"HTP/1.1\", \"HTTP\", \"HTTP/1x\", \"Something/1.1\", \"HTTP/1\",\n            \"HTTP/1.11\", \"HTTP/11.1\", \"HTTP/A.1\", \"HTTP/1.B\"})\n    public void testInvalidVersion(String version) {\n        testInvalidHeaders0(Unpooled.copiedBuffer(\n                version + \" 200 OK\\r\\nHost: whatever\\r\\n\\r\\n\", CharsetUtil.US_ASCII));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "symbol": "HttpResponseDecoderTest.testHeaderNameEndsWithControlChar(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void testHeaderNameEndsWithControlChar(int controlChar) {\n        ByteBuf responseBuffer = Unpooled.buffer();\n        responseBuffer.writeCharSequence(\"HTTP/1.1 200 OK\\r\\n\" +\n                \"Host: netty.io\\r\\n\", CharsetUtil.US_ASCII);\n        responseBuffer.writeCharSequence(\"Transfer-Encoding\", CharsetUtil.US_ASCII);\n        responseBuffer.writeByte(controlChar);\n        responseBuffer.writeCharSequence(\": chunked\\r\\n\\r\\n\", CharsetUtil.US_ASCII);\n        testInvalidHeaders0(responseBuffer);\n    }",
+        "after_fix": "private static void testHeaderNameEndsWithControlChar(int controlChar) {\n        ByteBuf responseBuffer = Unpooled.buffer();\n        responseBuffer.writeCharSequence(\"HTTP/1.1 200 OK\\r\\n\" +\n                \"Host: netty.io\\r\\n\", CharsetUtil.US_ASCII);\n        responseBuffer.writeCharSequence(\"Transfer-Encoding\", CharsetUtil.US_ASCII);\n        responseBuffer.writeByte(controlChar);\n        responseBuffer.writeCharSequence(\": chunked\\r\\n\\r\\n\", CharsetUtil.US_ASCII);\n        testInvalidHeaders0(responseBuffer);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java",
+        "symbol": "HttpResponseDecoderTest.testWhitespace()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testWhitespace() {\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpResponseDecoder());\n        String requestStr = \"HTTP/1.1 200 OK\\r\\n\" +\n                \"Transfer-Encoding : chunked\\r\\n\" +\n                \"Host: netty.io\\n\\r\\n\";\n\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpResponse response = channel.readInbound();\n        assertFalse(response.decoderResult().isFailure());\n        assertEquals(HttpHeaderValues.CHUNKED.toString(), response.headers().get(HttpHeaderNames.TRANSFER_ENCODING));\n        assertEquals(\"netty.io\", response.headers().get(HttpHeaderNames.HOST));\n        assertFalse(channel.finish());\n    }",
+        "after_fix": "@Test\n    public void testWhitespace() {\n        EmbeddedChannel channel = new EmbeddedChannel(new HttpResponseDecoder());\n        String requestStr = \"HTTP/1.1 200 OK\\r\\n\" +\n                \"Transfer-Encoding : chunked\\r\\n\" +\n                \"Host: netty.io\\r\\n\\r\\n\";\n\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpResponse response = channel.readInbound();\n        assertFalse(response.decoderResult().isFailure());\n        assertEquals(HttpHeaderValues.CHUNKED.toString(), response.headers().get(HttpHeaderNames.TRANSFER_ENCODING));\n        assertEquals(\"netty.io\", response.headers().get(HttpHeaderNames.HOST));\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/MultipleContentLengthHeadersTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/MultipleContentLengthHeadersTest.java",
+        "symbol": "MultipleContentLengthHeadersTest.testDanglingComma()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testDanglingComma() {\n        EmbeddedChannel channel = newChannel(false);\n        String requestStr = \"GET /some/path HTTP/1.1\\r\\n\" +\n                            \"Content-Length: 1,\\r\\n\" +\n                            \"Connection: close\\n\\n\" +\n                            \"ab\";\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpRequest request = channel.readInbound();\n        assertInvalid(request);\n        assertFalse(channel.finish());\n    }",
+        "after_fix": "@Test\n    public void testDanglingComma() {\n        EmbeddedChannel channel = newChannel(false);\n        String requestStr = \"GET /some/path HTTP/1.1\\r\\n\" +\n                            \"Content-Length: 1,\\r\\n\" +\n                            \"Connection: close\\r\\n\\r\\n\" +\n                            \"ab\";\n        assertTrue(channel.writeInbound(Unpooled.copiedBuffer(requestStr, CharsetUtil.US_ASCII)));\n        HttpRequest request = channel.readInbound();\n        assertInvalid(request);\n        assertFalse(channel.finish());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/082_netty_netty_39d3ecf8/before/codec-http/src/test/java/io/netty/handler/codec/http/MultipleContentLengthHeadersTest.java",
+        "after_path": "file_dataset/082_netty_netty_39d3ecf8/after/codec-http/src/test/java/io/netty/handler/codec/http/MultipleContentLengthHeadersTest.java",
+        "symbol": "MultipleContentLengthHeadersTest.newChannel(boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static EmbeddedChannel newChannel(boolean allowDuplicateContentLengths) {\n        HttpRequestDecoder decoder = new HttpRequestDecoder(\n                DEFAULT_MAX_INITIAL_LINE_LENGTH,\n                DEFAULT_MAX_HEADER_SIZE,\n                DEFAULT_MAX_CHUNK_SIZE,\n                DEFAULT_VALIDATE_HEADERS,\n                DEFAULT_INITIAL_BUFFER_SIZE,\n                allowDuplicateContentLengths);\n        return new EmbeddedChannel(decoder);\n    }",
+        "after_fix": "private static EmbeddedChannel newChannel(boolean allowDuplicateContentLengths) {\n        HttpDecoderConfig config = new HttpDecoderConfig()\n                .setAllowDuplicateContentLengths(allowDuplicateContentLengths);\n        HttpRequestDecoder decoder = new HttpRequestDecoder(config);\n        return new EmbeddedChannel(decoder);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

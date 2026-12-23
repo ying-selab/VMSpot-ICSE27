@@ -1,0 +1,9 @@
+{
+  "fix_commit": "f04975680d4a67bc84cc6c61bbffd5186223e2e2",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "scram-common/src/main/java/com/ongres/scram/common/ScramFunctions.java"
+    }
+  ]
+}

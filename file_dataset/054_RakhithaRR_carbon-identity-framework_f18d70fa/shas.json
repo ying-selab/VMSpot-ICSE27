@@ -1,0 +1,9 @@
+{
+  "fix_commit": "f18d70fa561595eca1f66e70ce67cd265923d1dc",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "components/authentication-framework/org.wso2.carbon.identity.application.authentication.endpoint.util/src/main/java/org/wso2/carbon/identity/application/authentication/endpoint/util/AuthenticationEndpointUtil.java"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "fix_commit": "35829fddcbcf375eb0462d07a51bf8becb1b8757",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "clients/src/main/java/org/apache/kafka/common/config/internals/BrokerSecurityConfigs.java"
+    },
+    {
+      "status": "M",
+      "path": "clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactory.java"
+    },
+    {
+      "status": "M",
+      "path": "clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactory.java"
+    },
+    {
+      "status": "M",
+      "path": "clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactoryTest.java"
+    },
+    {
+      "status": "M",
+      "path": "clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtilsTest.java"
+    },
+    {
+      "status": "A",
+      "path": "clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactoryTest.java"
+    }
+  ]
+}

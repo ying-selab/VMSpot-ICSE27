@@ -1,0 +1,13 @@
+{
+  "fix_commit": "f1fc76017914603df315d45ba5515aa6c2d3e9d6",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "graylog2-server/src/main/java/org/graylog2/contentpacks/model/ContentPackV1.java"
+    },
+    {
+      "status": "M",
+      "path": "graylog2-server/src/main/java/org/graylog2/contentpacks/model/LegacyContentPack.java"
+    }
+  ]
+}

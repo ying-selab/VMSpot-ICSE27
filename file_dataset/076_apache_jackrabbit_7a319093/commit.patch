@@ -1,0 +1,347 @@
+diff --git a/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/jndi/RegistryHelper.java b/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/jndi/RegistryHelper.java
+index 5a8e406ce17..6784a70e2a1 100644
+--- a/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/jndi/RegistryHelper.java
++++ b/jackrabbit-core/src/main/java/org/apache/jackrabbit/core/jndi/RegistryHelper.java
+@@ -25,6 +25,8 @@
+ 
+ import org.apache.jackrabbit.api.JackrabbitRepository;
+ 
++import static org.apache.jackrabbit.commons.JndiRepositoryFactory.JNDI_ENABLED;
++
+ /**
+  * JNDI helper functionality. This class contains static utility
+  * methods for binding and unbinding Jackrabbit repositories to and
+@@ -59,24 +61,28 @@ public static void registerRepository(Context ctx, String name,
+                                           String repHomeDir,
+                                           boolean overwrite)
+             throws NamingException, RepositoryException {
+-        Reference reference = new Reference(
+-                Repository.class.getName(),
+-                BindableRepositoryFactory.class.getName(),
+-                null); // no classpath defined
+-        reference.add(new StringRefAddr(
+-                BindableRepository.CONFIGFILEPATH_ADDRTYPE, configFilePath));
+-        reference.add(new StringRefAddr(
+-                BindableRepository.REPHOMEDIR_ADDRTYPE, repHomeDir));
++        if (JNDI_ENABLED) {
++            Reference reference = new Reference(
++                    Repository.class.getName(),
++                    BindableRepositoryFactory.class.getName(),
++                    null); // no classpath defined
++            reference.add(new StringRefAddr(
++                    BindableRepository.CONFIGFILEPATH_ADDRTYPE, configFilePath));
++            reference.add(new StringRefAddr(
++                    BindableRepository.REPHOMEDIR_ADDRTYPE, repHomeDir));
+ 
+-        // always create instance by using BindableRepositoryFactory
+-        // which maintains an instance cache;
+-        // see http://issues.apache.org/jira/browse/JCR-411 for details
+-        Object obj = new BindableRepositoryFactory().getObjectInstance(
+-                reference, null, null, null);
+-        if (overwrite) {
+-            ctx.rebind(name, obj);
++            // always create instance by using BindableRepositoryFactory
++            // which maintains an instance cache;
++            // see http://issues.apache.org/jira/browse/JCR-411 for details
++            Object obj = new BindableRepositoryFactory().getObjectInstance(
++                    reference, null, null, null);
++            if (overwrite) {
++                ctx.rebind(name, obj);
++            } else {
++                ctx.bind(name, obj);
++            }
+         } else {
+-            ctx.bind(name, obj);
++            throw new RepositoryException("JNDI is not enabled");
+         }
+     }
+ 
+@@ -91,8 +97,10 @@ public static void registerRepository(Context ctx, String name,
+      */
+     public static void unregisterRepository(Context ctx, String name)
+             throws NamingException {
+-        ((JackrabbitRepository) ctx.lookup(name)).shutdown();
+-        ctx.unbind(name);
++        if (JNDI_ENABLED) {
++            ((JackrabbitRepository) ctx.lookup(name)).shutdown();
++            ctx.unbind(name);
++        }
+     }
+ 
+ }
+diff --git a/jackrabbit-core/src/test/java/org/apache/jackrabbit/core/integration/RepositoryFactoryImplTest.java b/jackrabbit-core/src/test/java/org/apache/jackrabbit/core/integration/RepositoryFactoryImplTest.java
+index 3d87ecd573e..ebc88392746 100644
+--- a/jackrabbit-core/src/test/java/org/apache/jackrabbit/core/integration/RepositoryFactoryImplTest.java
++++ b/jackrabbit-core/src/test/java/org/apache/jackrabbit/core/integration/RepositoryFactoryImplTest.java
+@@ -27,6 +27,7 @@
+ import javax.naming.Context;
+ 
+ import javax.jcr.RepositoryFactory;
++
+ import org.apache.jackrabbit.api.JackrabbitRepository;
+ import org.apache.jackrabbit.commons.JcrUtils;
+ import org.apache.jackrabbit.commons.JndiRepositoryFactory;
+@@ -135,12 +136,22 @@ public void testJNDI() throws Exception {
+         parameters.put(Context.INITIAL_CONTEXT_FACTORY, DummyInitialContextFactory.class.getName());
+         parameters.put(Context.PROVIDER_URL, "localhost");
+         InitialContext context = new InitialContext(new Hashtable<String, String>(parameters));
+-        RegistryHelper.registerRepository(context, name,
+-                REPO_CONF.getAbsolutePath(), REPO_HOME.getAbsolutePath(), false);
++        try {
++            RegistryHelper.registerRepository(context, name,
++                    REPO_CONF.getAbsolutePath(), REPO_HOME.getAbsolutePath(), false);
++        } catch (RepositoryException expected) {}
+         try {
+             parameters.put(JndiRepositoryFactory.JNDI_NAME, name);
+-            repo = JcrUtils.getRepository(parameters);
+-            checkRepository(repo);
++            try {
++                repo = JcrUtils.getRepository(parameters);
++            } catch (RepositoryException e) {
++                if (JndiRepositoryFactory.JNDI_ENABLED) {
++                    fail("JNDI repository missing: " + e.getMessage());
++                }
++            }
++            if (repo != null) {
++                checkRepository(repo);
++            }
+         } finally {
+             RegistryHelper.unregisterRepository(context, name);
+         }
+diff --git a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/JndiRepositoryFactory.java b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/JndiRepositoryFactory.java
+index 92274df6f3f..83eca3032f7 100644
+--- a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/JndiRepositoryFactory.java
++++ b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/JndiRepositoryFactory.java
+@@ -56,6 +56,11 @@
+ @SuppressWarnings({ "rawtypes", "unchecked" })
+ public class JndiRepositoryFactory implements RepositoryFactory {
+ 
++    /**
++     * Disabled by default, see JCR-5135
++     */
++    public static final boolean JNDI_ENABLED = Boolean.getBoolean("jackrabbit.jndi.enabled");
++
+     /**
+      * The JNDI name parameter name.
+      */
+@@ -64,29 +69,32 @@ public class JndiRepositoryFactory implements RepositoryFactory {
+ 
+     public Repository getRepository(Map parameters)
+             throws RepositoryException {
+-        if (parameters == null) {
+-            return null; // no default JNDI repository
+-        } else {
+-            Hashtable environment = new Hashtable(parameters);
+-            if (environment.containsKey(JNDI_NAME)) {
+-                String name = environment.remove(JNDI_NAME).toString();
+-                return getRepository(name, environment);
+-            } else if (environment.containsKey(JcrUtils.REPOSITORY_URI)) {
+-                Object parameter = environment.remove(JcrUtils.REPOSITORY_URI);
+-                try {
+-                    URI uri = new URI(parameter.toString().trim());
+-                    if ("jndi".equalsIgnoreCase(uri.getScheme())) {
+-                        return getRepository(uri, environment);
+-                    } else {
+-                        return null; // not a jndi: URI
++        if (JNDI_ENABLED) {
++            if (parameters == null) {
++                return null; // no default JNDI repository
++            } else {
++                Hashtable environment = new Hashtable(parameters);
++                if (environment.containsKey(JNDI_NAME)) {
++                    String name = environment.remove(JNDI_NAME).toString();
++                    return getRepository(name, environment);
++                } else if (environment.containsKey(JcrUtils.REPOSITORY_URI)) {
++                    Object parameter = environment.remove(JcrUtils.REPOSITORY_URI);
++                    try {
++                        URI uri = new URI(parameter.toString().trim());
++                        if ("jndi".equalsIgnoreCase(uri.getScheme())) {
++                            return getRepository(uri, environment);
++                        } else {
++                            return null; // not a jndi: URI
++                        }
++                    } catch (URISyntaxException e) {
++                        return null; // not a valid URI
+                     }
+-                } catch (URISyntaxException e) {
+-                    return null; // not a valid URI
++                } else {
++                    return null; // unknown parameters
+                 }
+-            } else {
+-                return null; // unknown parameters
+             }
+         }
++        return null;
+     }
+ 
+     private Repository getRepository(URI uri, Hashtable environment)
+diff --git a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/package-info.java b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/package-info.java
+index 42b3b486607..7eb2a8d1414 100644
+--- a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/package-info.java
++++ b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/package-info.java
+@@ -14,5 +14,5 @@
+  * See the License for the specific language governing permissions and
+  * limitations under the License.
+  */
+-@org.osgi.annotation.versioning.Version("2.4.0")
++@org.osgi.annotation.versioning.Version("2.5.0")
+ package org.apache.jackrabbit.commons;
+diff --git a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepository.java b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepository.java
+index c8eff32952b..ffd94138f6c 100644
+--- a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepository.java
++++ b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepository.java
+@@ -24,9 +24,13 @@
+  * does not need to exist when this class is instantiated. The JNDI entry
+  * can also be replaced with another repository during the lifetime of an
+  * instance of this class.
++ * <p>
++ * This class is deprecated and will be removed in future releases.
+  *
+  * @since 1.4
++ * @deprecated use {@link ProxyRepository} instead
+  */
++@Deprecated(forRemoval = true)
+ public class JNDIRepository extends ProxyRepository {
+ 
+     /**
+@@ -38,5 +42,4 @@ public class JNDIRepository extends ProxyRepository {
+     public JNDIRepository(Context context, String name) {
+         super(new JNDIRepositoryFactory(context, name));
+     }
+-
+ }
+diff --git a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepositoryFactory.java b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepositoryFactory.java
+index 15646532644..c211c44444f 100644
+--- a/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepositoryFactory.java
++++ b/jackrabbit-jcr-commons/src/main/java/org/apache/jackrabbit/commons/repository/JNDIRepositoryFactory.java
+@@ -21,11 +21,17 @@
+ import javax.naming.Context;
+ import javax.naming.NamingException;
+ 
++import static org.apache.jackrabbit.commons.JndiRepositoryFactory.JNDI_ENABLED;
++
+ /**
+  * Factory that looks up a repository from JNDI.
++ * <p>
++ * This class is deprecated and will be removed in future releases.
+  *
+  * @since 1.4
++ * @deprecated use {@link org.apache.jackrabbit.commons.JndiRepositoryFactory} instead
+  */
++@Deprecated(forRemoval = true)
+ public class JNDIRepositoryFactory implements RepositoryFactory {
+ 
+     /**
+@@ -56,25 +62,28 @@ public JNDIRepositoryFactory(Context context, String name) {
+      * @throws RepositoryException if the repository can not be found
+      */
+     public Repository getRepository() throws RepositoryException {
+-        try {
+-            Object repository = context.lookup(name);
+-            if (repository instanceof Repository) {
+-                return (Repository) repository;
+-            } else if (repository == null) {
+-                throw new RepositoryException(
+-                        "Repository not found: The JNDI entry "
+-                        + name + " is null");
+-            } else {
++        if (JNDI_ENABLED) {
++            try {
++                Object repository = context.lookup(name);
++                if (repository instanceof Repository) {
++                    return (Repository) repository;
++                } else if (repository == null) {
++                    throw new RepositoryException(
++                            "Repository not found: The JNDI entry "
++                                    + name + " is null");
++                } else {
++                    throw new RepositoryException(
++                            "Invalid repository: The JNDI entry "
++                                    + name + " is an instance of "
++                                    + repository.getClass().getName());
++                }
++            } catch (NamingException e) {
+                 throw new RepositoryException(
+-                        "Invalid repository: The JNDI entry "
+-                        + name + " is an instance of "
+-                        + repository.getClass().getName());
++                        "Repository not found: The JNDI entry " + name
++                                + " could not be looked up", e);
+             }
+-        } catch (NamingException e) {
+-            throw new RepositoryException(
+-                    "Repository not found: The JNDI entry " + name
+-                    + " could not be looked up", e);
+         }
++        return null;
+     }
+ 
+ }
+diff --git a/jackrabbit-jcr-commons/src/test/java/org/apache/jackrabbit/commons/JcrUtilsTest.java b/jackrabbit-jcr-commons/src/test/java/org/apache/jackrabbit/commons/JcrUtilsTest.java
+index a6a867112be..e44224ee333 100644
+--- a/jackrabbit-jcr-commons/src/test/java/org/apache/jackrabbit/commons/JcrUtilsTest.java
++++ b/jackrabbit-jcr-commons/src/test/java/org/apache/jackrabbit/commons/JcrUtilsTest.java
+@@ -51,20 +51,52 @@ public void testGetRepository() throws Exception {
+                 "java.naming.factory.initial",
+                 "org.osjava.sj.memory.MemoryContextFactory");
+         parameters.put("org.osjava.sj.jndi.shared", "true");
+-        assertTrue(repository == JcrUtils.getRepository(parameters));
++
++        // JDNI ist disabled by default
++        if (JndiRepositoryFactory.JNDI_ENABLED) {
++            assertTrue(repository == JcrUtils.getRepository(parameters));
++        } else {
++            try {
++                JcrUtils.getRepository(parameters);
++                fail("Repository lookup should fail and throw an exception");
++            } catch (RepositoryException expected) {}
++        }
+ 
+         // Test lookup with URI query parameters
+-        assertTrue(repository == JcrUtils.getRepository(
+-                "jndi://x"
+-                + "?org.apache.jackrabbit.repository.jndi.name=repository"
+-                + "&org.osjava.sj.jndi.shared=true"
+-                + "&java.naming.factory.initial"
+-                + "=org.osjava.sj.memory.MemoryContextFactory"));
++        // JDNI ist disabled by default
++        if (JndiRepositoryFactory.JNDI_ENABLED) {
++            assertTrue(repository == JcrUtils.getRepository(
++                    "jndi://x"
++                    + "?org.apache.jackrabbit.repository.jndi.name=repository"
++                    + "&org.osjava.sj.jndi.shared=true"
++                    + "&java.naming.factory.initial"
++                    + "=org.osjava.sj.memory.MemoryContextFactory"));
++        } else {
++            try {
++                JcrUtils.getRepository(
++                        "jndi://x"
++                                + "?org.apache.jackrabbit.repository.jndi.name=repository"
++                                + "&org.osjava.sj.jndi.shared=true"
++                                + "&java.naming.factory.initial"
++                                + "=org.osjava.sj.memory.MemoryContextFactory");
++                fail("Repository lookup should fail and throw an exception");
++            } catch (RepositoryException expected) {}
++        }
+ 
+         // Test lookup with the custom JNDI URI format (JCR-2771)
+-        assertTrue(repository == JcrUtils.getRepository(
+-                "jndi://org.osjava.sj.memory.MemoryContextFactory/repository"
+-                + "?org.osjava.sj.jndi.shared=true"));
++        // JDNI ist disabled by default
++        if (JndiRepositoryFactory.JNDI_ENABLED) {
++            assertTrue(repository == JcrUtils.getRepository(
++                    "jndi://org.osjava.sj.memory.MemoryContextFactory/repository"
++                    + "?org.osjava.sj.jndi.shared=true"));
++        } else {
++            try {
++                JcrUtils.getRepository(
++                        "jndi://org.osjava.sj.memory.MemoryContextFactory/repository"
++                                + "?org.osjava.sj.jndi.shared=true");
++                fail("Repository lookup should fail and throw an exception");
++            } catch (RepositoryException expected) {}
++        }
+ 
+         try {
+             JcrUtils.getRepository(

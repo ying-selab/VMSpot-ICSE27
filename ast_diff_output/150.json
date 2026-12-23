@@ -1,0 +1,84 @@
+[
+    {
+        "path": "file_dataset/150_conductor-oss_conductor_e9816501/after/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.openjdk.nashorn.api.scripting.NashornScriptEngineFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/150_conductor-oss_conductor_e9816501/before/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "javax.script.ScriptEngineManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.script.ScriptEngineManager",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/150_conductor-oss_conductor_e9816501/before/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "after_path": "file_dataset/150_conductor-oss_conductor_e9816501/after/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "Javascript.test(Map<String, Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Helper method to unit test your javascript. The method is not used for creating or executing\n     * workflow but is meant for testing only.\n     *\n     * @param input Input that against which the script will be executed\n     * @return Output of the script\n     */\n    public Object test(Map<String, Object> input) {\n\n        ScriptEngine scriptEngine = new ScriptEngineManager().getEngineByName(ENGINE);\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", input);\n            return scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n    }",
+        "after_fix": "/**\n     * Helper method to unit test your javascript. The method is not used for creating or executing\n     * workflow but is meant for testing only.\n     *\n     * @param input Input that against which the script will be executed\n     * @return Output of the script\n     */\n    public Object test(Map<String, Object> input) {\n\n        ScriptEngine scriptEngine = new NashornScriptEngineFactory().getScriptEngine(\"--no-java\");\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", input);\n            return scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/150_conductor-oss_conductor_e9816501/before/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "after_path": "file_dataset/150_conductor-oss_conductor_e9816501/after/conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "Javascript.validate()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Validates the script.\n     *\n     * @return\n     */\n    public Javascript validate() {\n        ScriptEngine scriptEngine = new ScriptEngineManager().getEngineByName(ENGINE);\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", new HashMap<>());\n            scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n        return this;\n    }",
+        "after_fix": "/**\n     * Validates the script.\n     *\n     * @return\n     */\n    public Javascript validate() {\n        ScriptEngine scriptEngine = new NashornScriptEngineFactory().getScriptEngine(\"--no-java\");\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", new HashMap<>());\n            scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n        return this;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/150_conductor-oss_conductor_e9816501/before/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java",
+        "symbol": "javax.script.ScriptEngineManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.script.ScriptEngineManager",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/150_conductor-oss_conductor_e9816501/before/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java",
+        "after_path": "file_dataset/150_conductor-oss_conductor_e9816501/after/core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java",
+        "symbol": "ScriptEvaluator.initEngine(boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static void initEngine(boolean reInit) {\n        if (engine == null || reInit) {\n            if (\"true\".equalsIgnoreCase(getEnv(\"CONDUCTOR_NASHORN_ES6_ENABLED\"))) {\n                NashornScriptEngineFactory factory = new NashornScriptEngineFactory();\n                engine = factory.getScriptEngine(\"--language=es6\");\n            } else {\n                engine = new ScriptEngineManager().getEngineByName(\"Nashorn\");\n            }\n        }\n        if (engine == null) {\n            throw new RuntimeException(\n                    \"missing nashorn engine.  Ensure you are running supported JVM\");\n        }\n    }",
+        "after_fix": "public static void initEngine(boolean reInit) {\n        if (engine == null || reInit) {\n            NashornScriptEngineFactory factory = new NashornScriptEngineFactory();\n            if (\"true\".equalsIgnoreCase(getEnv(\"CONDUCTOR_NASHORN_ES6_ENABLED\"))) {\n                engine = factory.getScriptEngine(\"--language=es6\", \"--no-java\");\n            } else {\n                engine = factory.getScriptEngine(\"--no-java\");\n            }\n        }\n        if (engine == null) {\n            throw new RuntimeException(\n                    \"missing nashorn engine.  Ensure you are running supported JVM\");\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/150_conductor-oss_conductor_e9816501/before/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "javax.script.ScriptEngineManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.script.ScriptEngineManager",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/150_conductor-oss_conductor_e9816501/before/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "after_path": "file_dataset/150_conductor-oss_conductor_e9816501/after/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "Javascript.test(Map<String, Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Helper method to unit test your javascript. The method is not used for creating or executing\n     * workflow but is meant for testing only.\n     *\n     * @param input Input that against which the script will be executed\n     * @return Output of the script\n     */\n    public Object test(Map<String, Object> input) {\n\n        ScriptEngine scriptEngine;\n        if (\"true\".equalsIgnoreCase(System.getenv(\"CONDUCTOR_NASHORN_ES6_ENABLED\"))) {\n            NashornScriptEngineFactory factory = new NashornScriptEngineFactory();\n            scriptEngine = factory.getScriptEngine(\"--language=es6\");\n        } else {\n            scriptEngine = new ScriptEngineManager().getEngineByName(\"Nashorn\");\n        }\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", input);\n            return scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n    }",
+        "after_fix": "/**\n     * Helper method to unit test your javascript. The method is not used for creating or executing\n     * workflow but is meant for testing only.\n     *\n     * @param input Input that against which the script will be executed\n     * @return Output of the script\n     */\n    public Object test(Map<String, Object> input) {\n\n        ScriptEngine scriptEngine;\n        NashornScriptEngineFactory factory = new NashornScriptEngineFactory();\n        if (\"true\".equalsIgnoreCase(System.getenv(\"CONDUCTOR_NASHORN_ES6_ENABLED\"))) {\n            scriptEngine = factory.getScriptEngine(\"--language=es6\", \"--no-java\");\n        } else {\n            scriptEngine = factory.getScriptEngine(\"--no-java\");\n        }\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", input);\n            return scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/150_conductor-oss_conductor_e9816501/before/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "after_path": "file_dataset/150_conductor-oss_conductor_e9816501/after/java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java",
+        "symbol": "Javascript.validate()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Validates the script.\n     *\n     * @return\n     */\n    public Javascript validate() {\n        ScriptEngine scriptEngine;\n        if (\"true\".equalsIgnoreCase(System.getenv(\"CONDUCTOR_NASHORN_ES6_ENABLED\"))) {\n            NashornScriptEngineFactory factory = new NashornScriptEngineFactory();\n            scriptEngine = factory.getScriptEngine(\"--language=es6\");\n        } else {\n            scriptEngine = new ScriptEngineManager().getEngineByName(\"Nashorn\");\n        }\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", new HashMap<>());\n            scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n        return this;\n    }",
+        "after_fix": "/**\n     * Validates the script.\n     *\n     * @return\n     */\n    public Javascript validate() {\n        ScriptEngine scriptEngine;\n        NashornScriptEngineFactory factory = new NashornScriptEngineFactory();\n        if (\"true\".equalsIgnoreCase(System.getenv(\"CONDUCTOR_NASHORN_ES6_ENABLED\"))) {\n            scriptEngine = factory.getScriptEngine(\"--language=es6\", \"--no-java\");\n        } else {\n            scriptEngine = factory.getScriptEngine(\"--no-java\");\n        }\n        if (scriptEngine == null) {\n            LOGGER.error(\"missing \" + ENGINE + \" engine.  Ensure you are running supported JVM\");\n            return this;\n        }\n\n        try {\n\n            Bindings bindings = scriptEngine.createBindings();\n            bindings.put(\"$\", new HashMap<>());\n            scriptEngine.eval(getExpression(), bindings);\n\n        } catch (ScriptException e) {\n            String message = e.getMessage();\n            throw new ValidationError(message);\n        }\n        return this;\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,57 @@
+{
+  "fix_commit": "e8bcad3d5e8bbac0a3219bd5c13661adf6ed6bbb",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "api/src/main/java/io/smallrye/faulttolerance/api/Guard.java"
+    },
+    {
+      "status": "M",
+      "path": "api/src/main/java/io/smallrye/faulttolerance/api/TypedGuard.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/BasicMeteredOperationImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/DelegatingMeteredOperation.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/DelegatingMetricsCollector.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/MeteredOperation.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/core/src/test/java/io/smallrye/faulttolerance/core/metrics/GeneralMetricsTest.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/fault-tolerance/src/main/java/io/smallrye/faulttolerance/metrics/CdiMeteredOperationImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "implementation/standalone/src/test/java/io/smallrye/faulttolerance/standalone/test/StandaloneMetricsTest.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/basic/src/test/java/io/smallrye/faulttolerance/programmatic/CdiMetricsTest.java"
+    }
+  ]
+}

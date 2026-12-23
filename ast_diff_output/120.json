@@ -1,0 +1,282 @@
+[
+    {
+        "before_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/before/spring-core/src/main/java/org/springframework/core/annotation/AnnotatedMethod.java",
+        "after_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/main/java/org/springframework/core/annotation/AnnotatedMethod.java",
+        "symbol": "AnnotatedMethod.isOverrideFor(Method)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private boolean isOverrideFor(Method candidate) {\n\t\tif (!candidate.getName().equals(this.method.getName()) ||\n\t\t\t\tcandidate.getParameterCount() != this.method.getParameterCount()) {\n\t\t\treturn false;\n\t\t}\n\t\tClass<?>[] paramTypes = this.method.getParameterTypes();\n\t\tif (Arrays.equals(candidate.getParameterTypes(), paramTypes)) {\n\t\t\treturn true;\n\t\t}\n\t\tfor (int i = 0; i < paramTypes.length; i++) {\n\t\t\tif (paramTypes[i] !=\n\t\t\t\t\tResolvableType.forMethodParameter(candidate, i, this.method.getDeclaringClass()).resolve()) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "after_fix": "private boolean isOverrideFor(Method candidate) {\n\t\tif (!candidate.getName().equals(this.method.getName()) ||\n\t\t\t\tcandidate.getParameterCount() != this.method.getParameterCount()) {\n\t\t\treturn false;\n\t\t}\n\t\tClass<?>[] paramTypes = this.method.getParameterTypes();\n\t\tif (Arrays.equals(candidate.getParameterTypes(), paramTypes)) {\n\t\t\treturn true;\n\t\t}\n\t\tfor (int i = 0; i < paramTypes.length; i++) {\n\t\t\tif (paramTypes[i] !=\n\t\t\t\t\tResolvableType.forMethodParameter(candidate, i, this.method.getDeclaringClass()).toClass()) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/before/spring-core/src/main/java/org/springframework/core/annotation/AnnotationsScanner.java",
+        "after_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/main/java/org/springframework/core/annotation/AnnotationsScanner.java",
+        "symbol": "AnnotationsScanner.hasSameGenericTypeParameters(Method,Method,Class<?>[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static boolean hasSameGenericTypeParameters(\n\t\t\tMethod rootMethod, Method candidateMethod, Class<?>[] rootParameterTypes) {\n\n\t\tClass<?> sourceDeclaringClass = rootMethod.getDeclaringClass();\n\t\tClass<?> candidateDeclaringClass = candidateMethod.getDeclaringClass();\n\t\tif (!candidateDeclaringClass.isAssignableFrom(sourceDeclaringClass)) {\n\t\t\treturn false;\n\t\t}\n\t\tfor (int i = 0; i < rootParameterTypes.length; i++) {\n\t\t\tClass<?> resolvedParameterType = ResolvableType.forMethodParameter(\n\t\t\t\t\tcandidateMethod, i, sourceDeclaringClass).resolve();\n\t\t\tif (rootParameterTypes[i] != resolvedParameterType) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "after_fix": "private static boolean hasSameGenericTypeParameters(\n\t\t\tMethod rootMethod, Method candidateMethod, Class<?>[] rootParameterTypes) {\n\n\t\tClass<?> sourceDeclaringClass = rootMethod.getDeclaringClass();\n\t\tClass<?> candidateDeclaringClass = candidateMethod.getDeclaringClass();\n\t\tif (!candidateDeclaringClass.isAssignableFrom(sourceDeclaringClass)) {\n\t\t\treturn false;\n\t\t}\n\t\tfor (int i = 0; i < rootParameterTypes.length; i++) {\n\t\t\tClass<?> resolvedParameterType = ResolvableType.forMethodParameter(\n\t\t\t\t\tcandidateMethod, i, sourceDeclaringClass).toClass();\n\t\t\tif (rootParameterTypes[i] != resolvedParameterType) {\n\t\t\t\treturn false;\n\t\t\t}\n\t\t}\n\t\treturn true;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests.getMethod(String,Class<?>...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Method getMethod(String name, Class<?>...parameterTypes) {\n\t\treturn ClassUtils.getMethod(GenericInterfaceImpl.class, name, parameterTypes);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests.shouldFindAnnotationOnMethodParameterInGenericInterface()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldFindAnnotationOnMethodParameterInGenericInterface() {\n\t\tMethod processOneAndTwo = getMethod(\"processOneAndTwo\", Long.class, Object.class);\n\n\t\tAnnotatedMethod annotatedMethod = new AnnotatedMethod(processOneAndTwo);\n\t\tMethodParameter[] methodParameters = annotatedMethod.getMethodParameters();\n\n\t\tassertThat(methodParameters).hasSize(2);\n\t\tassertThat(methodParameters[0].hasParameterAnnotation(Param.class)).isFalse();\n\t\tassertThat(methodParameters[1].hasParameterAnnotation(Param.class)).isTrue();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests$GenericAbstractSuperclass.processTwo(C)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Handler\n\t\tpublic abstract void processTwo(@Param C value);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests.shouldFindAnnotationOnMethodInGenericInterface()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldFindAnnotationOnMethodInGenericInterface() {\n\t\tMethod processOneAndTwo = getMethod(\"processOneAndTwo\", Long.class, Object.class);\n\n\t\tAnnotatedMethod annotatedMethod = new AnnotatedMethod(processOneAndTwo);\n\n\t\tassertThat(annotatedMethod.hasMethodAnnotation(Handler.class)).isTrue();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests$GenericInterfaceImpl.processTwo(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processTwo(String value) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests$GenericAbstractSuperclass.processOneAndTwo(Long,C)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processOneAndTwo(Long value1, C value2) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests.shouldFindAnnotationOnMethodParameterInGenericAbstractSuperclass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldFindAnnotationOnMethodParameterInGenericAbstractSuperclass() {\n\t\tMethod processTwo = getMethod(\"processTwo\", String.class);\n\n\t\tAnnotatedMethod annotatedMethod = new AnnotatedMethod(processTwo);\n\t\tMethodParameter[] methodParameters = annotatedMethod.getMethodParameters();\n\n\t\tassertThat(methodParameters).hasSize(1);\n\t\tassertThat(methodParameters[0].hasParameterAnnotation(Param.class)).isTrue();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests$GenericInterface.processOneAndTwo(A,B)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Handler\n\t\tvoid processOneAndTwo(A value1, @Param B value2);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java",
+        "symbol": "AnnotatedMethodTests.shouldFindAnnotationOnMethodInGenericAbstractSuperclass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldFindAnnotationOnMethodInGenericAbstractSuperclass() {\n\t\tMethod processTwo = getMethod(\"processTwo\", String.class);\n\n\t\tAnnotatedMethod annotatedMethod = new AnnotatedMethod(processTwo);\n\n\t\tassertThat(annotatedMethod.hasMethodAnnotation(Handler.class)).isTrue();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationsTests.java",
+        "symbol": "MergedAnnotationsTests$GenericAbstractSuperclass.processOneAndTwo(Long,C)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processOneAndTwo(Long value1, C value2) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationsTests.java",
+        "symbol": "MergedAnnotationsTests$GenericInterface.processOneAndTwo(A,B)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Transactional\n\t\tvoid processOneAndTwo(A value1, B value2);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationsTests.java",
+        "symbol": "MergedAnnotationsTests.getFromMethodWithUnresolvedGenericsInGenericTypeHierarchy()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid getFromMethodWithUnresolvedGenericsInGenericTypeHierarchy() {\n\t\t// The following method is GenericAbstractSuperclass.processOneAndTwo(java.lang.Long, C),\n\t\t// where 'C' is an unresolved generic, for which ResolvableType.resolve() returns null.\n\t\tMethod method = ClassUtils.getMethod(GenericInterfaceImpl.class, \"processOneAndTwo\", Long.class, Object.class);\n\t\tassertThat(MergedAnnotations.from(method, SearchStrategy.TYPE_HIERARCHY)\n\t\t\t\t.get(Transactional.class).isDirectlyPresent()).isTrue();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateReturnValueWithConstraintsInInterface()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldValidateReturnValueWithConstraintsInInterface() {\n\t\tObject target = new MyInterfaceImpl();\n\t\ttestValidateReturnValue(target, List.of(\"getPerson\", \"getIntValue\"), true);\n\t\ttestValidateReturnValue(target, List.of(\"addPerson\", \"addIntValue\", \"addPersonNotValidated\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests$GenericAbstractSuperclass.processOne(Long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processOne(Long value1) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArgsWithConstraintsInInterface()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldValidateArgsWithConstraintsInInterface() {\n\t\tObject target = new MyInterfaceImpl();\n\t\ttestValidateArgs(target, List.of(\"addIntValue\", \"addPersonAndIntValue\", \"addPersons\", \"addPeople\"), true);\n\t\ttestValidateArgs(target, List.of(\"addPerson\", \"addPersonNotValidated\", \"getPerson\", \"getIntValue\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests$GenericInterface.processOne(A)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void processOne(@Valid A value1);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArgsWithConstraintsInGenericAbstractSuperclass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldValidateArgsWithConstraintsInGenericAbstractSuperclass() {\n\t\tObject target = new GenericInterfaceImpl();\n\t\tshouldValidateArguments(getHandlerMethod(target, \"processTwo\", String.class), true);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.getHandlerMethod(Object,String,Class<?>...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static HandlerMethod getHandlerMethod(Object target, String methodName, Class<?>... parameterTypes) {\n\t\tMethod method = ClassUtils.getMethod(target.getClass(), methodName, parameterTypes);\n\t\treturn new HandlerMethod(target, method).createWithValidateFlags();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests$GenericInterfaceImpl.processTwo(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processTwo(String value) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArgsWithConstraintsInGenericInterface()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldValidateArgsWithConstraintsInGenericInterface() {\n\t\tObject target = new GenericInterfaceImpl();\n\t\tshouldValidateArguments(getHandlerMethod(target, \"processOne\", Long.class), false);\n\t\tshouldValidateArguments(getHandlerMethod(target, \"processOneAndTwo\", Long.class, Object.class), true);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateReturnValueWithConstraintsDirectlyInClass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldValidateReturnValueWithConstraintsDirectlyInClass() {\n\t\tObject target = new MyClass();\n\t\ttestValidateReturnValue(target, List.of(\"getPerson\", \"getIntValue\"), true);\n\t\ttestValidateReturnValue(target, List.of(\"addPerson\", \"addIntValue\", \"addPersonNotValidated\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArguments(HandlerMethod,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void shouldValidateArguments(HandlerMethod handlerMethod, boolean expected) {\n\t\tif (expected) {\n\t\t\tassertThat(handlerMethod.shouldValidateArguments()).as(handlerMethod.getMethod().getName()).isTrue();\n\t\t}\n\t\telse {\n\t\t\tassertThat(handlerMethod.shouldValidateArguments()).as(handlerMethod.getMethod().getName()).isFalse();\n\t\t}\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests$GenericInterface.processOneAndTwo(A,B)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void processOneAndTwo(A value1, @Max(42) B value2);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArgsWithConstraintsDirectlyInClass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid shouldValidateArgsWithConstraintsDirectlyInClass() {\n\t\tObject target = new MyClass();\n\t\ttestValidateArgs(target, List.of(\"addIntValue\", \"addPersonAndIntValue\", \"addPersons\", \"addPeople\", \"addNames\"), true);\n\t\ttestValidateArgs(target, List.of(\"addPerson\", \"getPerson\", \"getIntValue\", \"addPersonNotValidated\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests$GenericAbstractSuperclass.processTwo(C)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public abstract void processTwo(@Max(42) C value);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests$GenericAbstractSuperclass.processOneAndTwo(Long,C)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void processOneAndTwo(Long value1, C value2) {\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArgsWithConstraintsDirectlyOnClass()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n\tvoid shouldValidateArgsWithConstraintsDirectlyOnClass() {\n\t\tObject target = new MyClass();\n\t\ttestValidateArgs(target, List.of(\"addIntValue\", \"addPersonAndIntValue\", \"addPersons\", \"addPeople\", \"addNames\"), true);\n\t\ttestValidateArgs(target, List.of(\"addPerson\", \"getPerson\", \"getIntValue\", \"addPersonNotValidated\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateReturnValueWithConstraintsOnInterface()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n\tvoid shouldValidateReturnValueWithConstraintsOnInterface() {\n\t\tObject target = new MyInterfaceImpl();\n\t\ttestValidateReturnValue(target, List.of(\"getPerson\", \"getIntValue\"), true);\n\t\ttestValidateReturnValue(target, List.of(\"addPerson\", \"addIntValue\", \"addPersonNotValidated\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateArgsWithConstraintsOnInterface()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n\tvoid shouldValidateArgsWithConstraintsOnInterface() {\n\t\tObject target = new MyInterfaceImpl();\n\t\ttestValidateArgs(target, List.of(\"addIntValue\", \"addPersonAndIntValue\", \"addPersons\", \"addPeople\"), true);\n\t\ttestValidateArgs(target, List.of(\"addPerson\", \"addPersonNotValidated\", \"getPerson\", \"getIntValue\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.shouldValidateReturnValueWithConstraintsDirectlyOnClass()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n\tvoid shouldValidateReturnValueWithConstraintsDirectlyOnClass() {\n\t\tObject target = new MyClass();\n\t\ttestValidateReturnValue(target, List.of(\"getPerson\", \"getIntValue\"), true);\n\t\ttestValidateReturnValue(target, List.of(\"addPerson\", \"addIntValue\", \"addPersonNotValidated\"), false);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/before/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "after_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.getHandlerMethod(Object,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static HandlerMethod getHandlerMethod(Object target, String methodName) {\n\t\tMethod method = ClassUtils.getMethod(target.getClass(), methodName, (Class<?>[]) null);\n\t\treturn new HandlerMethod(target, method).createWithValidateFlags();\n\t}",
+        "after_fix": "private static HandlerMethod getHandlerMethod(Object target, String methodName) {\n\t\treturn getHandlerMethod(target, methodName, (Class<?>[]) null);\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/before/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "after_path": "file_dataset/120_spring-projects_spring-framework_6d710d48/after/spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java",
+        "symbol": "HandlerMethodTests.testValidateArgs(Object,List<String>,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void testValidateArgs(Object target, List<String> methodNames, boolean expected) {\n\t\tfor (String methodName : methodNames) {\n\t\t\tassertThat(getHandlerMethod(target, methodName).shouldValidateArguments()).isEqualTo(expected);\n\t\t}\n\t}",
+        "after_fix": "private static void testValidateArgs(Object target, List<String> methodNames, boolean expected) {\n\t\tfor (String methodName : methodNames) {\n\t\t\tshouldValidateArguments(getHandlerMethod(target, methodName), expected);\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

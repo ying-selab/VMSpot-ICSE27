@@ -1,0 +1,13 @@
+diff --git a/cli/src/main/java/org/infinispan/cli/impl/CliRuntimeRunner.java b/cli/src/main/java/org/infinispan/cli/impl/CliRuntimeRunner.java
+index af2e2ef66a1..5683ff1f974 100644
+--- a/cli/src/main/java/org/infinispan/cli/impl/CliRuntimeRunner.java
++++ b/cli/src/main/java/org/infinispan/cli/impl/CliRuntimeRunner.java
+@@ -44,7 +44,7 @@ public int execute() {
+          runtime.executeCommand(sb.toString());
+          return ExitCodeResultHandler.exitCode;
+       } catch (CommandNotFoundException e) {
+-         System.err.println("Command not found: " + sb);
++         System.err.println("Command not found: " + commandName);
+          return 1;
+       } catch (CommandException | CommandLineParserException | CommandValidatorException | OptionValidatorException e) {
+          showHelpIfNeeded(runtime, commandName, e);

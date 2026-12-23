@@ -1,0 +1,57 @@
+diff --git a/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java b/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java
+index 823ce8d7cac3..80b0491a9860 100644
+--- a/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java
++++ b/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java
+@@ -15,6 +15,7 @@
+  */
+ package org.sakaiproject.component.app.scheduler.jobs.cm.processor.sis;
+ 
++import java.security.SecureRandom;
+ import java.util.Arrays;
+ import java.util.HashMap;
+ import java.util.List;
+@@ -146,7 +147,8 @@ private void processSisUser(SisUser user, ProcessorState state) throws Exception
+     }
+ 
+     protected String generatePassword() {
+-        return RandomStringUtils.randomAlphanumeric(9);
++        final SecureRandom random = new SecureRandom();
++        return RandomStringUtils.random(12, 0, 0, true, true, null, random);
+     }
+ 
+     protected void updateExtraPropertiesWithEdit(SisUser sisUser, UserEdit ue) throws UserNotDefinedException, UserPermissionException, UserLockedException, UserAlreadyDefinedException {
+diff --git a/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java b/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java
+index c4112814aab6..0cb840fca662 100644
+--- a/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java
++++ b/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java
+@@ -17,6 +17,8 @@
+ 
+ import lombok.extern.slf4j.Slf4j;
+ 
++import java.security.SecureRandom;
++
+ import org.apache.commons.lang3.RandomStringUtils;
+ import org.jasypt.util.text.AES256TextEncryptor;
+ import org.sakaiproject.util.api.EncryptionUtilityService;
+@@ -30,7 +32,8 @@ public void init() {
+         int keyLength = 30;
+         boolean useLetters = true;
+         boolean useNumbers = true;
+-        String serverSecretKey = RandomStringUtils.random(keyLength, useLetters, useNumbers);
++        final SecureRandom random = new SecureRandom();
++        final String serverSecretKey = RandomStringUtils.random(keyLength, 0, 0, useLetters, useNumbers, null, random);
+         log.info("Server secret key has been set, not exposing it for security reasons.");
+         textEncryptor.setPassword(serverSecretKey);
+     }
+diff --git a/webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java b/webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java
+index 32f5ce1b4857..6fced9b4ec34 100644
+--- a/webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java
++++ b/webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java
+@@ -24,7 +24,6 @@
+ import org.sakaiproject.webapi.beans.ProfileRestBean;
+ 
+ import org.apache.commons.lang3.StringUtils;
+-import org.apache.commons.lang3.RandomStringUtils;
+ 
+ import org.springframework.http.MediaType;
+ import org.springframework.web.bind.annotation.GetMapping;

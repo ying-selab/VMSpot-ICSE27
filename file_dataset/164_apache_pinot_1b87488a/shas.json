@@ -1,0 +1,21 @@
+{
+  "fix_commit": "1b87488aeaf4836e3ef25b426ebbf1ad5a68e68f",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "pinot-broker/src/main/java/org/apache/pinot/broker/broker/AuthenticationFilter.java"
+    },
+    {
+      "status": "M",
+      "path": "pinot-common/src/main/java/org/apache/pinot/common/auth/AuthProviderUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "pinot-controller/src/main/java/org/apache/pinot/controller/api/access/AuthenticationFilter.java"
+    },
+    {
+      "status": "M",
+      "path": "pinot-controller/src/test/java/org/apache/pinot/controller/api/access/AuthenticationFilterTest.java"
+    }
+  ]
+}

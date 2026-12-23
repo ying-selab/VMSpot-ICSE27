@@ -1,0 +1,238 @@
+[
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/BasicMeteredOperationImpl.java",
+        "symbol": "BasicMeteredOperationImpl.BasicMeteredOperationImpl(boolean,String,boolean,boolean,boolean,boolean,boolean,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "BasicMeteredOperationImpl(boolean enabled, String name, boolean mayBeAsynchronous, boolean hasBulkhead,\n            boolean hasCircuitBreaker, boolean hasFallback, boolean hasRateLimit, boolean hasRetry, boolean hasTimeout) {\n        this.enabled = enabled;\n        this.name = name;\n        this.mayBeAsynchronous = mayBeAsynchronous;\n        this.hasBulkhead = hasBulkhead;\n        this.hasCircuitBreaker = hasCircuitBreaker;\n        this.hasFallback = hasFallback;\n        this.hasRateLimit = hasRateLimit;\n        this.hasRetry = hasRetry;\n        this.hasTimeout = hasTimeout;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/BasicMeteredOperationImpl.java",
+        "symbol": "BasicMeteredOperationImpl.enabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean enabled() {\n        return enabled;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/BasicMeteredOperationImpl.java",
+        "symbol": "BasicMeteredOperationImpl.BasicMeteredOperationImpl(String,boolean,boolean,boolean,boolean,boolean,boolean,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "BasicMeteredOperationImpl(String name, boolean mayBeAsynchronous, boolean hasBulkhead, boolean hasCircuitBreaker,\n            boolean hasFallback, boolean hasRateLimit, boolean hasRetry, boolean hasTimeout) {\n        this.name = name;\n        this.mayBeAsynchronous = mayBeAsynchronous;\n        this.hasBulkhead = hasBulkhead;\n        this.hasCircuitBreaker = hasCircuitBreaker;\n        this.hasFallback = hasFallback;\n        this.hasRateLimit = hasRateLimit;\n        this.hasRetry = hasRetry;\n        this.hasTimeout = hasTimeout;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/BasicMeteredOperationImpl.java",
+        "symbol": "BasicMeteredOperationImpl.enabled",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final boolean enabled;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "symbol": "FaultToleranceImpl$BuilderImpl.descriptionSet",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean descriptionSet;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "symbol": "FaultToleranceImpl$BuilderImpl.buildMeteredOperation()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private MeteredOperation buildMeteredOperation() {\n            return new BasicMeteredOperationImpl(description, isAsync, bulkheadBuilder != null,\n                    circuitBreakerBuilder != null, fallbackBuilder != null, rateLimitBuilder != null,\n                    retryBuilder != null, timeoutBuilder != null);\n        }",
+        "after_fix": "private MeteredOperation buildMeteredOperation() {\n            return new BasicMeteredOperationImpl(descriptionSet, description, isAsync, bulkheadBuilder != null,\n                    circuitBreakerBuilder != null, fallbackBuilder != null, rateLimitBuilder != null,\n                    retryBuilder != null, timeoutBuilder != null);\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "symbol": "FaultToleranceImpl$BuilderImpl.withDescription(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public Builder<T, R> withDescription(String value) {\n            this.description = checkNotNull(value, \"Description must be set\");\n            return this;\n        }",
+        "after_fix": "@Override\n        public Builder<T, R> withDescription(String value) {\n            this.description = checkNotNull(value, \"Description must be set\");\n            this.descriptionSet = true;\n            return this;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/FaultToleranceImpl.java",
+        "symbol": "FaultToleranceImpl$BuilderImpl.BuilderImpl(BuilderEagerDependencies,Supplier<BuilderLazyDependencies>,Class<?>,Function<FaultTolerance<T>, R>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public BuilderImpl(BuilderEagerDependencies eagerDependencies, Supplier<BuilderLazyDependencies> lazyDependencies,\n                Class<?> asyncType, Function<FaultTolerance<T>, R> finisher) {\n            this.eagerDependencies = eagerDependencies;\n            this.lazyDependencies = lazyDependencies;\n            this.isAsync = asyncType != null;\n            this.asyncType = asyncType;\n            this.finisher = finisher;\n\n            this.description = UUID.randomUUID().toString();\n        }",
+        "after_fix": "public BuilderImpl(BuilderEagerDependencies eagerDependencies, Supplier<BuilderLazyDependencies> lazyDependencies,\n                Class<?> asyncType, Function<FaultTolerance<T>, R> finisher) {\n            this.eagerDependencies = eagerDependencies;\n            this.lazyDependencies = lazyDependencies;\n            this.isAsync = asyncType != null;\n            this.asyncType = asyncType;\n            this.finisher = finisher;\n\n            this.description = UUID.randomUUID().toString();\n            this.descriptionSet = false;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "symbol": "GuardImpl$BuilderImpl.descriptionSet",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean descriptionSet;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "symbol": "GuardImpl$BuilderImpl.withDescription(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public Builder withDescription(String value) {\n            this.description = checkNotNull(value, \"Description must be set\");\n            return this;\n        }",
+        "after_fix": "@Override\n        public Builder withDescription(String value) {\n            this.description = checkNotNull(value, \"Description must be set\");\n            this.descriptionSet = true;\n            return this;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "symbol": "GuardImpl$BuilderImpl.buildMeteredOperation()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private MeteredOperation buildMeteredOperation() {\n            return new BasicMeteredOperationImpl(description, true, bulkheadBuilder != null,\n                    circuitBreakerBuilder != null, false, rateLimitBuilder != null,\n                    retryBuilder != null, timeoutBuilder != null);\n        }",
+        "after_fix": "private MeteredOperation buildMeteredOperation() {\n            return new BasicMeteredOperationImpl(descriptionSet, description, true, bulkheadBuilder != null,\n                    circuitBreakerBuilder != null, false, rateLimitBuilder != null,\n                    retryBuilder != null, timeoutBuilder != null);\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/GuardImpl.java",
+        "symbol": "GuardImpl$BuilderImpl.BuilderImpl(BuilderEagerDependencies,Supplier<BuilderLazyDependencies>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public BuilderImpl(BuilderEagerDependencies eagerDependencies, Supplier<BuilderLazyDependencies> lazyDependencies) {\n            this.eagerDependencies = eagerDependencies;\n            this.lazyDependencies = lazyDependencies;\n\n            this.description = UUID.randomUUID().toString();\n        }",
+        "after_fix": "public BuilderImpl(BuilderEagerDependencies eagerDependencies, Supplier<BuilderLazyDependencies> lazyDependencies) {\n            this.eagerDependencies = eagerDependencies;\n            this.lazyDependencies = lazyDependencies;\n\n            this.description = UUID.randomUUID().toString();\n            this.descriptionSet = false;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "symbol": "TypedGuardImpl$BuilderImpl.descriptionSet",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean descriptionSet;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "symbol": "TypedGuardImpl$BuilderImpl.withDescription(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public Builder<T> withDescription(String value) {\n            this.description = checkNotNull(value, \"Description must be set\");\n            return this;\n        }",
+        "after_fix": "@Override\n        public Builder<T> withDescription(String value) {\n            this.description = checkNotNull(value, \"Description must be set\");\n            this.descriptionSet = true;\n            return this;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "symbol": "TypedGuardImpl$BuilderImpl.buildMeteredOperation()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private MeteredOperation buildMeteredOperation() {\n            return new BasicMeteredOperationImpl(description, asyncSupport != null, bulkheadBuilder != null,\n                    circuitBreakerBuilder != null, false, rateLimitBuilder != null,\n                    retryBuilder != null, timeoutBuilder != null);\n        }",
+        "after_fix": "private MeteredOperation buildMeteredOperation() {\n            return new BasicMeteredOperationImpl(descriptionSet, description, asyncSupport != null, bulkheadBuilder != null,\n                    circuitBreakerBuilder != null, false, rateLimitBuilder != null,\n                    retryBuilder != null, timeoutBuilder != null);\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/apiimpl/src/main/java/io/smallrye/faulttolerance/apiimpl/TypedGuardImpl.java",
+        "symbol": "TypedGuardImpl$BuilderImpl.BuilderImpl(BuilderEagerDependencies,Supplier<BuilderLazyDependencies>,Type)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public BuilderImpl(BuilderEagerDependencies eagerDependencies, Supplier<BuilderLazyDependencies> lazyDependencies,\n                Type valueType) {\n            this.eagerDependencies = eagerDependencies;\n            this.lazyDependencies = lazyDependencies;\n            this.asyncSupport = GuardCommon.asyncSupport(valueType);\n\n            this.description = UUID.randomUUID().toString();\n        }",
+        "after_fix": "public BuilderImpl(BuilderEagerDependencies eagerDependencies, Supplier<BuilderLazyDependencies> lazyDependencies,\n                Type valueType) {\n            this.eagerDependencies = eagerDependencies;\n            this.lazyDependencies = lazyDependencies;\n            this.asyncSupport = GuardCommon.asyncSupport(valueType);\n\n            this.description = UUID.randomUUID().toString();\n            this.descriptionSet = false;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/DelegatingMeteredOperation.java",
+        "symbol": "DelegatingMeteredOperation.enabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean enabled() {\n        // always enabled, because this class is only instantiated for intercepted methods\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/before/implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/DelegatingMetricsCollector.java",
+        "after_path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/DelegatingMetricsCollector.java",
+        "symbol": "DelegatingMetricsCollector.apply(FaultToleranceContext<V>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public Future<V> apply(FaultToleranceContext<V> ctx) {\n        MeteredOperationName name = ctx.get(MeteredOperationName.class);\n        MeteredOperation operation = name != null\n                ? new DelegatingMeteredOperation(originalOperation, name.get())\n                : originalOperation;\n        MetricsCollector<V> delegate = cache.computeIfAbsent(operation,\n                ignored -> new MetricsCollector<>(this.delegate, provider.create(operation), operation));\n        return delegate.apply(ctx);\n    }",
+        "after_fix": "@Override\n    public Future<V> apply(FaultToleranceContext<V> ctx) {\n        MeteredOperationName name = ctx.get(MeteredOperationName.class);\n        MeteredOperation operation = name != null\n                ? new DelegatingMeteredOperation(originalOperation, name.get())\n                : originalOperation;\n        FaultToleranceStrategy<V> delegate;\n        if (operation.enabled()) {\n            delegate = cache.computeIfAbsent(operation,\n                    ignored -> new MetricsCollector<>(this.delegate, provider.create(operation), operation));\n        } else {\n            delegate = this.delegate;\n        }\n        return delegate.apply(ctx);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/core/src/main/java/io/smallrye/faulttolerance/core/metrics/MeteredOperation.java",
+        "symbol": "MeteredOperation.enabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "boolean enabled();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/fault-tolerance/src/main/java/io/smallrye/faulttolerance/metrics/CdiMeteredOperationImpl.java",
+        "symbol": "CdiMeteredOperationImpl.enabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean enabled() {\n        // always enabled, because this only applies to intercepted methods\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/core/src/test/java/io/smallrye/faulttolerance/core/metrics/GeneralMetricsTest.java",
+        "symbol": "GeneralMetricsTest$MockMeteredOperation.enabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public boolean enabled() {\n            return true;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/standalone/src/test/java/io/smallrye/faulttolerance/standalone/test/StandaloneMetricsTest.java",
+        "symbol": "StandaloneMetricsTest.noMetricsWithoutDescription()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void noMetricsWithoutDescription() throws Exception {\n        long oldCounters = metrics.getMeters().stream().filter(it -> it instanceof Counter).count();\n\n        Callable<String> guarded = TypedGuard.create(String.class)\n                .withFallback().handler(this::fallback).done()\n                .withRetry().maxRetries(3).done()\n                .build()\n                .adaptCallable(this::action);\n\n        assertThat(guarded.call()).isEqualTo(\"fallback\");\n\n        assertThat(metrics.getMeters().stream().filter(it -> it instanceof Counter).count()).isEqualTo(oldCounters);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/standalone/src/test/java/io/smallrye/faulttolerance/standalone/test/StandaloneMetricsTest.java",
+        "symbol": "StandaloneMetricsTest.metricsWithDescription()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void metricsWithDescription() throws Exception {\n        long oldCounters = metrics.getMeters().stream().filter(it -> it instanceof Counter).count();\n\n        Callable<String> guarded = TypedGuard.create(String.class)\n                .withDescription(NAME)\n                .withFallback().handler(this::fallback).done()\n                .withRetry().maxRetries(3).done()\n                .build()\n                .adaptCallable(this::action);\n\n        assertThat(guarded.call()).isEqualTo(\"fallback\");\n\n        assertThat(metrics.getMeters().stream().filter(it -> it instanceof Counter).count()).isGreaterThan(oldCounters);\n\n        assertThat(metrics.counter(MetricsConstants.INVOCATIONS_TOTAL, List.of(\n                Tag.of(\"method\", NAME),\n                Tag.of(\"result\", \"valueReturned\"),\n                Tag.of(\"fallback\", \"applied\")))\n                .count()).isEqualTo(1.0);\n\n        assertThat(metrics.counter(MetricsConstants.RETRY_RETRIES_TOTAL, List.of(\n                Tag.of(\"method\", NAME)))\n                .count()).isEqualTo(3.0);\n        assertThat(metrics.counter(MetricsConstants.RETRY_CALLS_TOTAL, List.of(\n                Tag.of(\"method\", NAME),\n                Tag.of(\"retried\", \"true\"),\n                Tag.of(\"retryResult\", \"maxRetriesReached\")))\n                .count()).isEqualTo(1.0);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/implementation/standalone/src/test/java/io/smallrye/faulttolerance/standalone/test/StandaloneMetricsTest.java",
+        "symbol": "StandaloneMetricsTest.test()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void test() throws Exception {\n        Callable<String> guarded = TypedGuard.create(String.class)\n                .withDescription(NAME)\n                .withFallback().handler(this::fallback).done()\n                .withRetry().maxRetries(3).done()\n                .build()\n                .adaptCallable(this::action);\n\n        assertThat(guarded.call()).isEqualTo(\"fallback\");\n\n        assertThat(metrics.counter(MetricsConstants.INVOCATIONS_TOTAL, List.of(\n                Tag.of(\"method\", NAME),\n                Tag.of(\"result\", \"valueReturned\"),\n                Tag.of(\"fallback\", \"applied\")))\n                .count()).isEqualTo(1.0);\n\n        assertThat(metrics.counter(MetricsConstants.RETRY_RETRIES_TOTAL, List.of(\n                Tag.of(\"method\", NAME)))\n                .count()).isEqualTo(3.0);\n        assertThat(metrics.counter(MetricsConstants.RETRY_CALLS_TOTAL, List.of(\n                Tag.of(\"method\", NAME),\n                Tag.of(\"retried\", \"true\"),\n                Tag.of(\"retryResult\", \"maxRetriesReached\")))\n                .count()).isEqualTo(1.0);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/testsuite/basic/src/test/java/io/smallrye/faulttolerance/programmatic/CdiMetricsTest.java",
+        "symbol": "CdiMetricsTest.metricsWithDescription(MetricRegistry)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void metricsWithDescription(@RegistryType(type = MetricRegistry.Type.BASE) MetricRegistry metrics) throws Exception {\n        int oldCounters = metrics.getCounters().size();\n\n        Callable<String> guarded = TypedGuard.create(String.class)\n                .withDescription(NAME)\n                .withFallback().handler(this::fallback).done()\n                .withRetry().maxRetries(3).done()\n                .build()\n                .adaptCallable(this::action);\n\n        assertThat(guarded.call()).isEqualTo(\"fallback\");\n\n        assertThat(metrics.getCounters().size()).isGreaterThan(oldCounters);\n\n        assertThat(metrics.counter(MetricsConstants.INVOCATIONS_TOTAL,\n                new Tag(\"method\", NAME),\n                new Tag(\"result\", \"valueReturned\"),\n                new Tag(\"fallback\", \"applied\"))\n                .getCount()).isEqualTo(1);\n\n        assertThat(metrics.counter(MetricsConstants.RETRY_RETRIES_TOTAL,\n                new Tag(\"method\", NAME))\n                .getCount()).isEqualTo(3);\n        assertThat(metrics.counter(MetricsConstants.RETRY_CALLS_TOTAL,\n                new Tag(\"method\", NAME),\n                new Tag(\"retried\", \"true\"),\n                new Tag(\"retryResult\", \"maxRetriesReached\"))\n                .getCount()).isEqualTo(1);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/testsuite/basic/src/test/java/io/smallrye/faulttolerance/programmatic/CdiMetricsTest.java",
+        "symbol": "CdiMetricsTest.noMetricsWithoutDescription(MetricRegistry)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void noMetricsWithoutDescription(@RegistryType(type = MetricRegistry.Type.BASE) MetricRegistry metrics)\n            throws Exception {\n        int oldCounters = metrics.getCounters().size();\n\n        Callable<String> guarded = TypedGuard.create(String.class)\n                .withFallback().handler(this::fallback).done()\n                .withRetry().maxRetries(3).done()\n                .build()\n                .adaptCallable(this::action);\n\n        assertThat(guarded.call()).isEqualTo(\"fallback\");\n\n        assertThat(metrics.getCounters().size()).isEqualTo(oldCounters);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/154_smallrye_smallrye-fault-tolerance_e8bcad3d/after/testsuite/basic/src/test/java/io/smallrye/faulttolerance/programmatic/CdiMetricsTest.java",
+        "symbol": "CdiMetricsTest.test(MetricRegistry)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void test(@RegistryType(type = MetricRegistry.Type.BASE) MetricRegistry metrics) throws Exception {\n        Callable<String> guarded = TypedGuard.create(String.class)\n                .withDescription(NAME)\n                .withFallback().handler(this::fallback).done()\n                .withRetry().maxRetries(3).done()\n                .build()\n                .adaptCallable(this::action);\n\n        assertThat(guarded.call()).isEqualTo(\"fallback\");\n\n        assertThat(metrics.counter(MetricsConstants.INVOCATIONS_TOTAL,\n                new Tag(\"method\", NAME),\n                new Tag(\"result\", \"valueReturned\"),\n                new Tag(\"fallback\", \"applied\"))\n                .getCount()).isEqualTo(1);\n\n        assertThat(metrics.counter(MetricsConstants.RETRY_RETRIES_TOTAL,\n                new Tag(\"method\", NAME))\n                .getCount()).isEqualTo(3);\n        assertThat(metrics.counter(MetricsConstants.RETRY_CALLS_TOTAL,\n                new Tag(\"method\", NAME),\n                new Tag(\"retried\", \"true\"),\n                new Tag(\"retryResult\", \"maxRetriesReached\"))\n                .getCount()).isEqualTo(1);\n    }",
+        "source": "tree-sitter"
+    }
+]

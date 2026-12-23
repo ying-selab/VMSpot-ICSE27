@@ -1,0 +1,289 @@
+{
+  "fix_commit": "fc4372b9f0f72b8b5eed917f0019c5cea45c5d06",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/OpenWireFormat.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/OpenWireUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v1/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v1/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v1/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v1/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v1/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v10/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v10/ConnectionControlMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v10/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v10/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v10/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v10/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v11/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v11/ConnectionControlMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v11/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v11/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v11/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v11/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v12/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v12/ConnectionControlMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v12/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v12/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v12/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v12/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v9/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v9/ConnectionControlMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v9/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v9/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v9/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/openwire/v9/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/main/java/org/apache/activemq/util/IOExceptionSupport.java"
+    },
+    {
+      "status": "A",
+      "path": "activemq-client/src/test/java/org/apache/activemq/openwire/OpenWireUtilTest.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-client/src/test/java/org/apache/activemq/openwire/OpenWireValidationTest.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v2/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v2/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v2/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v2/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v2/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v3/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v3/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v3/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v3/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v3/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v4/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v4/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v4/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v4/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v4/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v5/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v5/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v5/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v5/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v5/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v6/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v6/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v6/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v6/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v6/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v7/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v7/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v7/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v7/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v7/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v8/BaseDataStreamMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v8/ConnectionControlMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v8/MessageMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v8/PartialCommandMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v8/WireFormatInfoMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/main/java/org/apache/activemq/openwire/v8/XATransactionIdMarshaller.java"
+    },
+    {
+      "status": "M",
+      "path": "activemq-openwire-legacy/src/test/java/org/apache/activemq/openwire/OpenWireLegacyValidationTest.java"
+    }
+  ]
+}

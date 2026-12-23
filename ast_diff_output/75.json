@@ -1,0 +1,954 @@
+[
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.throwReadDepthExceedException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void throwReadDepthExceedException() {\n    throw new InsecureException(\n        String.format(\n            \"Read depth exceed max depth %s, \"\n                + \"the deserialization data may be malicious. If it's not malicious, \"\n                + \"please increase max read depth by ForyBuilder#withMaxDepth(largerDepth)\",\n            maxDepth));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.incDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void incDepth() {\n    this.depth += 1;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.incReadDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void incReadDepth() {\n    if ((this.depth += 1) > maxDepth) {\n      throwReadDepthExceedException();\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.decDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void decDepth() {\n    this.depth -= 1;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.maxDepth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxDepth;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "org.apache.fory.exception.InsecureException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.fory.exception.InsecureException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.readDataInternal(MemoryBuffer,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Object readDataInternal(MemoryBuffer buffer, ClassInfo classInfo) {\n    switch (classInfo.getClassId()) {\n      case ClassResolver.BOOLEAN_CLASS_ID:\n        return buffer.readBoolean();\n      case ClassResolver.BYTE_CLASS_ID:\n        return buffer.readByte();\n      case ClassResolver.CHAR_CLASS_ID:\n        return buffer.readChar();\n      case ClassResolver.SHORT_CLASS_ID:\n        return buffer.readInt16();\n      case ClassResolver.INTEGER_CLASS_ID:\n        if (compressInt) {\n          return buffer.readVarInt32();\n        } else {\n          return buffer.readInt32();\n        }\n      case ClassResolver.FLOAT_CLASS_ID:\n        return buffer.readFloat32();\n      case ClassResolver.LONG_CLASS_ID:\n        return LongSerializer.readInt64(buffer, longEncoding);\n      case ClassResolver.DOUBLE_CLASS_ID:\n        return buffer.readFloat64();\n      case ClassResolver.STRING_CLASS_ID:\n        return stringSerializer.readJavaString(buffer);\n      case ClassResolver.ARRAYLIST_CLASS_ID:\n        depth++;\n        Object list = arrayListSerializer.read(buffer);\n        depth--;\n        return list;\n      case ClassResolver.HASHMAP_CLASS_ID:\n        depth++;\n        Object map = hashMapSerializer.read(buffer);\n        depth--;\n        return map;\n        // TODO(add fastpath for other types)\n      default:\n        depth++;\n        Object read = classInfo.getSerializer().read(buffer);\n        depth--;\n        return read;\n    }\n  }",
+        "after_fix": "private Object readDataInternal(MemoryBuffer buffer, ClassInfo classInfo) {\n    switch (classInfo.getClassId()) {\n      case ClassResolver.BOOLEAN_CLASS_ID:\n        return buffer.readBoolean();\n      case ClassResolver.BYTE_CLASS_ID:\n        return buffer.readByte();\n      case ClassResolver.CHAR_CLASS_ID:\n        return buffer.readChar();\n      case ClassResolver.SHORT_CLASS_ID:\n        return buffer.readInt16();\n      case ClassResolver.INTEGER_CLASS_ID:\n        if (compressInt) {\n          return buffer.readVarInt32();\n        } else {\n          return buffer.readInt32();\n        }\n      case ClassResolver.FLOAT_CLASS_ID:\n        return buffer.readFloat32();\n      case ClassResolver.LONG_CLASS_ID:\n        return LongSerializer.readInt64(buffer, longEncoding);\n      case ClassResolver.DOUBLE_CLASS_ID:\n        return buffer.readFloat64();\n      case ClassResolver.STRING_CLASS_ID:\n        return stringSerializer.readJavaString(buffer);\n      default:\n        incReadDepth();\n        Object read = classInfo.getSerializer().read(buffer);\n        depth--;\n        return read;\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.Fory(ForyBuilder,ClassLoader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Fory(ForyBuilder builder, ClassLoader classLoader) {\n    // Avoid set classLoader in `ForyBuilder`, which won't be clear when\n    // `org.apache.fory.ThreadSafeFory.clearClassLoader` is called.\n    config = new Config(builder);\n    crossLanguage = config.getLanguage() != Language.JAVA;\n    this.refTracking = config.trackingRef();\n    this.copyRefTracking = config.copyRef();\n    this.shareMeta = config.isMetaShareEnabled();\n    compressInt = config.compressInt();\n    longEncoding = config.longEncoding();\n    if (refTracking) {\n      this.refResolver = new MapRefResolver();\n    } else {\n      this.refResolver = new NoRefResolver();\n    }\n    jitContext = new JITContext(this);\n    generics = new Generics(this);\n    metaStringResolver = new MetaStringResolver();\n    classResolver = new ClassResolver(this);\n    if (crossLanguage) {\n      xtypeResolver = new XtypeResolver(this);\n    } else {\n      xtypeResolver = null;\n    }\n    classResolver.initialize();\n    if (xtypeResolver != null) {\n      xtypeResolver.initialize();\n    }\n    serializationContext = new SerializationContext(config);\n    this.classLoader = classLoader;\n    stringSerializer = new StringSerializer(this);\n    arrayListSerializer = new ArrayListSerializer(this);\n    hashMapSerializer = new HashMapSerializer(this);\n    originToCopyMap = new IdentityMap<>();\n    classDefEndOffset = -1;\n    LOG.info(\"Created new fory {}\", this);\n  }",
+        "after_fix": "public Fory(ForyBuilder builder, ClassLoader classLoader) {\n    // Avoid set classLoader in `ForyBuilder`, which won't be clear when\n    // `org.apache.fory.ThreadSafeFory.clearClassLoader` is called.\n    config = new Config(builder);\n    crossLanguage = config.getLanguage() != Language.JAVA;\n    this.refTracking = config.trackingRef();\n    this.copyRefTracking = config.copyRef();\n    this.shareMeta = config.isMetaShareEnabled();\n    compressInt = config.compressInt();\n    longEncoding = config.longEncoding();\n    maxDepth = config.maxDepth();\n    if (refTracking) {\n      this.refResolver = new MapRefResolver();\n    } else {\n      this.refResolver = new NoRefResolver();\n    }\n    jitContext = new JITContext(this);\n    generics = new Generics(this);\n    metaStringResolver = new MetaStringResolver();\n    classResolver = new ClassResolver(this);\n    if (crossLanguage) {\n      xtypeResolver = new XtypeResolver(this);\n    } else {\n      xtypeResolver = null;\n    }\n    classResolver.initialize();\n    if (xtypeResolver != null) {\n      xtypeResolver.initialize();\n    }\n    serializationContext = new SerializationContext(config);\n    this.classLoader = classLoader;\n    stringSerializer = new StringSerializer(this);\n    arrayListSerializer = new ArrayListSerializer(this);\n    hashMapSerializer = new HashMapSerializer(this);\n    originToCopyMap = new IdentityMap<>();\n    classDefEndOffset = -1;\n    LOG.info(\"Created new fory {}\", this);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.xreadNonRef(MemoryBuffer,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Object xreadNonRef(MemoryBuffer buffer, ClassInfo classInfo) {\n    assert classInfo != null;\n    switch (classInfo.getXtypeId()) {\n      case Types.BOOL:\n        return buffer.readBoolean();\n      case Types.INT8:\n        return buffer.readByte();\n      case Types.INT16:\n        return buffer.readInt16();\n      case Types.INT32:\n      case Types.VAR_INT32:\n        // TODO(chaokunyang) support other encoding\n        return buffer.readVarInt32();\n      case Types.INT64:\n      case Types.VAR_INT64:\n        // TODO(chaokunyang) support other encoding\n      case Types.SLI_INT64:\n        return buffer.readVarInt64();\n      case Types.FLOAT32:\n        return buffer.readFloat32();\n      case Types.FLOAT64:\n        return buffer.readFloat64();\n        // TODO(add fastpath for other types)\n      default:\n        depth++;\n        Object o = classInfo.getSerializer().xread(buffer);\n        depth--;\n        return o;\n    }\n  }",
+        "after_fix": "public Object xreadNonRef(MemoryBuffer buffer, ClassInfo classInfo) {\n    assert classInfo != null;\n    switch (classInfo.getXtypeId()) {\n      case Types.BOOL:\n        return buffer.readBoolean();\n      case Types.INT8:\n        return buffer.readByte();\n      case Types.INT16:\n        return buffer.readInt16();\n      case Types.INT32:\n      case Types.VAR_INT32:\n        // TODO(chaokunyang) support other encoding\n        return buffer.readVarInt32();\n      case Types.INT64:\n      case Types.VAR_INT64:\n        // TODO(chaokunyang) support other encoding\n      case Types.SLI_INT64:\n        return buffer.readVarInt64();\n      case Types.FLOAT32:\n        return buffer.readFloat32();\n      case Types.FLOAT64:\n        return buffer.readFloat64();\n        // TODO(add fastpath for other types)\n      default:\n        incReadDepth();\n        Object o = classInfo.getSerializer().xread(buffer);\n        depth--;\n        return o;\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.writeData(MemoryBuffer,ClassInfo,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Write not null data to buffer. */\n  private void writeData(MemoryBuffer buffer, ClassInfo classInfo, Object obj) {\n    switch (classInfo.getClassId()) {\n      case ClassResolver.BOOLEAN_CLASS_ID:\n        buffer.writeBoolean((Boolean) obj);\n        break;\n      case ClassResolver.BYTE_CLASS_ID:\n        buffer.writeByte((Byte) obj);\n        break;\n      case ClassResolver.CHAR_CLASS_ID:\n        buffer.writeChar((Character) obj);\n        break;\n      case ClassResolver.SHORT_CLASS_ID:\n        buffer.writeInt16((Short) obj);\n        break;\n      case ClassResolver.INTEGER_CLASS_ID:\n        if (compressInt) {\n          buffer.writeVarInt32((Integer) obj);\n        } else {\n          buffer.writeInt32((Integer) obj);\n        }\n        break;\n      case ClassResolver.FLOAT_CLASS_ID:\n        buffer.writeFloat32((Float) obj);\n        break;\n      case ClassResolver.LONG_CLASS_ID:\n        LongSerializer.writeInt64(buffer, (Long) obj, longEncoding);\n        break;\n      case ClassResolver.DOUBLE_CLASS_ID:\n        buffer.writeFloat64((Double) obj);\n        break;\n      case ClassResolver.STRING_CLASS_ID:\n        stringSerializer.writeJavaString(buffer, (String) obj);\n        break;\n      case ClassResolver.ARRAYLIST_CLASS_ID:\n        depth++;\n        arrayListSerializer.write(buffer, (ArrayList) obj);\n        depth--;\n        break;\n      case ClassResolver.HASHMAP_CLASS_ID:\n        depth++;\n        hashMapSerializer.write(buffer, (HashMap) obj);\n        depth--;\n        break;\n        // TODO(add fastpath for other types)\n      default:\n        depth++;\n        classInfo.getSerializer().write(buffer, obj);\n        depth--;\n    }\n  }",
+        "after_fix": "/** Write not null data to buffer. */\n  private void writeData(MemoryBuffer buffer, ClassInfo classInfo, Object obj) {\n    switch (classInfo.getClassId()) {\n      case ClassResolver.BOOLEAN_CLASS_ID:\n        buffer.writeBoolean((Boolean) obj);\n        break;\n      case ClassResolver.BYTE_CLASS_ID:\n        buffer.writeByte((Byte) obj);\n        break;\n      case ClassResolver.CHAR_CLASS_ID:\n        buffer.writeChar((Character) obj);\n        break;\n      case ClassResolver.SHORT_CLASS_ID:\n        buffer.writeInt16((Short) obj);\n        break;\n      case ClassResolver.INTEGER_CLASS_ID:\n        if (compressInt) {\n          buffer.writeVarInt32((Integer) obj);\n        } else {\n          buffer.writeInt32((Integer) obj);\n        }\n        break;\n      case ClassResolver.FLOAT_CLASS_ID:\n        buffer.writeFloat32((Float) obj);\n        break;\n      case ClassResolver.LONG_CLASS_ID:\n        LongSerializer.writeInt64(buffer, (Long) obj, longEncoding);\n        break;\n      case ClassResolver.DOUBLE_CLASS_ID:\n        buffer.writeFloat64((Double) obj);\n        break;\n      case ClassResolver.STRING_CLASS_ID:\n        stringSerializer.writeJavaString(buffer, (String) obj);\n        break;\n      default:\n        depth++;\n        classInfo.getSerializer().write(buffer, obj);\n        depth--;\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.readData(MemoryBuffer,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Class should be read already. */\n  public Object readData(MemoryBuffer buffer, ClassInfo classInfo) {\n    depth++;\n    Serializer<?> serializer = classInfo.getSerializer();\n    Object read = serializer.read(buffer);\n    depth--;\n    return read;\n  }",
+        "after_fix": "/** Class should be read already. */\n  public Object readData(MemoryBuffer buffer, ClassInfo classInfo) {\n    incReadDepth();\n    Serializer<?> serializer = classInfo.getSerializer();\n    Object read = serializer.read(buffer);\n    depth--;\n    return read;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/Fory.java",
+        "symbol": "Fory.xreadNonRef(MemoryBuffer,Serializer<?>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Object xreadNonRef(MemoryBuffer buffer, Serializer<?> serializer) {\n    depth++;\n    Object o = serializer.xread(buffer);\n    depth--;\n    return o;\n  }",
+        "after_fix": "public Object xreadNonRef(MemoryBuffer buffer, Serializer<?> serializer) {\n    incReadDepth();\n    Object o = serializer.xread(buffer);\n    depth--;\n    return o;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "symbol": "BaseObjectCodecBuilder.read(Expression,Expression,TypeRef<?>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected Expression read(Expression serializer, Expression buffer, TypeRef<?> returnType) {\n    Class<?> type = returnType.getRawType();\n    Expression read = new Invoke(serializer, \"read\", returnType, buffer);\n    if (ReflectionUtils.isMonomorphic(type) && !TypeUtils.hasExpandableLeafs(type)) {\n      return read;\n    }\n    read = uninline(read);\n    return new ListExpression(\n        new Invoke(foryRef, \"incReadDepth\"), read, new Invoke(foryRef, \"decDepth\"), read);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "symbol": "BaseObjectCodecBuilder.deserializeForMap(Expression,TypeRef<?>,Expression,InvokeHint)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Return an expression to deserialize a map from <code>buffer</code>. Must keep consistent with\n   * {@link BaseObjectCodecBuilder#serializeForMap}\n   */\n  protected Expression deserializeForMap(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer, InvokeHint invokeHint) {\n    Tuple2<TypeRef<?>, TypeRef<?>> keyValueType = getMapKeyValueType(typeRef);\n    TypeRef<?> keyType = keyValueType.f0;\n    TypeRef<?> valueType = keyValueType.f1;\n    if (serializer == null) {\n      Class<?> cls = getRawType(typeRef);\n      if (isMonomorphic(cls)) {\n        serializer = getOrCreateSerializer(cls);\n      } else {\n        Expression classInfo = readClassInfo(cls, buffer);\n        serializer = invoke(classInfo, \"getSerializer\", \"mapSerializer\", MAP_SERIALIZER_TYPE);\n      }\n    } else {\n      checkArgument(\n          MapLikeSerializer.class.isAssignableFrom(serializer.type().getRawType()),\n          \"Expected MapLikeSerializer but got %s\",\n          serializer.type());\n    }\n    Expression mapSerializer = serializer;\n    Invoke supportHook = inlineInvoke(serializer, \"supportCodegenHook\", PRIMITIVE_BOOLEAN_TYPE);\n    ListExpression expressions = new ListExpression();\n    Expression newMap = new Invoke(serializer, \"newMap\", MAP_TYPE, buffer);\n    Expression size = new Invoke(serializer, \"getAndClearNumElements\", \"size\", PRIMITIVE_INT_TYPE);\n    Expression chunkHeader =\n        new If(\n            eq(size, ofInt(0)),\n            ofInt(0),\n            inlineInvoke(buffer, \"readUnsignedByte\", PRIMITIVE_INT_TYPE));\n    expressions.add(newMap, size, chunkHeader);\n    Class<?> keyCls = keyType.getRawType();\n    Class<?> valueCls = valueType.getRawType();\n    boolean keyMonomorphic = isMonomorphic(keyCls);\n    boolean valueMonomorphic = isMonomorphic(valueCls);\n    boolean refKey = needWriteRef(keyType);\n    boolean refValue = needWriteRef(valueType);\n    boolean inline = keyMonomorphic && valueMonomorphic && (!refKey || !refValue);\n    Tuple2<Expression, Expression> mapKVSerializer = getMapKVSerializer(keyCls, valueCls);\n    Expression keySerializer = mapKVSerializer.f0;\n    Expression valueSerializer = mapKVSerializer.f1;\n    While chunksLoop =\n        new While(\n            gt(size, ofInt(0)),\n            () -> {\n              ListExpression exprs = new ListExpression();\n              String method = \"readJavaNullChunk\";\n              if (keyMonomorphic && valueMonomorphic) {\n                if (!refKey && !refValue) {\n                  method = \"readNullChunkKVFinalNoRef\";\n                }\n              }\n              Expression sizeAndHeader =\n                  new Invoke(\n                      mapSerializer,\n                      method,\n                      \"sizeAndHeader\",\n                      PRIMITIVE_LONG_TYPE,\n                      false,\n                      buffer,\n                      newMap,\n                      chunkHeader,\n                      size,\n                      keySerializer,\n                      valueSerializer);\n              exprs.add(\n                  new Assign(\n                      chunkHeader, cast(bitand(sizeAndHeader, ofInt(0xff)), PRIMITIVE_INT_TYPE)),\n                  new Assign(size, cast(shift(\">>>\", sizeAndHeader, 8), PRIMITIVE_INT_TYPE)));\n              exprs.add(new If(eq(size, ofInt(0)), new Break()));\n              Expression sizeAndHeader2 =\n                  readChunk(buffer, newMap, size, keyType, valueType, chunkHeader);\n              if (inline) {\n                exprs.add(sizeAndHeader2);\n              } else {\n                exprs.add(\n                    new Assign(\n                        chunkHeader, cast(bitand(sizeAndHeader2, ofInt(0xff)), PRIMITIVE_INT_TYPE)),\n                    new Assign(size, cast(shift(\">>>\", sizeAndHeader2, 8), PRIMITIVE_INT_TYPE)));\n              }\n              return exprs;\n            });\n    expressions.add(chunksLoop, newMap);\n    // first newMap to create map, last newMap as expr value\n    Expression map = inlineInvoke(serializer, \"onMapRead\", OBJECT_TYPE, expressions);\n    Expression action =\n        new If(supportHook, map, new Invoke(serializer, \"read\", OBJECT_TYPE, buffer), false);\n    if (invokeHint != null && invokeHint.genNewMethod) {\n      invokeHint.add(buffer);\n      invokeHint.add(serializer);\n      return invokeGenerated(\n          ctx,\n          invokeHint.cutPoints,\n          new ListExpression(action, new Return(action)),\n          \"readMap\",\n          false);\n    }\n    return action;\n  }",
+        "after_fix": "/**\n   * Return an expression to deserialize a map from <code>buffer</code>. Must keep consistent with\n   * {@link BaseObjectCodecBuilder#serializeForMap}\n   */\n  protected Expression deserializeForMap(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer, InvokeHint invokeHint) {\n    Tuple2<TypeRef<?>, TypeRef<?>> keyValueType = getMapKeyValueType(typeRef);\n    TypeRef<?> keyType = keyValueType.f0;\n    TypeRef<?> valueType = keyValueType.f1;\n    if (serializer == null) {\n      Class<?> cls = getRawType(typeRef);\n      if (isMonomorphic(cls)) {\n        serializer = getOrCreateSerializer(cls);\n      } else {\n        Expression classInfo = readClassInfo(cls, buffer);\n        serializer = invoke(classInfo, \"getSerializer\", \"mapSerializer\", MAP_SERIALIZER_TYPE);\n      }\n    } else {\n      checkArgument(\n          MapLikeSerializer.class.isAssignableFrom(serializer.type().getRawType()),\n          \"Expected MapLikeSerializer but got %s\",\n          serializer.type());\n    }\n    Expression mapSerializer = serializer;\n    Invoke supportHook = inlineInvoke(serializer, \"supportCodegenHook\", PRIMITIVE_BOOLEAN_TYPE);\n    ListExpression expressions = new ListExpression();\n    Expression newMap = new Invoke(serializer, \"newMap\", MAP_TYPE, buffer);\n    Expression size = new Invoke(serializer, \"getAndClearNumElements\", \"size\", PRIMITIVE_INT_TYPE);\n    Expression chunkHeader =\n        new If(\n            eq(size, ofInt(0)),\n            ofInt(0),\n            inlineInvoke(buffer, \"readUnsignedByte\", PRIMITIVE_INT_TYPE));\n    expressions.add(newMap, size, chunkHeader);\n    Class<?> keyCls = keyType.getRawType();\n    Class<?> valueCls = valueType.getRawType();\n    boolean keyMonomorphic = isMonomorphic(keyCls);\n    boolean valueMonomorphic = isMonomorphic(valueCls);\n    boolean refKey = needWriteRef(keyType);\n    boolean refValue = needWriteRef(valueType);\n    boolean inline = keyMonomorphic && valueMonomorphic && (!refKey || !refValue);\n    Tuple2<Expression, Expression> mapKVSerializer = getMapKVSerializer(keyCls, valueCls);\n    Expression keySerializer = mapKVSerializer.f0;\n    Expression valueSerializer = mapKVSerializer.f1;\n    While chunksLoop =\n        new While(\n            gt(size, ofInt(0)),\n            () -> {\n              ListExpression exprs = new ListExpression();\n              String method = \"readJavaNullChunk\";\n              if (keyMonomorphic && valueMonomorphic) {\n                if (!refKey && !refValue) {\n                  method = \"readNullChunkKVFinalNoRef\";\n                }\n              }\n              Expression sizeAndHeader =\n                  new Invoke(\n                      mapSerializer,\n                      method,\n                      \"sizeAndHeader\",\n                      PRIMITIVE_LONG_TYPE,\n                      false,\n                      buffer,\n                      newMap,\n                      chunkHeader,\n                      size,\n                      keySerializer,\n                      valueSerializer);\n              exprs.add(\n                  new Assign(\n                      chunkHeader, cast(bitand(sizeAndHeader, ofInt(0xff)), PRIMITIVE_INT_TYPE)),\n                  new Assign(size, cast(shift(\">>>\", sizeAndHeader, 8), PRIMITIVE_INT_TYPE)));\n              exprs.add(new If(eq(size, ofInt(0)), new Break()));\n              Expression sizeAndHeader2 =\n                  readChunk(buffer, newMap, size, keyType, valueType, chunkHeader);\n              if (inline) {\n                exprs.add(sizeAndHeader2);\n              } else {\n                exprs.add(\n                    new Assign(\n                        chunkHeader, cast(bitand(sizeAndHeader2, ofInt(0xff)), PRIMITIVE_INT_TYPE)),\n                    new Assign(size, cast(shift(\">>>\", sizeAndHeader2, 8), PRIMITIVE_INT_TYPE)));\n              }\n              return exprs;\n            });\n    expressions.add(chunksLoop, newMap);\n    // first newMap to create map, last newMap as expr value\n    Expression map = inlineInvoke(serializer, \"onMapRead\", OBJECT_TYPE, expressions);\n    Expression action = new If(supportHook, map, read(serializer, buffer, OBJECT_TYPE), false);\n    if (invokeHint != null && invokeHint.genNewMethod) {\n      invokeHint.add(buffer);\n      invokeHint.add(serializer);\n      return invokeGenerated(\n          ctx,\n          invokeHint.cutPoints,\n          new ListExpression(action, new Return(action)),\n          \"readMap\",\n          false);\n    }\n    return action;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "symbol": "BaseObjectCodecBuilder.deserializeForCollection(Expression,TypeRef<?>,Expression,InvokeHint)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Return an expression to deserialize a collection from <code>buffer</code>. Must keep consistent\n   * with {@link BaseObjectCodecBuilder#serializeForCollection}\n   */\n  protected Expression deserializeForCollection(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer, InvokeHint invokeHint) {\n    TypeRef<?> elementType = getElementType(typeRef);\n    if (serializer == null) {\n      Class<?> cls = getRawType(typeRef);\n      if (isMonomorphic(cls)) {\n        serializer = getOrCreateSerializer(cls);\n      } else {\n        Expression classInfo = readClassInfo(cls, buffer);\n        serializer =\n            invoke(classInfo, \"getSerializer\", \"collectionSerializer\", COLLECTION_SERIALIZER_TYPE);\n      }\n    } else {\n      checkArgument(\n          CollectionLikeSerializer.class.isAssignableFrom(serializer.type().getRawType()),\n          \"Expected CollectionLikeSerializer but got %s\",\n          serializer.type());\n    }\n    Invoke supportHook = inlineInvoke(serializer, \"supportCodegenHook\", PRIMITIVE_BOOLEAN_TYPE);\n    Expression collection = new Invoke(serializer, \"newCollection\", COLLECTION_TYPE, buffer);\n    Expression size = new Invoke(serializer, \"getAndClearNumElements\", \"size\", PRIMITIVE_INT_TYPE);\n    // if add branch by `ArrayList`, generated code will be > 325 bytes.\n    // and List#add is more likely be inlined if there is only one subclass.\n    Expression hookRead = readCollectionCodegen(buffer, collection, size, elementType);\n    hookRead = new Invoke(serializer, \"onCollectionRead\", OBJECT_TYPE, hookRead);\n    Expression action =\n        new If(\n            supportHook,\n            new ListExpression(collection, hookRead),\n            new Invoke(serializer, \"read\", OBJECT_TYPE, buffer),\n            false);\n    if (invokeHint != null && invokeHint.genNewMethod) {\n      invokeHint.add(buffer);\n      return invokeGenerated(\n          ctx,\n          invokeHint.cutPoints,\n          new ListExpression(action, new Return(action)),\n          \"readCollection\",\n          false);\n    }\n    return action;\n  }",
+        "after_fix": "/**\n   * Return an expression to deserialize a collection from <code>buffer</code>. Must keep consistent\n   * with {@link BaseObjectCodecBuilder#serializeForCollection}\n   */\n  protected Expression deserializeForCollection(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer, InvokeHint invokeHint) {\n    TypeRef<?> elementType = getElementType(typeRef);\n    if (serializer == null) {\n      Class<?> cls = getRawType(typeRef);\n      if (isMonomorphic(cls)) {\n        serializer = getOrCreateSerializer(cls);\n      } else {\n        Expression classInfo = readClassInfo(cls, buffer);\n        serializer =\n            invoke(classInfo, \"getSerializer\", \"collectionSerializer\", COLLECTION_SERIALIZER_TYPE);\n      }\n    } else {\n      checkArgument(\n          CollectionLikeSerializer.class.isAssignableFrom(serializer.type().getRawType()),\n          \"Expected CollectionLikeSerializer but got %s\",\n          serializer.type());\n    }\n    Invoke supportHook = inlineInvoke(serializer, \"supportCodegenHook\", PRIMITIVE_BOOLEAN_TYPE);\n    Expression collection = new Invoke(serializer, \"newCollection\", COLLECTION_TYPE, buffer);\n    Expression size = new Invoke(serializer, \"getAndClearNumElements\", \"size\", PRIMITIVE_INT_TYPE);\n    // if add branch by `ArrayList`, generated code will be > 325 bytes.\n    // and List#add is more likely be inlined if there is only one subclass.\n    Expression hookRead = readCollectionCodegen(buffer, collection, size, elementType);\n    hookRead = new Invoke(serializer, \"onCollectionRead\", OBJECT_TYPE, hookRead);\n    Expression action =\n        new If(\n            supportHook,\n            new ListExpression(collection, hookRead),\n            read(serializer, buffer, OBJECT_TYPE),\n            false);\n    if (invokeHint != null && invokeHint.genNewMethod) {\n      invokeHint.add(buffer);\n      return invokeGenerated(\n          ctx,\n          invokeHint.cutPoints,\n          new ListExpression(action, new Return(action)),\n          \"readCollection\",\n          false);\n    }\n    return action;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "symbol": "BaseObjectCodecBuilder.readForNotNullNonFinal(Expression,TypeRef<?>,Expression)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected Expression readForNotNullNonFinal(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer) {\n    if (serializer == null) {\n      Expression classInfo = readClassInfo(getRawType(typeRef), buffer);\n      serializer = inlineInvoke(classInfo, \"getSerializer\", SERIALIZER_TYPE);\n    }\n    return new Invoke(serializer, \"read\", OBJECT_TYPE, buffer);\n  }",
+        "after_fix": "protected Expression readForNotNullNonFinal(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer) {\n    if (serializer == null) {\n      Expression classInfo = readClassInfo(getRawType(typeRef), buffer);\n      serializer = inlineInvoke(classInfo, \"getSerializer\", SERIALIZER_TYPE);\n    }\n    return read(serializer, buffer, OBJECT_TYPE);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java",
+        "symbol": "BaseObjectCodecBuilder.deserializeForNotNull(Expression,TypeRef<?>,Expression,InvokeHint)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Return an expression that deserialize an not null <code>inputObject</code> from <code>buffer\n   * </code>.\n   *\n   * @param invokeHint for generate new method to cut off dependencies.\n   */\n  protected Expression deserializeForNotNull(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer, InvokeHint invokeHint) {\n    Class<?> cls = getRawType(typeRef);\n    if (isPrimitive(cls) || isBoxed(cls)) {\n      // for primitive, inline call here to avoid java boxing, rather call corresponding serializer.\n      if (cls == byte.class || cls == Byte.class) {\n        return new Invoke(buffer, \"readByte\", PRIMITIVE_BYTE_TYPE);\n      } else if (cls == boolean.class || cls == Boolean.class) {\n        return new Invoke(buffer, \"readBoolean\", PRIMITIVE_BOOLEAN_TYPE);\n      } else if (cls == char.class || cls == Character.class) {\n        return readChar(buffer);\n      } else if (cls == short.class || cls == Short.class) {\n        return readInt16(buffer);\n      } else if (cls == int.class || cls == Integer.class) {\n        return fory.compressInt() ? readVarInt32(buffer) : readInt32(buffer);\n      } else if (cls == long.class || cls == Long.class) {\n        return LongSerializer.readInt64(buffer, fory.longEncoding());\n      } else if (cls == float.class || cls == Float.class) {\n        return readFloat32(buffer);\n      } else if (cls == double.class || cls == Double.class) {\n        return readFloat64(buffer);\n      } else {\n        throw new IllegalStateException(\"impossible\");\n      }\n    } else {\n      if (cls == String.class) {\n        return fory.getStringSerializer().readStringExpr(stringSerializerRef, buffer);\n      }\n      Expression obj;\n      if (useCollectionSerialization(typeRef)) {\n        obj = deserializeForCollection(buffer, typeRef, serializer, invokeHint);\n      } else if (useMapSerialization(typeRef)) {\n        obj = deserializeForMap(buffer, typeRef, serializer, invokeHint);\n      } else {\n        if (serializer != null) {\n          return new Invoke(serializer, \"read\", OBJECT_TYPE, buffer);\n        }\n        if (isMonomorphic(cls)) {\n          serializer = getOrCreateSerializer(cls);\n          Class<?> returnType =\n              ReflectionUtils.getReturnType(getRawType(serializer.type()), \"read\");\n          obj = new Invoke(serializer, \"read\", TypeRef.of(returnType), buffer);\n        } else {\n          obj = readForNotNullNonFinal(buffer, typeRef, serializer);\n        }\n      }\n      return obj;\n    }\n  }",
+        "after_fix": "/**\n   * Return an expression that deserialize an not null <code>inputObject</code> from <code>buffer\n   * </code>.\n   *\n   * @param invokeHint for generate new method to cut off dependencies.\n   */\n  protected Expression deserializeForNotNull(\n      Expression buffer, TypeRef<?> typeRef, Expression serializer, InvokeHint invokeHint) {\n    Class<?> cls = getRawType(typeRef);\n    if (isPrimitive(cls) || isBoxed(cls)) {\n      // for primitive, inline call here to avoid java boxing, rather call corresponding serializer.\n      if (cls == byte.class || cls == Byte.class) {\n        return new Invoke(buffer, \"readByte\", PRIMITIVE_BYTE_TYPE);\n      } else if (cls == boolean.class || cls == Boolean.class) {\n        return new Invoke(buffer, \"readBoolean\", PRIMITIVE_BOOLEAN_TYPE);\n      } else if (cls == char.class || cls == Character.class) {\n        return readChar(buffer);\n      } else if (cls == short.class || cls == Short.class) {\n        return readInt16(buffer);\n      } else if (cls == int.class || cls == Integer.class) {\n        return fory.compressInt() ? readVarInt32(buffer) : readInt32(buffer);\n      } else if (cls == long.class || cls == Long.class) {\n        return LongSerializer.readInt64(buffer, fory.longEncoding());\n      } else if (cls == float.class || cls == Float.class) {\n        return readFloat32(buffer);\n      } else if (cls == double.class || cls == Double.class) {\n        return readFloat64(buffer);\n      } else {\n        throw new IllegalStateException(\"impossible\");\n      }\n    } else {\n      if (cls == String.class) {\n        return fory.getStringSerializer().readStringExpr(stringSerializerRef, buffer);\n      }\n      Expression obj;\n      if (useCollectionSerialization(typeRef)) {\n        obj = deserializeForCollection(buffer, typeRef, serializer, invokeHint);\n      } else if (useMapSerialization(typeRef)) {\n        obj = deserializeForMap(buffer, typeRef, serializer, invokeHint);\n      } else {\n        if (serializer != null) {\n          return read(serializer, buffer, OBJECT_TYPE);\n        }\n        if (isMonomorphic(cls)) {\n          serializer = getOrCreateSerializer(cls);\n          Class<?> returnType =\n              ReflectionUtils.getReturnType(getRawType(serializer.type()), \"read\");\n          obj = read(serializer, buffer, TypeRef.of(returnType));\n        } else {\n          obj = readForNotNullNonFinal(buffer, typeRef, serializer);\n        }\n      }\n      return obj;\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java",
+        "symbol": "CodecBuilder.foryRef",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "protected Reference foryRef = new Reference(FORY_NAME, TypeRef.of(Fory.class));",
+        "after_fix": "protected Reference foryRef = Reference.fieldRef(FORY_NAME, TypeRef.of(Fory.class));",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java",
+        "symbol": "ObjectCodecOptimizer.buildGroups()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Split the method to improve jvm jit-inline. See jvm jit log de-optimization: hot method too\n   * big, size > DesiredMethodLimit\n   */\n  private void buildGroups() {\n    // Note get field value also took some byte code if not public.\n    List<Descriptor> primitiveDescriptorsList =\n        new ArrayList<>(descriptorGrouper.getPrimitiveDescriptors());\n    while (!primitiveDescriptorsList.isEmpty()) {\n      int endIndex = Math.min(18, primitiveDescriptorsList.size());\n      primitiveGroups.add(primitiveDescriptorsList.subList(0, endIndex));\n      primitiveDescriptorsList =\n          primitiveDescriptorsList.subList(endIndex, primitiveDescriptorsList.size());\n    }\n    int boxedWriteWeight = 7;\n    int boxedReadWeight = 7;\n    if (boxedRefTracking) {\n      boxedReadWeight = 4;\n    }\n    List<MutableTuple3<List<Descriptor>, Integer, List<List<Descriptor>>>> groups =\n        Arrays.asList(\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getBoxedDescriptors()),\n                boxedWriteWeight,\n                boxedWriteGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getBoxedDescriptors()),\n                boxedReadWeight,\n                boxedReadGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getFinalDescriptors()), 9, finalWriteGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getFinalDescriptors()), 5, finalReadGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 5, otherReadGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 9, otherWriteGroups));\n    for (MutableTuple3<List<Descriptor>, Integer, List<List<Descriptor>>> decs : groups) {\n      while (!decs.f0.isEmpty()) {\n        int endIndex = Math.min(decs.f1, decs.f0.size());\n        decs.f2.add(decs.f0.subList(0, endIndex));\n        decs.f0 = decs.f0.subList(endIndex, decs.f0.size());\n      }\n    }\n  }",
+        "after_fix": "/**\n   * Split the method to improve jvm jit-inline. See jvm jit log de-optimization: hot method too\n   * big, size > DesiredMethodLimit\n   */\n  private void buildGroups() {\n    // Note get field value also took some byte code if not public.\n    List<Descriptor> primitiveDescriptorsList =\n        new ArrayList<>(descriptorGrouper.getPrimitiveDescriptors());\n    while (!primitiveDescriptorsList.isEmpty()) {\n      int endIndex = Math.min(18, primitiveDescriptorsList.size());\n      primitiveGroups.add(primitiveDescriptorsList.subList(0, endIndex));\n      primitiveDescriptorsList =\n          primitiveDescriptorsList.subList(endIndex, primitiveDescriptorsList.size());\n    }\n    int boxedWriteWeight = 7;\n    int boxedReadWeight = 7;\n    if (boxedRefTracking) {\n      boxedReadWeight = 4;\n    }\n    List<MutableTuple3<List<Descriptor>, Integer, List<List<Descriptor>>>> groups =\n        Arrays.asList(\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getBoxedDescriptors()),\n                boxedWriteWeight,\n                boxedWriteGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getBoxedDescriptors()),\n                boxedReadWeight,\n                boxedReadGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getFinalDescriptors()), 9, finalWriteGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getFinalDescriptors()), 5, finalReadGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 4, otherReadGroups),\n            MutableTuple3.of(\n                new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 9, otherWriteGroups));\n    for (MutableTuple3<List<Descriptor>, Integer, List<List<Descriptor>>> decs : groups) {\n      while (!decs.f0.isEmpty()) {\n        int endIndex = Math.min(decs.f1, decs.f0.size());\n        decs.f2.add(decs.f0.subList(0, endIndex));\n        decs.f0 = decs.f0.subList(endIndex, decs.f0.size());\n      }\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/config/Config.java",
+        "symbol": "Config.maxDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/** Returns max depth for deserialization, when depth exceeds, an exception will be thrown. */\n  public int maxDepth() {\n    return maxDepth;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/config/Config.java",
+        "symbol": "Config.maxDepth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxDepth;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/config/Config.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/config/Config.java",
+        "symbol": "Config.Config(ForyBuilder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public Config(ForyBuilder builder) {\n    name = builder.name;\n    language = builder.language;\n    trackingRef = builder.trackingRef;\n    basicTypesRefIgnored = !trackingRef || builder.basicTypesRefIgnored;\n    stringRefIgnored = !trackingRef || builder.stringRefIgnored;\n    timeRefIgnored = !trackingRef || builder.timeRefIgnored;\n    copyRef = builder.copyRef;\n    compressString = builder.compressString;\n    writeNumUtf16BytesForUtf8Encoding = builder.writeNumUtf16BytesForUtf8Encoding;\n    compressInt = builder.compressInt;\n    longEncoding = builder.longEncoding;\n    compressLong = longEncoding != LongEncoding.LE_RAW_BYTES;\n    requireClassRegistration = builder.requireClassRegistration;\n    suppressClassRegistrationWarnings = builder.suppressClassRegistrationWarnings;\n    registerGuavaTypes = builder.registerGuavaTypes;\n    codeGenEnabled = builder.codeGenEnabled;\n    checkClassVersion = builder.checkClassVersion;\n    compatibleMode = builder.compatibleMode;\n    checkJdkClassSerializable = builder.checkJdkClassSerializable;\n    defaultJDKStreamSerializerType = builder.defaultJDKStreamSerializerType;\n    metaShareEnabled = builder.metaShareEnabled;\n    scopedMetaShareEnabled = builder.scopedMetaShareEnabled;\n    metaCompressor = builder.metaCompressor;\n    deserializeNonexistentClass = builder.deserializeNonexistentClass;\n    if (deserializeNonexistentClass) {\n      Preconditions.checkArgument(\n          metaShareEnabled || compatibleMode == CompatibleMode.COMPATIBLE,\n          \"Configuration error: deserializeNonexistentClass=true requires either \"\n              + \"metaShareEnabled=true to access type information OR compatibleMode=COMPATIBLE \"\n              + \"to automatically resolve class schemas.\");\n    }\n    asyncCompilationEnabled = builder.asyncCompilationEnabled;\n    scalaOptimizationEnabled = builder.scalaOptimizationEnabled;\n    deserializeNonexistentEnumValueAsNull = builder.deserializeNonexistentEnumValueAsNull;\n    serializeEnumByName = builder.serializeEnumByName;\n    bufferSizeLimitBytes = builder.bufferSizeLimitBytes;\n  }",
+        "after_fix": "public Config(ForyBuilder builder) {\n    name = builder.name;\n    language = builder.language;\n    trackingRef = builder.trackingRef;\n    basicTypesRefIgnored = !trackingRef || builder.basicTypesRefIgnored;\n    stringRefIgnored = !trackingRef || builder.stringRefIgnored;\n    timeRefIgnored = !trackingRef || builder.timeRefIgnored;\n    copyRef = builder.copyRef;\n    compressString = builder.compressString;\n    writeNumUtf16BytesForUtf8Encoding = builder.writeNumUtf16BytesForUtf8Encoding;\n    compressInt = builder.compressInt;\n    longEncoding = builder.longEncoding;\n    compressLong = longEncoding != LongEncoding.LE_RAW_BYTES;\n    requireClassRegistration = builder.requireClassRegistration;\n    suppressClassRegistrationWarnings = builder.suppressClassRegistrationWarnings;\n    registerGuavaTypes = builder.registerGuavaTypes;\n    codeGenEnabled = builder.codeGenEnabled;\n    checkClassVersion = builder.checkClassVersion;\n    compatibleMode = builder.compatibleMode;\n    checkJdkClassSerializable = builder.checkJdkClassSerializable;\n    defaultJDKStreamSerializerType = builder.defaultJDKStreamSerializerType;\n    metaShareEnabled = builder.metaShareEnabled;\n    scopedMetaShareEnabled = builder.scopedMetaShareEnabled;\n    metaCompressor = builder.metaCompressor;\n    deserializeNonexistentClass = builder.deserializeNonexistentClass;\n    if (deserializeNonexistentClass) {\n      Preconditions.checkArgument(\n          metaShareEnabled || compatibleMode == CompatibleMode.COMPATIBLE,\n          \"Configuration error: deserializeNonexistentClass=true requires either \"\n              + \"metaShareEnabled=true to access type information OR compatibleMode=COMPATIBLE \"\n              + \"to automatically resolve class schemas.\");\n    }\n    asyncCompilationEnabled = builder.asyncCompilationEnabled;\n    scalaOptimizationEnabled = builder.scalaOptimizationEnabled;\n    deserializeNonexistentEnumValueAsNull = builder.deserializeNonexistentEnumValueAsNull;\n    serializeEnumByName = builder.serializeEnumByName;\n    bufferSizeLimitBytes = builder.bufferSizeLimitBytes;\n    maxDepth = builder.maxDepth;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java",
+        "symbol": "ForyBuilder.withMaxDepth(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Set max depth for deserialization, when depth exceeds, an exception will be thrown. Default max\n   * depth is 50.\n   */\n  public ForyBuilder withMaxDepth(int maxDepth) {\n    Preconditions.checkArgument(maxDepth >= 2, \"maxDepth must >= 2 but got %s\", maxDepth);\n    this.maxDepth = maxDepth;\n    return this;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java",
+        "symbol": "ForyBuilder.maxDepth",
+        "kind": "field",
+        "change_type": "added",
+        "description": "int maxDepth = 50;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java",
+        "symbol": "org.apache.fory.util.Preconditions",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.fory.util.Preconditions",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java",
+        "symbol": "XtypeResolver.getListClassInfo()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private ClassInfo getListClassInfo() {\n    fory.incDepth(1);\n    GenericType genericType = generics.nextGenericType();\n    fory.incDepth(-1);\n    if (genericType != null) {\n      return getOrBuildClassInfo(genericType.getCls());\n    }\n    return xtypeIdToClassMap.get(Types.LIST);\n  }",
+        "after_fix": "private ClassInfo getListClassInfo() {\n    fory.incReadDepth();\n    GenericType genericType = generics.nextGenericType();\n    fory.decDepth();\n    if (genericType != null) {\n      return getOrBuildClassInfo(genericType.getCls());\n    }\n    return xtypeIdToClassMap.get(Types.LIST);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java",
+        "symbol": "XtypeResolver.getGenericClassInfo()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private ClassInfo getGenericClassInfo() {\n    fory.incDepth(1);\n    GenericType genericType = generics.nextGenericType();\n    fory.incDepth(-1);\n    if (genericType != null) {\n      return getOrBuildClassInfo(genericType.getCls());\n    }\n    return xtypeIdToClassMap.get(Types.TIMESTAMP);\n  }",
+        "after_fix": "private ClassInfo getGenericClassInfo() {\n    fory.incReadDepth();\n    GenericType genericType = generics.nextGenericType();\n    fory.decDepth();\n    if (genericType != null) {\n      return getOrBuildClassInfo(genericType.getCls());\n    }\n    return xtypeIdToClassMap.get(Types.TIMESTAMP);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java",
+        "symbol": "AbstractObjectSerializer.readFinalObjectFieldValue(SerializationBinding,RefResolver,TypeResolver,FinalTypeField,boolean,MemoryBuffer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Read final object field value. Note that primitive field value can't be read by this method,\n   * because primitive field doesn't write null flag.\n   */\n  static Object readFinalObjectFieldValue(\n      SerializationBinding binding,\n      RefResolver refResolver,\n      TypeResolver typeResolver,\n      FinalTypeField fieldInfo,\n      boolean isFinal,\n      MemoryBuffer buffer) {\n    Serializer<Object> serializer = fieldInfo.classInfo.getSerializer();\n    Object fieldValue;\n    boolean nullable = fieldInfo.nullable;\n    if (isFinal) {\n      if (!fieldInfo.trackingRef) {\n        return binding.readNullable(buffer, serializer, nullable);\n      }\n      // whether tracking ref is recorded in `fieldInfo.serializer`, so it's still\n      // consistent with jit serializer.\n      fieldValue = binding.readRef(buffer, serializer);\n    } else {\n      if (serializer.needToWriteRef()) {\n        int nextReadRefId = refResolver.tryPreserveRefId(buffer);\n        if (nextReadRefId >= Fory.NOT_NULL_VALUE_FLAG) {\n          typeResolver.readClassInfo(buffer, fieldInfo.classInfo);\n          fieldValue = serializer.read(buffer);\n          refResolver.setReadObject(nextReadRefId, fieldValue);\n        } else {\n          fieldValue = refResolver.getReadObject();\n        }\n      } else {\n        if (nullable) {\n          byte headFlag = buffer.readByte();\n          if (headFlag == Fory.NULL_FLAG) {\n            return null;\n          }\n        }\n        typeResolver.readClassInfo(buffer, fieldInfo.classInfo);\n        fieldValue = serializer.read(buffer);\n      }\n    }\n    return fieldValue;\n  }",
+        "after_fix": "/**\n   * Read final object field value. Note that primitive field value can't be read by this method,\n   * because primitive field doesn't write null flag.\n   */\n  static Object readFinalObjectFieldValue(\n      SerializationBinding binding,\n      RefResolver refResolver,\n      TypeResolver typeResolver,\n      FinalTypeField fieldInfo,\n      boolean isFinal,\n      MemoryBuffer buffer) {\n    Serializer<Object> serializer = fieldInfo.classInfo.getSerializer();\n    binding.incReadDepth();\n    Object fieldValue;\n    boolean nullable = fieldInfo.nullable;\n    if (isFinal) {\n      if (!fieldInfo.trackingRef) {\n        fieldValue = binding.readNullable(buffer, serializer, nullable);\n      } else {\n        // whether tracking ref is recorded in `fieldInfo.serializer`, so it's still\n        // consistent with jit serializer.\n        fieldValue = binding.readRef(buffer, serializer);\n      }\n    } else {\n      if (serializer.needToWriteRef()) {\n        int nextReadRefId = refResolver.tryPreserveRefId(buffer);\n        if (nextReadRefId >= Fory.NOT_NULL_VALUE_FLAG) {\n          typeResolver.readClassInfo(buffer, fieldInfo.classInfo);\n          fieldValue = serializer.read(buffer);\n          refResolver.setReadObject(nextReadRefId, fieldValue);\n        } else {\n          fieldValue = refResolver.getReadObject();\n        }\n      } else {\n        if (nullable) {\n          byte headFlag = buffer.readByte();\n          if (headFlag == Fory.NULL_FLAG) {\n            binding.decDepth();\n            return null;\n          }\n        }\n        typeResolver.readClassInfo(buffer, fieldInfo.classInfo);\n        fieldValue = serializer.read(buffer);\n      }\n    }\n    binding.decDepth();\n    return fieldValue;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.incDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void incDepth() {\n    fory.incDepth();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.decDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void decDepth() {\n    fory.decDepth();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.SerializationBinding(Fory)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "SerializationBinding(Fory fory) {\n    this.fory = fory;\n    this.refResolver = fory.getRefResolver();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.incReadDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "void incReadDepth() {\n    fory.incReadDepth();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$JavaSerializationBinding.preserveRefId(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public int preserveRefId(int refId) {\n      return refResolver.preserveRefId(refId);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$XlangSerializationBinding.preserveRefId(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    public int preserveRefId(int refId) {\n      return refResolver.preserveRefId(refId);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.refResolver",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected final RefResolver refResolver;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.fory",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected final Fory fory;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$JavaSerializationBinding.fory",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final Fory fory;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$XlangSerializationBinding.refResolver",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final RefResolver refResolver;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$XlangSerializationBinding.fory",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final Fory fory;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$JavaSerializationBinding.refResolver",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final RefResolver refResolver;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNullable(MemoryBuffer,Object,Serializer,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNullable(MemoryBuffer buffer, Object obj, Serializer serializer, boolean nullable);",
+        "after_fix": "abstract void writeNullable(\n      MemoryBuffer buffer, Object obj, Serializer serializer, boolean nullable);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readNonRef(MemoryBuffer,ClassInfoHolder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readNonRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);",
+        "after_fix": "abstract Object readNonRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeContainerFieldValue(MemoryBuffer,Object,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeContainerFieldValue(MemoryBuffer buffer, Object fieldValue, ClassInfo classInfo);",
+        "after_fix": "abstract void writeContainerFieldValue(\n      MemoryBuffer buffer, Object fieldValue, ClassInfo classInfo);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNullable(MemoryBuffer,Object,ClassInfoHolder,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNullable(\n      MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder, boolean nullable);",
+        "after_fix": "abstract void writeNullable(\n      MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder, boolean nullable);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readRef(MemoryBuffer,ClassInfoHolder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);",
+        "after_fix": "abstract Object readRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNullable(MemoryBuffer,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNullable(MemoryBuffer buffer, Object obj);",
+        "after_fix": "abstract void writeNullable(MemoryBuffer buffer, Object obj);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeRef(MemoryBuffer,T)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "<T> void writeRef(MemoryBuffer buffer, T obj);",
+        "after_fix": "abstract <T> void writeRef(MemoryBuffer buffer, T obj);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeRef(MemoryBuffer,T,Serializer<T>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "<T> void writeRef(MemoryBuffer buffer, T obj, Serializer<T> serializer);",
+        "after_fix": "abstract <T> void writeRef(MemoryBuffer buffer, T obj, Serializer<T> serializer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readContainerFieldValueRef(MemoryBuffer,GenericTypeField)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readContainerFieldValueRef(MemoryBuffer buffer, GenericTypeField fieldInfo);",
+        "after_fix": "abstract Object readContainerFieldValueRef(MemoryBuffer buffer, GenericTypeField fieldInfo);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeRef(MemoryBuffer,Object,ClassInfoHolder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);",
+        "after_fix": "abstract void writeRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.read(MemoryBuffer,Serializer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object read(MemoryBuffer buffer, Serializer serializer);",
+        "after_fix": "abstract Object read(MemoryBuffer buffer, Serializer serializer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readRef(MemoryBuffer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readRef(MemoryBuffer buffer);",
+        "after_fix": "abstract Object readRef(MemoryBuffer buffer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.write(MemoryBuffer,Serializer,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void write(MemoryBuffer buffer, Serializer serializer, Object value);",
+        "after_fix": "abstract void write(MemoryBuffer buffer, Serializer serializer, Object value);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readNonRef(MemoryBuffer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readNonRef(MemoryBuffer buffer);",
+        "after_fix": "abstract Object readNonRef(MemoryBuffer buffer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeRef(MemoryBuffer,Object,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);",
+        "after_fix": "abstract void writeRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNonRef(MemoryBuffer,Object,ClassInfoHolder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);",
+        "after_fix": "abstract void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readRef(MemoryBuffer,Serializer<T>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "<T> T readRef(MemoryBuffer buffer, Serializer<T> serializer);",
+        "after_fix": "abstract <T> T readRef(MemoryBuffer buffer, Serializer<T> serializer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readContainerFieldValue(MemoryBuffer,GenericTypeField)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readContainerFieldValue(MemoryBuffer buffer, GenericTypeField field);",
+        "after_fix": "abstract Object readContainerFieldValue(MemoryBuffer buffer, GenericTypeField field);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$XlangSerializationBinding.XlangSerializationBinding(Fory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "XlangSerializationBinding(Fory fory) {\n      this.fory = fory;\n      xtypeResolver = fory.getXtypeResolver();\n      refResolver = fory.getRefResolver();\n    }",
+        "after_fix": "XlangSerializationBinding(Fory fory) {\n      super(fory);\n      xtypeResolver = fory.getXtypeResolver();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readNullable(MemoryBuffer,Serializer<Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readNullable(MemoryBuffer buffer, Serializer<Object> serializer);",
+        "after_fix": "abstract Object readNullable(MemoryBuffer buffer, Serializer<Object> serializer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNullable(MemoryBuffer,Object,ClassInfoHolder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNullable(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);",
+        "after_fix": "abstract void writeNullable(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNullable(MemoryBuffer,Object,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNullable(MemoryBuffer buffer, Object obj, ClassInfo classInfo);",
+        "after_fix": "abstract void writeNullable(MemoryBuffer buffer, Object obj, ClassInfo classInfo);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readNullable(MemoryBuffer,Serializer<Object>,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readNullable(MemoryBuffer buffer, Serializer<Object> serializer, boolean nullable);",
+        "after_fix": "abstract Object readNullable(\n      MemoryBuffer buffer, Serializer<Object> serializer, boolean nullable);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNonRef(MemoryBuffer,Object,ClassInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);",
+        "after_fix": "abstract void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$JavaSerializationBinding.JavaSerializationBinding(Fory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "JavaSerializationBinding(Fory fory) {\n      this.fory = fory;\n      classResolver = fory.getClassResolver();\n      refResolver = fory.getRefResolver();\n    }",
+        "after_fix": "JavaSerializationBinding(Fory fory) {\n      super(fory);\n      classResolver = fory.getClassResolver();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNonRef(MemoryBuffer,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNonRef(MemoryBuffer buffer, Object obj);",
+        "after_fix": "abstract void writeNonRef(MemoryBuffer buffer, Object obj);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readRef(MemoryBuffer,GenericTypeField)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readRef(MemoryBuffer buffer, GenericTypeField field);",
+        "after_fix": "abstract Object readRef(MemoryBuffer buffer, GenericTypeField field);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.writeNullable(MemoryBuffer,Object,Serializer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "void writeNullable(MemoryBuffer buffer, Object obj, Serializer serializer);",
+        "after_fix": "abstract void writeNullable(MemoryBuffer buffer, Object obj, Serializer serializer);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.preserveRefId(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "int preserveRefId(int refId);",
+        "after_fix": "public int preserveRefId(int refId) {\n    return refResolver.preserveRefId(refId);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding.readNonRef(MemoryBuffer,GenericTypeField)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Object readNonRef(MemoryBuffer buffer, GenericTypeField field);",
+        "after_fix": "abstract Object readNonRef(MemoryBuffer buffer, GenericTypeField field);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$JavaSerializationBinding.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java",
+        "symbol": "SerializationBinding$XlangSerializationBinding.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java",
+        "symbol": "CollectionLikeSerializer.readSameTypeElements(Fory,MemoryBuffer,Serializer,int,T,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/** Read elements whose type are same. */\n  private <T extends Collection> void readSameTypeElements(\n      Fory fory,\n      MemoryBuffer buffer,\n      Serializer serializer,\n      int flags,\n      T collection,\n      int numElements) {\n    fory.incDepth(1);\n    if ((flags & CollectionFlags.TRACKING_REF) == CollectionFlags.TRACKING_REF) {\n      for (int i = 0; i < numElements; i++) {\n        collection.add(binding.readRef(buffer, serializer));\n      }\n    } else {\n      if ((flags & CollectionFlags.HAS_NULL) != CollectionFlags.HAS_NULL) {\n        for (int i = 0; i < numElements; i++) {\n          collection.add(binding.read(buffer, serializer));\n        }\n      } else {\n        for (int i = 0; i < numElements; i++) {\n          if (buffer.readByte() == Fory.NULL_FLAG) {\n            collection.add(null);\n          } else {\n            collection.add(binding.read(buffer, serializer));\n          }\n        }\n      }\n    }\n    fory.incDepth(-1);\n  }",
+        "after_fix": "/** Read elements whose type are same. */\n  private <T extends Collection> void readSameTypeElements(\n      Fory fory,\n      MemoryBuffer buffer,\n      Serializer serializer,\n      int flags,\n      T collection,\n      int numElements) {\n    fory.incReadDepth();\n    if ((flags & CollectionFlags.TRACKING_REF) == CollectionFlags.TRACKING_REF) {\n      for (int i = 0; i < numElements; i++) {\n        collection.add(binding.readRef(buffer, serializer));\n      }\n    } else {\n      if ((flags & CollectionFlags.HAS_NULL) != CollectionFlags.HAS_NULL) {\n        for (int i = 0; i < numElements; i++) {\n          collection.add(binding.read(buffer, serializer));\n        }\n      } else {\n        for (int i = 0; i < numElements; i++) {\n          if (buffer.readByte() == Fory.NULL_FLAG) {\n            collection.add(null);\n          } else {\n            collection.add(binding.read(buffer, serializer));\n          }\n        }\n      }\n    }\n    fory.decDepth();\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "symbol": "MapLikeSerializer.readNullChunkKVFinalNoRef(MemoryBuffer,Map,int,long,Serializer,Serializer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@CodegenInvoke\n  public long readNullChunkKVFinalNoRef(\n      MemoryBuffer buffer,\n      Map map,\n      int chunkHeader,\n      long size,\n      Serializer keySerializer,\n      Serializer valueSerializer) {\n    while (true) {\n      boolean keyHasNull = (chunkHeader & KEY_HAS_NULL) != 0;\n      boolean valueHasNull = (chunkHeader & VALUE_HAS_NULL) != 0;\n      if (!keyHasNull) {\n        if (!valueHasNull) {\n          return (size << 8) | chunkHeader;\n        } else {\n          Object key = binding.read(buffer, keySerializer);\n          map.put(key, null);\n        }\n      } else {\n        readNullKeyChunk(buffer, map, chunkHeader, valueSerializer, valueHasNull);\n      }\n      if (--size == 0) {\n        return 0;\n      } else {\n        chunkHeader = buffer.readUnsignedByte();\n      }\n    }\n  }",
+        "after_fix": "@CodegenInvoke\n  public long readNullChunkKVFinalNoRef(\n      MemoryBuffer buffer,\n      Map map,\n      int chunkHeader,\n      long size,\n      Serializer keySerializer,\n      Serializer valueSerializer) {\n    while (true) {\n      boolean keyHasNull = (chunkHeader & KEY_HAS_NULL) != 0;\n      boolean valueHasNull = (chunkHeader & VALUE_HAS_NULL) != 0;\n      if (!keyHasNull) {\n        if (!valueHasNull) {\n          return (size << 8) | chunkHeader;\n        } else {\n          fory.incReadDepth();\n          Object key = binding.read(buffer, keySerializer);\n          map.put(key, null);\n          fory.decDepth();\n        }\n      } else {\n        readNullKeyChunk(buffer, map, chunkHeader, valueSerializer, valueHasNull);\n      }\n      if (--size == 0) {\n        return 0;\n      } else {\n        chunkHeader = buffer.readUnsignedByte();\n      }\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "symbol": "MapLikeSerializer.readNullKeyChunk(MemoryBuffer,Map,int,Serializer,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * Read chunk of size 1, the key is null. Since we can have at most one key whose value is null,\n   * this method is not in critical path, make it as a separate method to let caller eligible for\n   * jit inline.\n   */\n  private void readNullKeyChunk(\n      MemoryBuffer buffer,\n      Map map,\n      int chunkHeader,\n      Serializer valueSerializer,\n      boolean valueHasNull) {\n    if (!valueHasNull) {\n      Object value;\n      boolean trackValueRef = (chunkHeader & TRACKING_VALUE_REF) != 0;\n      if ((chunkHeader & VALUE_DECL_TYPE) != 0) {\n        if (valueSerializer == null) {\n          value = readNonEmptyValueFromNullChunk(buffer, trackValueRef, false);\n        } else {\n          if (trackValueRef) {\n            value = binding.readRef(buffer, valueSerializer);\n          } else {\n            value = binding.read(buffer, valueSerializer);\n          }\n        }\n      } else {\n        value = binding.readRef(buffer, valueClassInfoReadCache);\n      }\n      map.put(null, value);\n    } else {\n      map.put(null, null);\n    }\n  }",
+        "after_fix": "/**\n   * Read chunk of size 1, the key is null. Since we can have at most one key whose value is null,\n   * this method is not in critical path, make it as a separate method to let caller eligible for\n   * jit inline.\n   */\n  private void readNullKeyChunk(\n      MemoryBuffer buffer,\n      Map map,\n      int chunkHeader,\n      Serializer valueSerializer,\n      boolean valueHasNull) {\n    if (!valueHasNull) {\n      Object value;\n      boolean trackValueRef = (chunkHeader & TRACKING_VALUE_REF) != 0;\n      if ((chunkHeader & VALUE_DECL_TYPE) != 0) {\n        if (valueSerializer == null) {\n          value = readNonEmptyValueFromNullChunk(buffer, trackValueRef, false);\n        } else {\n          fory.incReadDepth();\n          if (trackValueRef) {\n            value = binding.readRef(buffer, valueSerializer);\n          } else {\n            value = binding.read(buffer, valueSerializer);\n          }\n          fory.decDepth();\n        }\n      } else {\n        value = binding.readRef(buffer, valueClassInfoReadCache);\n      }\n      map.put(null, value);\n    } else {\n      map.put(null, null);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "symbol": "MapLikeSerializer.readJavaChunkGeneric(Fory,Generics,GenericType,MemoryBuffer,Map,long,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private long readJavaChunkGeneric(\n      Fory fory,\n      Generics generics,\n      GenericType genericType,\n      MemoryBuffer buffer,\n      Map map,\n      long size,\n      int chunkHeader) {\n    // type parameters count for `Map field` will be 0;\n    // type parameters count for `SubMap<V> field` which SubMap is\n    // `SubMap<V> implements Map<String, V>` will be 1;\n    if (genericType.getTypeParametersCount() < 2) {\n      genericType = getKVGenericType(genericType);\n    }\n    GenericType keyGenericType = genericType.getTypeParameter0();\n    GenericType valueGenericType = genericType.getTypeParameter1();\n    // noinspection Duplicates\n    boolean trackKeyRef = (chunkHeader & TRACKING_KEY_REF) != 0;\n    boolean trackValueRef = (chunkHeader & TRACKING_VALUE_REF) != 0;\n    boolean keyIsDeclaredType = (chunkHeader & KEY_DECL_TYPE) != 0;\n    boolean valueIsDeclaredType = (chunkHeader & VALUE_DECL_TYPE) != 0;\n    int chunkSize = buffer.readUnsignedByte();\n    Serializer keySerializer, valueSerializer;\n    if (!keyIsDeclaredType) {\n      keySerializer = typeResolver.readClassInfo(buffer, keyClassInfoReadCache).getSerializer();\n    } else {\n      keySerializer = keyGenericType.getSerializer(typeResolver);\n    }\n    if (!valueIsDeclaredType) {\n      valueSerializer = typeResolver.readClassInfo(buffer, valueClassInfoReadCache).getSerializer();\n    } else {\n      valueSerializer = valueGenericType.getSerializer(typeResolver);\n    }\n    if (keyGenericType.hasGenericParameters() || valueGenericType.hasGenericParameters()) {\n      for (int i = 0; i < chunkSize; i++) {\n        generics.pushGenericType(keyGenericType);\n        fory.incDepth(1);\n        Object key =\n            trackKeyRef\n                ? binding.readRef(buffer, keySerializer)\n                : binding.read(buffer, keySerializer);\n        fory.incDepth(-1);\n        generics.popGenericType();\n        generics.pushGenericType(valueGenericType);\n        fory.incDepth(1);\n        Object value =\n            trackValueRef\n                ? binding.readRef(buffer, valueSerializer)\n                : binding.read(buffer, valueSerializer);\n        fory.incDepth(-1);\n        generics.popGenericType();\n        map.put(key, value);\n        size--;\n      }\n    } else {\n      for (int i = 0; i < chunkSize; i++) {\n        // increase depth to avoid read wrong outer generic type\n        fory.incDepth(1);\n        Object key =\n            trackKeyRef\n                ? binding.readRef(buffer, keySerializer)\n                : binding.read(buffer, keySerializer);\n        Object value =\n            trackValueRef\n                ? binding.readRef(buffer, valueSerializer)\n                : binding.read(buffer, valueSerializer);\n        fory.incDepth(-1);\n        map.put(key, value);\n        size--;\n      }\n    }\n    return size > 0 ? (size << 8) | buffer.readUnsignedByte() : 0;\n  }",
+        "after_fix": "private long readJavaChunkGeneric(\n      Fory fory,\n      Generics generics,\n      GenericType genericType,\n      MemoryBuffer buffer,\n      Map map,\n      long size,\n      int chunkHeader) {\n    // type parameters count for `Map field` will be 0;\n    // type parameters count for `SubMap<V> field` which SubMap is\n    // `SubMap<V> implements Map<String, V>` will be 1;\n    if (genericType.getTypeParametersCount() < 2) {\n      genericType = getKVGenericType(genericType);\n    }\n    GenericType keyGenericType = genericType.getTypeParameter0();\n    GenericType valueGenericType = genericType.getTypeParameter1();\n    // noinspection Duplicates\n    boolean trackKeyRef = (chunkHeader & TRACKING_KEY_REF) != 0;\n    boolean trackValueRef = (chunkHeader & TRACKING_VALUE_REF) != 0;\n    boolean keyIsDeclaredType = (chunkHeader & KEY_DECL_TYPE) != 0;\n    boolean valueIsDeclaredType = (chunkHeader & VALUE_DECL_TYPE) != 0;\n    int chunkSize = buffer.readUnsignedByte();\n    Serializer keySerializer, valueSerializer;\n    if (!keyIsDeclaredType) {\n      keySerializer = typeResolver.readClassInfo(buffer, keyClassInfoReadCache).getSerializer();\n    } else {\n      keySerializer = keyGenericType.getSerializer(typeResolver);\n    }\n    if (!valueIsDeclaredType) {\n      valueSerializer = typeResolver.readClassInfo(buffer, valueClassInfoReadCache).getSerializer();\n    } else {\n      valueSerializer = valueGenericType.getSerializer(typeResolver);\n    }\n    if (keyGenericType.hasGenericParameters() || valueGenericType.hasGenericParameters()) {\n      for (int i = 0; i < chunkSize; i++) {\n        generics.pushGenericType(keyGenericType);\n        fory.incReadDepth();\n        Object key =\n            trackKeyRef\n                ? binding.readRef(buffer, keySerializer)\n                : binding.read(buffer, keySerializer);\n        fory.decDepth();\n        generics.popGenericType();\n        generics.pushGenericType(valueGenericType);\n        fory.incReadDepth();\n        Object value =\n            trackValueRef\n                ? binding.readRef(buffer, valueSerializer)\n                : binding.read(buffer, valueSerializer);\n        fory.decDepth();\n        generics.popGenericType();\n        map.put(key, value);\n        size--;\n      }\n    } else {\n      for (int i = 0; i < chunkSize; i++) {\n        // increase depth to avoid read wrong outer generic type\n        fory.incReadDepth();\n        Object key =\n            trackKeyRef\n                ? binding.readRef(buffer, keySerializer)\n                : binding.read(buffer, keySerializer);\n        Object value =\n            trackValueRef\n                ? binding.readRef(buffer, valueSerializer)\n                : binding.read(buffer, valueSerializer);\n        fory.decDepth();\n        map.put(key, value);\n        size--;\n      }\n    }\n    return size > 0 ? (size << 8) | buffer.readUnsignedByte() : 0;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "symbol": "MapLikeSerializer.readNonEmptyValueFromNullChunk(MemoryBuffer,boolean,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Object readNonEmptyValueFromNullChunk(\n      MemoryBuffer buffer, boolean trackRef, boolean isKey) {\n    Generics generics = fory.getGenerics();\n    GenericType genericType = generics.nextGenericType();\n    if (genericType.getTypeParametersCount() < 2) {\n      genericType = getKVGenericType(genericType);\n    }\n    GenericType type = isKey ? genericType.getTypeParameter0() : genericType.getTypeParameter1();\n    generics.pushGenericType(type);\n    fory.incDepth(1);\n    Serializer<?> serializer = type.getSerializer(typeResolver);\n    Object v;\n    if (trackRef) {\n      v = binding.readRef(buffer, serializer);\n    } else {\n      v = binding.read(buffer, serializer);\n    }\n    fory.incDepth(-1);\n    generics.popGenericType();\n    return v;\n  }",
+        "after_fix": "private Object readNonEmptyValueFromNullChunk(\n      MemoryBuffer buffer, boolean trackRef, boolean isKey) {\n    Generics generics = fory.getGenerics();\n    GenericType genericType = generics.nextGenericType();\n    if (genericType.getTypeParametersCount() < 2) {\n      genericType = getKVGenericType(genericType);\n    }\n    GenericType type = isKey ? genericType.getTypeParameter0() : genericType.getTypeParameter1();\n    generics.pushGenericType(type);\n    Serializer<?> serializer = type.getSerializer(typeResolver);\n    Object v;\n    fory.incReadDepth();\n    if (trackRef) {\n      v = binding.readRef(buffer, serializer);\n    } else {\n      v = binding.read(buffer, serializer);\n    }\n    fory.decDepth();\n    generics.popGenericType();\n    return v;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "symbol": "MapLikeSerializer.readJavaNullChunk(MemoryBuffer,Map,int,long,Serializer,Serializer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public long readJavaNullChunk(\n      MemoryBuffer buffer,\n      Map map,\n      int chunkHeader,\n      long size,\n      Serializer keySerializer,\n      Serializer valueSerializer) {\n    while (true) {\n      boolean keyHasNull = (chunkHeader & KEY_HAS_NULL) != 0;\n      boolean valueHasNull = (chunkHeader & VALUE_HAS_NULL) != 0;\n      if (!keyHasNull) {\n        if (!valueHasNull) {\n          return (size << 8) | chunkHeader;\n        } else {\n          boolean trackKeyRef = (chunkHeader & TRACKING_KEY_REF) != 0;\n          Object key;\n          if ((chunkHeader & KEY_DECL_TYPE) != 0) {\n            if (keySerializer == null) {\n              key = readNonEmptyValueFromNullChunk(buffer, trackKeyRef, true);\n            } else {\n              if (trackKeyRef) {\n                key = binding.readRef(buffer, keySerializer);\n              } else {\n                key = binding.read(buffer, keySerializer);\n              }\n            }\n          } else {\n            key = binding.readRef(buffer, keyClassInfoReadCache);\n          }\n          map.put(key, null);\n        }\n      } else {\n        readNullKeyChunk(buffer, map, chunkHeader, valueSerializer, valueHasNull);\n      }\n      if (--size == 0) {\n        return 0;\n      } else {\n        chunkHeader = buffer.readUnsignedByte();\n      }\n    }\n  }",
+        "after_fix": "public long readJavaNullChunk(\n      MemoryBuffer buffer,\n      Map map,\n      int chunkHeader,\n      long size,\n      Serializer keySerializer,\n      Serializer valueSerializer) {\n    while (true) {\n      boolean keyHasNull = (chunkHeader & KEY_HAS_NULL) != 0;\n      boolean valueHasNull = (chunkHeader & VALUE_HAS_NULL) != 0;\n      if (!keyHasNull) {\n        if (!valueHasNull) {\n          return (size << 8) | chunkHeader;\n        } else {\n          boolean trackKeyRef = (chunkHeader & TRACKING_KEY_REF) != 0;\n          Object key;\n          if ((chunkHeader & KEY_DECL_TYPE) != 0) {\n            if (keySerializer == null) {\n              key = readNonEmptyValueFromNullChunk(buffer, trackKeyRef, true);\n            } else {\n              fory.incReadDepth();\n              if (trackKeyRef) {\n                key = binding.readRef(buffer, keySerializer);\n              } else {\n                key = binding.read(buffer, keySerializer);\n              }\n              fory.decDepth();\n            }\n          } else {\n            key = binding.readRef(buffer, keyClassInfoReadCache);\n          }\n          map.put(key, null);\n        }\n      } else {\n        readNullKeyChunk(buffer, map, chunkHeader, valueSerializer, valueHasNull);\n      }\n      if (--size == 0) {\n        return 0;\n      } else {\n        chunkHeader = buffer.readUnsignedByte();\n      }\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java",
+        "symbol": "MapLikeSerializer.readJavaChunk(Fory,MemoryBuffer,Map,long,int,Serializer,Serializer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private long readJavaChunk(\n      Fory fory,\n      MemoryBuffer buffer,\n      Map map,\n      long size,\n      int chunkHeader,\n      Serializer keySerializer,\n      Serializer valueSerializer) {\n    // noinspection Duplicates\n    boolean trackKeyRef = (chunkHeader & TRACKING_KEY_REF) != 0;\n    boolean trackValueRef = (chunkHeader & TRACKING_VALUE_REF) != 0;\n    boolean keyIsDeclaredType = (chunkHeader & KEY_DECL_TYPE) != 0;\n    boolean valueIsDeclaredType = (chunkHeader & VALUE_DECL_TYPE) != 0;\n    int chunkSize = buffer.readUnsignedByte();\n    if (!keyIsDeclaredType) {\n      keySerializer = typeResolver.readClassInfo(buffer, keyClassInfoReadCache).getSerializer();\n    }\n    if (!valueIsDeclaredType) {\n      valueSerializer = typeResolver.readClassInfo(buffer, valueClassInfoReadCache).getSerializer();\n    }\n    for (int i = 0; i < chunkSize; i++) {\n      Object key =\n          trackKeyRef\n              ? binding.readRef(buffer, keySerializer)\n              : binding.read(buffer, keySerializer);\n      Object value =\n          trackValueRef\n              ? binding.readRef(buffer, valueSerializer)\n              : binding.read(buffer, valueSerializer);\n      map.put(key, value);\n      size--;\n    }\n    return size > 0 ? (size << 8) | buffer.readUnsignedByte() : 0;\n  }",
+        "after_fix": "private long readJavaChunk(\n      Fory fory,\n      MemoryBuffer buffer,\n      Map map,\n      long size,\n      int chunkHeader,\n      Serializer keySerializer,\n      Serializer valueSerializer) {\n    // noinspection Duplicates\n    boolean trackKeyRef = (chunkHeader & TRACKING_KEY_REF) != 0;\n    boolean trackValueRef = (chunkHeader & TRACKING_VALUE_REF) != 0;\n    boolean keyIsDeclaredType = (chunkHeader & KEY_DECL_TYPE) != 0;\n    boolean valueIsDeclaredType = (chunkHeader & VALUE_DECL_TYPE) != 0;\n    int chunkSize = buffer.readUnsignedByte();\n    if (!keyIsDeclaredType) {\n      keySerializer = typeResolver.readClassInfo(buffer, keyClassInfoReadCache).getSerializer();\n    }\n    if (!valueIsDeclaredType) {\n      valueSerializer = typeResolver.readClassInfo(buffer, valueClassInfoReadCache).getSerializer();\n    }\n    fory.incReadDepth();\n    for (int i = 0; i < chunkSize; i++) {\n      Object key =\n          trackKeyRef\n              ? binding.readRef(buffer, keySerializer)\n              : binding.read(buffer, keySerializer);\n      Object value =\n          trackValueRef\n              ? binding.readRef(buffer, valueSerializer)\n              : binding.read(buffer, valueSerializer);\n      map.put(key, value);\n      size--;\n    }\n    fory.decDepth();\n    return size > 0 ? (size << 8) | buffer.readUnsignedByte() : 0;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "TypeUtils.hasExpandableLeafs(Class<?>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static synchronized boolean hasExpandableLeafs(Class<?> cls) {\n    return hasExpandableLeafsCache.computeIfAbsent(\n        cls,\n        k -> {\n          if (cls.isEnum()) {\n            return false;\n          }\n          if (leafTypes.contains(cls)) {\n            return false;\n          }\n          List<Field> fields = ReflectionUtils.getFields(cls, true);\n          if (fields.isEmpty()) {\n            return false;\n          }\n          for (Field field : fields) {\n            Class<?> fieldType = field.getType();\n            if (!leafTypes.contains(fieldType) && !fieldType.isEnum()) {\n              return true;\n            }\n          }\n          return false;\n        });\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "TypeUtils.hasExpandableLeafsCache",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final WeakHashMap<Class<?>, Boolean> hasExpandableLeafsCache = new WeakHashMap<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "TypeUtils.leafTypes",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static Set<Class<?>> leafTypes = new HashSet<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.util.Calendar",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Calendar",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.LocalDateTime",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.LocalDateTime",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.YearMonth",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.YearMonth",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.sql.Time",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.sql.Time",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.OffsetDateTime",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.OffsetDateTime",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.util.WeakHashMap",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.WeakHashMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.Period",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.Period",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.Year",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.Year",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.OffsetTime",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.OffsetTime",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.util.TimeZone",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.TimeZone",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.ZoneOffset",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.ZoneOffset",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.Duration",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.Duration",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.LocalTime",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.LocalTime",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.MonthDay",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.MonthDay",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.ZonedDateTime",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.ZonedDateTime",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.time.ZoneId",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.time.ZoneId",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.lang.reflect.Field",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.lang.reflect.Field",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java",
+        "symbol": "java.util.GregorianCalendar",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.GregorianCalendar",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/test/java/org/apache/fory/ForyTest.java",
+        "symbol": "ForyTest.maxDepthData()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Object maxDepthData() {\n    List<Object> list = new ArrayList<>();\n    for (int i = 0; i < 6; i++) {\n      List<Object> list1 = new ArrayList<>();\n      list1.add(\"abc\");\n      list1.add(list);\n      list = list1;\n    }\n    return list;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/test/java/org/apache/fory/ForyTest.java",
+        "symbol": "ForyTest.testMaxDepthCodegen()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testMaxDepthCodegen() {\n    assertTrue(TypeUtils.hasExpandableLeafs(MaxDepth.class));\n    MaxDepth maxDepth =\n        new MaxDepth(\n            1, new MaxDepth(2, new MaxDepth(3, new MaxDepth(4, new MaxDepth(5, maxDepthData())))));\n    byte[] bytes = Fory.builder().requireClassRegistration(false).build().serialize(maxDepth);\n    Fory fory =\n        Fory.builder().requireClassRegistration(false).withName(\"fory2\").withMaxDepth(3).build();\n    assertThrows(InsecureException.class, () -> fory.deserialize(bytes));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/test/java/org/apache/fory/ForyTest.java",
+        "symbol": "ForyTest.testMaxDepth()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testMaxDepth() {\n    byte[] bytes = Fory.builder().requireClassRegistration(false).build().serialize(maxDepthData());\n    Fory fory =\n        Fory.builder().requireClassRegistration(false).withName(\"fory1\").withMaxDepth(3).build();\n    assertThrows(InsecureException.class, () -> fory.deserialize(bytes));\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/075_apache_fory_55bddbb1/before/java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java",
+        "after_path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java",
+        "symbol": "ForyTestBase.javaForyConfig()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@DataProvider(name = \"javaFory\")\n  public static Object[][] javaForyConfig() {\n    return new Object[][] {\n      {\n        Fory.builder()\n            .withLanguage(Language.JAVA)\n            .withRefTracking(true)\n            .withCodegen(false)\n            .requireClassRegistration(false)\n            .suppressClassRegistrationWarnings(true)\n            .build()\n      },\n      {\n        Fory.builder()\n            .withLanguage(Language.JAVA)\n            .withRefTracking(false)\n            .withCodegen(false)\n            .requireClassRegistration(false)\n            .suppressClassRegistrationWarnings(true)\n            .build()\n      },\n      {\n        Fory.builder()\n            .withLanguage(Language.JAVA)\n            .withRefTracking(true)\n            .withCodegen(true)\n            .requireClassRegistration(false)\n            .suppressClassRegistrationWarnings(true)\n            .build()\n      },\n      {\n        Fory.builder()\n            .withLanguage(Language.JAVA)\n            .withRefTracking(false)\n            .withCodegen(true)\n            .requireClassRegistration(false)\n            .suppressClassRegistrationWarnings(true)\n            .build()\n      },\n    };\n  }",
+        "after_fix": "@DataProvider(name = \"javaFory\")\n  public static Object[][] javaForyConfig() {\n    return new Object[][] {\n      {\n        Fory.builder()\n            .withLanguage(Language.JAVA)\n            .withRefTracking(true)\n            .withCodegen(false)\n            .requireClassRegistration(false)\n            .suppressClassRegistrationWarnings(true)\n            .build()\n      }\n    };\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/075_apache_fory_55bddbb1/after/java/fory-core/src/test/java/org/apache/fory/type/TypeUtilsTest.java",
+        "symbol": "TypeUtilsTest.testHasExpandableLeafs()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testHasExpandableLeafs() {\n    for (Class<?> type : Primitives.allPrimitiveTypes()) {\n      assertFalse(TypeUtils.hasExpandableLeafs(type));\n    }\n    for (Class<?> type : Primitives.allWrapperTypes()) {\n      assertFalse(TypeUtils.hasExpandableLeafs(type));\n    }\n    assertFalse(TypeUtils.hasExpandableLeafs(Instant.class));\n    assertFalse(TypeUtils.hasExpandableLeafs(Duration.class));\n    assertFalse(TypeUtils.hasExpandableLeafs(Foo.class));\n    assertTrue(TypeUtils.hasExpandableLeafs(BeanB.class));\n    assertTrue(TypeUtils.hasExpandableLeafs(BeanA.class));\n    assertFalse(TypeUtils.hasExpandableLeafs(SingleBasicFieldStruct.class));\n    assertTrue(TypeUtils.hasExpandableLeafs(SingleExpandableFieldStruct.class));\n  }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,21 @@
+{
+  "fix_commit": "b2b75c601dde83f638c65364eedd4f865e641aa3",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/actuate/GatewayControllerEndpointTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableNonRestrictiveTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java"
+    }
+  ]
+}

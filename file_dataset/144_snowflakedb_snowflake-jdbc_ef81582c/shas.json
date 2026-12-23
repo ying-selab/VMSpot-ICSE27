@@ -1,0 +1,17 @@
+{
+  "fix_commit": "ef81582ce2f1dbc3c8794a696c94f4fe65fad507",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/net/snowflake/client/jdbc/SnowflakeFileTransferAgent.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/net/snowflake/client/util/SecretDetector.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/net/snowflake/client/util/SecretDetectorTest.java"
+    }
+  ]
+}

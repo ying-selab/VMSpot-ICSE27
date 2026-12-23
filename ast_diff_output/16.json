@@ -1,0 +1,152 @@
+[
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/config/internals/BrokerSecurityConfigs.java",
+        "symbol": "BrokerSecurityConfigs.ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// The allowlist of the SASL OAUTHBEARER endpoints\n    public static final String ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG = \"org.apache.kafka.sasl.oauthbearer.allowed.urls\";",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/016_apache_kafka_35829fdd/before/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactory.java",
+        "after_path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactory.java",
+        "symbol": "AccessTokenRetrieverFactory.create(Map<String, ?>,String,Map<String, Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static AccessTokenRetriever create(Map<String, ?> configs,\n        String saslMechanism,\n        Map<String, Object> jaasConfig) {\n        ConfigurationUtils cu = new ConfigurationUtils(configs, saslMechanism);\n        URL tokenEndpointUrl = cu.validateUrl(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL);\n\n        if (tokenEndpointUrl.getProtocol().toLowerCase(Locale.ROOT).equals(\"file\")) {\n            return new FileTokenRetriever(cu.validateFile(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL));\n        } else {\n            JaasOptionsUtils jou = new JaasOptionsUtils(jaasConfig);\n            String clientId = jou.validateString(CLIENT_ID_CONFIG);\n            String clientSecret = jou.validateString(CLIENT_SECRET_CONFIG);\n            String scope = jou.validateString(SCOPE_CONFIG, false);\n\n            SSLSocketFactory sslSocketFactory = null;\n\n            if (jou.shouldCreateSSLSocketFactory(tokenEndpointUrl))\n                sslSocketFactory = jou.createSSLSocketFactory();\n\n            boolean urlencodeHeader = validateUrlencodeHeader(cu);\n\n            return new HttpAccessTokenRetriever(clientId,\n                clientSecret,\n                scope,\n                sslSocketFactory,\n                tokenEndpointUrl.toString(),\n                cu.validateLong(SASL_LOGIN_RETRY_BACKOFF_MS),\n                cu.validateLong(SASL_LOGIN_RETRY_BACKOFF_MAX_MS),\n                cu.validateInteger(SASL_LOGIN_CONNECT_TIMEOUT_MS, false),\n                cu.validateInteger(SASL_LOGIN_READ_TIMEOUT_MS, false),\n                urlencodeHeader);\n        }\n    }",
+        "after_fix": "public static AccessTokenRetriever create(Map<String, ?> configs,\n        String saslMechanism,\n        Map<String, Object> jaasConfig) {\n        ConfigurationUtils cu = new ConfigurationUtils(configs, saslMechanism);\n        cu.throwIfURLIsNotAllowed(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL);\n        URL tokenEndpointUrl = cu.validateUrl(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL);\n\n        if (tokenEndpointUrl.getProtocol().toLowerCase(Locale.ROOT).equals(\"file\")) {\n            return new FileTokenRetriever(cu.validateFile(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL));\n        } else {\n            JaasOptionsUtils jou = new JaasOptionsUtils(jaasConfig);\n            String clientId = jou.validateString(CLIENT_ID_CONFIG);\n            String clientSecret = jou.validateString(CLIENT_SECRET_CONFIG);\n            String scope = jou.validateString(SCOPE_CONFIG, false);\n\n            SSLSocketFactory sslSocketFactory = null;\n\n            if (jou.shouldCreateSSLSocketFactory(tokenEndpointUrl))\n                sslSocketFactory = jou.createSSLSocketFactory();\n\n            boolean urlencodeHeader = validateUrlencodeHeader(cu);\n\n            return new HttpAccessTokenRetriever(clientId,\n                clientSecret,\n                scope,\n                sslSocketFactory,\n                tokenEndpointUrl.toString(),\n                cu.validateLong(SASL_LOGIN_RETRY_BACKOFF_MS),\n                cu.validateLong(SASL_LOGIN_RETRY_BACKOFF_MAX_MS),\n                cu.validateInteger(SASL_LOGIN_CONNECT_TIMEOUT_MS, false),\n                cu.validateInteger(SASL_LOGIN_READ_TIMEOUT_MS, false),\n                urlencodeHeader);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtils.java",
+        "symbol": "ConfigurationUtils.throwIfURLIsNotAllowed(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "// make sure the url is in the \"org.apache.kafka.sasl.oauthbearer.allowed.urls\" system property\n    public void throwIfURLIsNotAllowed(String urlConfig) {\n        String allowedUrlsProp = System.getProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n        if (allowedUrlsProp == null) {\n            // by default, we accept all URLs\n            return;\n        }\n        Set<String> allowedUrlsList = Arrays.stream(allowedUrlsProp.split(\",\"))\n                .map(String::trim)\n                .collect(Collectors.toSet());\n\n        String value = get(urlConfig);\n        if (!allowedUrlsList.contains(value)) {\n            throw new IllegalArgumentException(value + \" is not allowed. Update system property '\"\n                    + ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG + \"' to allow \" + value);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtils.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtils.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtils.java",
+        "symbol": "org.apache.kafka.common.config.internals.BrokerSecurityConfigs.ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kafka.common.config.internals.BrokerSecurityConfigs.ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtils.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/016_apache_kafka_35829fdd/before/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactory.java",
+        "after_path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactory.java",
+        "symbol": "VerificationKeyResolverFactory.create(Map<String, ?>,String,Map<String, Object>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static CloseableVerificationKeyResolver create(Map<String, ?> configs,\n        String saslMechanism,\n        Map<String, Object> jaasConfig) {\n        ConfigurationUtils cu = new ConfigurationUtils(configs, saslMechanism);\n        URL jwksEndpointUrl = cu.validateUrl(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL);\n\n        if (jwksEndpointUrl.getProtocol().toLowerCase(Locale.ROOT).equals(\"file\")) {\n            Path p = cu.validateFile(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL);\n            return new JwksFileVerificationKeyResolver(p);\n        } else {\n            long refreshIntervalMs = cu.validateLong(SASL_OAUTHBEARER_JWKS_ENDPOINT_REFRESH_MS, true, 0L);\n            JaasOptionsUtils jou = new JaasOptionsUtils(jaasConfig);\n            SSLSocketFactory sslSocketFactory = null;\n\n            if (jou.shouldCreateSSLSocketFactory(jwksEndpointUrl))\n                sslSocketFactory = jou.createSSLSocketFactory();\n\n            HttpsJwks httpsJwks = new HttpsJwks(jwksEndpointUrl.toString());\n            httpsJwks.setDefaultCacheDuration(refreshIntervalMs);\n\n            if (sslSocketFactory != null) {\n                Get get = new Get();\n                get.setSslSocketFactory(sslSocketFactory);\n                httpsJwks.setSimpleHttpGet(get);\n            }\n\n            RefreshingHttpsJwks refreshingHttpsJwks = new RefreshingHttpsJwks(Time.SYSTEM,\n                httpsJwks,\n                refreshIntervalMs,\n                cu.validateLong(SASL_OAUTHBEARER_JWKS_ENDPOINT_RETRY_BACKOFF_MS),\n                cu.validateLong(SASL_OAUTHBEARER_JWKS_ENDPOINT_RETRY_BACKOFF_MAX_MS));\n            return new RefreshingHttpsJwksVerificationKeyResolver(refreshingHttpsJwks);\n        }\n    }",
+        "after_fix": "public static CloseableVerificationKeyResolver create(Map<String, ?> configs,\n        String saslMechanism,\n        Map<String, Object> jaasConfig) {\n        ConfigurationUtils cu = new ConfigurationUtils(configs, saslMechanism);\n        cu.throwIfURLIsNotAllowed(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL);\n        URL jwksEndpointUrl = cu.validateUrl(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL);\n\n        if (jwksEndpointUrl.getProtocol().toLowerCase(Locale.ROOT).equals(\"file\")) {\n            Path p = cu.validateFile(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL);\n            return new JwksFileVerificationKeyResolver(p);\n        } else {\n            long refreshIntervalMs = cu.validateLong(SASL_OAUTHBEARER_JWKS_ENDPOINT_REFRESH_MS, true, 0L);\n            JaasOptionsUtils jou = new JaasOptionsUtils(jaasConfig);\n            SSLSocketFactory sslSocketFactory = null;\n\n            if (jou.shouldCreateSSLSocketFactory(jwksEndpointUrl))\n                sslSocketFactory = jou.createSSLSocketFactory();\n\n            HttpsJwks httpsJwks = new HttpsJwks(jwksEndpointUrl.toString());\n            httpsJwks.setDefaultCacheDuration(refreshIntervalMs);\n\n            if (sslSocketFactory != null) {\n                Get get = new Get();\n                get.setSslSocketFactory(sslSocketFactory);\n                httpsJwks.setSimpleHttpGet(get);\n            }\n\n            RefreshingHttpsJwks refreshingHttpsJwks = new RefreshingHttpsJwks(Time.SYSTEM,\n                httpsJwks,\n                refreshIntervalMs,\n                cu.validateLong(SASL_OAUTHBEARER_JWKS_ENDPOINT_RETRY_BACKOFF_MS),\n                cu.validateLong(SASL_OAUTHBEARER_JWKS_ENDPOINT_RETRY_BACKOFF_MAX_MS));\n            return new RefreshingHttpsJwksVerificationKeyResolver(refreshingHttpsJwks);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactoryTest.java",
+        "symbol": "AccessTokenRetrieverFactoryTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@AfterEach\n    public void tearDown() throws Exception {\n        System.clearProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactoryTest.java",
+        "symbol": "AccessTokenRetrieverFactoryTest.testSaslOauthbearerTokenEndpointUrlIsNotAllowed()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSaslOauthbearerTokenEndpointUrlIsNotAllowed() throws Exception {\n        // Should fail because the file is not in the allowed list\n        File tmpDir = createTempDir(\"not_allowed\");\n        File accessTokenFile = new File(tmpDir, \"not_allowed.json\");\n        System.setProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG, \"nothing\");\n        Map<String, ?> configs = getSaslConfigs(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL, accessTokenFile.toURI().toString());\n        assertThrowsWithMessage(IllegalArgumentException.class, () -> AccessTokenRetrieverFactory.create(configs, Collections.emptyMap()),\n                ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/016_apache_kafka_35829fdd/before/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactoryTest.java",
+        "after_path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/AccessTokenRetrieverFactoryTest.java",
+        "symbol": "AccessTokenRetrieverFactoryTest.testConfigureRefreshingFileAccessTokenRetrieverWithInvalidDirectory()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testConfigureRefreshingFileAccessTokenRetrieverWithInvalidDirectory() {\n        // Should fail because the parent path doesn't exist.\n        Map<String, ?> configs = getSaslConfigs(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL, new File(\"/tmp/this-directory-does-not-exist/foo.json\").toURI().toString());\n        Map<String, Object> jaasConfig = Collections.emptyMap();\n        assertThrowsWithMessage(ConfigException.class, () -> AccessTokenRetrieverFactory.create(configs, jaasConfig), \"that doesn't exist\");\n    }",
+        "after_fix": "@Test\n    public void testConfigureRefreshingFileAccessTokenRetrieverWithInvalidDirectory() {\n        // Should fail because the parent path doesn't exist.\n        String file = new File(\"/tmp/this-directory-does-not-exist/foo.json\").toURI().toString();\n        Map<String, ?> configs = getSaslConfigs(SASL_OAUTHBEARER_TOKEN_ENDPOINT_URL, file);\n        Map<String, Object> jaasConfig = Collections.emptyMap();\n        assertThrowsWithMessage(ConfigException.class, () -> AccessTokenRetrieverFactory.create(configs, jaasConfig), \"that doesn't exist\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtilsTest.java",
+        "symbol": "ConfigurationUtilsTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@AfterEach\n    public void tearDown() throws Exception {\n        System.clearProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/ConfigurationUtilsTest.java",
+        "symbol": "ConfigurationUtilsTest.testAllowedSaslOauthbearerUrlSystemProperty()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testAllowedSaslOauthbearerUrlSystemProperty() {\n        String url = \"http://www.example.com\";\n        String fileUrl = \"file:///etc/passwd\";\n        Map<String, Object> configs = new HashMap<>();\n        configs.put(URL_CONFIG_NAME, url);\n        configs.put(FILE_CONFIG_NAME, fileUrl);\n        ConfigurationUtils cu = new ConfigurationUtils(configs);\n\n        // By default, all URLs are allowed\n        assertDoesNotThrow(() -> cu.throwIfURLIsNotAllowed(URL_CONFIG_NAME));\n        assertDoesNotThrow(() -> cu.throwIfURLIsNotAllowed(FILE_CONFIG_NAME));\n\n        // add one url into allowed list\n        System.setProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG, url);\n        assertDoesNotThrow(() -> cu.throwIfURLIsNotAllowed(URL_CONFIG_NAME));\n        assertThrowsWithMessage(IllegalArgumentException.class, () -> cu.throwIfURLIsNotAllowed(FILE_CONFIG_NAME),\n                ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n\n        // add all urls into allowed list\n        System.setProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG, url + \",\" + fileUrl);\n        assertDoesNotThrow(() -> cu.throwIfURLIsNotAllowed(URL_CONFIG_NAME));\n        assertDoesNotThrow(() -> cu.throwIfURLIsNotAllowed(FILE_CONFIG_NAME));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactoryTest.java",
+        "symbol": "VerificationKeyResolverFactoryTest.testConfigureRefreshingFileVerificationKeyResolver()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testConfigureRefreshingFileVerificationKeyResolver() throws Exception {\n        File tmpDir = createTempDir(\"access-token\");\n        File verificationKeyFile = createTempFile(tmpDir, \"access-token-\", \".json\", \"{}\");\n\n        Map<String, ?> configs = Collections.singletonMap(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL, verificationKeyFile.toURI().toString());\n        Map<String, Object> jaasConfig = Collections.emptyMap();\n\n        // verify it won't throw exception\n        try (CloseableVerificationKeyResolver verificationKeyResolver = VerificationKeyResolverFactory.create(configs, jaasConfig)) { }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactoryTest.java",
+        "symbol": "VerificationKeyResolverFactoryTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@AfterEach\n    public void tearDown() throws Exception {\n        System.clearProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactoryTest.java",
+        "symbol": "VerificationKeyResolverFactoryTest.testSaslOauthbearerTokenEndpointUrlIsNotAllowed()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testSaslOauthbearerTokenEndpointUrlIsNotAllowed() throws Exception {\n        // Should fail because the file is not in the allowed list\n        File tmpDir = createTempDir(\"not_allowed\");\n        File verificationKeyFile = new File(tmpDir, \"not_allowed.json\");\n        System.setProperty(ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG, \"nothing\");\n        Map<String, ?> configs = getSaslConfigs(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL, verificationKeyFile.toURI().toString());\n        assertThrowsWithMessage(IllegalArgumentException.class, () -> VerificationKeyResolverFactory.create(configs, Collections.emptyMap()),\n                ALLOWED_SASL_OAUTHBEARER_URLS_CONFIG);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactoryTest.java",
+        "symbol": "VerificationKeyResolverFactoryTest.testConfigureRefreshingFileVerificationKeyResolverWithInvalidFile()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testConfigureRefreshingFileVerificationKeyResolverWithInvalidFile() throws Exception {\n        // Should fail because while the parent path exists, the file itself doesn't.\n        File tmpDir = createTempDir(\"this-directory-does-exist\");\n        File verificationKeyFile = new File(tmpDir, \"this-file-does-not-exist.json\");\n        Map<String, ?> configs = getSaslConfigs(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL, verificationKeyFile.toURI().toString());\n        Map<String, Object> jaasConfig = Collections.emptyMap();\n        assertThrowsWithMessage(ConfigException.class, () -> VerificationKeyResolverFactory.create(configs, jaasConfig), \"that doesn't exist\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/016_apache_kafka_35829fdd/after/clients/src/test/java/org/apache/kafka/common/security/oauthbearer/internals/secured/VerificationKeyResolverFactoryTest.java",
+        "symbol": "VerificationKeyResolverFactoryTest.testConfigureRefreshingFileVerificationKeyResolverWithInvalidDirectory()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testConfigureRefreshingFileVerificationKeyResolverWithInvalidDirectory() {\n        // Should fail because the parent path doesn't exist.\n        String file = new File(\"/tmp/this-directory-does-not-exist/foo.json\").toURI().toString();\n        Map<String, ?> configs = getSaslConfigs(SASL_OAUTHBEARER_JWKS_ENDPOINT_URL, file);\n        Map<String, Object> jaasConfig = Collections.emptyMap();\n        assertThrowsWithMessage(ConfigException.class, () -> VerificationKeyResolverFactory.create(configs, jaasConfig), \"that doesn't exist\");\n    }",
+        "source": "tree-sitter"
+    }
+]

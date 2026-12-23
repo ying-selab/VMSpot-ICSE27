@@ -1,0 +1,17 @@
+{
+  "fix_commit": "8414f79a9c476ecb78998c8ce88f0c5ae548f7e6",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-common/src/main/java/org/eclipse/jetty/http2/HTTP2Session.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-hpack/src/main/java/org/eclipse/jetty/http2/hpack/HpackEncoder.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-core/jetty-http2/jetty-http2-tests/src/test/java/org/eclipse/jetty/http2/tests/SettingsTest.java"
+    }
+  ]
+}

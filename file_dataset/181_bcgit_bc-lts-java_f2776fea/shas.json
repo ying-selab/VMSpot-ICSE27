@@ -1,0 +1,125 @@
+{
+  "fix_commit": "f2776feac0c30230f7a5ac34eb24f5019caf0324",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/DefaultBufferedBlockCipher.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/digests/SHA224NativeDigest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/digests/SHA256NativeDigest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/digests/SHA384NativeDigest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/digests/SHA3NativeDigest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/digests/SHA512NativeDigest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/digests/SHAKENativeDigest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCCM.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCFB.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCTR.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeEngine.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeGCM.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeGCMSIV.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/util/dispose/DisposalDaemon.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/util/test/SimpleTest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/digests/SHA224NativeDigest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/digests/SHA256NativeDigest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/digests/SHA384NativeDigest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/digests/SHA3NativeDigest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/digests/SHA512NativeDigest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/digests/SHAKENativeDigest.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeCBC.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeCCM.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeCFB.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeCTR.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeEngine.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeGCM.java"
+    },
+    {
+      "status": "A",
+      "path": "core/src/main/java9/org/bouncycastle/crypto/engines/AESNativeGCMSIV.java"
+    },
+    {
+      "status": "M",
+      "path": "prov/src/test/java/org/bouncycastle/jce/provider/test/SimpleTestTest.java"
+    }
+  ]
+}

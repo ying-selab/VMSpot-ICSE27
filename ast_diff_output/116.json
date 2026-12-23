@@ -1,0 +1,1106 @@
+[
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.parameters.ConfiguredParameter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.parameters.ConfiguredParameter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.UUID",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.UUID",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.parameters.ParameterDefaultValueConfig",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.parameters.ParameterDefaultValueConfig",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.parameters.ParameterType",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.parameters.ParameterType",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.cgmes.model.CgmesSubset",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.cgmes.model.CgmesSubset",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.cgmes.model.CgmesModelFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.cgmes.model.CgmesModelFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Collections",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Collections",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Optional",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Optional",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.cgmes.model.CgmesNames",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.cgmes.model.CgmesNames",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Properties",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Properties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.parameters.Parameter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.parameters.Parameter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.cgmes.model.CgmesOnDataSource",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.cgmes.model.CgmesOnDataSource",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Objects",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Objects",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.parameters.ParameterScope",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.parameters.ParameterScope",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.cgmes.model.CgmesModel",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.cgmes.model.CgmesModel",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.commons.parameters.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.powsybl.commons.parameters.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "com.powsybl.cgmes.model.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.powsybl.cgmes.model.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "java.util.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.*",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/main/java/com/powsybl/cgmes/conversion/CgmesImport.java",
+        "symbol": "CgmesImport$MultipleGridModelChecker.separateByModelingAuthority()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Set<ReadOnlyDataSource> separateByModelingAuthority() {\n            xmlInputFactory = XMLInputFactory.newInstance();\n            Map<String, List<String>> igmNames = new CgmesOnDataSource(dataSource).names().stream()\n                    // We consider IGMs only the modeling authorities that have an EQ file\n                    // The CGM SV should have the MA of the merging agent\n                    .filter(CgmesSubset.EQUIPMENT::isValidName)\n                    .map(name -> readModelingAuthority(name).map(ma -> Map.entry(ma, name)))\n                    .flatMap(Optional::stream)\n                    .collect(Collectors.toMap(Map.Entry::getKey, e -> new ArrayList<>(List.of(e.getValue()))));\n            if (!igmNames.isEmpty()) {\n                LOGGER.info(\"IGM EQ files identified by Modeling Authority:\");\n                igmNames.forEach((k, v) -> LOGGER.info(\"  {} {}\", k, v.get(0)));\n            }\n            // If we only have found one IGM there is no need to partition\n            if (igmNames.size() == 1) {\n                return Set.of(dataSource);\n            }\n            Set<String> shared = new HashSet<>();\n            new CgmesOnDataSource(dataSource).names().stream()\n                    // We read the modeling authorities present in the rest of instance files\n                    // and mark the instance name as linked to an IGM or as shared\n                    .filter(not(CgmesSubset.EQUIPMENT::isValidName))\n                    .filter(not(MultipleGridModelChecker::isBoundary))\n                    .forEach(name -> {\n                        Optional<String> ma = readModelingAuthority(name);\n                        if (ma.isPresent() && igmNames.containsKey(ma.get())) {\n                            igmNames.get(ma.get()).add(name);\n                        } else {\n                            shared.add(name);\n                        }\n                    });\n            // Build one data source for each IGM found\n            if (!igmNames.isEmpty()) {\n                LOGGER.info(\"IGM files identified by Modeling Authority:\");\n                igmNames.forEach((k, v) -> LOGGER.info(\"  {} {}\", k, String.join(\",\", v)));\n                if (!shared.isEmpty()) {\n                    LOGGER.info(\"Shared files:\");\n                    shared.forEach(name -> LOGGER.info(\"  {}\", name));\n                }\n                LOGGER.info(\"Boundaries:\");\n                try {\n                    dataSource.listNames(\".*\").stream().filter(MultipleGridModelChecker::isBoundary).forEach(name -> LOGGER.info(\"  {}\", name));\n                } catch (IOException e) {\n                    throw new PowsyblException(e);\n                }\n            }\n            return igmNames.keySet().stream()\n                    .map(ma -> new FilteredReadOnlyDataSource(dataSource,\n                            name -> isBoundary(name) || igmNames.get(ma).contains(name) || shared.contains(name)))\n                    .collect(Collectors.toSet());\n        }",
+        "after_fix": "private Set<ReadOnlyDataSource> separateByModelingAuthority() {\n            xmlInputFactory = getXMLInputFactory();\n            Map<String, List<String>> igmNames = new CgmesOnDataSource(dataSource).names().stream()\n                    // We consider IGMs only the modeling authorities that have an EQ file\n                    // The CGM SV should have the MA of the merging agent\n                    .filter(CgmesSubset.EQUIPMENT::isValidName)\n                    .map(name -> readModelingAuthority(name).map(ma -> Map.entry(ma, name)))\n                    .flatMap(Optional::stream)\n                    .collect(Collectors.toMap(Map.Entry::getKey, e -> new ArrayList<>(List.of(e.getValue()))));\n            if (!igmNames.isEmpty()) {\n                LOGGER.info(\"IGM EQ files identified by Modeling Authority:\");\n                igmNames.forEach((k, v) -> LOGGER.info(\"  {} {}\", k, v.get(0)));\n            }\n            // If we only have found one IGM there is no need to partition\n            if (igmNames.size() == 1) {\n                return Set.of(dataSource);\n            }\n            Set<String> shared = new HashSet<>();\n            new CgmesOnDataSource(dataSource).names().stream()\n                    // We read the modeling authorities present in the rest of instance files\n                    // and mark the instance name as linked to an IGM or as shared\n                    .filter(not(CgmesSubset.EQUIPMENT::isValidName))\n                    .filter(not(MultipleGridModelChecker::isBoundary))\n                    .forEach(name -> {\n                        Optional<String> ma = readModelingAuthority(name);\n                        if (ma.isPresent() && igmNames.containsKey(ma.get())) {\n                            igmNames.get(ma.get()).add(name);\n                        } else {\n                            shared.add(name);\n                        }\n                    });\n            // Build one data source for each IGM found\n            if (!igmNames.isEmpty()) {\n                LOGGER.info(\"IGM files identified by Modeling Authority:\");\n                igmNames.forEach((k, v) -> LOGGER.info(\"  {} {}\", k, String.join(\",\", v)));\n                if (!shared.isEmpty()) {\n                    LOGGER.info(\"Shared files:\");\n                    shared.forEach(name -> LOGGER.info(\"  {}\", name));\n                }\n                LOGGER.info(\"Boundaries:\");\n                try {\n                    dataSource.listNames(\".*\").stream().filter(MultipleGridModelChecker::isBoundary).forEach(name -> LOGGER.info(\"  {}\", name));\n                } catch (IOException e) {\n                    throw new PowsyblException(e);\n                }\n            }\n            return igmNames.keySet().stream()\n                    .map(ma -> new FilteredReadOnlyDataSource(dataSource,\n                            name -> isBoundary(name) || igmNames.get(ma).contains(name) || shared.contains(name)))\n                    .collect(Collectors.toSet());\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "FullModel.XML_INPUT_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final Supplier<XMLInputFactory> XML_INPUT_FACTORY_SUPPLIER = Suppliers.memoize(() -> {\n        XMLInputFactory factory = XMLInputFactory.newInstance();\n        factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n        factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n        return factory;\n    });",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "FullModel.factory",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final Supplier<XMLInputFactory> XML_INPUT_FACTORY_SUPPLIER = Suppliers.memoize(() -> {\n        XMLInputFactory factory = XMLInputFactory.newInstance();\n        factory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n        factory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n        return factory;\n    });",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "com.google.common.base.Suppliers",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.google.common.base.Suppliers",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "javax.xml.stream.XMLInputFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.stream.XMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "java.util.function.Supplier",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.function.Supplier",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/FullModel.java",
+        "symbol": "FullModel.parse(Reader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static FullModel parse(Reader reader) {\n        Objects.requireNonNull(reader);\n        ParsingContext context = new ParsingContext();\n        try {\n            XMLStreamReader xmlReader = XML_INPUT_FACTORY_SUPPLIER.get().createXMLStreamReader(reader);\n            try {\n                XmlUtil.readUntilStartElement(new String[] {\"/\", CgmesNames.RDF, CgmesNames.FULL_MODEL}, xmlReader, elementName1 -> {\n                    context.id = xmlReader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, CgmesNames.ABOUT);\n                    XmlUtil.readSubElements(xmlReader, subElementName -> readSubElement(subElementName, context, xmlReader));\n                });\n            } finally {\n                xmlReader.close();\n                XmlUtil.gcXmlInputFactory(XML_INPUT_FACTORY_SUPPLIER.get());\n            }\n        } catch (XMLStreamException e) {\n            throw new UncheckedXmlStreamException(e);\n        }\n        // the other attributes are checked in the constructor\n        if (context.version == null) {\n            throw new PowsyblException(\"Version is missing\");\n        }\n        return new FullModel(context.id, context.scenarioTime, context.created, context.description, context.version,\n                             context.profiles, context.dependentOn, context.supersedes, context.modelingAuthoritySet);\n    }",
+        "after_fix": "public static FullModel parse(Reader reader) {\n        Objects.requireNonNull(reader);\n        ParsingContext context = new ParsingContext();\n        try {\n            XMLStreamReader xmlReader = getXMLInputFactory().createXMLStreamReader(reader);\n            try {\n                XmlUtil.readUntilStartElement(new String[] {\"/\", CgmesNames.RDF, CgmesNames.FULL_MODEL}, xmlReader, elementName1 -> {\n                    context.id = xmlReader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, CgmesNames.ABOUT);\n                    XmlUtil.readSubElements(xmlReader, subElementName -> readSubElement(subElementName, context, xmlReader));\n                });\n            } finally {\n                xmlReader.close();\n                XmlUtil.gcXmlInputFactory(getXMLInputFactory());\n            }\n        } catch (XMLStreamException e) {\n            throw new UncheckedXmlStreamException(e);\n        }\n        // the other attributes are checked in the constructor\n        if (context.version == null) {\n            throw new PowsyblException(\"Version is missing\");\n        }\n        return new FullModel(context.id, context.scenarioTime, context.created, context.description, context.version,\n                             context.profiles, context.dependentOn, context.supersedes, context.modelingAuthoritySet);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "NamespaceReader.XML_INPUT_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final Supplier<XMLInputFactory> XML_INPUT_FACTORY_SUPPLIER = Suppliers.memoize(XMLInputFactory::newInstance);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "com.google.common.base.Suppliers",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.google.common.base.Suppliers",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "javax.xml.stream.XMLInputFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.stream.XMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "java.util.function.Supplier",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.function.Supplier",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "NamespaceReader.namespaces1(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static Set<String> namespaces1(InputStream is) throws XMLStreamException {\n        Set<String> found = new HashSet<>();\n        XMLStreamReader xmlsr = XML_INPUT_FACTORY_SUPPLIER.get().createXMLStreamReader(is);\n        try {\n            boolean root = false;\n            while (xmlsr.hasNext() && !root) {\n                int eventType = xmlsr.next();\n                if (eventType == XMLStreamConstants.START_ELEMENT) {\n                    root = true;\n                    for (int k = 0; k < xmlsr.getNamespaceCount(); k++) {\n                        found.add(xmlsr.getNamespaceURI(k));\n                    }\n                }\n            }\n        } finally {\n            xmlsr.close();\n            XmlUtil.gcXmlInputFactory(XML_INPUT_FACTORY_SUPPLIER.get());\n        }\n        return found;\n    }",
+        "after_fix": "private static Set<String> namespaces1(InputStream is) throws XMLStreamException {\n        Set<String> found = new HashSet<>();\n        XMLStreamReader xmlsr = getXMLInputFactory().createXMLStreamReader(is);\n        try {\n            boolean root = false;\n            while (xmlsr.hasNext() && !root) {\n                int eventType = xmlsr.next();\n                if (eventType == XMLStreamConstants.START_ELEMENT) {\n                    root = true;\n                    for (int k = 0; k < xmlsr.getNamespaceCount(); k++) {\n                        found.add(xmlsr.getNamespaceURI(k));\n                    }\n                }\n            }\n        } finally {\n            xmlsr.close();\n            XmlUtil.gcXmlInputFactory(getXMLInputFactory());\n        }\n        return found;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-model/src/main/java/com/powsybl/cgmes/model/NamespaceReader.java",
+        "symbol": "NamespaceReader.base(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static String base(InputStream is) {\n        XMLStreamReader xmlsr;\n        try {\n            xmlsr = XML_INPUT_FACTORY_SUPPLIER.get().createXMLStreamReader(is);\n            try {\n                while (xmlsr.hasNext()) {\n                    int eventType = xmlsr.next();\n                    if (eventType == XMLStreamConstants.START_ELEMENT) {\n                        return xmlsr.getAttributeValue(null, \"base\");\n                    }\n                }\n            } finally {\n                xmlsr.close();\n                XmlUtil.gcXmlInputFactory(XML_INPUT_FACTORY_SUPPLIER.get());\n            }\n            return null;\n        } catch (XMLStreamException e) {\n            throw new CgmesModelException(\"base\", e);\n        }\n    }",
+        "after_fix": "public static String base(InputStream is) {\n        XMLStreamReader xmlsr;\n        try {\n            xmlsr = getXMLInputFactory().createXMLStreamReader(is);\n            try {\n                while (xmlsr.hasNext()) {\n                    int eventType = xmlsr.next();\n                    if (eventType == XMLStreamConstants.START_ELEMENT) {\n                        return xmlsr.getAttributeValue(null, \"base\");\n                    }\n                }\n            } finally {\n                xmlsr.close();\n                XmlUtil.gcXmlInputFactory(getXMLInputFactory());\n            }\n            return null;\n        } catch (XMLStreamException e) {\n            throw new CgmesModelException(\"base\", e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLOutputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLOutputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java",
+        "symbol": "CimAnonymizer$XmlStaxContext.outputFactory",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private final XMLOutputFactory outputFactory = XMLOutputFactory.newFactory();",
+        "after_fix": "private final XMLOutputFactory outputFactory = getXMLOutputFactory();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cim-anonymiser/src/main/java/com/powsybl/cim/CimAnonymizer.java",
+        "symbol": "CimAnonymizer$XmlStaxContext.inputFactory",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private final XMLInputFactory inputFactory = XMLInputFactory.newFactory();",
+        "after_fix": "private final XMLInputFactory inputFactory = getXMLInputFactory();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLOutputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLOutputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "java.io.Reader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.Reader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "java.io.UncheckedIOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.UncheckedIOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "java.io.Writer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.Writer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "java.io.InputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "java.io.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.*",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/PropertiesModuleConfigRepository.java",
+        "symbol": "PropertiesModuleConfigRepository.writeXml(Path,Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static void writeXml(Path configDir, Path xmlFile) throws IOException, XMLStreamException {\n        XMLOutputFactory output = XMLOutputFactory.newInstance();\n        try (Writer writer = Files.newBufferedWriter(xmlFile, StandardCharsets.UTF_8)) {\n            XMLStreamWriter xmlWriter = output.createXMLStreamWriter(writer);\n            try {\n                xmlWriter.writeStartDocument(StandardCharsets.UTF_8.toString(), \"1.0\");\n                xmlWriter.writeStartElement(\"config\");\n                try (DirectoryStream<Path> ds = Files.newDirectoryStream(configDir, entry -> Files.isRegularFile(entry) && entry.getFileName().toString().endsWith(\".properties\"))) {\n                    for (Path file : ds) {\n                        String fileName = file.getFileName().toString();\n                        String fileNameWithoutExtension = fileName.substring(0, fileName.length() - 11);\n                        xmlWriter.writeStartElement(fileNameWithoutExtension);\n                        Properties properties = new Properties();\n                        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {\n                            properties.load(reader);\n                        }\n                        for (String name : properties.stringPropertyNames()) {\n                            String value = properties.getProperty(name);\n                            xmlWriter.writeStartElement(name);\n                            xmlWriter.writeCharacters(value);\n                            xmlWriter.writeEndElement();\n                        }\n                        xmlWriter.writeEndElement();\n                    }\n                }\n                xmlWriter.writeEndElement();\n                xmlWriter.writeEndDocument();\n            } finally {\n                xmlWriter.close();\n            }\n        }\n    }",
+        "after_fix": "public static void writeXml(Path configDir, Path xmlFile) throws IOException, XMLStreamException {\n        XMLOutputFactory output = getXMLOutputFactory();\n        try (Writer writer = Files.newBufferedWriter(xmlFile, StandardCharsets.UTF_8)) {\n            XMLStreamWriter xmlWriter = output.createXMLStreamWriter(writer);\n            try {\n                xmlWriter.writeStartDocument(StandardCharsets.UTF_8.toString(), \"1.0\");\n                xmlWriter.writeStartElement(\"config\");\n                try (DirectoryStream<Path> ds = Files.newDirectoryStream(configDir, entry -> Files.isRegularFile(entry) && entry.getFileName().toString().endsWith(\".properties\"))) {\n                    for (Path file : ds) {\n                        String fileName = file.getFileName().toString();\n                        String fileNameWithoutExtension = fileName.substring(0, fileName.length() - 11);\n                        xmlWriter.writeStartElement(fileNameWithoutExtension);\n                        Properties properties = new Properties();\n                        try (Reader reader = Files.newBufferedReader(file, StandardCharsets.UTF_8)) {\n                            properties.load(reader);\n                        }\n                        for (String name : properties.stringPropertyNames()) {\n                            String value = properties.getProperty(name);\n                            xmlWriter.writeStartElement(name);\n                            xmlWriter.writeCharacters(value);\n                            xmlWriter.writeEndElement();\n                        }\n                        xmlWriter.writeEndElement();\n                    }\n                }\n                xmlWriter.writeEndElement();\n                xmlWriter.writeEndDocument();\n            } finally {\n                xmlWriter.close();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/XmlModuleConfigRepository.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getDocumentBuilderFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getDocumentBuilderFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/config/XmlModuleConfigRepository.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/config/XmlModuleConfigRepository.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/config/XmlModuleConfigRepository.java",
+        "symbol": "XmlModuleConfigRepository.XmlModuleConfigRepository(Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public XmlModuleConfigRepository(Path xmlConfigFile) {\n        Objects.requireNonNull(xmlConfigFile);\n\n        try (InputStream is = Files.newInputStream(xmlConfigFile)) {\n            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n            factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n            factory.setNamespaceAware(true);\n            DocumentBuilder builder = factory.newDocumentBuilder();\n            Document doc = builder.parse(is);\n            Element root = doc.getDocumentElement();\n            root.normalize();\n            NodeList moduleNodes = root.getChildNodes();\n            for (int i = 0; i < moduleNodes.getLength(); i++) {\n                Node moduleNode = moduleNodes.item(i);\n                if (moduleNode.getNodeType() == Node.ELEMENT_NODE) {\n                    String moduleName = moduleNode.getLocalName();\n                    Map<Object, Object> properties = readProperties(moduleNode);\n                    configs.put(moduleName, new MapModuleConfig(properties, xmlConfigFile.getFileSystem()));\n                }\n            }\n        } catch (IOException e) {\n            throw new UncheckedIOException(e);\n        } catch (SAXException e) {\n            throw new UncheckedSaxException(e);\n        } catch (ParserConfigurationException e) {\n            throw new UncheckedParserConfigurationException(e);\n        }\n    }",
+        "after_fix": "public XmlModuleConfigRepository(Path xmlConfigFile) {\n        Objects.requireNonNull(xmlConfigFile);\n\n        try (InputStream is = Files.newInputStream(xmlConfigFile)) {\n            DocumentBuilderFactory factory = getDocumentBuilderFactory();\n            DocumentBuilder builder = factory.newDocumentBuilder();\n            Document doc = builder.parse(is);\n            Element root = doc.getDocumentElement();\n            root.normalize();\n            NodeList moduleNodes = root.getChildNodes();\n            for (int i = 0; i < moduleNodes.getLength(); i++) {\n                Node moduleNode = moduleNodes.item(i);\n                if (moduleNode.getNodeType() == Node.ELEMENT_NODE) {\n                    String moduleName = moduleNode.getLocalName();\n                    Map<Object, Object> properties = readProperties(moduleNode);\n                    configs.put(moduleName, new MapModuleConfig(properties, xmlConfigFile.getFileSystem()));\n                }\n            }\n        } catch (IOException e) {\n            throw new UncheckedIOException(e);\n        } catch (SAXException e) {\n            throw new UncheckedSaxException(e);\n        } catch (ParserConfigurationException e) {\n            throw new UncheckedParserConfigurationException(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "XmlReader.XML_INPUT_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final Supplier<XMLInputFactory> XML_INPUT_FACTORY_SUPPLIER = Suppliers.memoize(XMLInputFactory::newInstance);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.OptionalInt",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.OptionalInt",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.Collection",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Collection",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.Optional",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Optional",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.OptionalDouble",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.OptionalDouble",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.Objects",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Objects",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.HashMap",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashMap",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "com.google.common.base.Suppliers",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.google.common.base.Suppliers",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "javax.xml.stream.XMLInputFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.stream.XMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "java.util.function.Supplier",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.function.Supplier",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "XmlReader.close()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void close() {\n        try {\n            reader.close();\n            XmlUtil.gcXmlInputFactory(XML_INPUT_FACTORY_SUPPLIER.get());\n        } catch (XMLStreamException e) {\n            throw new UncheckedXmlStreamException(e);\n        }\n    }",
+        "after_fix": "@Override\n    public void close() {\n        try {\n            reader.close();\n            XmlUtil.gcXmlInputFactory(getXMLInputFactory());\n        } catch (XMLStreamException e) {\n            throw new UncheckedXmlStreamException(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlReader.java",
+        "symbol": "XmlReader.XmlReader(InputStream,Map<String, String>,Collection<ExtensionSerDe>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public XmlReader(InputStream is, Map<String, String> namespaceVersionMap, Collection<ExtensionSerDe> extensionProviders) throws XMLStreamException {\n        this.reader = XML_INPUT_FACTORY_SUPPLIER.get().createXMLStreamReader(Objects.requireNonNull(is));\n        int state = reader.next();\n        while (state == XMLStreamConstants.COMMENT) {\n            state = reader.next();\n        }\n        this.namespaceVersionsMap = Objects.requireNonNull(namespaceVersionMap);\n        this.extensionProviders = Objects.requireNonNull(extensionProviders);\n    }",
+        "after_fix": "public XmlReader(InputStream is, Map<String, String> namespaceVersionMap, Collection<ExtensionSerDe> extensionProviders) throws XMLStreamException {\n        this.reader = getXMLInputFactory().createXMLStreamReader(Objects.requireNonNull(is));\n        int state = reader.next();\n        while (state == XMLStreamConstants.COMMENT) {\n            state = reader.next();\n        }\n        this.namespaceVersionsMap = Objects.requireNonNull(namespaceVersionMap);\n        this.extensionProviders = Objects.requireNonNull(extensionProviders);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.setProperty(XMLInputFactory,String,Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void setProperty(XMLInputFactory factory, String property, Object value) {\n        try {\n            factory.setProperty(property, value);\n        } catch (IllegalArgumentException e) {\n            LOGGER.info(\"- Property unsupported by StAX implementation: {}\", property);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.getXMLOutputFactory()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static XMLOutputFactory getXMLOutputFactory() {\n        return XML_OUTPUT_FACTORY_SUPPLIER.get();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.getXMLInputFactory()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static XMLInputFactory getXMLInputFactory() {\n        return XML_INPUT_FACTORY_SUPPLIER.get();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.setFeature(DocumentBuilderFactory,String,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void setFeature(DocumentBuilderFactory factory, String feature, boolean value) {\n        try {\n            factory.setFeature(feature, value);\n        } catch (ParserConfigurationException e) {\n            LOGGER.warn(\"Unable to set feature {} to {}\", feature, value);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.createXMLOutputFactoryInstance()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static XMLOutputFactory createXMLOutputFactoryInstance() {\n        return XMLOutputFactory.newFactory();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.createXMLInputFactoryInstance()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static XMLInputFactory createXMLInputFactoryInstance() {\n        LOGGER.info(\"Configuring StAX XMLInputFactory...\");\n        LOGGER.info(\"Some properties may not be supported by your implementation.\");\n        LOGGER.info(\"This may not be a problem because some are overlapping.\");\n        XMLInputFactory factory = XMLInputFactory.newInstance();\n        setProperty(factory, XMLInputFactory.SUPPORT_DTD, false);\n        setProperty(factory, XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);\n        setProperty(factory, XMLInputFactory.IS_REPLACING_ENTITY_REFERENCES, false);\n        // This causes XMLStreamException to be thrown if external DTDs are accessed.\n        setProperty(factory, XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n        setProperty(factory, XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n        setProperty(factory, XMLConstants.ACCESS_EXTERNAL_STYLESHEET, \"\");\n\n        setProperty(factory, XMLConstants.FEATURE_SECURE_PROCESSING, true);\n        return factory;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.createDocumentBuilderFactoryInstance()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static DocumentBuilderFactory createDocumentBuilderFactoryInstance() {\n        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();\n        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, \"\");\n        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\");\n        factory.setNamespaceAware(true);\n        setFeature(factory, XMLConstants.FEATURE_SECURE_PROCESSING, true);\n        setFeature(factory, \"http://apache.org/xml/features/disallow-doctype-decl\", true);\n        setFeature(factory, \"http://xml.org/sax/features/external-general-entities\", false);\n        setFeature(factory, \"http://xml.org/sax/features/external-parameter-entities\", false);\n        factory.setXIncludeAware(false);\n        factory.setExpandEntityReferences(false);\n        return factory;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.getDocumentBuilderFactory()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static DocumentBuilderFactory getDocumentBuilderFactory() {\n        return DOCUMENT_BUILDER_FACTORY_SUPPLIER.get();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.DOCUMENT_BUILDER_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Supplier<DocumentBuilderFactory> DOCUMENT_BUILDER_FACTORY_SUPPLIER = Suppliers.memoize(XmlUtil::createDocumentBuilderFactoryInstance);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.XML_INPUT_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Supplier<XMLInputFactory> XML_INPUT_FACTORY_SUPPLIER = Suppliers.memoize(XmlUtil::createXMLInputFactoryInstance);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "java.io.OutputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.OutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "java.io.ByteArrayInputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.ByteArrayInputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.XMLStreamException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.stream.XMLStreamException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.XMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.stream.XMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.XMLConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.XMLConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.XMLOutputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.stream.XMLOutputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.parsers.DocumentBuilderFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.parsers.DocumentBuilderFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.XMLStreamWriter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.stream.XMLStreamWriter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.parsers.ParserConfigurationException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.parsers.ParserConfigurationException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.XMLStreamConstants",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.stream.XMLStreamConstants",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.XMLStreamReader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.xml.stream.XMLStreamReader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "java.io.Writer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.Writer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "java.io.InputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "java.io.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "javax.xml.stream.*",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.stream.*",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/main/java/com/powsybl/commons/xml/XmlUtil.java",
+        "symbol": "XmlUtil.XML_OUTPUT_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final Supplier<XMLOutputFactory> XML_OUTPUT_FACTORY_SUPPLIER = Suppliers.memoize(XMLOutputFactory::newFactory);",
+        "after_fix": "private static final Supplier<XMLOutputFactory> XML_OUTPUT_FACTORY_SUPPLIER = Suppliers.memoize(XmlUtil::createXMLOutputFactoryInstance);",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "XMLImporter.XML_INPUT_FACTORY_SUPPLIER",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final Supplier<XMLInputFactory> XML_INPUT_FACTORY_SUPPLIER = Suppliers.memoize(XMLInputFactory::newInstance);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.powsybl.commons.xml.XmlUtil.getXMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "com.google.common.base.Suppliers",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.google.common.base.Suppliers",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "javax.xml.stream.XMLInputFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.xml.stream.XMLInputFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "java.util.function.Supplier",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.function.Supplier",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "XMLImporter.cleanClose(XMLStreamReader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void cleanClose(XMLStreamReader xmlStreamReader) {\n        try {\n            xmlStreamReader.close();\n            XmlUtil.gcXmlInputFactory(XML_INPUT_FACTORY_SUPPLIER.get());\n        } catch (XMLStreamException e) {\n            LOGGER.error(e.toString(), e);\n        }\n    }",
+        "after_fix": "private void cleanClose(XMLStreamReader xmlStreamReader) {\n        try {\n            xmlStreamReader.close();\n            XmlUtil.gcXmlInputFactory(getXMLInputFactory());\n        } catch (XMLStreamException e) {\n            LOGGER.error(e.toString(), e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/iidm/iidm-serde/src/main/java/com/powsybl/iidm/serde/XMLImporter.java",
+        "symbol": "XMLImporter.exists(ReadOnlyDataSource,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected boolean exists(ReadOnlyDataSource dataSource, String ext) throws IOException {\n        try {\n            if (ext != null) {\n                try (InputStream is = dataSource.newInputStream(null, ext)) {\n                    // check the first root element is network and namespace is IIDM\n                    XMLStreamReader xmlsr = XML_INPUT_FACTORY_SUPPLIER.get().createXMLStreamReader(is);\n                    try {\n                        while (xmlsr.hasNext()) {\n                            int eventType = xmlsr.next();\n                            if (eventType == XMLStreamConstants.START_ELEMENT) {\n                                String name = xmlsr.getLocalName();\n                                String ns = xmlsr.getNamespaceURI();\n                                return NetworkSerDe.NETWORK_ROOT_ELEMENT_NAME.equals(name)\n                                        && (Stream.of(IidmVersion.values()).anyMatch(v -> v.getNamespaceURI().equals(ns))\n                                        || Stream.of(IidmVersion.values()).filter(v -> v.compareTo(IidmVersion.V_1_7) >= 0).anyMatch(v -> v.getNamespaceURI(false).equals(ns)));\n                            }\n                        }\n                    } finally {\n                        cleanClose(xmlsr);\n                    }\n                }\n            }\n            return false;\n        } catch (XMLStreamException e) {\n            // not a valid xml file\n            return false;\n        }\n    }",
+        "after_fix": "protected boolean exists(ReadOnlyDataSource dataSource, String ext) throws IOException {\n        try {\n            if (ext != null) {\n                try (InputStream is = dataSource.newInputStream(null, ext)) {\n                    // check the first root element is network and namespace is IIDM\n                    XMLStreamReader xmlsr = getXMLInputFactory().createXMLStreamReader(is);\n                    try {\n                        while (xmlsr.hasNext()) {\n                            int eventType = xmlsr.next();\n                            if (eventType == XMLStreamConstants.START_ELEMENT) {\n                                String name = xmlsr.getLocalName();\n                                String ns = xmlsr.getNamespaceURI();\n                                return NetworkSerDe.NETWORK_ROOT_ELEMENT_NAME.equals(name)\n                                        && (Stream.of(IidmVersion.values()).anyMatch(v -> v.getNamespaceURI().equals(ns))\n                                        || Stream.of(IidmVersion.values()).filter(v -> v.compareTo(IidmVersion.V_1_7) >= 0).anyMatch(v -> v.getNamespaceURI(false).equals(ns)));\n                            }\n                        }\n                    } finally {\n                        cleanClose(xmlsr);\n                    }\n                }\n            }\n            return false;\n        } catch (XMLStreamException e) {\n            // not a valid xml file\n            return false;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/ConversionUtil.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/ConversionUtil.java",
+        "symbol": "ConversionUtil.xmlContains(InputStream,String,String,String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static boolean xmlContains(InputStream is, String clazz, String ns, String attr, String expectedValue) {\n        try {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                if (reader.next() == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(clazz)) {\n                    String actualValue = reader.getAttributeValue(ns, attr);\n                    if (expectedValue.equals(actualValue)) {\n                        reader.close();\n                        return true;\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return false;\n    }",
+        "after_fix": "public static boolean xmlContains(InputStream is, String clazz, String ns, String attr, String expectedValue) {\n        try {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                if (reader.next() == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(clazz)) {\n                    String actualValue = reader.getAttributeValue(ns, attr);\n                    if (expectedValue.equals(actualValue)) {\n                        reader.close();\n                        return true;\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return false;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CgmesExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CgmesExportTest.java",
+        "symbol": "CgmesExportTest.xmlFileContainsRegulatingControl(String,String,Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static boolean xmlFileContainsRegulatingControl(String expectedRdfIdAttributeValue, String rdfIdAttributeName, Path file) throws IOException, XMLStreamException {\n        try (InputStream is = Files.newInputStream(file)) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                if (reader.next() == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(\"TapChangerControl\")) {\n                    String id = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, rdfIdAttributeName);\n                    if (expectedRdfIdAttributeValue.equals(id)) {\n                        reader.close();\n                        return true;\n                    }\n                }\n            }\n            reader.close();\n        }\n        return false;\n    }",
+        "after_fix": "private static boolean xmlFileContainsRegulatingControl(String expectedRdfIdAttributeValue, String rdfIdAttributeName, Path file) throws IOException, XMLStreamException {\n        try (InputStream is = Files.newInputStream(file)) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                if (reader.next() == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(\"TapChangerControl\")) {\n                    String id = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, rdfIdAttributeName);\n                    if (expectedRdfIdAttributeValue.equals(id)) {\n                        reader.close();\n                        return true;\n                    }\n                }\n            }\n            reader.close();\n        }\n        return false;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CommonGridModelExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CommonGridModelExportTest.java",
+        "symbol": "CommonGridModelExportTest.readId(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static String readId(InputStream is) {\n        try {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(\"FullModel\")) {\n                    String id = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, \"about\");\n                    reader.close();\n                    return id;\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return null;\n    }",
+        "after_fix": "private static String readId(InputStream is) {\n        try {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(\"FullModel\")) {\n                    String id = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, \"about\");\n                    reader.close();\n                    return id;\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CommonGridModelExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/CommonGridModelExportTest.java",
+        "symbol": "CommonGridModelExportTest.readVersion(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static Optional<Integer> readVersion(InputStream is) {\n        try {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(\"Model.version\")) {\n                    String version = reader.getElementText();\n                    reader.close();\n                    return Optional.of(Integer.parseInt(version));\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return Optional.empty();\n    }",
+        "after_fix": "private static Optional<Integer> readVersion(InputStream is) {\n        try {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT && reader.getLocalName().equals(\"Model.version\")) {\n                    String version = reader.getElementText();\n                    reader.close();\n                    return Optional.of(Integer.parseInt(version));\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return Optional.empty();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java",
+        "symbol": "StateVariablesExportTest.readSvTapSteps(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static SvTapSteps readSvTapSteps(String sv) {\n        final String svTapStep = \"SvTapStep\";\n        final String svTapStepPosition = \"SvTapStep.position\";\n        final String svTapStepTapChanger = \"SvTapStep.TapChanger\";\n        final String attrResource = \"resource\";\n\n        SvTapSteps svTapSteps = new SvTapSteps();\n        try (InputStream is = new ByteArrayInputStream(sv.getBytes(StandardCharsets.UTF_8))) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            Integer position = null;\n            String tapChangerId = null;\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(svTapStep)) {\n                        position = null;\n                        tapChangerId = null;\n                    } else if (reader.getLocalName().equals(svTapStepPosition)) {\n                        String text = reader.getElementText();\n                        position = Integer.parseInt(text);\n                    } else if (reader.getLocalName().equals(svTapStepTapChanger)) {\n                        tapChangerId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, attrResource).substring(2);\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(svTapStep) && position != null) {\n                        svTapSteps.add(tapChangerId, position);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return svTapSteps;\n    }",
+        "after_fix": "private static SvTapSteps readSvTapSteps(String sv) {\n        final String svTapStep = \"SvTapStep\";\n        final String svTapStepPosition = \"SvTapStep.position\";\n        final String svTapStepTapChanger = \"SvTapStep.TapChanger\";\n        final String attrResource = \"resource\";\n\n        SvTapSteps svTapSteps = new SvTapSteps();\n        try (InputStream is = new ByteArrayInputStream(sv.getBytes(StandardCharsets.UTF_8))) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            Integer position = null;\n            String tapChangerId = null;\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(svTapStep)) {\n                        position = null;\n                        tapChangerId = null;\n                    } else if (reader.getLocalName().equals(svTapStepPosition)) {\n                        String text = reader.getElementText();\n                        position = Integer.parseInt(text);\n                    } else if (reader.getLocalName().equals(svTapStepTapChanger)) {\n                        tapChangerId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, attrResource).substring(2);\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(svTapStep) && position != null) {\n                        svTapSteps.add(tapChangerId, position);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return svTapSteps;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java",
+        "symbol": "StateVariablesExportTest.readFirstTopologicalIslandDescription(Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static String readFirstTopologicalIslandDescription(Path sv) {\n        String description = \"\";\n        boolean insideTopologicalIsland = false;\n        try (InputStream is = Files.newInputStream(sv)) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int token = reader.next();\n                if (token == XMLStreamConstants.START_ELEMENT) {\n                    // Retrieve the TopologicalIsland node\n                    if (reader.getLocalName().equals(CgmesNames.TOPOLOGICAL_ISLAND)) {\n                        insideTopologicalIsland = true;\n                    }\n                    if (insideTopologicalIsland && reader.getLocalName().equals(CgmesNames.IDENTIFIED_OBJECT_DESCRIPTION)) {\n                        description = reader.getElementText();\n                    }\n                } else if (token == XMLStreamConstants.END_ELEMENT && reader.getLocalName().equals(CgmesNames.TOPOLOGICAL_ISLAND)) {\n                    break;\n                }\n            }\n            reader.close();\n        } catch (IOException | XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return description;\n    }",
+        "after_fix": "private static String readFirstTopologicalIslandDescription(Path sv) {\n        String description = \"\";\n        boolean insideTopologicalIsland = false;\n        try (InputStream is = Files.newInputStream(sv)) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int token = reader.next();\n                if (token == XMLStreamConstants.START_ELEMENT) {\n                    // Retrieve the TopologicalIsland node\n                    if (reader.getLocalName().equals(CgmesNames.TOPOLOGICAL_ISLAND)) {\n                        insideTopologicalIsland = true;\n                    }\n                    if (insideTopologicalIsland && reader.getLocalName().equals(CgmesNames.IDENTIFIED_OBJECT_DESCRIPTION)) {\n                        description = reader.getElementText();\n                    }\n                } else if (token == XMLStreamConstants.END_ELEMENT && reader.getLocalName().equals(CgmesNames.TOPOLOGICAL_ISLAND)) {\n                    break;\n                }\n            }\n            reader.close();\n        } catch (IOException | XMLStreamException e) {\n            throw new RuntimeException(e);\n        }\n        return description;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/StateVariablesExportTest.java",
+        "symbol": "StateVariablesExportTest.readSvShuntCompensatorSections(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static SvShuntCompensatorSections readSvShuntCompensatorSections(String sv) {\n        final String svShuntCompensatorSections = \"SvShuntCompensatorSections\";\n        final String svShuntCompensatorSectionsSections = \"SvShuntCompensatorSections.sections\";\n        final String svShuntCompensatorSectionsShuntCompensator = \"SvShuntCompensatorSections.ShuntCompensator\";\n        final String attrResource = \"resource\";\n\n        SvShuntCompensatorSections svdata = new SvShuntCompensatorSections();\n        try (InputStream is = new ByteArrayInputStream(sv.getBytes(StandardCharsets.UTF_8))) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            Integer sections = null;\n            String shuntCompensatorId = null;\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(svShuntCompensatorSections)) {\n                        sections = null;\n                        shuntCompensatorId = null;\n                    } else if (reader.getLocalName().equals(svShuntCompensatorSectionsSections)) {\n                        String text = reader.getElementText();\n                        sections = Integer.parseInt(text);\n                    } else if (reader.getLocalName().equals(svShuntCompensatorSectionsShuntCompensator)) {\n                        shuntCompensatorId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, attrResource).substring(2);\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(svShuntCompensatorSections) && sections != null) {\n                        svdata.add(shuntCompensatorId, sections);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return svdata;\n    }",
+        "after_fix": "private static SvShuntCompensatorSections readSvShuntCompensatorSections(String sv) {\n        final String svShuntCompensatorSections = \"SvShuntCompensatorSections\";\n        final String svShuntCompensatorSectionsSections = \"SvShuntCompensatorSections.sections\";\n        final String svShuntCompensatorSectionsShuntCompensator = \"SvShuntCompensatorSections.ShuntCompensator\";\n        final String attrResource = \"resource\";\n\n        SvShuntCompensatorSections svdata = new SvShuntCompensatorSections();\n        try (InputStream is = new ByteArrayInputStream(sv.getBytes(StandardCharsets.UTF_8))) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            Integer sections = null;\n            String shuntCompensatorId = null;\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(svShuntCompensatorSections)) {\n                        sections = null;\n                        shuntCompensatorId = null;\n                    } else if (reader.getLocalName().equals(svShuntCompensatorSectionsSections)) {\n                        String text = reader.getElementText();\n                        sections = Integer.parseInt(text);\n                    } else if (reader.getLocalName().equals(svShuntCompensatorSectionsShuntCompensator)) {\n                        shuntCompensatorId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, attrResource).substring(2);\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(svShuntCompensatorSections) && sections != null) {\n                        svdata.add(shuntCompensatorId, sections);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return svdata;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/SteadyStateHypothesisExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/SteadyStateHypothesisExportTest.java",
+        "symbol": "SteadyStateHypothesisExportTest.readSshControlAreas(Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static Collection<SshExportedControlArea> readSshControlAreas(Path ssh) {\n        List<SshExportedControlArea> sshExportedControlAreas = new ArrayList<>();\n        SshExportedControlArea sshExportedControlArea = null;\n        try (InputStream is = Files.newInputStream(ssh)) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(CONTROL_AREA)) {\n                        sshExportedControlArea = new SshExportedControlArea();\n                        sshExportedControlArea.id = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, ATTR_ABOUT).substring(2);\n                    } else if (reader.getLocalName().equals(CONTROL_AREA_NET_INTERCHANGE) && sshExportedControlArea != null) {\n                        sshExportedControlArea.netInterchange = Double.parseDouble(reader.getElementText());\n                    } else if (reader.getLocalName().equals(CONTROL_AREA_P_TOLERANCE) && sshExportedControlArea != null) {\n                        sshExportedControlArea.pTolerance = Double.parseDouble(reader.getElementText());\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(CONTROL_AREA) && sshExportedControlArea != null) {\n                        sshExportedControlAreas.add(sshExportedControlArea);\n                        sshExportedControlArea = null;\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return sshExportedControlAreas;\n    }",
+        "after_fix": "private static Collection<SshExportedControlArea> readSshControlAreas(Path ssh) {\n        List<SshExportedControlArea> sshExportedControlAreas = new ArrayList<>();\n        SshExportedControlArea sshExportedControlArea = null;\n        try (InputStream is = Files.newInputStream(ssh)) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(CONTROL_AREA)) {\n                        sshExportedControlArea = new SshExportedControlArea();\n                        sshExportedControlArea.id = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, ATTR_ABOUT).substring(2);\n                    } else if (reader.getLocalName().equals(CONTROL_AREA_NET_INTERCHANGE) && sshExportedControlArea != null) {\n                        sshExportedControlArea.netInterchange = Double.parseDouble(reader.getElementText());\n                    } else if (reader.getLocalName().equals(CONTROL_AREA_P_TOLERANCE) && sshExportedControlArea != null) {\n                        sshExportedControlArea.pTolerance = Double.parseDouble(reader.getElementText());\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(CONTROL_AREA) && sshExportedControlArea != null) {\n                        sshExportedControlAreas.add(sshExportedControlArea);\n                        sshExportedControlArea = null;\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return sshExportedControlAreas;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/SteadyStateHypothesisExportTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/SteadyStateHypothesisExportTest.java",
+        "symbol": "SteadyStateHypothesisExportTest.readSshLinearShuntCompensator(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static SshLinearShuntCompensators readSshLinearShuntCompensator(String ssh) {\n        final String sshLinearShuntCompensator = \"LinearShuntCompensator\";\n        final String sshLinearShuntCompensatorSections = \"ShuntCompensator.sections\";\n        final String sshLinearShuntCompensatorControlEnabled = \"RegulatingCondEq.controlEnabled\";\n        final String attrAbout = \"about\";\n\n        SshLinearShuntCompensators sshLinearShuntCompensators = new SshLinearShuntCompensators();\n        try (InputStream is = new ByteArrayInputStream(ssh.getBytes(StandardCharsets.UTF_8))) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            Integer sections = null;\n            Boolean controlEnabled = null;\n            String shuntCompensatorId = null;\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(sshLinearShuntCompensator)) {\n                        sections = null;\n                        controlEnabled = null;\n                        shuntCompensatorId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, attrAbout).substring(2);\n                    } else if (reader.getLocalName().equals(sshLinearShuntCompensatorSections)) {\n                        String text = reader.getElementText();\n                        sections = Integer.parseInt(text);\n                    } else if (reader.getLocalName().equals(sshLinearShuntCompensatorControlEnabled)) {\n                        String text = reader.getElementText();\n                        controlEnabled = Boolean.valueOf(text);\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(sshLinearShuntCompensator) && sections != null && controlEnabled != null) {\n                        sshLinearShuntCompensators.add(shuntCompensatorId, sections, controlEnabled);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return sshLinearShuntCompensators;\n    }",
+        "after_fix": "private static SshLinearShuntCompensators readSshLinearShuntCompensator(String ssh) {\n        final String sshLinearShuntCompensator = \"LinearShuntCompensator\";\n        final String sshLinearShuntCompensatorSections = \"ShuntCompensator.sections\";\n        final String sshLinearShuntCompensatorControlEnabled = \"RegulatingCondEq.controlEnabled\";\n        final String attrAbout = \"about\";\n\n        SshLinearShuntCompensators sshLinearShuntCompensators = new SshLinearShuntCompensators();\n        try (InputStream is = new ByteArrayInputStream(ssh.getBytes(StandardCharsets.UTF_8))) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            Integer sections = null;\n            Boolean controlEnabled = null;\n            String shuntCompensatorId = null;\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (reader.getLocalName().equals(sshLinearShuntCompensator)) {\n                        sections = null;\n                        controlEnabled = null;\n                        shuntCompensatorId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, attrAbout).substring(2);\n                    } else if (reader.getLocalName().equals(sshLinearShuntCompensatorSections)) {\n                        String text = reader.getElementText();\n                        sections = Integer.parseInt(text);\n                    } else if (reader.getLocalName().equals(sshLinearShuntCompensatorControlEnabled)) {\n                        String text = reader.getElementText();\n                        controlEnabled = Boolean.valueOf(text);\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (reader.getLocalName().equals(sshLinearShuntCompensator) && sections != null && controlEnabled != null) {\n                        sshLinearShuntCompensators.add(shuntCompensatorId, sections, controlEnabled);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return sshLinearShuntCompensators;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/issues/TapChangerNeutralStepTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cgmes/cgmes-conversion/src/test/java/com/powsybl/cgmes/conversion/test/export/issues/TapChangerNeutralStepTest.java",
+        "symbol": "TapChangerNeutralStepTest.readTapChangerNeutralSteps(Path)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static Map<String, Integer> readTapChangerNeutralSteps(Path eq) {\n        Map<String, Integer> map = new HashMap<>();\n        String tapChangerId = null;\n        Integer neutralStep = null;\n        try (InputStream is = Files.newInputStream(eq)) {\n            XMLStreamReader reader = XMLInputFactory.newInstance().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (isTapChanger(reader.getLocalName())) {\n                        tapChangerId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, ATTR_ID).substring(1);\n                    } else if (reader.getLocalName().equals(TAP_CHANGER_NEUTRAL_STEP)) {\n                        neutralStep = Integer.parseInt(reader.getElementText());\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (isTapChanger(reader.getLocalName()) && tapChangerId != null && neutralStep != null) {\n                        map.put(tapChangerId, neutralStep);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return map;\n    }",
+        "after_fix": "private static Map<String, Integer> readTapChangerNeutralSteps(Path eq) {\n        Map<String, Integer> map = new HashMap<>();\n        String tapChangerId = null;\n        Integer neutralStep = null;\n        try (InputStream is = Files.newInputStream(eq)) {\n            XMLStreamReader reader = getXMLInputFactory().createXMLStreamReader(is);\n            while (reader.hasNext()) {\n                int next = reader.next();\n                if (next == XMLStreamConstants.START_ELEMENT) {\n                    if (isTapChanger(reader.getLocalName())) {\n                        tapChangerId = reader.getAttributeValue(CgmesNamespace.RDF_NAMESPACE, ATTR_ID).substring(1);\n                    } else if (reader.getLocalName().equals(TAP_CHANGER_NEUTRAL_STEP)) {\n                        neutralStep = Integer.parseInt(reader.getElementText());\n                    }\n                } else if (next == XMLStreamConstants.END_ELEMENT) {\n                    if (isTapChanger(reader.getLocalName()) && tapChangerId != null && neutralStep != null) {\n                        map.put(tapChangerId, neutralStep);\n                    }\n                }\n            }\n            reader.close();\n        } catch (XMLStreamException | IOException e) {\n            throw new RuntimeException(e);\n        }\n        return map;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cim-anonymiser/src/test/java/com/powsybl/cim/CimAnonymizerTest.java",
+        "symbol": "CimAnonymizerTest.secureDeserializationTest()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void secureDeserializationTest() throws IOException {\n        // Prepare sample temp files and paths\n        Path workDir = fileSystem.getPath(\"work\");\n        Path outputDir = workDir.resolve(\"output\");\n        Files.createDirectories(workDir);\n        Files.createDirectories(outputDir);\n        Path xmlPath = workDir.resolve(\"exploit.xml\");\n        Path zipPath = workDir.resolve(\"exploit.zip\");\n        Path dictFile = workDir.resolve(\"dict.csv\");\n\n        // Exploit message\n        String exploitMessage = \"OH NO!!!\";\n\n        // Write the XML exploit file\n        prepareExploitXml(workDir, xmlPath, exploitMessage);\n\n        // Create ZIP with XXE XML\n        try (ZipOutputStream zos = new ZipOutputStream(Files.newOutputStream(zipPath))) {\n            zos.putNextEntry(new ZipEntry(\"sample_EQ.xml\"));\n            Files.copy(xmlPath, zos);\n            zos.closeEntry();\n        }\n\n        // Run anonymizeZip and check that the dictionary file does not contain the exploit message\n        CimAnonymizer anonymizer = new CimAnonymizer();\n        anonymizer.anonymizeZip(zipPath, outputDir, dictFile, new CimAnonymizer.DefaultLogger(), false);\n        try (BufferedReader reader = Files.newBufferedReader(dictFile, StandardCharsets.UTF_8)) {\n            reader.lines().forEach(line -> assertFalse(line.contains(exploitMessage)));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/cim-anonymiser/src/test/java/com/powsybl/cim/CimAnonymizerTest.java",
+        "symbol": "CimAnonymizerTest.prepareExploitXml(Path,Path,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void prepareExploitXml(Path workDir, Path xmlPath, String exploitMessage) throws IOException {\n        // Write a secret file\n        Path secretFile = workDir.resolve(\"secret\");\n        Files.writeString(secretFile, exploitMessage, StandardCharsets.UTF_8);\n        String uri = secretFile.toUri().toString();\n\n        // Write XXE XML (modified from sample_EQ.xml)\n        String exploitXml =\n            \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n\"\n                + \"<!DOCTYPE rdf:RDF [\\n\"\n                + \"  <!ENTITY xxe SYSTEM \\\"\"\n                + uri\n                + \"\\\">\\n\"\n                + \"]>\\n\"\n                + \"<rdf:RDF xmlns:rdf=\\\"http://www.w3.org/1999/02/22-rdf-syntax-ns#\\\"\"\n                + \" xmlns:cim=\\\"http://iec.ch/TC57/2013/CIM-schema-cim16#\\\">\\n\"\n                + \"  <cim:ACLineSegment rdf:ID=\\\"L1\\\">\\n\"\n                + \"    <cim:IdentifiedObject.name>&xxe;</cim:IdentifiedObject.name>\\n\"\n                + \"  </cim:ACLineSegment>\\n\"\n                + \"</rdf:RDF>\\n\";\n        Files.writeString(xmlPath, exploitXml, StandardCharsets.UTF_8);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.secureDeserializationTest()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void secureDeserializationTest() throws Exception {\n        // Write the XML exploit file\n        Path xmlPath = workDir.resolve(\"exploit.xml\");\n        String exploitMessage = \"Secret data\";\n        prepareExploitXml(workDir, xmlPath, exploitMessage);\n\n        try (InputStream is = Files.newInputStream(xmlPath)) {\n            XmlReader reader = new XmlReader(is, Collections.emptyMap(), Collections.emptyList());\n\n            // Dirty reflection to advance the reader to correct element.\n            Field readerField = XmlReader.class.getDeclaredField(\"reader\");\n            readerField.setAccessible(true);\n            XMLStreamReader xmlStreamReader = (XMLStreamReader) readerField.get(reader);\n            while (xmlStreamReader.hasNext()) {\n                int event = xmlStreamReader.next();\n                if (event == XMLStreamConstants.START_ELEMENT) {\n                    break;\n                }\n            }\n\n            // Compare the reader content with the exploit message\n            assertNoLeak(reader.readContent());\n            reader.close();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.prepareExploitXml(Path,Path,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void prepareExploitXml(Path workDir, Path xmlPath, String exploitMessage) throws IOException {\n        // Write a secret file\n        Path secretFile = workDir.resolve(\"secret\");\n        Files.writeString(secretFile, exploitMessage, StandardCharsets.UTF_8);\n        String uri = secretFile.toUri().toString();\n\n        // Write XXE XML (modified from sample_EQ.xml)\n        String exploitXml =\n            \"<?xml version=\\\"1.0\\\" encoding=\\\"UTF-8\\\"?>\\n\"\n                + \"<!DOCTYPE rdf:RDF [\\n\"\n                + \"  <!ENTITY xxe SYSTEM \\\"\"\n                + uri\n                + \"\\\">\\n\"\n                + \"]>\\n\"\n                + \"<foo>&xxe;</foo>\\n\";\n        Files.writeString(xmlPath, exploitXml, StandardCharsets.UTF_8);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeEach\n    void setUp() throws Exception {\n        fileSystem = Jimfs.newFileSystem(Configuration.unix());\n        workDir = fileSystem.getPath(\"work\");\n        Files.createDirectories(workDir);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@AfterEach\n    void tearDown() throws Exception {\n        fileSystem.close();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.assertNoLeak(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void assertNoLeak(String content) {\n        assertTrue(content == null || \"null\".equals(content),\n                () -> \"Leaked content: \\\"\" + content + \"\\\"\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.anotherSecuredDeserializationTest()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void anotherSecuredDeserializationTest() throws Exception {\n        // Write the XML exploit file\n        Path xmlPath = workDir.resolve(\"exploit.xml\");\n        prepareAnotherExploitXml(xmlPath);\n\n        try (InputStream is = Files.newInputStream(xmlPath)) {\n            XmlReader reader = new XmlReader(is, Collections.emptyMap(), Collections.emptyList());\n\n            // Dirty reflection to advance the reader to correct element.\n            Field readerField = XmlReader.class.getDeclaredField(\"reader\");\n            readerField.setAccessible(true);\n            XMLStreamReader xmlStreamReader = (XMLStreamReader) readerField.get(reader);\n            while (xmlStreamReader.hasNext()) {\n                int event = xmlStreamReader.next();\n                if (event == XMLStreamConstants.START_ELEMENT) {\n                    break;\n                }\n            }\n\n            // Compare the reader content with the exploit message\n            assertNoLeak(reader.readContent());\n            reader.close();\n        } catch (UncheckedXmlStreamException e) {\n            fail(\"Reader should not throw an exception\", e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlReaderTest.java",
+        "symbol": "XmlReaderTest.prepareAnotherExploitXml(Path)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void prepareAnotherExploitXml(Path xmlPath) throws IOException {\n        // Write XXE XML (modified from sample_EQ.xml)\n        String exploitXml =\n            \"\"\"\n                <?xml version=\"1.0\" encoding=\"UTF-8\"?>\n                <!DOCTYPE rdf:RDF [\n                  <!ENTITY xxe SYSTEM \"\\\n                http://localhost:12345/ssrf\">\n                ]>\n                <foo>&xxe;</foo>\n                \"\"\";\n        Files.writeString(xmlPath, exploitXml, StandardCharsets.UTF_8);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "symbol": "XmlUtilTest.nestedReadUntilEndElementWithDepthTest()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void nestedReadUntilEndElementWithDepthTest() throws XMLStreamException {\n        Map<String, Integer> depths = new HashMap<>();\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = XMLInputFactory.newInstance().createXMLStreamReader(reader);\n            try {\n                xmlReader.next();\n                XmlUtil.readSubElements(xmlReader, elementName -> {\n                    depths.put(elementName, 0);\n                    // consume b and c\n                    if (elementName.equals(\"b\")) {\n                        XmlUtil.readSubElements(xmlReader, elementName1 -> {\n                            depths.put(elementName1, 1);\n                            XmlUtil.skipSubElements(xmlReader);\n                        });\n                    }\n                });\n            } finally {\n                xmlReader.close();\n            }\n        }\n        assertEquals(ImmutableMap.of(\"b\", 0, \"c\", 1, \"d\", 0), depths);\n    }",
+        "after_fix": "@Test\n    void nestedReadUntilEndElementWithDepthTest() throws XMLStreamException {\n        Map<String, Integer> depths = new HashMap<>();\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = getXMLInputFactory().createXMLStreamReader(reader);\n            try {\n                xmlReader.next();\n                XmlUtil.readSubElements(xmlReader, elementName -> {\n                    depths.put(elementName, 0);\n                    // consume b and c\n                    if (elementName.equals(\"b\")) {\n                        XmlUtil.readSubElements(xmlReader, elementName1 -> {\n                            depths.put(elementName1, 1);\n                            XmlUtil.skipSubElements(xmlReader);\n                        });\n                    }\n                });\n            } finally {\n                xmlReader.close();\n            }\n        }\n        assertEquals(ImmutableMap.of(\"b\", 0, \"c\", 1, \"d\", 0), depths);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "symbol": "XmlUtilTest.readUntilStartElementTest(String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void readUntilStartElementTest(String path, String expected) throws XMLStreamException {\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = XMLInputFactory.newInstance().createXMLStreamReader(reader);\n            try {\n                XmlUtil.readUntilStartElement(path, xmlReader, elementName -> assertEquals(expected, xmlReader.getLocalName()));\n            } finally {\n                xmlReader.close();\n            }\n        }\n    }",
+        "after_fix": "private void readUntilStartElementTest(String path, String expected) throws XMLStreamException {\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = getXMLInputFactory().createXMLStreamReader(reader);\n            try {\n                XmlUtil.readUntilStartElement(path, xmlReader, elementName -> assertEquals(expected, xmlReader.getLocalName()));\n            } finally {\n                xmlReader.close();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "symbol": "XmlUtilTest.readUntilEndElementWithDepthTest()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void readUntilEndElementWithDepthTest() throws XMLStreamException {\n        Map<String, Integer> depths = new HashMap<>();\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = XMLInputFactory.newInstance().createXMLStreamReader(reader);\n            xmlReader.next();\n            try {\n                XmlUtil.readSubElements(xmlReader, elementName -> {\n                    depths.put(elementName, 0);\n                    XmlUtil.readSubElements(xmlReader, elementName1 -> {\n                        depths.put(elementName1, 1);\n                        XmlUtil.skipSubElements(xmlReader);\n                    });\n                });\n            } finally {\n                xmlReader.close();\n            }\n        }\n        assertEquals(ImmutableMap.of(\"b\", 0, \"c\", 1, \"d\", 0), depths);\n    }",
+        "after_fix": "@Test\n    void readUntilEndElementWithDepthTest() throws XMLStreamException {\n        Map<String, Integer> depths = new HashMap<>();\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = getXMLInputFactory().createXMLStreamReader(reader);\n            xmlReader.next();\n            try {\n                XmlUtil.readSubElements(xmlReader, elementName -> {\n                    depths.put(elementName, 0);\n                    XmlUtil.readSubElements(xmlReader, elementName1 -> {\n                        depths.put(elementName1, 1);\n                        XmlUtil.skipSubElements(xmlReader);\n                    });\n                });\n            } finally {\n                xmlReader.close();\n            }\n        }\n        assertEquals(ImmutableMap.of(\"b\", 0, \"c\", 1, \"d\", 0), depths);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "symbol": "XmlUtilTest.readAttributes()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void readAttributes() throws XMLStreamException {\n        AtomicReference<Boolean> attrBoolBoxed = new AtomicReference<>(false);\n        AtomicBoolean attrBool = new AtomicBoolean(false);\n        AtomicReference<Integer> attrInteger = new AtomicReference<>(-1);\n        AtomicInteger attrInt = new AtomicInteger(-1);\n        AtomicReference<Double> attrDbl = new AtomicReference<>(0d);\n        AtomicReference<Float> attrFloat = new AtomicReference<>(0f);\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = XMLInputFactory.newInstance().createXMLStreamReader(reader);\n            xmlReader.next();\n            try {\n                XmlUtil.readSubElements(xmlReader, elementName -> {\n                    if (\"b\".equals(elementName)) {\n                        attrBoolBoxed.set(XmlUtil.readBooleanAttribute(xmlReader, \"attrBool\"));\n                        attrBool.set(XmlUtil.readBooleanAttribute(xmlReader, \"attrBool\", false));\n                        attrInteger.set(XmlUtil.readIntegerAttribute(xmlReader, \"attrInt\"));\n                        attrInt.set(XmlUtil.readIntAttribute(xmlReader, \"attrInt\", -1));\n                        attrDbl.set(XmlUtil.readDoubleAttribute(xmlReader, \"attrDbl\", 0));\n                        attrFloat.set(XmlUtil.readFloatAttribute(xmlReader, \"attrFlt\", 0));\n                    }\n                });\n            } finally {\n                xmlReader.close();\n            }\n        }\n\n        assertTrue(attrBoolBoxed::get);\n        assertTrue(attrBool.get());\n        assertEquals(34, attrInteger.get());\n        assertEquals(34, attrInt.get());\n        assertEquals(2e-65, attrDbl.get(), 1e-80);\n        assertEquals(0.054864f, attrFloat.get(), 1e-15);\n    }",
+        "after_fix": "@Test\n    void readAttributes() throws XMLStreamException {\n        AtomicReference<Boolean> attrBoolBoxed = new AtomicReference<>(false);\n        AtomicBoolean attrBool = new AtomicBoolean(false);\n        AtomicReference<Integer> attrInteger = new AtomicReference<>(-1);\n        AtomicInteger attrInt = new AtomicInteger(-1);\n        AtomicReference<Double> attrDbl = new AtomicReference<>(0d);\n        AtomicReference<Float> attrFloat = new AtomicReference<>(0f);\n        try (StringReader reader = new StringReader(XML)) {\n            XMLStreamReader xmlReader = getXMLInputFactory().createXMLStreamReader(reader);\n            xmlReader.next();\n            try {\n                XmlUtil.readSubElements(xmlReader, elementName -> {\n                    if (\"b\".equals(elementName)) {\n                        attrBoolBoxed.set(XmlUtil.readBooleanAttribute(xmlReader, \"attrBool\"));\n                        attrBool.set(XmlUtil.readBooleanAttribute(xmlReader, \"attrBool\", false));\n                        attrInteger.set(XmlUtil.readIntegerAttribute(xmlReader, \"attrInt\"));\n                        attrInt.set(XmlUtil.readIntAttribute(xmlReader, \"attrInt\", -1));\n                        attrDbl.set(XmlUtil.readDoubleAttribute(xmlReader, \"attrDbl\", 0));\n                        attrFloat.set(XmlUtil.readFloatAttribute(xmlReader, \"attrFlt\", 0));\n                    }\n                });\n            } finally {\n                xmlReader.close();\n            }\n        }\n\n        assertTrue(attrBoolBoxed::get);\n        assertTrue(attrBool.get());\n        assertEquals(34, attrInteger.get());\n        assertEquals(34, attrInt.get());\n        assertEquals(2e-65, attrDbl.get(), 1e-80);\n        assertEquals(0.054864f, attrFloat.get(), 1e-15);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/before/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "after_path": "file_dataset/116_powsybl_powsybl-core_e6c7c499/after/commons/src/test/java/com/powsybl/commons/xml/XmlUtilTest.java",
+        "symbol": "XmlUtilTest.readTextTest()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void readTextTest() throws XMLStreamException {\n        String xml = \"<a>hello</a>\";\n        try (StringReader reader = new StringReader(xml)) {\n            XMLStreamReader xmlReader = XMLInputFactory.newInstance().createXMLStreamReader(reader);\n            try {\n                String text = null;\n                while (xmlReader.hasNext()) {\n                    int next = xmlReader.next();\n                    if (next == XMLStreamConstants.START_ELEMENT && xmlReader.getLocalName().equals(\"a\")) {\n                        text = XmlUtil.readText(xmlReader);\n                    }\n                }\n                assertEquals(\"hello\", text);\n            } finally {\n                xmlReader.close();\n            }\n        }\n    }",
+        "after_fix": "@Test\n    void readTextTest() throws XMLStreamException {\n        String xml = \"<a>hello</a>\";\n        try (StringReader reader = new StringReader(xml)) {\n            XMLStreamReader xmlReader = getXMLInputFactory().createXMLStreamReader(reader);\n            try {\n                String text = null;\n                while (xmlReader.hasNext()) {\n                    int next = xmlReader.next();\n                    if (next == XMLStreamConstants.START_ELEMENT && xmlReader.getLocalName().equals(\"a\")) {\n                        text = XmlUtil.readText(xmlReader);\n                    }\n                }\n                assertEquals(\"hello\", text);\n            } finally {\n                xmlReader.close();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

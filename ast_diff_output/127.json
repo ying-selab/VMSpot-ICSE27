@@ -1,0 +1,330 @@
+[
+    {
+        "before_path": "file_dataset/127_apache_seatunnel_53325aa3/before/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java",
+        "after_path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/YamlSeaTunnelDomConfigProcessor.java",
+        "symbol": "YamlSeaTunnelDomConfigProcessor.parseHttpConfig(Node)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private HttpConfig parseHttpConfig(Node httpNode) {\n        HttpConfig httpConfig = new HttpConfig();\n        for (Node node : childElements(httpNode)) {\n            String name = cleanNodeName(node);\n            if (ServerConfigOptions.MasterServerConfigOptions.PORT.key().equals(name)) {\n                httpConfig.setPort(\n                        getIntegerValue(\n                                ServerConfigOptions.MasterServerConfigOptions.PORT.key(),\n                                getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.CONTEXT_PATH\n                    .key()\n                    .equals(name)) {\n                httpConfig.setContextPath(getTextContent(node));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.ENABLE_HTTP\n                    .key()\n                    .equals(name)) {\n                httpConfig.setEnabled(getBooleanValue(getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.ENABLE_DYNAMIC_PORT\n                    .key()\n                    .equals(name)) {\n                httpConfig.setEnableDynamicPort(getBooleanValue(getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.PORT_RANGE\n                    .key()\n                    .equals(name)) {\n                httpConfig.setPortRange(\n                        getIntegerValue(\n                                ServerConfigOptions.MasterServerConfigOptions.PORT_RANGE.key(),\n                                getTextContent(node)));\n            } else {\n                LOGGER.warning(\"Unrecognized element: \" + name);\n            }\n        }\n        return httpConfig;\n    }",
+        "after_fix": "private HttpConfig parseHttpConfig(Node httpNode) {\n        HttpConfig httpConfig = new HttpConfig();\n        for (Node node : childElements(httpNode)) {\n            String name = cleanNodeName(node);\n            if (ServerConfigOptions.MasterServerConfigOptions.PORT.key().equals(name)) {\n                httpConfig.setPort(\n                        getIntegerValue(\n                                ServerConfigOptions.MasterServerConfigOptions.PORT.key(),\n                                getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.CONTEXT_PATH\n                    .key()\n                    .equals(name)) {\n                httpConfig.setContextPath(getTextContent(node));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.ENABLE_HTTP\n                    .key()\n                    .equals(name)) {\n                httpConfig.setEnabled(getBooleanValue(getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.ENABLE_DYNAMIC_PORT\n                    .key()\n                    .equals(name)) {\n                httpConfig.setEnableDynamicPort(getBooleanValue(getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.PORT_RANGE\n                    .key()\n                    .equals(name)) {\n                httpConfig.setPortRange(\n                        getIntegerValue(\n                                ServerConfigOptions.MasterServerConfigOptions.PORT_RANGE.key(),\n                                getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.ENABLE_HTTPS\n                    .key()\n                    .equals(name)) {\n                httpConfig.setEnableHttps(getBooleanValue(getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.HTTPS_PORT\n                    .key()\n                    .equals(name)) {\n                httpConfig.setHttpsPort(\n                        getIntegerValue(\n                                ServerConfigOptions.MasterServerConfigOptions.HTTPS_PORT.key(),\n                                getTextContent(node)));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PATH\n                    .key()\n                    .equals(name)) {\n                httpConfig.setKeyStorePath(getTextContent(node));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PASSWORD\n                    .key()\n                    .equals(name)) {\n                httpConfig.setKeyStorePassword(getTextContent(node));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.KEY_MANAGER_PASSWORD\n                    .key()\n                    .equals(name)) {\n                httpConfig.setKeyManagerPassword(getTextContent(node));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PATH\n                    .key()\n                    .equals(name)) {\n                httpConfig.setTrustStorePath(getTextContent(node));\n            } else if (ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PASSWORD\n                    .key()\n                    .equals(name)) {\n                httpConfig.setTrustStorePassword(getTextContent(node));\n            } else {\n                LOGGER.warning(\"Unrecognized element: \" + name);\n            }\n        }\n        return httpConfig;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.trustStorePassword",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** The password of truststore file. */\n    private String trustStorePassword =\n            ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PASSWORD.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.enableHttps",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** Whether to enable https. */\n    private boolean enableHttps =\n            ServerConfigOptions.MasterServerConfigOptions.ENABLE_HTTPS.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.keyManagerPassword",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** The password of key manager. */\n    private String keyManagerPassword =\n            ServerConfigOptions.MasterServerConfigOptions.KEY_MANAGER_PASSWORD.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.keyStorePassword",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** The password of keystore file. */\n    private String keyStorePassword =\n            ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PASSWORD.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.httpsPort",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** The port of https. */\n    private int httpsPort = ServerConfigOptions.MasterServerConfigOptions.HTTPS_PORT.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.trustStorePath",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** The path of truststore file. */\n    private String trustStorePath =\n            ServerConfigOptions.MasterServerConfigOptions.TRUST_STORE_PATH.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/HttpConfig.java",
+        "symbol": "HttpConfig.keyStorePath",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/** The path of keystore file. */\n    private String keyStorePath =\n            ServerConfigOptions.MasterServerConfigOptions.KEY_STORE_PATH.defaultValue();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.KEY_MANAGER_PASSWORD",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<String> KEY_MANAGER_PASSWORD =\n                Options.key(\"key-manager-password\")\n                        .stringType()\n                        .noDefaultValue()\n                        .withDescription(\"The key manager password of the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.TRUST_STORE_PASSWORD",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<String> TRUST_STORE_PASSWORD =\n                Options.key(\"trust-store-password\")\n                        .stringType()\n                        .noDefaultValue()\n                        .withDescription(\"The trust store password of the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.TRUST_STORE_PATH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<String> TRUST_STORE_PATH =\n                Options.key(\"trust-store-path\")\n                        .stringType()\n                        .noDefaultValue()\n                        .withDescription(\"The trust store path of the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.ENABLE_HTTPS",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<Boolean> ENABLE_HTTPS =\n                Options.key(\"enable-https\")\n                        .booleanType()\n                        .defaultValue(false)\n                        .withDescription(\"Whether to enable the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.KEY_STORE_PASSWORD",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<String> KEY_STORE_PASSWORD =\n                Options.key(\"key-store-password\")\n                        .stringType()\n                        .noDefaultValue()\n                        .withDescription(\"The key store password of the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.KEY_STORE_PATH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<String> KEY_STORE_PATH =\n                Options.key(\"key-store-path\")\n                        .stringType()\n                        .noDefaultValue()\n                        .withDescription(\"The key store path of the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-common/src/main/java/org/apache/seatunnel/engine/common/config/server/ServerConfigOptions.java",
+        "symbol": "ServerConfigOptions$MasterServerConfigOptions.HTTPS_PORT",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Option<Integer> HTTPS_PORT =\n                Options.key(\"port\")\n                        .intType()\n                        .defaultValue(8443)\n                        .withDescription(\"The port of the https server.\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "symbol": "JettyService.enableHttps(Server,SeaTunnelConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void enableHttps(Server server, SeaTunnelConfig seaTunnelConfig) {\n\n        HttpConfig httpConfig = seaTunnelConfig.getEngineConfig().getHttpConfig();\n        int httpsPort = httpConfig.getHttpsPort();\n        String keyStorePath = httpConfig.getKeyStorePath();\n        String keyStorePassword = httpConfig.getKeyStorePassword();\n        String keyManagerPassword = httpConfig.getKeyManagerPassword();\n        String trustStorePath = httpConfig.getTrustStorePath();\n        String trustStorePassword = httpConfig.getTrustStorePassword();\n\n        SslContextFactory.Server sslContextFactory = new SslContextFactory.Server();\n\n        sslContextFactory.setKeyStorePath(keyStorePath);\n        sslContextFactory.setKeyStorePassword(keyStorePassword);\n        sslContextFactory.setKeyManagerPassword(keyManagerPassword);\n\n        if (StringUtils.isNotBlank(trustStorePath) && StringUtils.isNotBlank(trustStorePassword)) {\n            sslContextFactory.setTrustStorePath(trustStorePath);\n            sslContextFactory.setTrustStorePassword(trustStorePassword);\n            sslContextFactory.setNeedClientAuth(true);\n            log.info(\"SeaTunnel REST service will start with mutual auth\");\n        }\n\n        ServerConnector sslConnector = new ServerConnector(server, sslContextFactory);\n        sslConnector.setPort(httpsPort);\n        server.addConnector(sslConnector);\n        log.info(\"SeaTunnel REST service will start on https port {}\", httpsPort);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "symbol": "shade.org.apache.commons.lang3.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import shade.org.apache.commons.lang3.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "symbol": "org.apache.seatunnel.shade.org.eclipse.jetty.server.ServerConnector",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.seatunnel.shade.org.eclipse.jetty.server.ServerConnector",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "symbol": "org.apache.seatunnel.shade.org.eclipse.jetty.util.ssl.SslContextFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.seatunnel.shade.org.eclipse.jetty.util.ssl.SslContextFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "symbol": "org.apache.seatunnel.engine.common.config.server.HttpConfig",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.seatunnel.engine.common.config.server.HttpConfig",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/127_apache_seatunnel_53325aa3/before/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "after_path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/JettyService.java",
+        "symbol": "JettyService.JettyService(NodeEngineImpl,SeaTunnelConfig)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public JettyService(NodeEngineImpl nodeEngine, SeaTunnelConfig seaTunnelConfig) {\n        this.nodeEngine = nodeEngine;\n        this.seaTunnelConfig = seaTunnelConfig;\n        int port = seaTunnelConfig.getEngineConfig().getHttpConfig().getPort();\n        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnableDynamicPort()) {\n            port =\n                    chooseAppropriatePort(\n                            port, seaTunnelConfig.getEngineConfig().getHttpConfig().getPortRange());\n        }\n        log.info(\"SeaTunnel REST service will start on port {}\", port);\n        this.server = new Server(port);\n    }",
+        "after_fix": "public JettyService(NodeEngineImpl nodeEngine, SeaTunnelConfig seaTunnelConfig) {\n        this.nodeEngine = nodeEngine;\n        this.seaTunnelConfig = seaTunnelConfig;\n        int port = seaTunnelConfig.getEngineConfig().getHttpConfig().getPort();\n        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnableDynamicPort()) {\n            port =\n                    chooseAppropriatePort(\n                            port, seaTunnelConfig.getEngineConfig().getHttpConfig().getPortRange());\n        }\n        log.info(\"SeaTunnel REST service will start on port {}\", port);\n        this.server = new Server();\n\n        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnabled()) {\n            // Enable http\n            ServerConnector httpConnector = new ServerConnector(server);\n            httpConnector.setPort(port);\n            server.addConnector(httpConnector);\n        }\n\n        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnableHttps()) {\n            // Enable https\n            log.info(\"SeaTunnel REST service will start on https port {}\", port);\n            enableHttps(server, seaTunnelConfig);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/127_apache_seatunnel_53325aa3/before/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java",
+        "after_path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/main/java/org/apache/seatunnel/engine/server/SeaTunnelServer.java",
+        "symbol": "SeaTunnelServer.init(NodeEngine,Properties)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void init(NodeEngine engine, Properties hzProperties) {\n        this.nodeEngine = (NodeEngineImpl) engine;\n        // TODO Determine whether to execute there method on the master node according to the deploy\n        // type\n\n        classLoaderService =\n                new DefaultClassLoaderService(\n                        seaTunnelConfig.getEngineConfig().isClassloaderCacheMode(), nodeEngine);\n\n        eventService = new EventService(nodeEngine);\n\n        if (EngineConfig.ClusterRole.MASTER_AND_WORKER.ordinal()\n                == seaTunnelConfig.getEngineConfig().getClusterRole().ordinal()) {\n            startWorker();\n            startMaster();\n\n        } else if (EngineConfig.ClusterRole.WORKER.ordinal()\n                == seaTunnelConfig.getEngineConfig().getClusterRole().ordinal()) {\n            startWorker();\n        } else {\n            startMaster();\n        }\n\n        seaTunnelHealthMonitor = new SeaTunnelHealthMonitor(((NodeEngineImpl) engine).getNode());\n\n        // task log manager service\n        if (seaTunnelConfig.getEngineConfig().getTelemetryConfig() != null\n                && seaTunnelConfig.getEngineConfig().getTelemetryConfig().getLogs() != null\n                && seaTunnelConfig.getEngineConfig().getTelemetryConfig().getLogs().isEnabled()) {\n            taskLogManagerService =\n                    new TaskLogManagerService(\n                            seaTunnelConfig.getEngineConfig().getTelemetryConfig().getLogs());\n            taskLogManagerService.initClean();\n        }\n\n        // Start Jetty server\n        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnabled()) {\n            jettyService = new JettyService(nodeEngine, seaTunnelConfig);\n            jettyService.createJettyServer();\n        }\n\n        // a trick way to fix StatisticsDataReferenceCleaner thread class loader leak.\n        // see https://issues.apache.org/jira/browse/HADOOP-19049\n        FileSystem.Statistics statistics = new FileSystem.Statistics(\"SeaTunnel\");\n    }",
+        "after_fix": "@Override\n    public void init(NodeEngine engine, Properties hzProperties) {\n        this.nodeEngine = (NodeEngineImpl) engine;\n        // TODO Determine whether to execute there method on the master node according to the deploy\n        // type\n\n        classLoaderService =\n                new DefaultClassLoaderService(\n                        seaTunnelConfig.getEngineConfig().isClassloaderCacheMode(), nodeEngine);\n\n        eventService = new EventService(nodeEngine);\n\n        if (EngineConfig.ClusterRole.MASTER_AND_WORKER.ordinal()\n                == seaTunnelConfig.getEngineConfig().getClusterRole().ordinal()) {\n            startWorker();\n            startMaster();\n\n        } else if (EngineConfig.ClusterRole.WORKER.ordinal()\n                == seaTunnelConfig.getEngineConfig().getClusterRole().ordinal()) {\n            startWorker();\n        } else {\n            startMaster();\n        }\n\n        seaTunnelHealthMonitor = new SeaTunnelHealthMonitor(((NodeEngineImpl) engine).getNode());\n\n        // task log manager service\n        if (seaTunnelConfig.getEngineConfig().getTelemetryConfig() != null\n                && seaTunnelConfig.getEngineConfig().getTelemetryConfig().getLogs() != null\n                && seaTunnelConfig.getEngineConfig().getTelemetryConfig().getLogs().isEnabled()) {\n            taskLogManagerService =\n                    new TaskLogManagerService(\n                            seaTunnelConfig.getEngineConfig().getTelemetryConfig().getLogs());\n            taskLogManagerService.initClean();\n        }\n\n        // Start Jetty server\n        if (seaTunnelConfig.getEngineConfig().getHttpConfig().isEnabled()\n                || seaTunnelConfig.getEngineConfig().getHttpConfig().isEnableHttps()) {\n            jettyService = new JettyService(nodeEngine, seaTunnelConfig);\n            jettyService.createJettyServer();\n        }\n\n        // a trick way to fix StatisticsDataReferenceCleaner thread class loader leak.\n        // see https://issues.apache.org/jira/browse/HADOOP-19049\n        FileSystem.Statistics statistics = new FileSystem.Statistics(\"SeaTunnel\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/127_apache_seatunnel_53325aa3/before/seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java",
+        "after_path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-ci-tools/src/test/java/org/apache/seatunnel/api/file/AllFileSpecificationCheckTest.java",
+        "symbol": "AllFileSpecificationCheckTest.beforeAll()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@BeforeAll\n    public static void beforeAll() throws IOException {\n        List<String> fileTypesCanNotRead =\n                Arrays.asList(\"parquet\", \"orc\", \"xlsx\", \"xls\", \"png\", \"jar\", \"lzo\", \"zip\", \"ico\");\n        List<String> fileCanNotRead =\n                Arrays.asList(\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.json\",\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.xml\",\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk_use_attr_format.xml\",\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.txt\",\n                        \"seatunnel-e2e/seatunnel-connector-v2-e2e/connector-file-local-e2e/src/test/resources/json/e2e_gbk.json\",\n                        \"seatunnel-e2e/seatunnel-connector-v2-e2e/connector-file-local-e2e/src/test/resources/text/e2e_gbk.txt\");\n\n        fileContents = new LinkedHashMap<>();\n        try (Stream<Path> paths = Files.walk(Paths.get(\"..\"), FileVisitOption.FOLLOW_LINKS)) {\n            paths.filter(path -> path.toFile().isFile())\n                    .filter(path -> !path.toFile().getName().startsWith(\".\"))\n                    .filter(\n                            path ->\n                                    !fileTypesCanNotRead.contains(\n                                            path.toFile()\n                                                    .getName()\n                                                    .substring(\n                                                            path.toFile().getName().lastIndexOf(\".\")\n                                                                    + 1)))\n                    .filter(path -> !fileCanNotRead.contains(path.toString().substring(3)))\n                    .filter(\n                            path ->\n                                    !path.toString()\n                                            .contains(File.separator + \"target\" + File.separator))\n                    .filter(\n                            path ->\n                                    !path.toString()\n                                            .contains(\n                                                    File.separator\n                                                            + \"node_modules\"\n                                                            + File.separator))\n                    .filter(\n                            path ->\n                                    !path.toString()\n                                            .contains(File.separator + \"node\" + File.separator))\n                    .filter(path -> !path.toString().contains(File.separator + \".\"))\n                    .forEach(\n                            path -> {\n                                try {\n                                    fileContents.put(\n                                            path.toString().substring(3),\n                                            Files.readAllLines(path, StandardCharsets.UTF_8));\n                                } catch (IOException e) {\n                                    log.error(\"Failed to read file: {}\", path, e);\n                                    throw new RuntimeException(e);\n                                }\n                            });\n        }\n    }",
+        "after_fix": "@BeforeAll\n    public static void beforeAll() throws IOException {\n        List<String> fileTypesCanNotRead =\n                Arrays.asList(\n                        \"parquet\", \"orc\", \"xlsx\", \"xls\", \"png\", \"jar\", \"lzo\", \"zip\", \"ico\", \"jks\");\n        List<String> fileCanNotRead =\n                Arrays.asList(\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.json\",\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.xml\",\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk_use_attr_format.xml\",\n                        \"seatunnel-connectors-v2/connector-file/connector-file-base/src/test/resources/encoding/gbk.txt\",\n                        \"seatunnel-e2e/seatunnel-connector-v2-e2e/connector-file-local-e2e/src/test/resources/json/e2e_gbk.json\",\n                        \"seatunnel-e2e/seatunnel-connector-v2-e2e/connector-file-local-e2e/src/test/resources/text/e2e_gbk.txt\");\n\n        fileContents = new LinkedHashMap<>();\n        try (Stream<Path> paths = Files.walk(Paths.get(\"..\"), FileVisitOption.FOLLOW_LINKS)) {\n            paths.filter(path -> path.toFile().isFile())\n                    .filter(path -> !path.toFile().getName().startsWith(\".\"))\n                    .filter(\n                            path ->\n                                    !fileTypesCanNotRead.contains(\n                                            path.toFile()\n                                                    .getName()\n                                                    .substring(\n                                                            path.toFile().getName().lastIndexOf(\".\")\n                                                                    + 1)))\n                    .filter(path -> !fileCanNotRead.contains(path.toString().substring(3)))\n                    .filter(\n                            path ->\n                                    !path.toString()\n                                            .contains(File.separator + \"target\" + File.separator))\n                    .filter(\n                            path ->\n                                    !path.toString()\n                                            .contains(\n                                                    File.separator\n                                                            + \"node_modules\"\n                                                            + File.separator))\n                    .filter(\n                            path ->\n                                    !path.toString()\n                                            .contains(File.separator + \"node\" + File.separator))\n                    .filter(path -> !path.toString().contains(File.separator + \".\"))\n                    .forEach(\n                            path -> {\n                                try {\n                                    fileContents.put(\n                                            path.toString().substring(3),\n                                            Files.readAllLines(path, StandardCharsets.UTF_8));\n                                } catch (IOException e) {\n                                    log.error(\"Failed to read file: {}\", path, e);\n                                    throw new RuntimeException(e);\n                                }\n                            });\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java",
+        "symbol": "RestApiHttpsForTruststoreTest.getPath(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String getPath(String confFile) {\n        return System.getProperty(\"user.dir\") + \"/src/test/resources/https/\" + confFile;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java",
+        "symbol": "RestApiHttpsForTruststoreTest.testRestApiHttpsFailedWithTwoWayAuthentication()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttpsFailedWithTwoWayAuthentication() throws Exception {\n        Assertions.assertThrows(\n                SSLHandshakeException.class,\n                () -> {\n                    SSLContext sslContext =\n                            SSLUtils.createSSLContextWithoutTrustStore(\n                                    getPath(\"client_keystore.jks\"), CLIENT_KEYSTORE_PASSWORD);\n                    HttpsURLConnection conn =\n                            (HttpsURLConnection)\n                                    new java.net.URL(\n                                                    \"https://localhost:\" + HTTPS_PORT + \"/overview\")\n                                            .openConnection();\n                    conn.setSSLSocketFactory(sslContext.getSocketFactory());\n                    conn.getInputStream();\n                });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java",
+        "symbol": "RestApiHttpsForTruststoreTest.testRestApiHttp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttp() {\n        Assertions.assertThrows(\n                ConnectException.class,\n                () -> {\n                    HttpURLConnection conn = null;\n                    BufferedReader in = null;\n                    try {\n                        java.net.URL url =\n                                new java.net.URL(\"http://localhost:\" + HTTP_PORT + \"/overview\");\n                        conn = (HttpURLConnection) url.openConnection();\n\n                        Assertions.assertEquals(200, conn.getResponseCode());\n\n                        in = new BufferedReader(new InputStreamReader(conn.getInputStream()));\n                        String response = in.lines().collect(Collectors.joining());\n\n                        Assertions.assertTrue(response.contains(\"projectVersion\"));\n                    } finally {\n                        if (in != null) {\n                            in.close();\n                        }\n                        if (conn != null) {\n                            conn.disconnect();\n                        }\n                    }\n                });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java",
+        "symbol": "RestApiHttpsForTruststoreTest.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeAll\n    public void setUp() {\n        String name = this.getClass().getName();\n        Config hazelcastConfig = Config.loadFromString(getHazelcastConfig());\n        hazelcastConfig.setClusterName(\n                TestUtils.getClusterName(\"RestApiHttpsForTruststoreTest_\" + name));\n        SeaTunnelConfig seaTunnelConfig = loadSeaTunnelConfig();\n        seaTunnelConfig.setHazelcastConfig(hazelcastConfig);\n        seaTunnelConfig.getEngineConfig().setMode(ExecutionMode.LOCAL);\n\n        HttpConfig httpConfig = seaTunnelConfig.getEngineConfig().getHttpConfig();\n        // Not enabled Http\n        httpConfig.setEnabled(false);\n        httpConfig.setPort(HTTP_PORT);\n        // Enabled Https\n        httpConfig.setHttpsPort(HTTPS_PORT);\n        httpConfig.setEnableHttps(true);\n\n        httpConfig.setKeyStorePath(getPath(\"server_keystore.jks\"));\n        httpConfig.setTrustStorePath(getPath(\"server_truststore.jks\"));\n        httpConfig.setKeyManagerPassword(SERVER_KEYSTORE_PASSWORD);\n        httpConfig.setKeyStorePassword(SERVER_KEYSTORE_PASSWORD);\n        httpConfig.setTrustStorePassword(SERVER_TRUSTSTORE_PASSWORD);\n\n        instance = SeaTunnelServerStarter.createHazelcastInstance(seaTunnelConfig);\n        nodeEngine = instance.node.nodeEngine;\n        server = nodeEngine.getService(SeaTunnelServer.SERVICE_NAME);\n        LOGGER = nodeEngine.getLogger(AbstractSeaTunnelServerTest.class);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java",
+        "symbol": "RestApiHttpsForTruststoreTest.testRestApiHttps()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttps() throws Exception {\n        SSLContext sslContext =\n                SSLUtils.createSSLContextWithTrustStore(\n                        getPath(\"client_keystore.jks\"),\n                        CLIENT_KEYSTORE_PASSWORD,\n                        getPath(\"client_truststore.jks\"),\n                        CLIENT_TRUSTSTORE_PASSWORD);\n\n        HttpsURLConnection conn =\n                (HttpsURLConnection)\n                        new java.net.URL(\"https://localhost:\" + HTTPS_PORT + \"/overview\")\n                                .openConnection();\n        conn.setSSLSocketFactory(sslContext.getSocketFactory());\n\n        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {\n            Assertions.assertEquals(200, conn.getResponseCode());\n            String response = in.lines().collect(Collectors.joining());\n            Assertions.assertTrue(response.contains(\"projectVersion\"));\n        } finally {\n            conn.disconnect();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsForTruststoreTest.java",
+        "symbol": "RestApiHttpsForTruststoreTest.testRestApiHttpsFailed()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttpsFailed() throws Exception {\n        Assertions.assertThrows(\n                SSLHandshakeException.class,\n                () -> {\n                    java.net.URL url =\n                            new java.net.URL(\"https://localhost:\" + HTTPS_PORT + \"/overview\");\n                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();\n                    conn.getResponseCode();\n                });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java",
+        "symbol": "RestApiHttpsTest.testRestApiHttps()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttps() throws Exception {\n        SSLContext sslContext =\n                SSLUtils.createSSLContext(getPath(\"client_keystore.jks\"), CLIENT_KEYSTORE_PASSWORD);\n\n        HttpsURLConnection conn =\n                (HttpsURLConnection)\n                        new java.net.URL(\"https://localhost:\" + HTTPS_PORT + \"/overview\")\n                                .openConnection();\n        conn.setSSLSocketFactory(sslContext.getSocketFactory());\n\n        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {\n            Assertions.assertEquals(200, conn.getResponseCode());\n            String response = in.lines().collect(Collectors.joining());\n            Assertions.assertTrue(response.contains(\"projectVersion\"));\n        } finally {\n            conn.disconnect();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java",
+        "symbol": "RestApiHttpsTest.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeAll\n    public void setUp() {\n        String name = this.getClass().getName();\n        Config hazelcastConfig = Config.loadFromString(getHazelcastConfig());\n        hazelcastConfig.setClusterName(TestUtils.getClusterName(\"RestApiHttpsTest_\" + name));\n        SeaTunnelConfig seaTunnelConfig = loadSeaTunnelConfig();\n        seaTunnelConfig.setHazelcastConfig(hazelcastConfig);\n        seaTunnelConfig.getEngineConfig().setMode(ExecutionMode.LOCAL);\n\n        HttpConfig httpConfig = seaTunnelConfig.getEngineConfig().getHttpConfig();\n        httpConfig.setEnabled(true);\n        httpConfig.setPort(HTTP_PORT);\n        httpConfig.setHttpsPort(HTTPS_PORT);\n        httpConfig.setEnableHttps(true);\n\n        httpConfig.setKeyStorePath(getPath(\"server_keystore.jks\"));\n        httpConfig.setKeyManagerPassword(SERVER_KEYSTORE_PASSWORD);\n        httpConfig.setKeyStorePassword(SERVER_KEYSTORE_PASSWORD);\n\n        instance = SeaTunnelServerStarter.createHazelcastInstance(seaTunnelConfig);\n        nodeEngine = instance.node.nodeEngine;\n        server = nodeEngine.getService(SeaTunnelServer.SERVICE_NAME);\n        LOGGER = nodeEngine.getLogger(AbstractSeaTunnelServerTest.class);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java",
+        "symbol": "RestApiHttpsTest.getPath(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String getPath(String confFile) {\n        return System.getProperty(\"user.dir\") + \"/src/test/resources/https/\" + confFile;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java",
+        "symbol": "RestApiHttpsTest.testRestApiHttpsFailed()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttpsFailed() {\n        Assertions.assertThrows(\n                SSLHandshakeException.class,\n                () -> {\n                    java.net.URL url =\n                            new java.net.URL(\"https://localhost:\" + HTTPS_PORT + \"/overview\");\n                    HttpURLConnection conn = (HttpURLConnection) url.openConnection();\n                    conn.getResponseCode();\n                });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/RestApiHttpsTest.java",
+        "symbol": "RestApiHttpsTest.testRestApiHttp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testRestApiHttp() throws Exception {\n        HttpURLConnection conn =\n                (HttpURLConnection)\n                        new java.net.URL(\"http://localhost:\" + HTTP_PORT + \"/overview\")\n                                .openConnection();\n        try (BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {\n\n            Assertions.assertEquals(200, conn.getResponseCode());\n            String response = in.lines().collect(Collectors.joining());\n            Assertions.assertTrue(response.contains(\"projectVersion\"));\n        } finally {\n            conn.disconnect();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java",
+        "symbol": "SSLUtils.getAcceptedIssuers()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public X509Certificate[] getAcceptedIssuers() {\n                            return null;\n                        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java",
+        "symbol": "SSLUtils.checkClientTrusted(X509Certificate[],String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void checkClientTrusted(X509Certificate[] certs, String authType) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java",
+        "symbol": "SSLUtils.createSSLContextWithTrustStore(String,String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static SSLContext createSSLContextWithTrustStore(\n            String keystorePath, String keystorePass, String truststorePath, String truststorePass)\n            throws Exception {\n        KeyStore clientStore = KeyStore.getInstance(\"JKS\");\n        try (FileInputStream fis = new FileInputStream(keystorePath)) {\n            clientStore.load(fis, keystorePass.toCharArray());\n        }\n\n        KeyManagerFactory kmf =\n                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());\n        kmf.init(clientStore, keystorePass.toCharArray());\n\n        KeyStore trustStore = KeyStore.getInstance(\"JKS\");\n        try (FileInputStream fis = new FileInputStream(truststorePath)) {\n            trustStore.load(fis, truststorePass.toCharArray());\n        }\n\n        TrustManagerFactory tmf =\n                TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());\n        tmf.init(trustStore);\n\n        SSLContext sslContext = SSLContext.getInstance(\"TLS\");\n        sslContext.init(kmf.getKeyManagers(), tmf.getTrustManagers(), null);\n\n        return sslContext;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java",
+        "symbol": "SSLUtils.checkServerTrusted(X509Certificate[],String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void checkServerTrusted(X509Certificate[] certs, String authType) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java",
+        "symbol": "SSLUtils.createSSLContextWithoutTrustStore(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static SSLContext createSSLContextWithoutTrustStore(\n            String keystorePath, String keystorePass) throws Exception {\n        KeyStore clientStore = KeyStore.getInstance(\"JKS\");\n        try (FileInputStream fis = new FileInputStream(keystorePath)) {\n            clientStore.load(fis, keystorePass.toCharArray());\n        }\n\n        KeyManagerFactory kmf =\n                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());\n        kmf.init(clientStore, keystorePass.toCharArray());\n\n        SSLContext sslContext = SSLContext.getInstance(\"TLS\");\n        sslContext.init(kmf.getKeyManagers(), null, null);\n\n        return sslContext;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/127_apache_seatunnel_53325aa3/after/seatunnel-engine/seatunnel-engine-server/src/test/java/org/apache/seatunnel/engine/server/rest/SSLUtils.java",
+        "symbol": "SSLUtils.createSSLContext(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static SSLContext createSSLContext(String keystorePath, String keystorePass)\n            throws Exception {\n        KeyStore clientStore = KeyStore.getInstance(\"JKS\");\n        try (FileInputStream fis = new FileInputStream(keystorePath)) {\n            clientStore.load(fis, keystorePass.toCharArray());\n        }\n\n        KeyManagerFactory kmf =\n                KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());\n        kmf.init(clientStore, keystorePass.toCharArray());\n\n        TrustManager[] trustAllCerts =\n                new TrustManager[] {\n                    new X509TrustManager() {\n                        public X509Certificate[] getAcceptedIssuers() {\n                            return null;\n                        }\n\n                        public void checkClientTrusted(X509Certificate[] certs, String authType) {}\n\n                        public void checkServerTrusted(X509Certificate[] certs, String authType) {}\n                    }\n                };\n\n        SSLContext sslContext = SSLContext.getInstance(\"TLS\");\n        sslContext.init(kmf.getKeyManagers(), trustAllCerts, null);\n\n        return sslContext;\n    }",
+        "source": "tree-sitter"
+    }
+]

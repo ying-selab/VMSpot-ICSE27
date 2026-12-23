@@ -1,0 +1,40 @@
+[
+    {
+        "path": "file_dataset/015_opensolon_solon_8e68bfde/after/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "symbol": "RenderManager.getViewRender(Context,ModelAndView)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Render getViewRender(Context ctx, ModelAndView mv) {\n        if (mv.view().contains(\"../\") || mv.view().contains(\"..\\\\\")) {\n            // '../','..\\' 不安全\n            throw new IllegalStateException(\"Invalid view path: '\" + mv.view() + \"'\");\n        }\n\n        //查找渲染器\n        //\n        int suffix_idx = mv.view().lastIndexOf(\".\");\n        if (suffix_idx > 0) {\n            String suffix = mv.view().substring(suffix_idx);\n            Render render = _mapping.get(suffix);\n\n            if (render != null) {\n                //如果找到对应的渲染器\n                //\n                //同步上下文特性\n                for (Map.Entry<String, Object> kv : ctx.attrMap().entrySet()) {\n                    mv.putIfAbsent(kv.getKey(), kv.getValue());\n                }\n                //视图渲染\n                return render;\n            }\n        }\n\n        //如果没有则用默认渲染器\n        //\n        return _def;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/015_opensolon_solon_8e68bfde/before/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "after_path": "file_dataset/015_opensolon_solon_8e68bfde/after/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "symbol": "RenderManager.render(Object,Context)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * 渲染\n     *\n     * @param data 数据\n     * @param ctx  上下文\n     */\n    @Override\n    public void render(Object data, Context ctx) throws Throwable {\n        if (data instanceof DataThrowable) {\n            return;\n        }\n\n        //如果是模型视图\n        if (data instanceof ModelAndView) {\n            ModelAndView mv = (ModelAndView) data;\n\n            if (Utils.isEmpty(mv.view()) == false) {\n                //\n                //如果有视图\n                //\n                int suffix_idx = mv.view().lastIndexOf(\".\");\n                if (suffix_idx > 0) {\n                    String suffix = mv.view().substring(suffix_idx);\n                    Render render = _mapping.get(suffix);\n\n                    if (render != null) {\n                        //如果找到对应的渲染器\n                        //\n                        //同步上下文特性\n                        ctx.attrMap().forEach((k, v) -> {\n                            mv.putIfAbsent(k, v);\n                        });\n                        //视图渲染\n                        render.render(mv, ctx);\n                        return;\n                    }\n                }\n\n                //如果没有则用默认渲染器\n                //\n                _def.render(mv, ctx);\n                return;\n            } else {\n                data = mv.model();\n            }\n        }\n\n        if (data instanceof File) {\n            ctx.outputAsFile((File) data);\n            return;\n        }\n\n        //如果是文件\n        if (data instanceof DownloadedFile) {\n            ctx.outputAsFile((DownloadedFile) data);\n            return;\n        }\n\n        if (data instanceof InputStream) {\n            ctx.output((InputStream) data);\n            return;\n        }\n\n        Render render = resolveRander(ctx);\n\n        if (render != null) {\n            render.render(data, ctx);\n        } else {\n            //最后只有 def\n            //\n            _def.render(data, ctx);\n        }\n    }",
+        "after_fix": "/**\n     * 渲染\n     *\n     * @param data 数据\n     * @param ctx  上下文\n     */\n    @Override\n    public void render(Object data, Context ctx) throws Throwable {\n        if (data instanceof DataThrowable) {\n            return;\n        }\n\n        //如果是模型视图\n        if (data instanceof ModelAndView) {\n            ModelAndView mv = (ModelAndView) data;\n\n            if (Utils.isNotEmpty(mv.view())) {\n                getViewRender(ctx, mv).render(mv, ctx);\n                return;\n            } else {\n                data = mv.model();\n            }\n        }\n\n        if (data instanceof File) {\n            ctx.outputAsFile((File) data);\n            return;\n        }\n\n        //如果是文件\n        if (data instanceof DownloadedFile) {\n            ctx.outputAsFile((DownloadedFile) data);\n            return;\n        }\n\n        if (data instanceof InputStream) {\n            ctx.output((InputStream) data);\n            return;\n        }\n\n        Render render = resolveRander(ctx);\n\n        if (render != null) {\n            render.render(data, ctx);\n        } else {\n            //最后只有 def\n            //\n            _def.render(data, ctx);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/015_opensolon_solon_8e68bfde/before/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "after_path": "file_dataset/015_opensolon_solon_8e68bfde/after/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "symbol": "RenderManager.renderAndReturn(Object,Context)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * 渲染并返回\n     */\n    @Override\n    public String renderAndReturn(Object data, Context ctx) throws Throwable {\n        if (data instanceof ModelAndView) {\n            ModelAndView mv = (ModelAndView) data;\n\n            if (Utils.isNotEmpty(mv.view())) {\n                //\n                //如果有视图\n                //\n                int suffix_idx = mv.view().lastIndexOf(\".\");\n                if (suffix_idx > 0) {\n                    String suffix = mv.view().substring(suffix_idx);\n                    Render render = _mapping.get(suffix);\n\n                    if (render != null) {\n                        //如果找到对应的渲染器\n                        //\n                        //同步上下文特性\n                        ctx.attrMap().forEach((k, v) -> {\n                            mv.putIfAbsent(k, v);\n                        });\n                        //视图渲染\n                        return render.renderAndReturn(mv, ctx);\n                    }\n                }\n\n                //如果没有则用默认渲染器\n                //\n                return _def.renderAndReturn(mv, ctx);\n            } else {\n                data = mv.model();\n            }\n        }\n\n        Render render = resolveRander(ctx);\n\n        if (render != null) {\n            return render.renderAndReturn(data, ctx);\n        } else {\n            //最后只有 def\n            //\n            return _def.renderAndReturn(data, ctx);\n        }\n    }",
+        "after_fix": "/**\n     * 渲染并返回\n     */\n    @Override\n    public String renderAndReturn(Object data, Context ctx) throws Throwable {\n        if (data instanceof ModelAndView) {\n            ModelAndView mv = (ModelAndView) data;\n\n            if (Utils.isNotEmpty(mv.view())) {\n                return getViewRender(ctx, mv).renderAndReturn(mv, ctx);\n            } else {\n                data = mv.model();\n            }\n        }\n\n        Render render = resolveRander(ctx);\n\n        if (render != null) {\n            return render.renderAndReturn(data, ctx);\n        } else {\n            //最后只有 def\n            //\n            return _def.renderAndReturn(data, ctx);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/015_opensolon_solon_8e68bfde/before/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "after_path": "file_dataset/015_opensolon_solon_8e68bfde/after/solon/src/main/java/org/noear/solon/core/handle/RenderManager.java",
+        "symbol": "RenderManager.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    }
+]

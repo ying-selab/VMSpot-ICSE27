@@ -1,0 +1,290 @@
+[
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "symbol": "TerminalInterpreter.getTerminalHostIp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@VisibleForTesting\n  public String getTerminalHostIp() {\n    return terminalHostIp;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "symbol": "TerminalInterpreter.createTerminalDashboard(String,String,String,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void createTerminalDashboard(String noteId, String paragraphId, String hostIp, int port) {\n    String hostName = \"\";\n    URL urlTemplate = Resources.getResource(\"ui_templates/terminal-dashboard.jinja\");\n    String template = null;\n    try {\n      template = Resources.toString(urlTemplate, Charsets.UTF_8);\n      InetAddress addr = InetAddress.getLocalHost();\n      hostName = addr.getHostName().toString();\n\n      // Internal and external IP mapping of zeppelin server\n      if (mapIpMapping.containsKey(hostIp)) {\n        LOGGER.info(\"Internal IP: {}\", hostIp);\n        hostIp = mapIpMapping.get(hostIp);\n        LOGGER.info(\"External IP: {}\", hostIp);\n      }\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    }\n\n    Jinjava jinjava = new Jinjava();\n    HashMap<String, Object> jinjaParams = new HashMap();\n    Date now = new Date();\n    String terminalServerUrl = generateOrigin(hostIp, port) +\n        \"?noteId=\" + noteId + \"&paragraphId=\" + paragraphId + \"&t=\" + now.getTime();\n    jinjaParams.put(\"HOST_NAME\", hostName);\n    jinjaParams.put(\"HOST_IP\", hostIp);\n    jinjaParams.put(\"TERMINAL_SERVER_URL\", terminalServerUrl);\n    String terminalDashboardTemplate = jinjava.render(template, jinjaParams);\n\n    LOGGER.info(terminalDashboardTemplate);\n    try {\n      intpContext.out.setType(InterpreterResult.Type.ANGULAR);\n      InterpreterResultMessageOutput outputUI = intpContext.out.getOutputAt(0);\n      outputUI.clear();\n      outputUI.write(terminalDashboardTemplate);\n      outputUI.flush();\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "symbol": "TerminalInterpreter.generateOrigin(String,int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String generateOrigin(String hostIp, int port) {\n    return \"http://\" + hostIp + \":\" + port;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/before/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "symbol": "TerminalInterpreter.createTerminalDashboard(String,String,int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public void createTerminalDashboard(String noteId, String paragraphId, int port) {\n    String hostName = \"\", hostIp = \"\";\n    URL urlTemplate = Resources.getResource(\"ui_templates/terminal-dashboard.jinja\");\n    String template = null;\n    try {\n      template = Resources.toString(urlTemplate, Charsets.UTF_8);\n      InetAddress addr = InetAddress.getLocalHost();\n      hostName = addr.getHostName().toString();\n      hostIp = RemoteInterpreterUtils.findAvailableHostAddress();\n\n      // Internal and external IP mapping of zeppelin server\n      if (mapIpMapping.containsKey(hostIp)) {\n        LOGGER.info(\"Internal IP: {}\", hostIp);\n        hostIp = mapIpMapping.get(hostIp);\n        LOGGER.info(\"External IP: {}\", hostIp);\n      }\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    }\n\n    Jinjava jinjava = new Jinjava();\n    HashMap<String, Object> jinjaParams = new HashMap();\n    Date now = new Date();\n    String terminalServerUrl = \"http://\" + hostIp + \":\" + port +\n        \"?noteId=\" + noteId + \"&paragraphId=\" + paragraphId + \"&t=\" + now.getTime();\n    jinjaParams.put(\"HOST_NAME\", hostName);\n    jinjaParams.put(\"HOST_IP\", hostIp);\n    jinjaParams.put(\"TERMINAL_SERVER_URL\", terminalServerUrl);\n    String terminalDashboardTemplate = jinjava.render(template, jinjaParams);\n\n    LOGGER.info(terminalDashboardTemplate);\n    try {\n      intpContext.out.setType(InterpreterResult.Type.ANGULAR);\n      InterpreterResultMessageOutput outputUI = intpContext.out.getOutputAt(0);\n      outputUI.clear();\n      outputUI.write(terminalDashboardTemplate);\n      outputUI.flush();\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "symbol": "TerminalInterpreter.terminalHostIp",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String terminalHostIp;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/168_apache_zeppelin_3575a3cf/before/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "after_path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/TerminalInterpreter.java",
+        "symbol": "TerminalInterpreter.internalInterpret(String,InterpreterContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public InterpreterResult internalInterpret(String cmd, InterpreterContext context) {\n    this.intpContext = context;\n    TerminalManager.getInstance().setInterpreterContext(context);\n\n    if (null == terminalThread) {\n      try {\n        terminalPort = RemoteInterpreterUtils.findRandomAvailablePortOnAllLocalInterfaces();\n        terminalThread = new TerminalThread(terminalPort);\n        terminalThread.start();\n      } catch (IOException e) {\n        LOGGER.error(e.getMessage(), e);\n        return new InterpreterResult(Code.ERROR, e.getMessage());\n      }\n\n      for (int i = 0; i < 10 && !terminalThread.isRunning(); i++) {\n        try {\n          LOGGER.info(\"loop = \" + i);\n          Thread.sleep(500);\n        } catch (InterruptedException e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n\n      if (!terminalThread.isRunning()) {\n        LOGGER.error(\"Terminal interpreter can not running!\");\n      }\n    }\n    setParagraphConfig();\n    Properties properties = getProperties();\n    String strIpMapping = properties.getProperty(\"zeppelin.terminal.ip.mapping\");\n    if (!StringUtils.isEmpty(strIpMapping)) {\n      mapIpMapping = gson.fromJson(strIpMapping, new TypeToken<Map<String, String>>(){}.getType());\n    }\n\n    createTerminalDashboard(context.getNoteId(), context.getParagraphId(), terminalPort);\n\n    return new InterpreterResult(Code.SUCCESS);\n  }",
+        "after_fix": "@Override\n  public InterpreterResult internalInterpret(String cmd, InterpreterContext context) {\n    this.intpContext = context;\n    TerminalManager.getInstance().setInterpreterContext(context);\n\n    if (null == terminalThread) {\n      try {\n        terminalPort = RemoteInterpreterUtils.findRandomAvailablePortOnAllLocalInterfaces();\n        terminalHostIp =  RemoteInterpreterUtils.findAvailableHostAddress();\n        LOGGER.info(\"Terminal host IP: \" + terminalHostIp);\n        LOGGER.info(\"Terminal port: \" + terminalPort);\n        String allowedOrigin = generateOrigin(terminalHostIp, terminalPort);\n        terminalThread = new TerminalThread(terminalPort, allowedOrigin);\n        terminalThread.start();\n      } catch (IOException e) {\n        LOGGER.error(e.getMessage(), e);\n        return new InterpreterResult(Code.ERROR, e.getMessage());\n      }\n\n      for (int i = 0; i < 10 && !terminalThread.isRunning(); i++) {\n        try {\n          LOGGER.info(\"loop = \" + i);\n          Thread.sleep(500);\n        } catch (InterruptedException e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n\n      if (!terminalThread.isRunning()) {\n        LOGGER.error(\"Terminal interpreter can not running!\");\n      }\n    }\n    setParagraphConfig();\n    Properties properties = getProperties();\n    String strIpMapping = properties.getProperty(\"zeppelin.terminal.ip.mapping\");\n    if (!StringUtils.isEmpty(strIpMapping)) {\n      mapIpMapping = gson.fromJson(strIpMapping, new TypeToken<Map<String, String>>(){}.getType());\n    }\n\n    createTerminalDashboard(context.getNoteId(), context.getParagraphId(),\n        terminalHostIp, terminalPort);\n\n    return new InterpreterResult(Code.SUCCESS);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "symbol": "TerminalThread.TerminalThread(int,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public TerminalThread(int port, String allwedOrigin) {\n    this.port = port;\n    this.allwedOrigin = allwedOrigin;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/before/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "symbol": "TerminalThread.TerminalThread(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public TerminalThread(int port) {\n    this.port = port;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "symbol": "TerminalThread.allwedOrigin",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String allwedOrigin;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "symbol": "javax.websocket.server.ServerEndpointConfig",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.websocket.server.ServerEndpointConfig",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "symbol": "org.apache.zeppelin.shell.terminal.websocket.TerminalSessionConfigurator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.zeppelin.shell.terminal.websocket.TerminalSessionConfigurator",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/168_apache_zeppelin_3575a3cf/before/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "after_path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/TerminalThread.java",
+        "symbol": "TerminalThread.run()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void run() {\n    ServerConnector connector = new ServerConnector(jettyServer);\n    connector.setPort(port);\n    jettyServer.addConnector(connector);\n\n    ServletContextHandler context = new ServletContextHandler(ServletContextHandler.SESSIONS);\n    context.setContextPath(\"/terminal/\");\n\n    // We look for a file, as ClassLoader.getResource() is not\n    // designed to look for directories (we resolve the directory later)\n    ClassLoader clazz = TerminalThread.class.getClassLoader();\n    URL url = clazz.getResource(\"html\");\n    if (url == null) {\n      throw new RuntimeException(\"Unable to find resource directory\");\n    }\n\n    ResourceHandler resourceHandler = new ResourceHandler();\n    // Resolve file to directory\n    String webRootUri = url.toExternalForm();\n    LOGGER.info(\"WebRoot is \" + webRootUri);\n    // debug\n    // webRootUri = \"/home/hadoop/zeppelin-current/interpreter/sh\";\n    resourceHandler.setResourceBase(webRootUri);\n\n    HandlerCollection handlers = new HandlerCollection(context, resourceHandler);\n    jettyServer.setHandler(handlers);\n\n    try {\n      ServerContainer container = WebSocketServerContainerInitializer.configureContext(context);\n      container.addEndpoint(TerminalSocket.class);\n      jettyServer.start();\n      jettyServer.join();\n    } catch (Exception e) {\n      LOGGER.error(e.getMessage(), e);\n    }\n  }",
+        "after_fix": "public void run() {\n    ServerConnector connector = new ServerConnector(jettyServer);\n    connector.setPort(port);\n    jettyServer.addConnector(connector);\n\n    ServletContextHandler context = new ServletContextHandler(ServletContextHandler.SESSIONS);\n    context.setContextPath(\"/terminal/\");\n\n    // We look for a file, as ClassLoader.getResource() is not\n    // designed to look for directories (we resolve the directory later)\n    ClassLoader clazz = TerminalThread.class.getClassLoader();\n    URL url = clazz.getResource(\"html\");\n    if (url == null) {\n      throw new RuntimeException(\"Unable to find resource directory\");\n    }\n\n    ResourceHandler resourceHandler = new ResourceHandler();\n    // Resolve file to directory\n    String webRootUri = url.toExternalForm();\n    LOGGER.info(\"WebRoot is \" + webRootUri);\n    // debug\n    // webRootUri = \"/home/hadoop/zeppelin-current/interpreter/sh\";\n    resourceHandler.setResourceBase(webRootUri);\n\n    HandlerCollection handlers = new HandlerCollection(context, resourceHandler);\n    jettyServer.setHandler(handlers);\n\n    try {\n      ServerContainer container = WebSocketServerContainerInitializer.configureContext(context);\n      container.addEndpoint(\n          ServerEndpointConfig.Builder.create(TerminalSocket.class, \"/\")\n              .configurator(new TerminalSessionConfigurator(allwedOrigin))\n              .build());\n      jettyServer.start();\n      jettyServer.join();\n    } catch (Exception e) {\n      LOGGER.error(e.getMessage(), e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "TerminalSessionConfigurator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class TerminalSessionConfigurator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "TerminalSessionConfigurator.checkOrigin(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n  public boolean checkOrigin(String originHeaderValue) {\n    boolean allowed = allowedOrigin.equals(originHeaderValue);\n    LOGGER.info(\"Checking origin for TerminalSessionConfigurator: \" +\n        originHeaderValue + \" allowed: \" + allowed);\n    return allowed;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "TerminalSessionConfigurator.TerminalSessionConfigurator(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public TerminalSessionConfigurator(String allowedOrigin) {\n    this.allowedOrigin = allowedOrigin;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "TerminalSessionConfigurator.LOGGER",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Logger LOGGER = LoggerFactory.getLogger(TerminalSessionConfigurator.class);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "TerminalSessionConfigurator.allowedOrigin",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String allowedOrigin;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "TerminalSessionConfigurator.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "javax.websocket.server.ServerEndpointConfig.Configurator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import javax.websocket.server.ServerEndpointConfig.Configurator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "org.slf4j.LoggerFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.slf4j.LoggerFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/main/java/org/apache/zeppelin/shell/terminal/websocket/TerminalSessionConfigurator.java",
+        "symbol": "org.slf4j.Logger",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.slf4j.Logger",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "symbol": "TerminalInterpreterTest.testValidOrigin()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void testValidOrigin() {\n    Session session = null;\n\n    // mock connect terminal\n    boolean running = terminal.terminalThreadIsRunning();\n    assertTrue(running);\n\n    URI webSocketConnectionUri = URI.create(\"ws://\" + terminal.getTerminalHostIp() +\n        \":\" + terminal.getTerminalPort() + \"/terminal/\");\n    LOGGER.info(\"webSocketConnectionUri: \" + webSocketConnectionUri);\n    String origin = \"http://\" + terminal.getTerminalHostIp() + \":\" + terminal.getTerminalPort();\n    LOGGER.info(\"origin: \" + origin);\n    ClientEndpointConfig clientEndpointConfig = getOriginRequestHeaderConfig(origin);\n    WebSocketContainer webSocketContainer = ContainerProvider.getWebSocketContainer();\n\n    Throwable exception = null;\n    try {\n      // Attempt Connect\n      session = webSocketContainer.connectToServer(\n          TerminalSocketTest.class, clientEndpointConfig, webSocketConnectionUri);\n    } catch (DeploymentException e) {\n      exception = e;\n    } catch (IOException e) {\n      exception = e;\n    } finally {\n      if (session != null) {\n        try {\n          session.close();\n        } catch (IOException e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n\n      // Force lifecycle stop when done with container.\n      // This is to free up threads and resources that the\n      // JSR-356 container allocates. But unfortunately\n      // the JSR-356 spec does not handle lifecycles (yet)\n      if (webSocketContainer instanceof LifeCycle) {\n        try {\n          ((LifeCycle) webSocketContainer).stop();\n        } catch (Exception e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n    }\n\n    assertNull(exception);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "symbol": "TerminalInterpreterTest.beforeRequest(Map<String, List<String>>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n      public void beforeRequest(Map<String, List<String>> headers) {\n        headers.put(\"Origin\", Arrays.asList(origin));\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "symbol": "TerminalInterpreterTest.getOriginRequestHeaderConfig(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static ClientEndpointConfig getOriginRequestHeaderConfig(String origin) {\n    Configurator configurator = new Configurator() {\n      @Override\n      public void beforeRequest(Map<String, List<String>> headers) {\n        headers.put(\"Origin\", Arrays.asList(origin));\n      }\n    };\n    ClientEndpointConfig clientEndpointConfig = Builder.create()\n        .configurator(configurator)\n        .build();\n    return clientEndpointConfig;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "symbol": "TerminalInterpreterTest.testInvalidOrigin()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void testInvalidOrigin() {\n    Session session = null;\n\n    // mock connect terminal\n    boolean running = terminal.terminalThreadIsRunning();\n    assertTrue(running);\n\n    URI webSocketConnectionUri = URI.create(\"ws://\" + terminal.getTerminalHostIp() +\n        \":\" + terminal.getTerminalPort() + \"/terminal/\");\n    LOGGER.info(\"webSocketConnectionUri: \" + webSocketConnectionUri);\n    String origin = \"http://invalid-origin\";\n    LOGGER.info(\"origin: \" + origin);\n    ClientEndpointConfig clientEndpointConfig = getOriginRequestHeaderConfig(origin);\n    WebSocketContainer webSocketContainer = ContainerProvider.getWebSocketContainer();\n\n    Throwable exception = null;\n    try {\n      // Attempt Connect\n      session = webSocketContainer.connectToServer(\n          TerminalSocketTest.class, clientEndpointConfig, webSocketConnectionUri);\n    } catch (DeploymentException e) {\n      exception = e;\n    } catch (IOException e) {\n      exception = e;\n    } finally {\n      if (session != null) {\n        try {\n          session.close();\n        } catch (IOException e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n\n      // Force lifecycle stop when done with container.\n      // This is to free up threads and resources that the\n      // JSR-356 container allocates. But unfortunately\n      // the JSR-356 spec does not handle lifecycles (yet)\n      if (webSocketContainer instanceof LifeCycle) {\n        try {\n          ((LifeCycle) webSocketContainer).stop();\n        } catch (Exception e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n    }\n\n    assertTrue(exception instanceof IOException);\n    assertEquals(\"Connect failure\", exception.getMessage());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/168_apache_zeppelin_3575a3cf/before/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "after_path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "symbol": "TerminalInterpreterTest.testValidCommand()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  void testValidCommand() {\n    Session session = null;\n    WebSocketContainer webSocketContainer = null;\n\n    try {\n      // mock connect terminal\n      boolean running = terminal.terminalThreadIsRunning();\n      assertTrue(running);\n\n      URI uri = URI.create(\"ws://localhost:\" + terminal.getTerminalPort() + \"/terminal/\");\n      webSocketContainer = ContainerProvider.getWebSocketContainer();\n\n      // Attempt Connect\n      session = webSocketContainer.connectToServer(TerminalSocketTest.class, uri);\n\n      // Send Start terminal service message\n      String terminalReadyCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_READY\\\",\" +\n          \"\\\"noteId\\\":\\\"noteId-1\\\",\\\"paragraphId\\\":\\\"paragraphId-1\\\"}\");\n      LOGGER.info(\"send > \" + terminalReadyCmd);\n      session.getBasicRemote().sendText(terminalReadyCmd);\n      Thread.sleep(10000);\n\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      String msg = TerminalSocketTest.ReceivedMsg.get(0);\n      LOGGER.info(msg);\n      // {\"text\":\"\\u001b[?1034hbash-3.2$ \\r\\u001b[Kbash-3.2$\n      // \\r\\u001b[Kbash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}\n      String pattern = \"\\\\{\\\"text\\\":\\\".*\\\"type\\\":\\\"TERMINAL_PRINT\\\"}\";\n      boolean isMatch = Pattern.matches(pattern, msg);\n      assertTrue(isMatch);\n\n      // Send echo 'hello world!' message\n      String echoHelloWorldCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_COMMAND\\\",\" +\n          \"\\\"command\\\":\\\"echo 'hello world!'\\r\\\"}\");\n      LOGGER.info(\"send > \" + echoHelloWorldCmd);\n      session.getBasicRemote().sendText(echoHelloWorldCmd);\n      Thread.sleep(5000);\n\n      // [{\"text\":\"echo \\u0027hell \\ro world!\\u0027\\r\\n\",\"type\":\"TERMINAL_PRINT\"},\n      //  {\"text\":\"hello world!\\r\\nbash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}]\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      boolean return_hello_world = false;\n      for (String msg2 : TerminalSocketTest.ReceivedMsg) {\n        boolean find = msg2.contains(\"hello world!\");\n        if (find) {\n          LOGGER.info(\"find return terminal print: \" + msg2);\n          return_hello_world = true;\n          break;\n        }\n      }\n      assertTrue(return_hello_world);\n    } catch (InterruptedException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (DeploymentException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    } finally {\n      try {\n        session.close();\n      } catch (IOException e) {\n        LOGGER.error(e.getMessage(), e);\n      }\n\n      // Force lifecycle stop when done with container.\n      // This is to free up threads and resources that the\n      // JSR-356 container allocates. But unfortunately\n      // the JSR-356 spec does not handle lifecycles (yet)\n      if (webSocketContainer instanceof LifeCycle) {\n        try {\n          ((LifeCycle) webSocketContainer).stop();\n        } catch (Exception e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n    }\n  }",
+        "after_fix": "@Test\n  void testValidCommand() {\n    Session session = null;\n    WebSocketContainer webSocketContainer = null;\n\n    try {\n      // mock connect terminal\n      boolean running = terminal.terminalThreadIsRunning();\n      assertTrue(running);\n\n      URI webSocketConnectionUri = URI.create(\"ws://\" + terminal.getTerminalHostIp() +\n          \":\" + terminal.getTerminalPort() + \"/terminal/\");\n      LOGGER.info(\"webSocketConnectionUri: \" + webSocketConnectionUri);\n      String origin = \"http://\" + terminal.getTerminalHostIp() + \":\" + terminal.getTerminalPort();\n      LOGGER.info(\"origin: \" + origin);\n      ClientEndpointConfig clientEndpointConfig = getOriginRequestHeaderConfig(origin);\n      webSocketContainer = ContainerProvider.getWebSocketContainer();\n\n      // Attempt Connect\n      session = webSocketContainer.connectToServer(\n          TerminalSocketTest.class, clientEndpointConfig, webSocketConnectionUri);\n\n      // Send Start terminal service message\n      String terminalReadyCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_READY\\\",\" +\n          \"\\\"noteId\\\":\\\"noteId-1\\\",\\\"paragraphId\\\":\\\"paragraphId-1\\\"}\");\n      LOGGER.info(\"send > \" + terminalReadyCmd);\n      session.getBasicRemote().sendText(terminalReadyCmd);\n      Thread.sleep(10000);\n\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      String msg = TerminalSocketTest.ReceivedMsg.get(0);\n      LOGGER.info(msg);\n      // {\"text\":\"\\u001b[?1034hbash-3.2$ \\r\\u001b[Kbash-3.2$\n      // \\r\\u001b[Kbash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}\n      String pattern = \"\\\\{\\\"text\\\":\\\".*\\\"type\\\":\\\"TERMINAL_PRINT\\\"}\";\n      boolean isMatch = Pattern.matches(pattern, msg);\n      assertTrue(isMatch);\n\n      // Send echo 'hello world!' message\n      String echoHelloWorldCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_COMMAND\\\",\" +\n          \"\\\"command\\\":\\\"echo 'hello world!'\\r\\\"}\");\n      LOGGER.info(\"send > \" + echoHelloWorldCmd);\n      session.getBasicRemote().sendText(echoHelloWorldCmd);\n      Thread.sleep(5000);\n\n      // [{\"text\":\"echo \\u0027hell \\ro world!\\u0027\\r\\n\",\"type\":\"TERMINAL_PRINT\"},\n      //  {\"text\":\"hello world!\\r\\nbash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}]\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      boolean return_hello_world = false;\n      for (String msg2 : TerminalSocketTest.ReceivedMsg) {\n        boolean find = msg2.contains(\"hello world!\");\n        if (find) {\n          LOGGER.info(\"find return terminal print: \" + msg2);\n          return_hello_world = true;\n          break;\n        }\n      }\n      assertTrue(return_hello_world);\n    } catch (InterruptedException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (DeploymentException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    } finally {\n      try {\n        session.close();\n      } catch (IOException e) {\n        LOGGER.error(e.getMessage(), e);\n      }\n\n      // Force lifecycle stop when done with container.\n      // This is to free up threads and resources that the\n      // JSR-356 container allocates. But unfortunately\n      // the JSR-356 spec does not handle lifecycles (yet)\n      if (webSocketContainer instanceof LifeCycle) {\n        try {\n          ((LifeCycle) webSocketContainer).stop();\n        } catch (Exception e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/168_apache_zeppelin_3575a3cf/before/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "after_path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/TerminalInterpreterTest.java",
+        "symbol": "TerminalInterpreterTest.testInvalidCommand()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  void testInvalidCommand() {\n    Session session = null;\n    WebSocketContainer webSocketContainer = null;\n\n    try {\n      // mock connect terminal\n      boolean running = terminal.terminalThreadIsRunning();\n      assertTrue(running);\n\n      URI uri = URI.create(\"ws://localhost:\" + terminal.getTerminalPort() + \"/terminal/\");\n      webSocketContainer = ContainerProvider.getWebSocketContainer();\n\n      // Attempt Connect\n      session = webSocketContainer.connectToServer(TerminalSocketTest.class, uri);\n\n      // Send Start terminal service message\n      String terminalReadyCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_READY\\\",\" +\n          \"\\\"noteId\\\":\\\"noteId-1\\\",\\\"paragraphId\\\":\\\"paragraphId-1\\\"}\");\n      LOGGER.info(\"send > \" + terminalReadyCmd);\n      session.getBasicRemote().sendText(terminalReadyCmd);\n      Thread.sleep(10000);\n\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      String msg = TerminalSocketTest.ReceivedMsg.get(0);\n      LOGGER.info(msg);\n      // {\"text\":\"\\u001b[?1034hbash-3.2$ \\r\\u001b[Kbash-3.2$\n      // \\r\\u001b[Kbash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}\n      String pattern = \"\\\\{\\\"text\\\":\\\".*\\\"type\\\":\\\"TERMINAL_PRINT\\\"}\";\n      boolean isMatch = Pattern.matches(pattern, msg);\n      assertTrue(isMatch);\n\n      // Send invalid_command message\n      String echoHelloWorldCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_COMMAND\\\",\" +\n          \"\\\"command\\\":\\\"invalid_command\\r\\\"}\");\n      LOGGER.info(\"send > \" + echoHelloWorldCmd);\n      session.getBasicRemote().sendText(echoHelloWorldCmd);\n      Thread.sleep(5000);\n\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      // [{\"text\":\"invalid_co \\rmmand\\r\\n\",\"type\":\"TERMINAL_PRINT\"},\n      //  {\"text\":\"bash: invalid_command: command not found\\r\\n\",\"type\":\"TERMINAL_PRINT\"},\n      //  {\"text\":\"bash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}]\n      boolean return_invalid_command = false;\n      for (String msg2 : TerminalSocketTest.ReceivedMsg) {\n        boolean find = msg2.contains(\"invalid_command: command not found\");\n        if (find) {\n          LOGGER.info(\"find return terminal print: \" + msg2);\n          return_invalid_command = true;\n          break;\n        }\n      }\n      assertTrue(return_invalid_command);\n    } catch (InterruptedException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (DeploymentException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    } finally {\n      try {\n        session.close();\n      } catch (IOException e) {\n        LOGGER.error(e.getMessage(), e);\n      }\n\n      // Force lifecycle stop when done with container.\n      // This is to free up threads and resources that the\n      // JSR-356 container allocates. But unfortunately\n      // the JSR-356 spec does not handle lifecycles (yet)\n      if (webSocketContainer instanceof LifeCycle) {\n        try {\n          ((LifeCycle) webSocketContainer).stop();\n        } catch (Exception e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n    }\n  }",
+        "after_fix": "@Test\n  void testInvalidCommand() {\n    Session session = null;\n    WebSocketContainer webSocketContainer = null;\n\n    try {\n      // mock connect terminal\n      boolean running = terminal.terminalThreadIsRunning();\n      assertTrue(running);\n\n      URI webSocketConnectionUri = URI.create(\"ws://\" + terminal.getTerminalHostIp() +\n          \":\" + terminal.getTerminalPort() + \"/terminal/\");\n      LOGGER.info(\"webSocketConnectionUri: \" + webSocketConnectionUri);\n      String origin = \"http://\" + terminal.getTerminalHostIp() + \":\" + terminal.getTerminalPort();\n      LOGGER.info(\"origin: \" + origin);\n      ClientEndpointConfig clientEndpointConfig = getOriginRequestHeaderConfig(origin);\n      webSocketContainer = ContainerProvider.getWebSocketContainer();\n\n      // Attempt Connect\n      session = webSocketContainer.connectToServer(\n          TerminalSocketTest.class, clientEndpointConfig, webSocketConnectionUri);\n\n      // Send Start terminal service message\n      String terminalReadyCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_READY\\\",\" +\n          \"\\\"noteId\\\":\\\"noteId-1\\\",\\\"paragraphId\\\":\\\"paragraphId-1\\\"}\");\n      LOGGER.info(\"send > \" + terminalReadyCmd);\n      session.getBasicRemote().sendText(terminalReadyCmd);\n      Thread.sleep(10000);\n\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      String msg = TerminalSocketTest.ReceivedMsg.get(0);\n      LOGGER.info(msg);\n      // {\"text\":\"\\u001b[?1034hbash-3.2$ \\r\\u001b[Kbash-3.2$\n      // \\r\\u001b[Kbash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}\n      String pattern = \"\\\\{\\\"text\\\":\\\".*\\\"type\\\":\\\"TERMINAL_PRINT\\\"}\";\n      boolean isMatch = Pattern.matches(pattern, msg);\n      assertTrue(isMatch);\n\n      // Send invalid_command message\n      String echoHelloWorldCmd = String.format(\"{\\\"type\\\":\\\"TERMINAL_COMMAND\\\",\" +\n          \"\\\"command\\\":\\\"invalid_command\\r\\\"}\");\n      LOGGER.info(\"send > \" + echoHelloWorldCmd);\n      session.getBasicRemote().sendText(echoHelloWorldCmd);\n      Thread.sleep(5000);\n\n      LOGGER.info(TerminalSocketTest.ReceivedMsg.toString());\n      // [{\"text\":\"invalid_co \\rmmand\\r\\n\",\"type\":\"TERMINAL_PRINT\"},\n      //  {\"text\":\"bash: invalid_command: command not found\\r\\n\",\"type\":\"TERMINAL_PRINT\"},\n      //  {\"text\":\"bash-3.2$ \",\"type\":\"TERMINAL_PRINT\"}]\n      boolean return_invalid_command = false;\n      for (String msg2 : TerminalSocketTest.ReceivedMsg) {\n        boolean find = msg2.contains(\"invalid_command: command not found\");\n        if (find) {\n          LOGGER.info(\"find return terminal print: \" + msg2);\n          return_invalid_command = true;\n          break;\n        }\n      }\n      assertTrue(return_invalid_command);\n    } catch (InterruptedException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (DeploymentException e) {\n      LOGGER.error(e.getMessage(), e);\n    } catch (IOException e) {\n      LOGGER.error(e.getMessage(), e);\n    } finally {\n      try {\n        session.close();\n      } catch (IOException e) {\n        LOGGER.error(e.getMessage(), e);\n      }\n\n      // Force lifecycle stop when done with container.\n      // This is to free up threads and resources that the\n      // JSR-356 container allocates. But unfortunately\n      // the JSR-356 spec does not handle lifecycles (yet)\n      if (webSocketContainer instanceof LifeCycle) {\n        try {\n          ((LifeCycle) webSocketContainer).stop();\n        } catch (Exception e) {\n          LOGGER.error(e.getMessage(), e);\n        }\n      }\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onOpen(Session,EndpointConfig)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n  public void onOpen(Session session, EndpointConfig endpointConfig) {\n    LOGGER.info(\"Socket Connected: \" + session);\n\n    session.addMessageHandler(new javax.websocket.MessageHandler.Whole<String>() {\n      @Override\n      public void onMessage(String message) {\n        LOGGER.info(\"Received TEXT message: \" + message);\n        ReceivedMsg.add(message);\n      }\n    });\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onMessage(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n      public void onMessage(String message) {\n        LOGGER.info(\"Received TEXT message: \" + message);\n        ReceivedMsg.add(message);\n      }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onError(Session,Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n  public void onError(Session session, Throwable cause) {\n    LOGGER.error(cause.getMessage(), cause);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onClose(Session,CloseReason)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n  public void onClose(Session session, CloseReason closeReason) {\n    LOGGER.info(\"Socket Closed: \" + closeReason);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onWebSocketConnect(Session)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@OnOpen\n  public void onWebSocketConnect(Session sess)\n  {\n    LOGGER.info(\"Socket Connected: \" + sess);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onWebSocketText(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@OnMessage\n  public void onWebSocketText(String message)\n  {\n    LOGGER.info(\"Received TEXT message: \" + message);\n    ReceivedMsg.add(message);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onWebSocketClose(CloseReason)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@OnClose\n  public void onWebSocketClose(CloseReason reason)\n  {\n    LOGGER.info(\"Socket Closed: \" + reason);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/168_apache_zeppelin_3575a3cf/after/shell/src/test/java/org/apache/zeppelin/shell/terminal/TerminalSocketTest.java",
+        "symbol": "TerminalSocketTest.onWebSocketError(Throwable)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@OnError\n  public void onWebSocketError(Throwable cause)\n  {\n    LOGGER.error(cause.getMessage(), cause);\n  }",
+        "source": "tree-sitter"
+    }
+]

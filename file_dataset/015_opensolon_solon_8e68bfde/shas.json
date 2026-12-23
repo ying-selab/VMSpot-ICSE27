@@ -1,0 +1,9 @@
+{
+  "fix_commit": "8e68bfde638bc8d6d03449d070769a77e7bb388d",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "solon/src/main/java/org/noear/solon/core/handle/RenderManager.java"
+    }
+  ]
+}

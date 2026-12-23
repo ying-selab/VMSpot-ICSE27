@@ -1,0 +1,70 @@
+[
+    {
+        "path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/ContentPackV1.java",
+        "symbol": "ContentPackV1.@JsonSerialize",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@JsonSerialize(converter = HTMLSanitizerConverter.class)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/ContentPackV1.java",
+        "symbol": "org.graylog2.security.html.HTMLSanitizerConverter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.graylog2.security.html.HTMLSanitizerConverter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/ContentPackV1.java",
+        "symbol": "com.fasterxml.jackson.databind.annotation.JsonSerialize",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.fasterxml.jackson.databind.annotation.JsonSerialize",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/before/graylog2-server/src/main/java/org/graylog2/contentpacks/model/ContentPackV1.java",
+        "after_path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/ContentPackV1.java",
+        "symbol": "ContentPackV1.description()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@JsonView(ContentPackView.HttpView.class)\n    @JsonProperty(FIELD_DESCRIPTION)\n    public abstract String description();",
+        "after_fix": "@JsonView(ContentPackView.HttpView.class)\n    @JsonProperty(FIELD_DESCRIPTION)\n    @JsonSerialize(converter = HTMLSanitizerConverter.class)\n    public abstract String description();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/LegacyContentPack.java",
+        "symbol": "LegacyContentPack.@JsonSerialize",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@JsonSerialize(converter = HTMLSanitizerConverter.class)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/LegacyContentPack.java",
+        "symbol": "org.graylog2.security.html.HTMLSanitizerConverter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.graylog2.security.html.HTMLSanitizerConverter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/LegacyContentPack.java",
+        "symbol": "com.fasterxml.jackson.databind.annotation.JsonSerialize",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.fasterxml.jackson.databind.annotation.JsonSerialize",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/before/graylog2-server/src/main/java/org/graylog2/contentpacks/model/LegacyContentPack.java",
+        "after_path": "file_dataset/184_Graylog2_graylog2-server_f1fc7601/after/graylog2-server/src/main/java/org/graylog2/contentpacks/model/LegacyContentPack.java",
+        "symbol": "LegacyContentPack.description()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@JsonView(ContentPackView.HttpView.class)\n    @JsonProperty(FIELD_DESCRIPTION)\n    public abstract String description();",
+        "after_fix": "@JsonView(ContentPackView.HttpView.class)\n    @JsonProperty(FIELD_DESCRIPTION)\n    @JsonSerialize(converter = HTMLSanitizerConverter.class)\n    public abstract String description();",
+        "source": "tree-sitter+gumtree"
+    }
+]

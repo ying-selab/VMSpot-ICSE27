@@ -1,0 +1,146 @@
+{
+  "fix_commit": "05f795bb7cf18856004f40e5042709e550ed0d6e",
+  "changed_files": [
+    {
+      "status": "A",
+      "path": "documentation/src/test/java/org/hibernate/validator/referenceguide/chapter12/el/ElFeaturesTest.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/BaseHibernateValidatorConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/constraintvalidation/HibernateConstraintViolationBuilder.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/AbstractConfigurationImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/MessageInterpolatorContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/PredefinedScopeValidatorFactoryImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/ValidatorFactoryConfigurationHelper.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/ValidatorFactoryImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/ValidatorFactoryScopedContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/constraintvalidation/ConstraintValidatorContextImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/constraintvalidation/ConstraintViolationCreationContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/constraintvalidation/CrossParameterConstraintValidatorContextImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/ElTermResolver.java"
+    },
+    {
+      "status": "R",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/BeanMethodsELContext.java",
+      "old_path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/SimpleELContext.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/BeanPropertiesELResolver.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/BeanPropertiesElContext.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/DisabledFeatureELException.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/NoOpElResolver.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/messageinterpolation/el/VariablesELContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/validationcontext/AbstractValidationContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/validationcontext/ParameterExecutableValidationContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/engine/validationcontext/ValidatorScopedContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/internal/util/logging/Log.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/messageinterpolation/AbstractMessageInterpolator.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/main/java/org/hibernate/validator/messageinterpolation/ExpressionLanguageFeatureLevel.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/messageinterpolation/HibernateMessageInterpolatorContext.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/messageinterpolation/ParameterMessageInterpolator.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/main/java/org/hibernate/validator/messageinterpolation/ResourceBundleMessageInterpolator.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/test/java/org/hibernate/validator/test/constraints/ConstraintValidatorContextImplTest.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/test/java/org/hibernate/validator/test/el/ConstraintExpressionLanguageFeatureLevelTest.java"
+    },
+    {
+      "status": "A",
+      "path": "engine/src/test/java/org/hibernate/validator/test/el/CustomViolationExpressionLanguageFeatureLevelTest.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/test/java/org/hibernate/validator/test/internal/engine/messageinterpolation/ExpressionLanguageMessageInterpolationTest.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/test/java/org/hibernate/validator/test/internal/engine/messageinterpolation/MessageInterpolatorContextTest.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/test/java/org/hibernate/validator/test/internal/engine/messageinterpolation/ResourceBundleMessageInterpolatorTest.java"
+    },
+    {
+      "status": "M",
+      "path": "engine/src/test/java/org/hibernate/validator/testutils/ValidatorUtil.java"
+    }
+  ]
+}

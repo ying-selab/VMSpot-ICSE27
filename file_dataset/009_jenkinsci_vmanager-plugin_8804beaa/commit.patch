@@ -1,0 +1,271 @@
+diff --git a/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java b/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java
+index 3640d77..8643348 100644
+--- a/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java
++++ b/src/main/java/org/jenkinsci/plugins/vmanager/VMGRAPI.java
+@@ -3,6 +3,7 @@
+ import hudson.Extension;
+ import hudson.Launcher;
+ import hudson.model.BuildListener;
++import hudson.model.Item;
+ import hudson.model.AbstractBuild;
+ import hudson.model.AbstractProject;
+ import hudson.tasks.BuildStepDescriptor;
+@@ -17,9 +18,11 @@
+ 
+ import net.sf.json.JSONObject;
+ 
++import org.kohsuke.stapler.AncestorInPath;
+ import org.kohsuke.stapler.DataBoundConstructor;
+ import org.kohsuke.stapler.QueryParameter;
+ import org.kohsuke.stapler.StaplerRequest2;
++import org.kohsuke.stapler.verb.POST;
+ 
+ public class VMGRAPI extends Builder {
+ 
+@@ -299,10 +302,16 @@ public boolean configure(StaplerRequest2 req, JSONObject formData) throws FormEx
+ 		}
+ 
+ 		
+-
++		@POST
+ 		public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final Secret vAPIPassword,
+-				@QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired) throws IOException,
++				@QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired, @AncestorInPath Item item) throws IOException,
+ 				ServletException {
++
++			if (item == null) { // no context
++				return FormValidation.error("Current Jenkins user lacks context, so validation will not be carried out.");
++			}
++			item.checkPermission(Item.CONFIGURE);
++
+ 			try {
+ 				String tempPassword = vAPIPassword.getPlainText();
+ 				Utils utils = new Utils();
+diff --git a/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java b/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java
+index 3cdd939..d1b49b4 100644
+--- a/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java
++++ b/src/main/java/org/jenkinsci/plugins/vmanager/VMGRLaunch.java
+@@ -40,6 +40,7 @@
+ 
+ import org.kohsuke.stapler.QueryParameter;
+ import org.kohsuke.stapler.StaplerRequest2;
++import org.kohsuke.stapler.verb.POST;
+ 
+ public class VMGRLaunch extends Builder {
+ 
+@@ -1084,10 +1085,17 @@ public boolean configure(StaplerRequest2 req, JSONObject formData) throws FormEx
+             return super.configure(req, formData);
+         }
+ 
++        @POST
+         public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final Secret vAPIPassword,
+                 @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired,
+                 @QueryParameter("credentialType") final String credentialType, @QueryParameter("vAPICredentials") final String vAPICredentials, @AncestorInPath Item item)
+                 throws IOException, ServletException {
++
++                if (item == null) { // no context
++                    return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                }
++                item.checkPermission(Item.CONFIGURE);
++
+                 try {
+                     String tempUser = vAPIUser;
+                     String tempPassword = vAPIPassword.getPlainText();
+@@ -1127,10 +1135,16 @@ public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String
+                 }
+         }
+ 
++        @POST
+         public FormValidation doTestArchiveUser(@QueryParameter("archiveUser") final String archiveUser, @QueryParameter("archivePassword") final Secret archivePassword,
+-                @QueryParameter("vAPIUrl") final String vAPIUrl) throws IOException,
++                @QueryParameter("vAPIUrl") final String vAPIUrl, @AncestorInPath Item item) throws IOException,
+                 ServletException {
+             
++                if (item == null) { // no context
++                    return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                }
++                item.checkPermission(Item.CONFIGURE);
++
+                 try {
+                     String tempPassword = archivePassword.getPlainText();
+                     Utils utils = new Utils();
+@@ -1145,11 +1159,17 @@ public FormValidation doTestArchiveUser(@QueryParameter("archiveUser") final Str
+                 }
+         }
+ 
++        @POST
+         public FormValidation doTestExtraStaticAttr(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final Secret vAPIPassword,
+                 @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired, @QueryParameter("staticAttributeList") final String staticAttributeList,
+                 @QueryParameter("credentialType") final String credentialType, @QueryParameter("vAPICredentials") final String vAPICredentials, @AncestorInPath Item item) throws IOException,
+                 ServletException {
+             
++                if (item == null) { // no context
++                    return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                }
++                item.checkPermission(Item.CONFIGURE);
++
+                 try {
+                     String tempUser = vAPIUser;
+                     String tempPassword = vAPIPassword.getPlainText();           
+diff --git a/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java b/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java
+index 6652a10..6f3ce88 100644
+--- a/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java
++++ b/src/main/java/org/jenkinsci/plugins/vmanager/dsl/VMGRLaunchStep.java
+@@ -8,6 +8,7 @@
+ import hudson.Util;
+ import hudson.model.AbstractProject;
+ import hudson.model.Descriptor;
++import hudson.model.Item;
+ import hudson.model.Run;
+ import hudson.model.TaskListener;
+ import hudson.util.FormValidation;
+@@ -22,6 +23,7 @@
+ import jakarta.servlet.ServletException;
+ import net.sf.json.JSONObject;
+ import org.jenkinsci.plugins.vmanager.Utils;
++import org.kohsuke.stapler.AncestorInPath;
+ import org.kohsuke.stapler.DataBoundConstructor;
+ import org.jenkinsci.plugins.workflow.steps.Step;
+ import org.jenkinsci.plugins.workflow.steps.StepContext;
+@@ -30,6 +32,7 @@
+ import org.kohsuke.stapler.DataBoundSetter;
+ import org.kohsuke.stapler.QueryParameter;
+ import org.kohsuke.stapler.StaplerRequest2;
++import org.kohsuke.stapler.verb.POST;
+ 
+ public class VMGRLaunchStep extends Step {
+ 
+@@ -821,10 +824,16 @@ public boolean configure(StaplerRequest2 req, JSONObject formData) throws Descri
+             return super.configure(req, formData);
+         }
+ 
++        @POST
+         public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final String vAPIPassword,
+-                @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired) throws IOException,
++                @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired, @AncestorInPath Item item) throws IOException,
+                 ServletException {
+-            try {
++            
++                    if (item == null) { // no context
++                        return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                    }
++                    item.checkPermission(Item.CONFIGURE);
++                    try {
+ 
+                 Utils utils = new Utils();
+                 String output = utils.checkVAPIConnection(vAPIUrl, authRequired, vAPIUser, vAPIPassword);
+@@ -838,10 +847,17 @@ public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String
+             }
+         }
+ 
++        @POST
+         public FormValidation doTestArchiveUser(@QueryParameter("archiveUser") final String archiveUser, @QueryParameter("archivePassword") final String archivePassword,
+-                @QueryParameter("vAPIUrl") final String vAPIUrl) throws IOException,
++                @QueryParameter("vAPIUrl") final String vAPIUrl, @AncestorInPath Item item) throws IOException,
+                 ServletException {
+-            try {
++            
++                    if (item == null) { // no context
++                        return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                    }
++                    item.checkPermission(Item.CONFIGURE);
++
++                    try {
+ 
+                 Utils utils = new Utils();
+                 String output = utils.checkVAPIConnection(vAPIUrl, true, archiveUser, archivePassword);
+@@ -855,10 +871,17 @@ public FormValidation doTestArchiveUser(@QueryParameter("archiveUser") final Str
+             }
+         }
+ 
++        @POST
+         public FormValidation doTestExtraStaticAttr(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final String vAPIPassword,
+-                @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired, @QueryParameter("staticAttributeList") final String staticAttributeList) throws IOException,
++                @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired, @QueryParameter("staticAttributeList") final String staticAttributeList, @AncestorInPath Item item) throws IOException,
+                 ServletException {
+-            try {
++            
++                    if (item == null) { // no context
++                        return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                    }
++                    item.checkPermission(Item.CONFIGURE);
++                    
++                    try {
+ 
+                 Utils utils = new Utils();
+                 String output = utils.checkExtraStaticAttr(vAPIUrl, authRequired, vAPIUser, vAPIPassword, staticAttributeList);
+diff --git a/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java b/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java
+index 678b0a7..b95700b 100644
+--- a/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java
++++ b/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/DSLPublisher.java
+@@ -23,6 +23,8 @@
+ import net.sf.json.JSONObject;
+ import org.kohsuke.stapler.DataBoundConstructor;
+ import org.kohsuke.stapler.StaplerRequest2;
++import org.kohsuke.stapler.verb.POST;
++
+ import java.io.IOException;
+ import javax.annotation.Nonnull;
+ import jenkins.tasks.SimpleBuildStep;
+@@ -434,11 +436,18 @@ public boolean configure(StaplerRequest2 req, JSONObject formData) throws FormEx
+             return super.configure(req, formData);
+         }
+ 
++        @POST
+         public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final Secret vAPIPassword,
+                 @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired,
+                 @QueryParameter("credentialType") final String credentialType, @QueryParameter("vAPICredentials") final String vAPICredentials, @AncestorInPath Item item)
+                 throws IOException, ServletException {
+-            try {
++            
++                if (item == null) { // no context
++                    return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++                }
++                item.checkPermission(Item.CONFIGURE);
++            
++                try {
+ 
+                 String tempUser = vAPIUser;
+                 String tempPassword = vAPIPassword.getPlainText();;
+diff --git a/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java b/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java
+index ec7c08b..26f5307 100644
+--- a/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java
++++ b/src/main/java/org/jenkinsci/plugins/vmanager/dsl/post/VMGRPostLaunchStep.java
+@@ -28,6 +28,7 @@
+ import hudson.Extension;
+ import hudson.FilePath;
+ import hudson.Launcher;
++import hudson.model.Item;
+ import hudson.model.Run;
+ import hudson.model.TaskListener;
+ import hudson.util.FormValidation;
+@@ -43,9 +44,11 @@
+ import org.jenkinsci.plugins.workflow.steps.StepContext;
+ import org.jenkinsci.plugins.workflow.steps.StepDescriptor;
+ import org.jenkinsci.plugins.workflow.steps.StepExecution;
++import org.kohsuke.stapler.AncestorInPath;
+ import org.kohsuke.stapler.DataBoundConstructor;
+ import org.kohsuke.stapler.QueryParameter;
+ import org.kohsuke.stapler.StaplerRequest2;
++import org.kohsuke.stapler.verb.POST;
+ 
+ /**
+  *
+@@ -328,9 +331,16 @@ public Set<Class<?>> getRequiredContext() {
+             return ImmutableSet.of(FilePath.class, Run.class, Launcher.class, TaskListener.class, EnvVars.class);
+         }
+ 
++        @POST
+         public FormValidation doTestConnection(@QueryParameter("vAPIUser") final String vAPIUser, @QueryParameter("vAPIPassword") final String vAPIPassword,
+-                @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired) throws IOException,
++                @QueryParameter("vAPIUrl") final String vAPIUrl, @QueryParameter("authRequired") final boolean authRequired, @AncestorInPath Item item) throws IOException,
+                 ServletException {
++            
++            if (item == null) { // no context
++                    return FormValidation.error("Current Jenkins user context is null, so validation will not be carried out.");
++            }
++            item.checkPermission(Item.CONFIGURE);
++
+             try {
+ 
+                 Utils utils = new Utils();

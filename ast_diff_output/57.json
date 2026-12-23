@@ -1,0 +1,52 @@
+[
+    {
+        "path": "file_dataset/057_undertow-io_undertow_1d013b28/after/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "symbol": "DirectByteBufferDeallocator.cleanBuffer(ByteBuffer)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void cleanBuffer(ByteBuffer buffer) throws InvocationTargetException, IllegalAccessException {\n        if (buffer != null) {\n            if (UNSAFE != null) {\n                //use the JDK9 method\n                cleanerClean.invoke(UNSAFE, buffer);\n            } else {\n                Object cleaner = DirectByteBufferDeallocator.cleaner.invoke(buffer);\n                cleanerClean.invoke(cleaner);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/057_undertow-io_undertow_1d013b28/after/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "symbol": "DirectByteBufferDeallocator.bufferQueue",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Queue<ByteBuffer> bufferQueue;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/057_undertow-io_undertow_1d013b28/after/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "symbol": "java.lang.reflect.InvocationTargetException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.lang.reflect.InvocationTargetException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/057_undertow-io_undertow_1d013b28/after/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "symbol": "java.util.Queue",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Queue",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/057_undertow-io_undertow_1d013b28/after/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "symbol": "java.util.concurrent.ConcurrentLinkedQueue",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.concurrent.ConcurrentLinkedQueue",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/057_undertow-io_undertow_1d013b28/before/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "after_path": "file_dataset/057_undertow-io_undertow_1d013b28/after/core/src/main/java/io/undertow/server/DirectByteBufferDeallocator.java",
+        "symbol": "DirectByteBufferDeallocator.free(ByteBuffer)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Attempts to deallocate the underlying direct memory.\n     * This is a no-op for buffers where {@link ByteBuffer#isDirect()} returns false.\n     *\n     * @param buffer to deallocate\n     */\n    public static void free(ByteBuffer buffer) {\n        if (SUPPORTED && buffer != null && buffer.isDirect()) {\n            try {\n                if (UNSAFE != null) {\n                    //use the JDK9 method\n                    cleanerClean.invoke(UNSAFE, buffer);\n                } else {\n                    Object cleaner = DirectByteBufferDeallocator.cleaner.invoke(buffer);\n                    cleanerClean.invoke(cleaner);\n                }\n            } catch (Throwable t) {\n                UndertowLogger.ROOT_LOGGER.directBufferDeallocationFailed(t);\n            }\n        }\n    }",
+        "after_fix": "/**\n     * Attempts to deallocate the underlying direct memory.\n     * This is a no-op for buffers where {@link ByteBuffer#isDirect()} returns false.\n     *\n     * @param buffer to deallocate\n     */\n    public static void free(ByteBuffer buffer) {\n        if (SUPPORTED && buffer != null && buffer.isDirect()) {\n            try {\n                // free the whole buffer queue if we reached a size bigger than\n                // or equal to 5\n                // this size is just a small enough arbitrarily chosen number\n                // to make sure that we are not too strict, such as choosing 2 as\n                // the limit, but not too permissive, we don't want to let the\n                // queue grow too big\n                if (bufferQueue.size() >= 5) {\n                    ByteBuffer queuedBuffer = bufferQueue.poll();\n                    while (queuedBuffer != null) {\n                        cleanBuffer(queuedBuffer);\n                        queuedBuffer = bufferQueue.poll();\n                    }\n                } else {\n                    // this is the standard operation here, pick one buffer from\n                    // the queue and clean it\n                    final ByteBuffer queuedBuffer = bufferQueue.poll();\n                    if (queuedBuffer != null) {\n                        cleanBuffer(queuedBuffer);\n                    }\n                }\n                // put the buffer to be cleaned in the queue\n                // the goal here is to create a delay to make sure\n                // that the buffer is not immediately deallocated\n                // as there is a small window of time in which the\n                // buffer is still accessible via local variables;\n                // if a direct buffer is cleaned and then written to\n                // or read from, the behavior of the sdk is unpredictable\n                bufferQueue.add(buffer);\n            } catch (Throwable t) {\n                UndertowLogger.ROOT_LOGGER.directBufferDeallocationFailed(t);\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

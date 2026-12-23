@@ -1,0 +1,9 @@
+{
+  "fix_commit": "b8836d3148580ee8c77bf69bd678061fa3b1ab82",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "runner-core/src/main/java/org/apache/apisix/plugin/runner/server/ApplicationRunner.java"
+    }
+  ]
+}

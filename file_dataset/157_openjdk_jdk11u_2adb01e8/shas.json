@@ -1,0 +1,17 @@
+{
+  "fix_commit": "2adb01e8c5fbcc3dfa9f82df3deccb3a1705bf13",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/java.base/share/classes/com/sun/crypto/provider/RSACipher.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java.base/share/classes/sun/security/rsa/RSAPadding.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java.base/share/classes/sun/security/util/KeyUtil.java"
+    }
+  ]
+}

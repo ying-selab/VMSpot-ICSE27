@@ -1,0 +1,309 @@
+diff --git a/server-spi-private/src/main/java/org/keycloak/broker/provider/AbstractIdentityProvider.java b/server-spi-private/src/main/java/org/keycloak/broker/provider/AbstractIdentityProvider.java
+index c2f93a3dd60d..3c3fad2b7e2b 100755
+--- a/server-spi-private/src/main/java/org/keycloak/broker/provider/AbstractIdentityProvider.java
++++ b/server-spi-private/src/main/java/org/keycloak/broker/provider/AbstractIdentityProvider.java
+@@ -47,8 +47,9 @@ public abstract class AbstractIdentityProvider<C extends IdentityProviderModel>
+ 
+     protected static final Logger logger = Logger.getLogger(AbstractIdentityProvider.class);
+ 
+-    // The clientSession note flag to indicate that email provided by identityProvider was changed on updateProfile page
++    // The clientSession note flag to indicate that email or username provided by identityProvider was changed on updateProfile page
+     public static final String UPDATE_PROFILE_EMAIL_CHANGED = "UPDATE_PROFILE_EMAIL_CHANGED";
++    public static final String UPDATE_PROFILE_USERNAME_CHANGED = "UPDATE_PROFILE_USERNAME_CHANGED";
+ 
+     // clientSession.note flag specifies if we imported new user to keycloak (true) or we just linked to an existing keycloak user (false)
+     public static final String BROKER_REGISTERED_NEW_USER = "BROKER_REGISTERED_NEW_USER";
+diff --git a/server-spi-private/src/main/java/org/keycloak/forms/login/LoginFormsProvider.java b/server-spi-private/src/main/java/org/keycloak/forms/login/LoginFormsProvider.java
+index 9fbc1ed0ffc2..d1501fce6962 100755
+--- a/server-spi-private/src/main/java/org/keycloak/forms/login/LoginFormsProvider.java
++++ b/server-spi-private/src/main/java/org/keycloak/forms/login/LoginFormsProvider.java
+@@ -56,7 +56,7 @@ public interface LoginFormsProvider extends Provider {
+ 
+     Response createForm(String form);
+ 
+-    String getMessage(String message);
++    String getMessage(String message, Object... parameters);
+ 
+     Response createLoginUsernamePassword();
+ 
+diff --git a/services/src/main/java/org/keycloak/authentication/actiontoken/idpverifyemail/IdpVerifyAccountLinkActionTokenHandler.java b/services/src/main/java/org/keycloak/authentication/actiontoken/idpverifyemail/IdpVerifyAccountLinkActionTokenHandler.java
+index f942ff2e457d..0b745bf4fb8b 100644
+--- a/services/src/main/java/org/keycloak/authentication/actiontoken/idpverifyemail/IdpVerifyAccountLinkActionTokenHandler.java
++++ b/services/src/main/java/org/keycloak/authentication/actiontoken/idpverifyemail/IdpVerifyAccountLinkActionTokenHandler.java
+@@ -103,9 +103,10 @@ public Response handleToken(IdpVerifyAccountLinkActionToken token, ActionTokenCo
+                     authSession.getClient().getClientId(), authSession.getTabId(), AuthenticationProcessor.getClientData(session, authSession));
+             String confirmUri = builder.build(realm.getName()).toString();
+ 
+-            return session.getProvider(LoginFormsProvider.class)
+-                    .setAuthenticationSession(authSession)
+-                    .setSuccess(Messages.CONFIRM_ACCOUNT_LINKING, token.getIdentityProviderUsername(), token.getIdentityProviderAlias())
++            LoginFormsProvider forms = session.getProvider(LoginFormsProvider.class);
++            return forms.setAuthenticationSession(authSession)
++                    .setAttribute("messageHeader", forms.getMessage(Messages.CONFIRM_ACCOUNT_LINKING, token.getIdentityProviderUsername(), token.getIdentityProviderAlias()))
++                    .setSuccess(Messages.CONFIRM_ACCOUNT_LINKING_BODY, token.getIdentityProviderUsername(), token.getIdentityProviderAlias())
+                     .setAttribute(Constants.TEMPLATE_ATTR_ACTION_URI, confirmUri)
+                     .createInfoPage();
+         }
+diff --git a/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpConfirmLinkAuthenticator.java b/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpConfirmLinkAuthenticator.java
+index abaff35f11c8..57b3c1808f7c 100755
+--- a/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpConfirmLinkAuthenticator.java
++++ b/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpConfirmLinkAuthenticator.java
+@@ -30,6 +30,7 @@
+ import org.keycloak.services.ServicesLogger;
+ import org.keycloak.services.messages.Messages;
+ import org.keycloak.sessions.AuthenticationSessionModel;
++import org.keycloak.sessions.CommonClientSessionModel;
+ 
+ import jakarta.ws.rs.core.MultivaluedMap;
+ import jakarta.ws.rs.core.Response;
+@@ -50,10 +51,19 @@ protected void authenticateImpl(AuthenticationFlowContext context, SerializedBro
+             return;
+         }
+ 
++        // hide the review button if the idp review execution was not successfully executed before
++        boolean hideReviewButton = authSession.getExecutionStatus().entrySet().stream()
++                .filter(entry -> CommonClientSessionModel.ExecutionStatus.SUCCESS.equals(entry.getValue()))
++                .map(entry -> context.getRealm().getAuthenticationExecutionById(entry.getKey()))
++                .filter(exec -> IdpReviewProfileAuthenticatorFactory.PROVIDER_ID.equals(exec.getAuthenticator()))
++                .findAny()
++                .isEmpty();
++
+         ExistingUserInfo duplicationInfo = ExistingUserInfo.deserialize(existingUserInfo);
+         Response challenge = context.form()
+                 .setStatus(Response.Status.OK)
+                 .setAttribute(LoginFormsProvider.IDENTITY_PROVIDER_BROKER_CONTEXT, brokerContext)
++                .setAttribute("hideReviewButton", hideReviewButton ? Boolean.TRUE : null)
+                 .setError(Messages.FEDERATED_IDENTITY_CONFIRM_LINK_MESSAGE, duplicationInfo.getDuplicateAttributeName(), duplicationInfo.getDuplicateAttributeValue())
+                 .createIdpLinkConfirmLinkPage();
+         context.challenge(challenge);
+diff --git a/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpEmailVerificationAuthenticator.java b/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpEmailVerificationAuthenticator.java
+index 0f9e74b486b1..10edd4d03578 100755
+--- a/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpEmailVerificationAuthenticator.java
++++ b/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpEmailVerificationAuthenticator.java
+@@ -23,6 +23,7 @@
+ import org.keycloak.authentication.AuthenticationProcessor;
+ import org.keycloak.authentication.actiontoken.idpverifyemail.IdpVerifyAccountLinkActionToken;
+ import org.keycloak.authentication.authenticators.broker.util.SerializedBrokeredIdentityContext;
++import org.keycloak.broker.provider.AbstractIdentityProvider;
+ import org.keycloak.broker.provider.BrokeredIdentityContext;
+ import org.keycloak.common.util.Time;
+ import org.keycloak.email.EmailException;
+@@ -70,6 +71,13 @@ protected void authenticateImpl(AuthenticationFlowContext context, SerializedBro
+             return;
+         }
+ 
++        if (Boolean.parseBoolean(context.getAuthenticationSession().getAuthNote(AbstractIdentityProvider.UPDATE_PROFILE_USERNAME_CHANGED))
++                || Boolean.parseBoolean(context.getAuthenticationSession().getAuthNote(AbstractIdentityProvider.UPDATE_PROFILE_EMAIL_CHANGED))) {
++            logger.debug("Email or username changed on review. Ignoring email verification authenticator.");
++            context.attempted();
++            return;
++        }
++
+         if (Objects.equals(authSession.getAuthNote(VERIFY_ACCOUNT_IDP_USERNAME), brokerContext.getUsername())) {
+             UserModel existingUser = getExistingUser(session, realm, authSession);
+ 
+diff --git a/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpReviewProfileAuthenticator.java b/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpReviewProfileAuthenticator.java
+index 3846ef715c06..49a292c113ff 100755
+--- a/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpReviewProfileAuthenticator.java
++++ b/services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpReviewProfileAuthenticator.java
+@@ -202,12 +202,21 @@ public String getFederationLink() {
+         UserProfile profile = profileProvider.create(UserProfileContext.IDP_REVIEW, attributes, updatedProfile);
+ 
+         try {
+-            String oldEmail = userCtx.getEmail();
+-
+             profile.update((attributeName, userModel, oldValue) -> {
+-                if (attributeName.equals(UserModel.EMAIL)) {
++                if (attributeName.equals(UserModel.USERNAME)) {
++                    context.getAuthenticationSession().setAuthNote(AbstractIdentityProvider.UPDATE_PROFILE_USERNAME_CHANGED, "true");
++                    event.clone().event(EventType.UPDATE_PROFILE)
++                            .detail(Details.CONTEXT, UserProfileContext.IDP_REVIEW.name())
++                            .detail(Details.PREF_PREVIOUS + UserModel.USERNAME, oldValue)
++                            .detail(Details.PREF_UPDATED + UserModel.USERNAME, profile.getAttributes().getFirst(UserModel.USERNAME))
++                            .success();
++                } else if (attributeName.equals(UserModel.EMAIL)) {
+                     context.getAuthenticationSession().setAuthNote(AbstractIdentityProvider.UPDATE_PROFILE_EMAIL_CHANGED, "true");
+-                    event.clone().event(EventType.UPDATE_EMAIL).detail(Details.CONTEXT, UserProfileContext.IDP_REVIEW.name()).detail(Details.PREVIOUS_EMAIL, oldEmail).detail(Details.UPDATED_EMAIL, profile.getAttributes().getFirst(UserModel.EMAIL)).success();
++                    event.clone().event(EventType.UPDATE_EMAIL)
++                            .detail(Details.CONTEXT, UserProfileContext.IDP_REVIEW.name())
++                            .detail(Details.PREVIOUS_EMAIL, oldValue)
++                            .detail(Details.UPDATED_EMAIL, profile.getAttributes().getFirst(UserModel.EMAIL))
++                            .success();
+                 }
+             });
+         } catch (ValidationException pve) {
+diff --git a/services/src/main/java/org/keycloak/forms/login/freemarker/FreeMarkerLoginFormsProvider.java b/services/src/main/java/org/keycloak/forms/login/freemarker/FreeMarkerLoginFormsProvider.java
+index 77e7c207ca54..bd1cca95a35b 100755
+--- a/services/src/main/java/org/keycloak/forms/login/freemarker/FreeMarkerLoginFormsProvider.java
++++ b/services/src/main/java/org/keycloak/forms/login/freemarker/FreeMarkerLoginFormsProvider.java
+@@ -468,8 +468,8 @@ protected void handleMessages(Locale locale, Properties messagesBundle) {
+     }
+ 
+     @Override
+-    public String getMessage(String message) {
+-        return formatMessage(new FormMessage(null, message));
++    public String getMessage(String message, Object... parameters) {
++        return formatMessage(new FormMessage(null, message, parameters));
+     }
+ 
+     /**
+diff --git a/services/src/main/java/org/keycloak/services/messages/Messages.java b/services/src/main/java/org/keycloak/services/messages/Messages.java
+index 17f31b89acf0..544becaabf05 100755
+--- a/services/src/main/java/org/keycloak/services/messages/Messages.java
++++ b/services/src/main/java/org/keycloak/services/messages/Messages.java
+@@ -215,6 +215,8 @@ public class Messages {
+ 
+     public static final String CONFIRM_ACCOUNT_LINKING = "confirmAccountLinking";
+ 
++    public static final String CONFIRM_ACCOUNT_LINKING_BODY = "confirmAccountLinkingBody";
++
+     public static final String CONFIRM_EMAIL_ADDRESS_VERIFICATION = "confirmEmailAddressVerification";
+ 
+     public static final String CONFIRM_EXECUTION_OF_ACTIONS = "confirmExecutionOfActions";
+diff --git a/testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/pages/IdpConfirmLinkPage.java b/testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/pages/IdpConfirmLinkPage.java
+index 72cec78e1f28..fd7ccc363327 100644
+--- a/testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/pages/IdpConfirmLinkPage.java
++++ b/testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/pages/IdpConfirmLinkPage.java
+@@ -17,6 +17,7 @@
+ 
+ package org.keycloak.testsuite.pages;
+ 
++import org.keycloak.testsuite.util.UIUtils;
+ import org.openqa.selenium.WebElement;
+ import org.openqa.selenium.support.FindBy;
+ 
+@@ -47,6 +48,10 @@ public void clickReviewProfile() {
+         updateProfileButton.click();
+     }
+ 
++    public boolean isReviewProfileDisplayed() {
++        return UIUtils.isElementVisible(updateProfileButton);
++    }
++
+     public void clickLinkAccount() {
+         linkAccountButton.click();
+     }
+diff --git a/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/broker/AbstractFirstBrokerLoginTest.java b/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/broker/AbstractFirstBrokerLoginTest.java
+index 6bcd647d79f4..2a48ffaf2144 100644
+--- a/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/broker/AbstractFirstBrokerLoginTest.java
++++ b/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/broker/AbstractFirstBrokerLoginTest.java
+@@ -14,12 +14,15 @@
+ import org.keycloak.admin.client.resource.IdentityProviderResource;
+ import org.keycloak.admin.client.resource.RealmResource;
+ import org.keycloak.admin.client.resource.UserResource;
++import org.keycloak.authentication.authenticators.broker.IdpReviewProfileAuthenticatorFactory;
+ import org.keycloak.broker.provider.HardcodedUserSessionAttributeMapper;
+ import org.keycloak.common.util.MultivaluedHashMap;
+ import org.keycloak.events.Details;
+ import org.keycloak.events.EventType;
++import org.keycloak.models.AuthenticationExecutionModel;
+ import org.keycloak.models.IdentityProviderMapperModel;
+ import org.keycloak.models.IdentityProviderSyncMode;
++import org.keycloak.representations.idm.AuthenticationExecutionInfoRepresentation;
+ import org.keycloak.representations.idm.ComponentRepresentation;
+ import org.keycloak.representations.idm.EventRepresentation;
+ import org.keycloak.representations.idm.FederatedIdentityRepresentation;
+@@ -48,7 +51,6 @@
+ import static org.junit.Assert.assertEquals;
+ import static org.hamcrest.MatcherAssert.assertThat;
+ import static org.hamcrest.Matchers.startsWith;
+-import static org.junit.Assert.assertNotNull;
+ import static org.junit.Assert.assertTrue;
+ import static org.keycloak.storage.UserStorageProviderModel.IMPORT_ENABLED;
+ import static org.keycloak.testsuite.admin.ApiUtil.removeUserByUsername;
+@@ -824,6 +826,85 @@ public void testLinkAccountWithEmailVerified() {
+         assertTrue(realm.users().get(linkedUserId).toRepresentation().isEmailVerified());
+     }
+ 
++    @Test
++    public void testLinkAccountModifyingEmailLinkingByEmailNotAllowed() {
++        RealmResource providerRealm = adminClient.realm(bc.providerRealmName());
++
++        configureSMTPServer();
++
++        // change provider user email to changed@localhost.com
++        UserRepresentation userProvider = ApiUtil.findUserByUsername(providerRealm, bc.getUserLogin());
++        userProvider.setEmail("changed@localhost.com");
++        providerRealm.users().get(userProvider.getId()).update(userProvider);
++
++        //create user on consumer's site with the correct email
++        final String linkedUserId = createUser(bc.getUserLogin());
++
++        //test
++        oauth.config().clientId("broker-app");
++        loginPage.open(bc.consumerRealmName());
++
++        logInWithBroker(bc);
++
++        waitForPage(driver, "update account information", false);
++        Assert.assertTrue(updateAccountInformationPage.isCurrent());
++        Assert.assertTrue("We must be on correct realm right now",
++                driver.getCurrentUrl().contains("/auth/realms/" + bc.consumerRealmName() + "/"));
++
++        // update the email to the correct one
++        log.debug("Updating info on updateAccount page");
++        updateAccountInformationPage.updateAccountInformation(USER_EMAIL, "Firstname", "Lastname");
++
++        //link account
++        waitForPage(driver, "account already exists", false);
++        idpConfirmLinkPage.clickLinkAccount();
++
++        //it should start the link using username and password as email has been changed
++        assertEquals("Authenticate to link your account with " + bc.getIDPAlias(), loginPage.getInfoMessage());
++
++        loginPage.login("password");
++        Assert.assertTrue(appPage.isCurrent());
++
++        assertNumFederatedIdentities(linkedUserId, 1);
++    }
++
++    @Test
++    public void testLinkAccountReviewDisabled() throws Exception {
++        RealmResource consumerRealm = adminClient.realm(bc.consumerRealmName());
++
++        // disable the idp review step
++        AuthenticationExecutionInfoRepresentation idpReviewProfileExec = consumerRealm.flows().getExecutions("first broker login").stream()
++                .filter(execution -> IdpReviewProfileAuthenticatorFactory.PROVIDER_ID.equals(execution.getProviderId()))
++                .findAny()
++                .orElse(null);
++        Assert.assertNotNull("IdpReviewProfileAuthenticator execution not found", idpReviewProfileExec);
++        idpReviewProfileExec.setRequirement(AuthenticationExecutionModel.Requirement.DISABLED.name());
++        consumerRealm.flows().updateExecutions("first broker login", idpReviewProfileExec);
++
++        //create user on consumer's site with the correct email
++        final String linkedUserId = createUser(bc.getUserLogin());
++
++        //test
++        oauth.config().clientId("broker-app");
++        loginPage.open(bc.consumerRealmName());
++
++        logInWithBroker(bc);
++
++        // no review displayed and button in link not available
++        waitForPage(driver, "account already exists", false);
++        Assert.assertTrue("We must be on correct realm right now",
++                driver.getCurrentUrl().contains("/auth/realms/" + bc.consumerRealmName() + "/"));
++        Assert.assertFalse("Review Profile button is displayed", idpConfirmLinkPage.isReviewProfileDisplayed());
++        idpConfirmLinkPage.clickLinkAccount();
++
++        //linking the account using password as email not configured
++        assertEquals("Authenticate to link your account with " + bc.getIDPAlias(), loginPage.getInfoMessage());
++
++        loginPage.login("password");
++        Assert.assertTrue(appPage.isCurrent());
++
++        assertNumFederatedIdentities(linkedUserId, 1);
++    }
+ 
+     /**
+      * Refers to in old test suite: org.keycloak.testsuite.broker.AbstractKeycloakIdentityProviderTest#testSuccessfulAuthenticationWithoutUpdateProfile_emailProvided_emailVerifyEnabled
+@@ -1051,7 +1132,8 @@ public void testLinkAccountByEmailVerificationInAnotherBrowser() {
+ 
+         // in the second browser confirm the mail
+         driver2.navigate().to(url);
+-        assertThat(driver2.findElement(By.className("instruction")).getText(), startsWith("Confirm linking the account"));
++        assertThat(driver2.findElement(By.id("kc-page-title")).getText(), startsWith("Confirm linking the account"));
++        assertThat(driver2.findElement(By.className("instruction")).getText(), startsWith("If you link the account, you will also be able to login using account"));
+         driver2.findElement(By.linkText("» Click here to proceed")).click();
+         assertThat(driver2.findElement(By.className("instruction")).getText(), startsWith("You successfully verified your email."));
+ 

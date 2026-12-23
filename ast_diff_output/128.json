@@ -1,0 +1,54 @@
+[
+    {
+        "path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/after/src/main/java/cz/mendelu/xotradov/MoveAction.java",
+        "symbol": "MoveAction.@RequirePOST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@RequirePOST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/after/src/main/java/cz/mendelu/xotradov/MoveAction.java",
+        "symbol": "org.kohsuke.stapler.interceptor.RequirePOST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.interceptor.RequirePOST",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/before/src/main/java/cz/mendelu/xotradov/MoveAction.java",
+        "after_path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/after/src/main/java/cz/mendelu/xotradov/MoveAction.java",
+        "symbol": "MoveAction.doMove(StaplerRequest,StaplerResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Main method responsible for receiving request from user\n     * @param request Stapler request from user\n     * @param response Stapler response send back to users browser\n     */\n    public void doMove(final StaplerRequest request, final StaplerResponse response) {\n        Jenkins j;\n        if ((j = Jenkins.getInstanceOrNull()) != null) {\n            Queue queue = j.getQueue();\n            if (queue != null & j.hasPermission(PermissionHandler.SIMPLE_QUEUE_MOVE_PERMISSION)) {\n                try {\n                    String idParam = request.getParameter(ITEM_ID_PARAM_NAME);\n                    Queue.Item item = null;\n                    try {\n                        item = queue.getItem(Long.parseLong(idParam));\n                    } catch (NumberFormatException nfe) {\n                        item = findIemByName(queue, idParam);\n                    }\n                    MoveType moveType = MoveType.valueOf(request.getParameter(MOVE_TYPE_PARAM_NAME));\n                    View view = j.getView(request.getParameter(VIEW_NAME_PARAM_NAME));\n                    if (item != null) {\n                        move(queue, item, moveType, view);\n                        Queue.getInstance().maintain();\n                    } else {\n                        logger.info(\"Wrong item id \" + idParam + \" (or not found in view \" + request.getParameter(VIEW_NAME_PARAM_NAME) + \")\");\n                    }\n                } catch (IllegalArgumentException iae) {\n                    logger.info(\"Wrong move type \" + request.getParameter(MOVE_TYPE_PARAM_NAME));\n                } catch (Exception ex) {\n                    logger.info(\"unable to simple-queue item \" + request.getParameterMap().entrySet().stream().map(a -> a.getKey() + \": \" + Arrays.stream(a.getValue()).collect(\n                            Collectors.joining(\",\"))).collect(Collectors.joining(\"; \")));\n                }\n            }\n        }\n        try {\n            response.forwardToPreviousPage(request);\n        } catch (Exception e) {\n            logger.warning(e.toString());\n        }\n    }",
+        "after_fix": "/**\n     * Main method responsible for receiving request from user\n     * @param request Stapler request from user\n     * @param response Stapler response send back to users browser\n     */\n    @RequirePOST\n    public void doMove(final StaplerRequest request, final StaplerResponse response) {\n        Jenkins j;\n        if ((j = Jenkins.getInstanceOrNull()) != null) {\n            Queue queue = j.getQueue();\n            if (queue != null & j.hasPermission(PermissionHandler.SIMPLE_QUEUE_MOVE_PERMISSION)) {\n                try {\n                    String idParam = request.getParameter(ITEM_ID_PARAM_NAME);\n                    Queue.Item item = null;\n                    try {\n                        item = queue.getItem(Long.parseLong(idParam));\n                    } catch (NumberFormatException nfe) {\n                        item = findIemByName(queue, idParam);\n                    }\n                    MoveType moveType = MoveType.valueOf(request.getParameter(MOVE_TYPE_PARAM_NAME));\n                    View view = j.getView(request.getParameter(VIEW_NAME_PARAM_NAME));\n                    if (item != null) {\n                        move(queue, item, moveType, view);\n                        Queue.getInstance().maintain();\n                    } else {\n                        logger.info(\"Wrong item id \" + idParam + \" (or not found in view \" + request.getParameter(VIEW_NAME_PARAM_NAME) + \")\");\n                    }\n                } catch (IllegalArgumentException iae) {\n                    logger.info(\"Wrong move type \" + request.getParameter(MOVE_TYPE_PARAM_NAME));\n                } catch (Exception ex) {\n                    logger.info(\"unable to simple-queue item \" + request.getParameterMap().entrySet().stream().map(a -> a.getKey() + \": \" + Arrays.stream(a.getValue()).collect(\n                            Collectors.joining(\",\"))).collect(Collectors.joining(\"; \")));\n                }\n            }\n        }\n        try {\n            response.forwardToPreviousPage(request);\n        } catch (Exception e) {\n            logger.warning(e.toString());\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/after/src/main/java/cz/mendelu/xotradov/ResetAction.java",
+        "symbol": "ResetAction.@RequirePOST",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@RequirePOST",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/after/src/main/java/cz/mendelu/xotradov/ResetAction.java",
+        "symbol": "org.kohsuke.stapler.interceptor.RequirePOST",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.stapler.interceptor.RequirePOST",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/before/src/main/java/cz/mendelu/xotradov/ResetAction.java",
+        "after_path": "file_dataset/128_jenkinsci_simple-queue-plugin_c1094666/after/src/main/java/cz/mendelu/xotradov/ResetAction.java",
+        "symbol": "ResetAction.doReset(StaplerRequest,StaplerResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void doReset(final StaplerRequest request, final StaplerResponse response) {\n        if (!Jenkins.get().hasPermission(PermissionHandler.SIMPLE_QUEUE_RESET_PERMISSION)) return;\n        QueueSorter queueSorter = Jenkins.get().getQueue().getSorter();\n        if (queueSorter instanceof SimpleQueueSorter){\n            ((SimpleQueueSorter) queueSorter).reset();\n        }\n        try {\n            response.sendRedirect2(request.getRootPath());\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }",
+        "after_fix": "@RequirePOST\n    public void doReset(final StaplerRequest request, final StaplerResponse response) {\n        if (!Jenkins.get().hasPermission(PermissionHandler.SIMPLE_QUEUE_RESET_PERMISSION)) return;\n        QueueSorter queueSorter = Jenkins.get().getQueue().getSorter();\n        if (queueSorter instanceof SimpleQueueSorter){\n            ((SimpleQueueSorter) queueSorter).reset();\n        }\n        try {\n            response.sendRedirect2(request.getRootPath());\n        } catch (IOException e) {\n            throw new RuntimeException(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

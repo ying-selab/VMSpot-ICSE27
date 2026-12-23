@@ -1,0 +1,158 @@
+[
+    {
+        "before_path": "file_dataset/040_keycloak_keycloak_faa1c194/before/quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java",
+        "after_path": "file_dataset/040_keycloak_keycloak_faa1c194/after/quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java",
+        "symbol": "TruststoreOptions.HOSTNAME_VERIFICATION_POLICY",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "public static final Option<HostnameVerificationPolicy> HOSTNAME_VERIFICATION_POLICY = new OptionBuilder<>(\"tls-hostname-verifier\", HostnameVerificationPolicy.class)\n            .category(OptionCategory.TRUSTSTORE)\n            .description(\"The TLS hostname verification policy for out-going HTTPS and SMTP requests.\")\n            .defaultValue(HostnameVerificationPolicy.DEFAULT)\n            .deprecatedValues(\"STRICT and WILDCARD have been deprecated, use DEFAULT instead.\", HostnameVerificationPolicy.STRICT, HostnameVerificationPolicy.WILDCARD)\n            .build();",
+        "after_fix": "public static final Option<HostnameVerificationPolicy> HOSTNAME_VERIFICATION_POLICY = new OptionBuilder<>(\"tls-hostname-verifier\", HostnameVerificationPolicy.class)\n            .category(OptionCategory.TRUSTSTORE)\n            .description(\"The TLS hostname verification policy for out-going HTTPS and SMTP requests. ANY should not be used in production.\")\n            .defaultValue(HostnameVerificationPolicy.DEFAULT)\n            .deprecatedValues(\"STRICT and WILDCARD have been deprecated, use DEFAULT instead.\", HostnameVerificationPolicy.STRICT, HostnameVerificationPolicy.WILDCARD)\n            .build();",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "JSSETruststoreConfigurator.checkServerTrusted(X509Certificate[],String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public void checkServerTrusted(X509Certificate[] certs, String authType) {\n                        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "JSSETruststoreConfigurator.getAcceptedIssuers()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public X509Certificate[] getAcceptedIssuers() {\n                            return new X509Certificate[0];\n                        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "JSSETruststoreConfigurator.checkClientTrusted(X509Certificate[],String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public void checkClientTrusted(X509Certificate[] certs, String authType) {\n                        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "org.keycloak.common.enums.HostnameVerificationPolicy",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.keycloak.common.enums.HostnameVerificationPolicy",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "javax.net.ssl.X509TrustManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.net.ssl.X509TrustManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "java.security.cert.X509Certificate",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.security.cert.X509Certificate",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/040_keycloak_keycloak_faa1c194/before/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "after_path": "file_dataset/040_keycloak_keycloak_faa1c194/after/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java",
+        "symbol": "JSSETruststoreConfigurator.getTrustManagers()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public TrustManager[] getTrustManagers() {\n        if (provider == null) {\n            return null;\n        }\n\n        if (getProvider().getPolicy() == HostnameVerificationPolicy.ANY) {\n            return new TrustManager[] {\n                    new X509TrustManager() {\n                        public X509Certificate[] getAcceptedIssuers() {\n                            return new X509Certificate[0];\n                        }\n\n                        public void checkClientTrusted(X509Certificate[] certs, String authType) {\n                        }\n\n                        public void checkServerTrusted(X509Certificate[] certs, String authType) {\n                        }\n                    }\n            };\n        }\n\n        if (tm == null) {\n            synchronized (this) {\n                if (tm == null) {\n                    TrustManagerFactory tmf = null;\n                    try {\n                        tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());\n                        tmf.init(provider.getTruststore());\n                        tm = tmf.getTrustManagers();\n                    } catch (Exception e) {\n                        throw new RuntimeException(\"Failed to initialize TrustManager: \", e);\n                    }\n                }\n            }\n        }\n        return tm;\n    }",
+        "after_fix": "public TrustManager[] getTrustManagers() {\n        if (provider == null) {\n            return null;\n        }\n\n        if (tm == null) {\n            synchronized (this) {\n                if (tm == null) {\n                    TrustManagerFactory tmf = null;\n                    try {\n                        tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm());\n                        tmf.init(provider.getTruststore());\n                        tm = tmf.getTrustManagers();\n                    } catch (Exception e) {\n                        throw new RuntimeException(\"Failed to initialize TrustManager: \", e);\n                    }\n                }\n            }\n        }\n        return tm;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.test02VerifyEmailWithSslWrongCertificateAndAnyHostnamePolicy()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test02VerifyEmailWithSslWrongCertificateAndAnyHostnamePolicy() throws Exception {\n        testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);\n        try {\n            test01VerifyEmailWithSslWrongCertificate();\n        } finally {\n            testingClient.testing().reenableTruststoreSpi();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.test03erifyEmailWithSslWrongHostname()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test03erifyEmailWithSslWrongHostname() throws Exception {\n        UserRepresentation user = ApiUtil.findUserByUsername(testRealm(), \"test-user@localhost\");\n\n        try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())\n                .setSmtpServer(\"host\", \"localhost.localdomain\")\n                .update()) {\n            SslMailServer.startWithSsl(this.getClass().getClassLoader().getResource(SslMailServer.PRIVATE_KEY).getFile());\n            oauth.openLoginForm();\n            loginPage.form().login(user.getUsername(), \"password\");\n\n            events.expectRequiredAction(EventType.SEND_VERIFY_EMAIL_ERROR)\n                    .error(Errors.EMAIL_SEND_FAILED)\n                    .user(user.getId())\n                    .client(\"test-app\")\n                    .detail(Details.USERNAME, \"test-user@localhost\")\n                    .detail(Details.EMAIL, \"test-user@localhost\")\n                    .removeDetail(Details.REDIRECT_URI)\n                    .assertEvent();\n\n            // Email wasn't send\n            Assert.assertNull(SslMailServer.getLastReceivedMessage());\n\n            // Email wasn't sent, and we notify end user about that.\n            assertEquals(\"Failed to send email, please try again later.\",\n                    errorPage.getError());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.test06VerifyEmailOpportunisticEncryptionWithAnyHostnamePolicy()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test06VerifyEmailOpportunisticEncryptionWithAnyHostnamePolicy() throws Exception {\n        testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);\n        try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())\n                .setSmtpServer(\"host\", \"localhost.localdomain\")\n                .setSmtpServer(\"auth\", \"true\")\n                .setSmtpServer(\"ssl\", \"false\")\n                .setSmtpServer(\"starttls\", \"false\")\n                .setSmtpServer(\"user\", \"user\")\n                .setSmtpServer(\"password\", \"password\")\n                .update()) {\n            verifyEmailWithSslEnabled(true);\n        } finally {\n            testingClient.testing().reenableTruststoreSpi();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.test05VerifyEmailWithSslWrongHostnameButAnyHostnamePolicy()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test05VerifyEmailWithSslWrongHostnameButAnyHostnamePolicy() throws Exception {\n        testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);\n        try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())\n                .setSmtpServer(\"host\", \"localhost.localdomain\")\n                .update()) {\n            test04VerifyEmailWithSslEnabled();\n        } finally {\n            testingClient.testing().reenableTruststoreSpi();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.test01VerifyEmailWithSslWrongCertificate()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test01VerifyEmailWithSslWrongCertificate() throws Exception {\n        UserRepresentation user = ApiUtil.findUserByUsername(testRealm(), \"test-user@localhost\");\n\n        SslMailServer.startWithSsl(this.getClass().getClassLoader().getResource(SslMailServer.INVALID_KEY).getFile());\n        oauth.openLoginForm();\n        loginPage.form().login(user.getUsername(), \"password\");\n\n        events.expectRequiredAction(EventType.SEND_VERIFY_EMAIL_ERROR)\n                .error(Errors.EMAIL_SEND_FAILED)\n                .user(user.getId())\n                .client(\"test-app\")\n                .detail(Details.USERNAME, \"test-user@localhost\")\n                .detail(Details.EMAIL, \"test-user@localhost\")\n                .removeDetail(Details.REDIRECT_URI)\n                .assertEvent();\n\n        // Email wasn't send\n        Assert.assertNull(SslMailServer.getLastReceivedMessage());\n\n        // Email wasn't sent, and we notify end user about that.\n        assertEquals(\"Failed to send email, please try again later.\",\n                errorPage.getError());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.test04VerifyEmailWithSslEnabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test04VerifyEmailWithSslEnabled() {\n        verifyEmailWithSslEnabled(false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.verifyEmailWithSslWrongHostname()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void verifyEmailWithSslWrongHostname() throws Exception {\n        UserRepresentation user = ApiUtil.findUserByUsername(testRealm(), \"test-user@localhost\");\n\n        try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())\n                .setSmtpServer(\"host\", \"localhost.localdomain\")\n                .update()) {\n            SslMailServer.startWithSsl(this.getClass().getClassLoader().getResource(SslMailServer.PRIVATE_KEY).getFile());\n            oauth.openLoginForm();\n            loginPage.form().login(user.getUsername(), \"password\");\n\n            events.expectRequiredAction(EventType.SEND_VERIFY_EMAIL_ERROR)\n                    .error(Errors.EMAIL_SEND_FAILED)\n                    .user(user.getId())\n                    .client(\"test-app\")\n                    .detail(Details.USERNAME, \"test-user@localhost\")\n                    .detail(Details.EMAIL, \"test-user@localhost\")\n                    .removeDetail(Details.REDIRECT_URI)\n                    .assertEvent();\n\n            // Email wasn't send\n            Assert.assertNull(SslMailServer.getLastReceivedMessage());\n\n            // Email wasn't sent, and we notify end user about that.\n            assertEquals(\"Failed to send email, please try again later.\",\n                    errorPage.getError());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.verifyEmailWithSslEnabled()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void verifyEmailWithSslEnabled() {\n        verifyEmailWithSslEnabled(false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.verifyEmailWithSslWrongHostnameButAnyHostnamePolicy()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void verifyEmailWithSslWrongHostnameButAnyHostnamePolicy() throws Exception {\n        testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);\n        try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())\n                .setSmtpServer(\"host\", \"localhost.localdomain\")\n                .update()) {\n            verifyEmailWithSslEnabled();\n        } finally {\n            testingClient.testing().reenableTruststoreSpi();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.verifyEmailWithSslWrongCertificate()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void verifyEmailWithSslWrongCertificate() throws Exception {\n        UserRepresentation user = ApiUtil.findUserByUsername(testRealm(), \"test-user@localhost\");\n\n        SslMailServer.startWithSsl(this.getClass().getClassLoader().getResource(SslMailServer.INVALID_KEY).getFile());\n        oauth.openLoginForm();\n        loginPage.form().login(user.getUsername(), \"password\");\n\n        events.expectRequiredAction(EventType.SEND_VERIFY_EMAIL_ERROR)\n                .error(Errors.EMAIL_SEND_FAILED)\n                .user(user.getId())\n                .client(\"test-app\")\n                .detail(Details.USERNAME, \"test-user@localhost\")\n                .detail(Details.EMAIL, \"test-user@localhost\")\n                .removeDetail(Details.REDIRECT_URI)\n                .assertEvent();\n\n        // Email wasn't send\n        Assert.assertNull(SslMailServer.getLastReceivedMessage());\n\n        // Email wasn't sent, and we notify end user about that.\n        assertEquals(\"Failed to send email, please try again later.\",\n                errorPage.getError());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/040_keycloak_keycloak_faa1c194/after/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java",
+        "symbol": "TrustStoreEmailTest.verifyEmailOpportunisticEncryptionWithAnyHostnamePolicy()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    public void verifyEmailOpportunisticEncryptionWithAnyHostnamePolicy() throws Exception {\n        testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);\n        try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())\n                .setSmtpServer(\"host\", \"localhost.localdomain\")\n                .setSmtpServer(\"auth\", \"true\")\n                .setSmtpServer(\"ssl\", \"false\")\n                .setSmtpServer(\"starttls\", \"false\")\n                .setSmtpServer(\"user\", \"user\")\n                .setSmtpServer(\"password\", \"password\")\n                .update()) {\n            verifyEmailWithSslEnabled(true);\n        } finally {\n            testingClient.testing().reenableTruststoreSpi();\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

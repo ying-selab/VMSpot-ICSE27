@@ -1,0 +1,17 @@
+{
+  "fix_commit": "130d36d8492ef9e4eb22952c17c92423cb35fd06",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/valves/rewrite/RewriteValve.java"
+    },
+    {
+      "status": "M",
+      "path": "test/org/apache/catalina/startup/TomcatBaseTest.java"
+    },
+    {
+      "status": "M",
+      "path": "test/org/apache/catalina/valves/rewrite/TestRewriteValve.java"
+    }
+  ]
+}

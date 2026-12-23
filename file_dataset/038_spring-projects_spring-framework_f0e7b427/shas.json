@@ -1,0 +1,13 @@
+{
+  "fix_commit": "f0e7b42704e6b33958f242d91bd690d6ef7ada9c",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-web/src/main/java/org/springframework/http/ContentDisposition.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-web/src/test/java/org/springframework/http/ContentDispositionTests.java"
+    }
+  ]
+}

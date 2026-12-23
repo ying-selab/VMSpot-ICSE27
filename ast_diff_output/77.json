@@ -1,0 +1,90 @@
+[
+    {
+        "path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.doFillElasticsearchCredentialsIdItems(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@RequirePOST\n        public ListBoxModel doFillElasticsearchCredentialsIdItems(\n                @QueryParameter String elasticsearchCredentialsId) {\n            if (!isAuthorized()) {\n                return new StandardListBoxModel();\n            }\n\n            return new StandardListBoxModel().includeEmptyValue()\n                    .includeAs(ACL.SYSTEM2, (Item) null, StandardUsernameCredentials.class)\n                    .includeCurrentValue(elasticsearchCredentialsId);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.doCheckElasticsearchCredentialsId(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@RequirePOST\n        public FormValidation doCheckElasticsearchCredentialsId(\n                @QueryParameter String elasticsearchCredentialsId) {\n            if (!isAuthorized()) {\n                return FormValidation.error(\"You do not have permission to configure this setting.\");\n            }\n\n            if (elasticsearchCredentialsId == null || elasticsearchCredentialsId.isEmpty()) {\n                return FormValidation.error(\"Elasticsearch credentials are missing\");\n            }\n            try {\n                new HttpAuthHeaderFactory(elasticsearchCredentialsId).createAuthHeader();\n            } catch (CredentialsNotFoundException e) {\n                return FormValidation.error(\"Elasticsearch credentials are not valid\");\n            }\n            return FormValidation.ok();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.isAuthorized()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n         * Checks if the user has permission to configure the backend.\n         * @return true if the user is authorized, false otherwise\n         */\n        private boolean isAuthorized() {\n            return Jenkins.get().hasPermission(Jenkins.ADMINISTER);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/before/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.doFillElasticsearchCredentialsIdItems(Item,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@RequirePOST\n        public ListBoxModel doFillElasticsearchCredentialsIdItems(Item context,\n                @QueryParameter String elasticsearchCredentialsId) {\n            if (context == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER)\n                    || context != null && !context.hasPermission(Item.CONFIGURE)) {\n                return new StandardListBoxModel();\n            }\n\n            return new StandardListBoxModel().includeEmptyValue()\n                    .includeAs(ACL.SYSTEM2, context, StandardUsernameCredentials.class)\n                    .includeCurrentValue(elasticsearchCredentialsId);\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/before/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.doCheckElasticsearchCredentialsId(Item,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@RequirePOST\n        public FormValidation doCheckElasticsearchCredentialsId(Item context,\n                @QueryParameter String elasticsearchCredentialsId) {\n            if (context == null && !Jenkins.get().hasPermission(Jenkins.ADMINISTER)\n                    || context != null && !context.hasPermission(Item.CONFIGURE)) {\n                return FormValidation.ok();\n            }\n\n            if (elasticsearchCredentialsId == null || elasticsearchCredentialsId.isEmpty()) {\n                return FormValidation.error(\"Elasticsearch credentials are missing\");\n            }\n            try {\n                new HttpAuthHeaderFactory(elasticsearchCredentialsId).createAuthHeader();\n            } catch (CredentialsNotFoundException e) {\n                return FormValidation.error(\"Elasticsearch credentials are not valid\");\n            }\n            return FormValidation.ok();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/before/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "after_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.doValidate(String,boolean,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@RequirePOST\n        public FormValidation doValidate(@QueryParameter String elasticsearchUrl,\n                @QueryParameter boolean disableSslVerifications, @QueryParameter String elasticsearchCredentialsId) {\n            FormValidation elasticsearchUrlValidation = doCheckElasticsearchUrl(elasticsearchUrl);\n            if (elasticsearchUrlValidation.kind != FormValidation.Kind.OK) {\n                return elasticsearchUrlValidation;\n            }\n            try (ElasticsearchLogStorageRetriever elasticsearchLogStorageRetriever = new ElasticsearchLogStorageRetriever(\n                    elasticsearchUrl,\n                    disableSslVerifications,\n                    elasticsearchCredentialsId,\n                    ObservabilityBackend.ERROR_TEMPLATE,\n                    TemplateBindingsProvider.empty())) {\n\n                return FormValidation.aggregate(elasticsearchLogStorageRetriever.checkElasticsearchSetup());\n            } catch (NoSuchElementException e) {\n                return FormValidation.error(\"No credentials found for id '\" + elasticsearchCredentialsId + \"'\");\n            } catch (Exception e) {\n                return FormValidation.error(e, e.getMessage());\n            }\n        }",
+        "after_fix": "@RequirePOST\n        public FormValidation doValidate(@QueryParameter String elasticsearchUrl,\n                @QueryParameter boolean disableSslVerifications, @QueryParameter String elasticsearchCredentialsId) {\n            if (!isAuthorized()) {\n                return FormValidation.error(\"You do not have permission to configure this setting.\");\n            }\n            FormValidation elasticsearchUrlValidation = doCheckElasticsearchUrl(elasticsearchUrl);\n            if (elasticsearchUrlValidation.kind != FormValidation.Kind.OK) {\n                return elasticsearchUrlValidation;\n            }\n            try (ElasticsearchLogStorageRetriever elasticsearchLogStorageRetriever = new ElasticsearchLogStorageRetriever(\n                    elasticsearchUrl,\n                    disableSslVerifications,\n                    elasticsearchCredentialsId,\n                    ObservabilityBackend.ERROR_TEMPLATE,\n                    TemplateBindingsProvider.empty())) {\n\n                return FormValidation.aggregate(elasticsearchLogStorageRetriever.checkElasticsearchSetup());\n            } catch (NoSuchElementException e) {\n                return FormValidation.error(\"No credentials found for id '\" + elasticsearchCredentialsId + \"'\");\n            } catch (Exception e) {\n                return FormValidation.error(e, e.getMessage());\n            }\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/before/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "after_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java",
+        "symbol": "ElasticLogsBackendWithJenkinsVisualization$DescriptorImpl.doCheckElasticsearchUrl(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@RequirePOST\n        public FormValidation doCheckElasticsearchUrl(@QueryParameter(\"elasticsearchUrl\") String url) {\n            if (StringUtils.isEmpty(url)) {\n                return FormValidation.ok();\n            }\n            try {\n                new URI(url).toURL();\n            } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {\n                return FormValidation.error(\"Invalid URL: \" + e.getMessage());\n            }\n            return FormValidation.ok();\n        }",
+        "after_fix": "@RequirePOST\n        public FormValidation doCheckElasticsearchUrl(@QueryParameter(\"elasticsearchUrl\") String url) {\n            if (!isAuthorized()) {\n                return FormValidation.error(\"You do not have permission to configure this setting.\");\n            }\n            if (StringUtils.isEmpty(url)) {\n                return FormValidation.ok();\n            }\n            try {\n                new URI(url).toURL();\n            } catch (URISyntaxException | MalformedURLException | IllegalArgumentException e) {\n                return FormValidation.error(\"Invalid URL: \" + e.getMessage());\n            }\n            return FormValidation.ok();\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/before/src/test/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticsearchBackendITTest.java",
+        "after_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/test/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticsearchBackendITTest.java",
+        "symbol": "ElasticsearchBackendITTest.testDoFillCredentialsIdItems(JenkinsConfiguredWithCodeRule)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    @ConfiguredWithCode(\"jcasc-elastic-backend.yml\")\n    public void testDoFillCredentialsIdItems(JenkinsConfiguredWithCodeRule j) {\n        elasticStack.configureElasticBackEnd();\n        ElasticLogsBackendWithJenkinsVisualization visualization = elasticStack.getElasticStackConfiguration();\n        ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl visDescriptor = (ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl) visualization\n                .getDescriptor();\n        assertFalse(visDescriptor.doFillElasticsearchCredentialsIdItems(null, ElasticStack.CRED_ID).isEmpty());\n    }",
+        "after_fix": "@Test\n    @ConfiguredWithCode(\"jcasc-elastic-backend.yml\")\n    public void testDoFillCredentialsIdItems(JenkinsConfiguredWithCodeRule j) {\n        elasticStack.configureElasticBackEnd();\n        ElasticLogsBackendWithJenkinsVisualization visualization = elasticStack.getElasticStackConfiguration();\n        ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl visDescriptor = (ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl) visualization\n                .getDescriptor();\n        assertFalse(visDescriptor.doFillElasticsearchCredentialsIdItems(ElasticStack.CRED_ID).isEmpty());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/before/src/test/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticsearchBackendITTest.java",
+        "after_path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/test/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticsearchBackendITTest.java",
+        "symbol": "ElasticsearchBackendITTest.testDoCheckCredentialsId(JenkinsConfiguredWithCodeRule)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    @ConfiguredWithCode(\"jcasc-elastic-backend.yml\")\n    public void testDoCheckCredentialsId(JenkinsConfiguredWithCodeRule j) {\n        elasticStack.configureElasticBackEnd();\n        ElasticLogsBackendWithJenkinsVisualization visualization = elasticStack.getElasticStackConfiguration();\n        ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl visDescriptor = (ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl) visualization\n                .getDescriptor();\n        assertEquals(FormValidation.Kind.OK,\n                visDescriptor.doCheckElasticsearchCredentialsId(null, ElasticStack.CRED_ID).kind);\n        assertEquals(FormValidation.Kind.ERROR, visDescriptor.doCheckElasticsearchCredentialsId(null, \"foo\").kind);\n    }",
+        "after_fix": "@Test\n    @ConfiguredWithCode(\"jcasc-elastic-backend.yml\")\n    public void testDoCheckCredentialsId(JenkinsConfiguredWithCodeRule j) {\n        elasticStack.configureElasticBackEnd();\n        ElasticLogsBackendWithJenkinsVisualization visualization = elasticStack.getElasticStackConfiguration();\n        ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl visDescriptor = (ElasticLogsBackendWithJenkinsVisualization.DescriptorImpl) visualization\n                .getDescriptor();\n        assertEquals(FormValidation.Kind.OK,\n                visDescriptor.doCheckElasticsearchCredentialsId(ElasticStack.CRED_ID).kind);\n        assertEquals(FormValidation.Kind.ERROR, visDescriptor.doCheckElasticsearchCredentialsId(\"foo\").kind);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/077_jenkinsci_opentelemetry-plugin_f5a4ec12/after/src/test/java/io/jenkins/plugins/opentelemetry/job/log/ElasticStackConfigurationFormTest.java",
+        "symbol": "ElasticStackConfigurationFormTest.setUp(JenkinsRule)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@BeforeEach\n    public void setUp(JenkinsRule r) {\n        this.r = r;\n    }",
+        "source": "tree-sitter"
+    }
+]

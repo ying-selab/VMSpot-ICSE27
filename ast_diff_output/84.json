@@ -1,0 +1,526 @@
+[
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java",
+        "symbol": "AbstractSchedTaskJobDelegate.execute(TaskType,String,boolean,JobExecutionContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    @Transactional\n    @Override\n    public void execute(\n            final TaskType taskType,\n            final String taskKey,\n            final boolean dryRun,\n            final JobExecutionContext context)\n            throws JobExecutionException {\n\n        this.taskType = taskType;\n        task = (T) taskDAO.find(taskType, taskKey);\n        if (task == null) {\n            throw new JobExecutionException(\"Task \" + taskKey + \" not found\");\n        }\n\n        if (!task.isActive()) {\n            LOG.info(\"Task {} not active, aborting...\", taskKey);\n            return;\n        }\n\n        boolean manageOperationId = Optional.ofNullable(MDC.get(OPERATION_ID)).\n                map(operationId -> false).\n                orElseGet(() -> {\n                    MDC.put(OPERATION_ID, SecureRandomUtils.generateRandomUUID().toString());\n                    return true;\n                });\n\n        String executor = Optional.ofNullable(context.getMergedJobDataMap().getString(JobManager.EXECUTOR_KEY)).\n                orElse(securityProperties.getAdminUser());\n        TaskExec<SchedTask> execution = taskUtilsFactory.getInstance(taskType).newTaskExec();\n        execution.setStart(OffsetDateTime.now());\n        execution.setTask(task);\n        execution.setExecutor(executor);\n\n        setStatus(\"Initialization completed\");\n\n        AuditElements.Result result;\n\n        try {\n            execution.setMessage(doExecute(dryRun, executor, context));\n            execution.setStatus(TaskJob.Status.SUCCESS.name());\n\n            result = AuditElements.Result.SUCCESS;\n        } catch (JobExecutionException e) {\n            LOG.error(\"While executing task {}\", taskKey, e);\n            result = AuditElements.Result.FAILURE;\n\n            execution.setMessage(ExceptionUtils2.getFullStackTrace(e));\n            execution.setStatus(TaskJob.Status.FAILURE.name());\n        }\n        execution.setEnd(OffsetDateTime.now());\n\n        if (hasToBeRegistered(execution)) {\n            register(execution);\n        }\n        task = (T) taskDAO.save(task);\n\n        setStatus(null);\n\n        notificationManager.createTasks(\n                executor,\n                AuditElements.EventCategoryType.TASK,\n                this.getClass().getSimpleName(),\n                null,\n                this.getClass().getSimpleName(),\n                result,\n                task,\n                execution);\n\n        auditManager.audit(\n                executor,\n                AuditElements.EventCategoryType.TASK,\n                task.getClass().getSimpleName(),\n                null,\n                this.getClass().getSimpleName(),\n                result,\n                task,\n                execution);\n\n        if (manageOperationId) {\n            MDC.remove(OPERATION_ID);\n        }\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    @Transactional\n    @Override\n    public void execute(\n            final TaskType taskType,\n            final String taskKey,\n            final boolean dryRun,\n            final JobExecutionContext context)\n            throws JobExecutionException {\n\n        this.taskType = taskType;\n        task = (T) taskDAO.find(taskType, taskKey);\n        if (task == null) {\n            throw new JobExecutionException(\"Task \" + taskKey + \" not found\");\n        }\n\n        if (!task.isActive()) {\n            LOG.info(\"Task {} not active, aborting...\", taskKey);\n            return;\n        }\n\n        boolean manageOperationId = Optional.ofNullable(MDC.get(OPERATION_ID)).\n                map(operationId -> false).\n                orElseGet(() -> {\n                    MDC.put(OPERATION_ID, SecureRandomUtils.generateRandomUUID().toString());\n                    return true;\n                });\n\n        String executor = Optional.ofNullable(context.getMergedJobDataMap().getString(JobManager.EXECUTOR_KEY)).\n                orElse(securityProperties.getAdminUser());\n        TaskExec<SchedTask> execution = taskUtilsFactory.getInstance(taskType).newTaskExec();\n        execution.setStart(OffsetDateTime.now());\n        execution.setTask(task);\n        execution.setExecutor(executor);\n\n        setStatus(\"Initialization completed\");\n\n        AuditElements.Result result;\n\n        try {\n            execution.setMessage(doExecute(dryRun, executor, context));\n            execution.setStatus(TaskJob.Status.SUCCESS.name());\n\n            result = AuditElements.Result.SUCCESS;\n        } catch (SecurityException | JobExecutionException e) {\n            LOG.error(\"While executing task {}\", taskKey, e);\n            result = AuditElements.Result.FAILURE;\n\n            execution.setMessage(ExceptionUtils2.getFullStackTrace(e));\n            execution.setStatus(TaskJob.Status.FAILURE.name());\n        }\n        execution.setEnd(OffsetDateTime.now());\n\n        if (hasToBeRegistered(execution)) {\n            register(execution);\n        }\n        task = (T) taskDAO.save(task);\n\n        setStatus(null);\n\n        notificationManager.createTasks(\n                executor,\n                AuditElements.EventCategoryType.TASK,\n                this.getClass().getSimpleName(),\n                null,\n                this.getClass().getSimpleName(),\n                result,\n                task,\n                execution);\n\n        auditManager.audit(\n                executor,\n                AuditElements.EventCategoryType.TASK,\n                task.getClass().getSimpleName(),\n                null,\n                this.getClass().getSimpleName(),\n                result,\n                task,\n                execution);\n\n        if (manageOperationId) {\n            MDC.remove(OPERATION_ID);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class GroovySandbox added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox.GroovySandbox(Whitelist)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public GroovySandbox(final Whitelist whitelist) {\n        this.whitelist = whitelist;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox.around(ProceedingJoinPoint)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Around(\"execution(* *(..))\")\n    public Object around(final ProceedingJoinPoint joinPoint) throws Throwable {\n        GroovyInterceptor interceptor = new SandboxInterceptor(whitelist);\n        try {\n            interceptor.register();\n\n            return joinPoint.proceed();\n        } finally {\n            interceptor.unregister();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox.whitelist",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected final Whitelist whitelist;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox.LOG",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected static final Logger LOG = LoggerFactory.getLogger(GroovySandbox.class);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox.@Around",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Around(\"execution(* *(..))\")",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "GroovySandbox.@Aspect",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Aspect",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.slf4j.Logger",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.slf4j.Logger",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.aspectj.lang.ProceedingJoinPoint",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.aspectj.lang.ProceedingJoinPoint",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.aspectj.lang.annotation.Around",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.aspectj.lang.annotation.Around",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.jenkinsci.plugins.scriptsecurity.sandbox.Whitelist",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.scriptsecurity.sandbox.Whitelist",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SandboxInterceptor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SandboxInterceptor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.kohsuke.groovy.sandbox.GroovyInterceptor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.groovy.sandbox.GroovyInterceptor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.aspectj.lang.annotation.Aspect",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.aspectj.lang.annotation.Aspect",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java",
+        "symbol": "org.slf4j.LoggerFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.slf4j.LoggerFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.createBean(Class<T>,ImplementationEngine)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static <T> T createBean(final Class<T> clazz, final ImplementationEngine engine) {\n        T bean = ApplicationContextProvider.getBeanFactory().createBean(clazz);\n        if (engine == ImplementationEngine.GROOVY) {\n            AspectJProxyFactory factory = new AspectJProxyFactory(bean);\n            factory.addAspect(new GroovySandbox(\n                    ApplicationContextProvider.getApplicationContext().getBean(Blacklist.class)));\n            bean = factory.getProxy();\n        }\n        return bean;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.build(Class<T>,boolean,ImplementationEngine,Supplier<T>,Consumer<T>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"unchecked\")\n    private static <T> T build(\n            final Class<T> clazz,\n            final boolean classCached,\n            final ImplementationEngine engine,\n            final Supplier<T> cacheGetter,\n            final Consumer<T> cachePutter) {\n\n        boolean perContext = Optional.ofNullable(clazz.getAnnotation(SyncopeImplementation.class)).\n                map(ann -> ann.scope() == InstanceScope.PER_CONTEXT).\n                orElse(true);\n        T instance = null;\n        if (perContext && classCached) {\n            instance = cacheGetter.get();\n        }\n        if (instance == null) {\n            instance = createBean(clazz, engine);\n\n            if (perContext) {\n                cachePutter.accept(instance);\n            }\n        }\n\n        return instance;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.build(Class<T>,boolean,Supplier<T>,Consumer<T>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SuppressWarnings(\"unchecked\")\n    private static <T> T build(\n            final Class<T> clazz,\n            final boolean classCached,\n            final Supplier<T> cacheGetter,\n            final Consumer<T> cachePutter) {\n\n        boolean perContext = Optional.ofNullable(clazz.getAnnotation(SyncopeImplementation.class)).\n                map(ann -> ann.scope() == InstanceScope.PER_CONTEXT).\n                orElse(true);\n        T instance = null;\n        if (perContext && classCached) {\n            instance = cacheGetter.get();\n        }\n        if (instance == null) {\n            instance = ApplicationContextProvider.getBeanFactory().createBean(clazz);\n\n            if (perContext) {\n                cachePutter.accept(instance);\n            }\n        }\n\n        return instance;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "org.codehaus.groovy.control.CompilerConfiguration",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.codehaus.groovy.control.CompilerConfiguration",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "org.apache.syncope.common.lib.types.ImplementationEngine",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.syncope.common.lib.types.ImplementationEngine",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "org.kohsuke.groovy.sandbox.SandboxTransformer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.kohsuke.groovy.sandbox.SandboxTransformer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "groovy.grape.GrabAnnotationTransformation",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import groovy.grape.GrabAnnotationTransformation",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.RejectASTTransformsCustomizer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.RejectASTTransformsCustomizer",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "org.springframework.aop.aspectj.annotation.AspectJProxyFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.aop.aspectj.annotation.AspectJProxyFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.buildPushCorrelationRule(Implementation,Supplier<PushCorrelationRule>,Consumer<PushCorrelationRule>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<PushCorrelationRule> buildPushCorrelationRule(\n            final Implementation impl,\n            final Supplier<PushCorrelationRule> cacheGetter,\n            final Consumer<PushCorrelationRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                PushCorrelationRuleConf conf = POJOHelper.deserialize(impl.getBody(), PushCorrelationRuleConf.class);\n                Class<PushCorrelationRule> clazz =\n                        (Class<PushCorrelationRule>) ApplicationContextProvider.getApplicationContext().\n                                getBean(ImplementationLookup.class).getPushCorrelationRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                PushCorrelationRule rule = build(clazz, true, cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<PushCorrelationRule> buildPushCorrelationRule(\n            final Implementation impl,\n            final Supplier<PushCorrelationRule> cacheGetter,\n            final Consumer<PushCorrelationRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                PushCorrelationRuleConf conf = POJOHelper.deserialize(impl.getBody(), PushCorrelationRuleConf.class);\n                Class<PushCorrelationRule> clazz =\n                        (Class<PushCorrelationRule>) ApplicationContextProvider.getApplicationContext().\n                                getBean(ImplementationLookup.class).getPushCorrelationRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                PushCorrelationRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.buildReportJobDelegate(Implementation,Supplier<ReportJobDelegate>,Consumer<ReportJobDelegate>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<ReportJobDelegate> buildReportJobDelegate(\n            final Implementation impl,\n            final Supplier<ReportJobDelegate> cacheGetter,\n            final Consumer<ReportJobDelegate> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                ReportConf conf = POJOHelper.deserialize(impl.getBody(), ReportConf.class);\n                Class<ReportJobDelegate> clazz =\n                        (Class<ReportJobDelegate>) ApplicationContextProvider.getApplicationContext().\n                                getBean(ImplementationLookup.class).getReportClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                ReportJobDelegate report = build(clazz, true, cacheGetter, cachePutter);\n                report.setConf(conf);\n                return Optional.of(report);\n        }\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<ReportJobDelegate> buildReportJobDelegate(\n            final Implementation impl,\n            final Supplier<ReportJobDelegate> cacheGetter,\n            final Consumer<ReportJobDelegate> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                ReportConf conf = POJOHelper.deserialize(impl.getBody(), ReportConf.class);\n                Class<ReportJobDelegate> clazz =\n                        (Class<ReportJobDelegate>) ApplicationContextProvider.getApplicationContext().\n                                getBean(ImplementationLookup.class).getReportClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                ReportJobDelegate report = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);\n                report.setConf(conf);\n                return Optional.of(report);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.buildAccountRule(Implementation,Supplier<AccountRule>,Consumer<AccountRule>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<AccountRule> buildAccountRule(\n            final Implementation impl,\n            final Supplier<AccountRule> cacheGetter,\n            final Consumer<AccountRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                AccountRuleConf conf = POJOHelper.deserialize(impl.getBody(), AccountRuleConf.class);\n                Class<AccountRule> clazz = (Class<AccountRule>) ApplicationContextProvider.getApplicationContext().\n                        getBean(ImplementationLookup.class).getAccountRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                AccountRule rule = build(clazz, true, cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<AccountRule> buildAccountRule(\n            final Implementation impl,\n            final Supplier<AccountRule> cacheGetter,\n            final Consumer<AccountRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                AccountRuleConf conf = POJOHelper.deserialize(impl.getBody(), AccountRuleConf.class);\n                Class<AccountRule> clazz = (Class<AccountRule>) ApplicationContextProvider.getApplicationContext().\n                        getBean(ImplementationLookup.class).getAccountRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                AccountRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.build(Implementation,Supplier<T>,Consumer<T>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static <T> T build(final Implementation impl, final Supplier<T> cacheGetter, final Consumer<T> cachePutter)\n            throws ClassNotFoundException {\n\n        Pair<Class<T>, Boolean> clazz = getClass(impl);\n\n        return build(clazz.getLeft(), clazz.getRight(), cacheGetter, cachePutter);\n    }",
+        "after_fix": "public static <T> T build(final Implementation impl, final Supplier<T> cacheGetter, final Consumer<T> cachePutter)\n            throws ClassNotFoundException {\n\n        Pair<Class<T>, Boolean> clazz = getClass(impl);\n\n        return build(clazz.getLeft(), clazz.getRight(), impl.getEngine(), cacheGetter, cachePutter);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.buildPullCorrelationRule(Implementation,Supplier<PullCorrelationRule>,Consumer<PullCorrelationRule>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<PullCorrelationRule> buildPullCorrelationRule(\n            final Implementation impl,\n            final Supplier<PullCorrelationRule> cacheGetter,\n            final Consumer<PullCorrelationRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                PullCorrelationRuleConf conf = POJOHelper.deserialize(impl.getBody(), PullCorrelationRuleConf.class);\n                Class<PullCorrelationRule> clazz =\n                        (Class<PullCorrelationRule>) ApplicationContextProvider.getApplicationContext().\n                                getBean(ImplementationLookup.class).getPullCorrelationRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                PullCorrelationRule rule = build(clazz, true, cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<PullCorrelationRule> buildPullCorrelationRule(\n            final Implementation impl,\n            final Supplier<PullCorrelationRule> cacheGetter,\n            final Consumer<PullCorrelationRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                PullCorrelationRuleConf conf = POJOHelper.deserialize(impl.getBody(), PullCorrelationRuleConf.class);\n                Class<PullCorrelationRule> clazz =\n                        (Class<PullCorrelationRule>) ApplicationContextProvider.getApplicationContext().\n                                getBean(ImplementationLookup.class).getPullCorrelationRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                PullCorrelationRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.build(Implementation)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public static <T> T build(final Implementation impl) throws ClassNotFoundException {\n        return (T) ApplicationContextProvider.getBeanFactory().createBean(getClass(impl).getLeft());\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public static <T> T build(final Implementation impl) throws ClassNotFoundException {\n        return createBean((Class<T>) getClass(impl).getLeft(), impl.getEngine());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.buildPasswordRule(Implementation,Supplier<PasswordRule>,Consumer<PasswordRule>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<PasswordRule> buildPasswordRule(\n            final Implementation impl,\n            final Supplier<PasswordRule> cacheGetter,\n            final Consumer<PasswordRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                PasswordRuleConf conf = POJOHelper.deserialize(impl.getBody(), PasswordRuleConf.class);\n                Class<PasswordRule> clazz = (Class<PasswordRule>) ApplicationContextProvider.getApplicationContext().\n                        getBean(ImplementationLookup.class).getPasswordRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                PasswordRule rule = build(clazz, true, cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "after_fix": "@SuppressWarnings(\"unchecked\")\n    public static Optional<PasswordRule> buildPasswordRule(\n            final Implementation impl,\n            final Supplier<PasswordRule> cacheGetter,\n            final Consumer<PasswordRule> cachePutter)\n            throws ClassNotFoundException {\n\n        switch (impl.getEngine()) {\n            case GROOVY:\n                return Optional.of(build(impl, cacheGetter, cachePutter));\n\n            case JAVA:\n            default:\n                PasswordRuleConf conf = POJOHelper.deserialize(impl.getBody(), PasswordRuleConf.class);\n                Class<PasswordRule> clazz = (Class<PasswordRule>) ApplicationContextProvider.getApplicationContext().\n                        getBean(ImplementationLookup.class).getPasswordRuleClass(conf.getClass());\n\n                if (clazz == null) {\n                    return Optional.empty();\n                }\n\n                PasswordRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);\n                rule.setConf(conf);\n                return Optional.of(rule);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java",
+        "symbol": "ImplementationManager.GROOVY_CLASSLOADER",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final GroovyClassLoader GROOVY_CLASSLOADER = new GroovyClassLoader();",
+        "after_fix": "private static final GroovyClassLoader GROOVY_CLASSLOADER;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "SecurityContext.groovyBlackList(ResourceLoader,SecurityProperties)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ConditionalOnMissingBean\n    @Bean\n    public Blacklist groovyBlackList(final ResourceLoader resourceLoader, final SecurityProperties props)\n            throws IOException {\n\n        try (InputStream in = resourceLoader.getResource(props.getGroovyBlacklist()).getInputStream();\n                Reader reader = new InputStreamReader(in)) {\n\n            return new Blacklist(reader);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "SecurityContext.@EnableAspectJAutoProxy",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@EnableAspectJAutoProxy(proxyTargetClass = false)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "java.io.Reader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.Reader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "org.springframework.core.io.ResourceLoader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.core.io.ResourceLoader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "java.io.InputStreamReader",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStreamReader",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "org.springframework.context.annotation.EnableAspectJAutoProxy",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.context.annotation.EnableAspectJAutoProxy",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "java.io.InputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.InputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java",
+        "symbol": "SecurityContext.@ConditionalOnMissingBean",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@ConditionalOnMissingBean",
+        "after_fix": "@ConditionalOnMissingBean",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java",
+        "symbol": "SecurityProperties.getGroovyBlacklist()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String getGroovyBlacklist() {\n        return groovyBlacklist;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java",
+        "symbol": "SecurityProperties.setGroovyBlacklist(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void setGroovyBlacklist(final String groovyBlacklist) {\n        this.groovyBlacklist = groovyBlacklist;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java",
+        "symbol": "SecurityProperties.groovyBlacklist",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String groovyBlacklist = \"classpath:META-INF/groovy.blacklist\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/SpringTestConfiguration.java",
+        "symbol": "SpringTestConfiguration.groovyBlackList()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Bean\n    public Blacklist groovyBlackList() throws IOException {\n        try (InputStream is = getClass().getResourceAsStream(\"/META-INF/groovy.blacklist\");\n                Reader reader = new InputStreamReader(is);) {\n\n            return new Blacklist(reader);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/GroovySandboxTest.java",
+        "symbol": "GroovySandboxTest.processBuilder()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void processBuilder() throws Exception {\n        Implementation impl = mock(Implementation.class);\n        when(impl.getKey()).thenReturn(\"processBuilder\");\n        when(impl.getEngine()).thenReturn(ImplementationEngine.GROOVY);\n        when(impl.getBody()).thenReturn(IOUtils.toString(\n                getClass().getResourceAsStream(\"/ProcessBuilderMacroActions.groovy\")));\n\n        MacroActions actions = ImplementationManager.build(impl);\n\n        SecurityException e = assertThrows(\n                SecurityException.class, () -> actions.afterAll(new StringBuilder()));\n        assertTrue(e.getMessage().contains(\"Insecure call to 'new java.lang.ProcessBuilder java.lang.String[]'\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/GroovySandboxTest.java",
+        "symbol": "GroovySandboxTest.bash()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@EnabledOnOs(OS.LINUX)\n    @Test\n    void bash() throws Exception {\n        Implementation impl = mock(Implementation.class);\n        when(impl.getKey()).thenReturn(\"bash\");\n        when(impl.getEngine()).thenReturn(ImplementationEngine.GROOVY);\n        when(impl.getBody()).thenReturn(IOUtils.toString(\n                getClass().getResourceAsStream(\"/BashMacroActions.groovy\")));\n\n        MacroActions actions = ImplementationManager.build(impl);\n\n        SecurityException e = assertThrows(\n                SecurityException.class, () -> actions.afterAll(new StringBuilder()));\n        assertTrue(e.getMessage().contains(\"Insecure call to 'new java.io.File java.lang.String'\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "symbol": "PasswordGeneratorTest.digit()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void digit() {\n        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setDigit(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isDigit));\n    }",
+        "after_fix": "@Test\n    public void digit() {\n        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setDigit(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isDigit));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "symbol": "PasswordGeneratorTest.uppercase()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void uppercase() {\n        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setUppercase(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isUpperCase));\n    }",
+        "after_fix": "@Test\n    public void uppercase() {\n        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setUppercase(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isUpperCase));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "symbol": "PasswordGeneratorTest.issueSYNCOPE678()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void issueSYNCOPE678() {\n        String password = passwordGenerator.generate(List.of());\n        assertNotNull(password);\n\n        DefaultPasswordRuleConf pwdRuleConf1 = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf1.setMinLength(0);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf1));\n\n        password = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n        assertNotNull(password);\n    }",
+        "after_fix": "@Test\n    public void issueSYNCOPE678() {\n        String password = passwordGenerator.generate(List.of());\n        assertNotNull(password);\n\n        DefaultPasswordRuleConf pwdRuleConf1 = PasswordRuleTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf1.setMinLength(0);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf1));\n\n        password = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n        assertNotNull(password);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "symbol": "PasswordGeneratorTest.alphabetical()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void alphabetical() {\n        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setAlphabetical(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isAlphabetic));\n    }",
+        "after_fix": "@Test\n    public void alphabetical() {\n        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setAlphabetical(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isAlphabetic));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "symbol": "PasswordGeneratorTest.special()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void special() {\n        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setSpecial(1);\n        pwdRuleConf.getSpecialChars().add('@');\n        pwdRuleConf.getSpecialChars().add('!');\n        pwdRuleConf.getSpecialChars().add('%');\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(c -> '@' == c || '!' == c || '%' == c));\n    }",
+        "after_fix": "@Test\n    public void special() {\n        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setSpecial(1);\n        pwdRuleConf.getSpecialChars().add('@');\n        pwdRuleConf.getSpecialChars().add('!');\n        pwdRuleConf.getSpecialChars().add('%');\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(c -> '@' == c || '!' == c || '%' == c));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java",
+        "symbol": "PasswordGeneratorTest.lowercase()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void lowercase() {\n        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setLowercase(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isLowerCase));\n    }",
+        "after_fix": "@Test\n    public void lowercase() {\n        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();\n        pwdRuleConf.setLowercase(1);\n        TestImplementation passwordRule = new TestImplementation();\n        passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));\n\n        String generatedPassword = passwordGenerator.generate(List.of(new TestPasswordPolicy(passwordRule)));\n\n        assertTrue(generatedPassword.chars().anyMatch(Character::isLowerCase));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java",
+        "symbol": "MacroTaskITCase.groovySecuritySandbox()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void groovySecuritySandbox() throws IOException {\n        createMacroActionsIfNeeded(\n                \"ProcessBuilderMacroActions\",\n                ImplementationEngine.GROOVY,\n                IOUtils.toString(\n                        getClass().getResourceAsStream(\"/ProcessBuilderMacroActions.groovy\"), StandardCharsets.UTF_8));\n\n        MacroTaskTO task = new MacroTaskTO();\n        task.setName(\"groovySecuritySandbox\" + UUID.randomUUID().toString());\n        task.setActive(true);\n        task.setRealm(\"/odd\");\n        task.setMacroActions(\"ProcessBuilderMacroActions\");\n\n        Response response = TASK_SERVICE.create(TaskType.MACRO, task);\n        String firstTaskKey = response.getHeaderString(RESTHeaders.RESOURCE_KEY);\n        assertNotNull(firstTaskKey);\n        TASK_SERVICE.execute(new ExecSpecs.Builder().key(firstTaskKey).build());\n\n        ExecTO exec = await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {\n            try {\n                return TASK_SERVICE.read(TaskType.MACRO, firstTaskKey, true).getExecutions().get(0);\n            } catch (Exception e) {\n                return null;\n            }\n        }, e -> e != null && !\"JOB_FIRED\".equals(e.getStatus()));\n        assertEquals(ExecStatus.FAILURE.name(), exec.getStatus());\n        assertTrue(exec.getMessage().startsWith(\"java.lang.SecurityException: Insecure call to\"));\n\n        createMacroActionsIfNeeded(\n                \"BashMacroActions\",\n                ImplementationEngine.GROOVY,\n                IOUtils.toString(\n                        getClass().getResourceAsStream(\"/BashMacroActions.groovy\"), StandardCharsets.UTF_8));\n\n        task = new MacroTaskTO();\n        task.setName(\"groovySecuritySandbox\" + UUID.randomUUID().toString());\n        task.setActive(true);\n        task.setRealm(\"/odd\");\n        task.setMacroActions(\"BashMacroActions\");\n\n        response = TASK_SERVICE.create(TaskType.MACRO, task);\n        String secondTaskKey = response.getHeaderString(RESTHeaders.RESOURCE_KEY);\n        assertNotNull(secondTaskKey);\n        TASK_SERVICE.execute(new ExecSpecs.Builder().key(firstTaskKey).build());\n\n        exec = await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {\n            try {\n                return TASK_SERVICE.read(TaskType.MACRO, firstTaskKey, true).getExecutions().get(0);\n            } catch (Exception e) {\n                return null;\n            }\n        }, e -> e != null && !\"JOB_FIRED\".equals(e.getStatus()));\n        assertEquals(ExecStatus.FAILURE.name(), exec.getStatus());\n        assertTrue(exec.getMessage().startsWith(\"java.lang.SecurityException: Insecure call to\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/084_apache_syncope_88c2b5b0/after/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java",
+        "symbol": "MacroTaskITCase.createMacroActionsIfNeeded(String,ImplementationEngine,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void createMacroActionsIfNeeded(final String key, final ImplementationEngine engine,\n            final String body) {\n        ImplementationTO macroActions = null;\n        try {\n            macroActions = IMPLEMENTATION_SERVICE.read(IdRepoImplementationType.MACRO_ACTIONS, key);\n        } catch (SyncopeClientException e) {\n            if (e.getType().getResponseStatus() == Response.Status.NOT_FOUND) {\n                macroActions = new ImplementationTO();\n                macroActions.setKey(key);\n                macroActions.setEngine(engine);\n                macroActions.setType(IdRepoImplementationType.MACRO_ACTIONS);\n                macroActions.setBody(body);\n                Response response = IMPLEMENTATION_SERVICE.create(macroActions);\n                macroActions = IMPLEMENTATION_SERVICE.read(\n                        macroActions.getType(), response.getHeaderString(RESTHeaders.RESOURCE_KEY));\n                assertNotNull(macroActions.getKey());\n            }\n        }\n        assertNotNull(macroActions);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java",
+        "symbol": "MacroTaskITCase.testCommandsSetup()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@BeforeAll\n    public static void testCommandsSetup() throws Exception {\n        CommandITCase.testCommandSetup();\n\n        ImplementationTO transformer = null;\n        try {\n            transformer = IMPLEMENTATION_SERVICE.read(\n                    IdRepoImplementationType.COMMAND, \"GroovyCommand\");\n        } catch (SyncopeClientException e) {\n            if (e.getType().getResponseStatus() == Response.Status.NOT_FOUND) {\n                transformer = new ImplementationTO();\n                transformer.setKey(\"GroovyCommand\");\n                transformer.setEngine(ImplementationEngine.GROOVY);\n                transformer.setType(IdRepoImplementationType.COMMAND);\n                transformer.setBody(IOUtils.toString(MacroTaskITCase.class.getResourceAsStream(\"/GroovyCommand.groovy\"),\n                        StandardCharsets.UTF_8));\n                Response response = IMPLEMENTATION_SERVICE.create(transformer);\n                transformer = IMPLEMENTATION_SERVICE.read(\n                        transformer.getType(), response.getHeaderString(RESTHeaders.RESOURCE_KEY));\n                assertNotNull(transformer.getKey());\n            }\n        }\n        assertNotNull(transformer);\n\n        ImplementationTO macroActions = null;\n        try {\n            macroActions = IMPLEMENTATION_SERVICE.read(IdRepoImplementationType.MACRO_ACTIONS,\n                    TestMacroActions.class.getSimpleName());\n        } catch (SyncopeClientException e) {\n            if (e.getType().getResponseStatus() == Response.Status.NOT_FOUND) {\n                macroActions = new ImplementationTO();\n                macroActions.setKey(TestMacroActions.class.getSimpleName());\n                macroActions.setEngine(ImplementationEngine.JAVA);\n                macroActions.setType(IdRepoImplementationType.MACRO_ACTIONS);\n                macroActions.setBody(TestMacroActions.class.getName());\n                Response response = IMPLEMENTATION_SERVICE.create(macroActions);\n                macroActions = IMPLEMENTATION_SERVICE.read(\n                        macroActions.getType(), response.getHeaderString(RESTHeaders.RESOURCE_KEY));\n                assertNotNull(macroActions.getKey());\n            }\n        }\n        assertNotNull(macroActions);\n\n        if (MACRO_TASK_KEY == null) {\n            MACRO_TASK_KEY = TASK_SERVICE.<MacroTaskTO>search(\n                    new TaskQuery.Builder(TaskType.MACRO).build()).getResult().\n                    stream().filter(t -> \"Test Macro\".equals(t.getName())).findFirst().map(MacroTaskTO::getKey).\n                    orElseGet(() -> {\n                        MacroTaskTO task = new MacroTaskTO();\n                        task.setName(\"Test Macro\");\n                        task.setActive(true);\n                        task.setRealm(\"/odd\");\n                        task.getCommands().add(new CommandTO.Builder(\"GroovyCommand\").build());\n                        task.getCommands().add(\n                                new CommandTO.Builder(TestCommand.class.getSimpleName()).args(TCA).build());\n\n                        FormPropertyDefTO realm = new FormPropertyDefTO();\n                        realm.setName(\"realm\");\n                        realm.getLabels().put(Locale.ENGLISH, \"Realm\");\n                        realm.setWritable(true);\n                        realm.setRequired(true);\n                        realm.setType(FormPropertyType.String);\n                        task.getFormPropertyDefs().add(realm);\n\n                        FormPropertyDefTO parent = new FormPropertyDefTO();\n                        parent.setName(\"parent\");\n                        parent.getLabels().put(Locale.ENGLISH, \"Parent Realm\");\n                        parent.setWritable(true);\n                        parent.setRequired(true);\n                        parent.setType(FormPropertyType.Dropdown);\n                        task.getFormPropertyDefs().add(parent);\n\n                        task.setMacroActions(TestMacroActions.class.getSimpleName());\n\n                        Response response = TASK_SERVICE.create(TaskType.MACRO, task);\n                        return response.getHeaderString(RESTHeaders.RESOURCE_KEY);\n                    });\n        }\n    }",
+        "after_fix": "@BeforeAll\n    public static void testCommandsSetup() throws Exception {\n        CommandITCase.testCommandSetup();\n\n        ImplementationTO transformer = null;\n        try {\n            transformer = IMPLEMENTATION_SERVICE.read(\n                    IdRepoImplementationType.COMMAND, \"GroovyCommand\");\n        } catch (SyncopeClientException e) {\n            if (e.getType().getResponseStatus() == Response.Status.NOT_FOUND) {\n                transformer = new ImplementationTO();\n                transformer.setKey(\"GroovyCommand\");\n                transformer.setEngine(ImplementationEngine.GROOVY);\n                transformer.setType(IdRepoImplementationType.COMMAND);\n                transformer.setBody(IOUtils.toString(MacroTaskITCase.class.getResourceAsStream(\"/GroovyCommand.groovy\"),\n                        StandardCharsets.UTF_8));\n                Response response = IMPLEMENTATION_SERVICE.create(transformer);\n                transformer = IMPLEMENTATION_SERVICE.read(\n                        transformer.getType(), response.getHeaderString(RESTHeaders.RESOURCE_KEY));\n                assertNotNull(transformer.getKey());\n            }\n        }\n        assertNotNull(transformer);\n\n        createMacroActionsIfNeeded(\n                TestMacroActions.class.getSimpleName(),\n                ImplementationEngine.JAVA,\n                TestMacroActions.class.getName());\n\n        if (MACRO_TASK_KEY == null) {\n            MACRO_TASK_KEY = TASK_SERVICE.<MacroTaskTO>search(\n                    new TaskQuery.Builder(TaskType.MACRO).build()).getResult().\n                    stream().filter(t -> \"Test Macro\".equals(t.getName())).findFirst().map(MacroTaskTO::getKey).\n                    orElseGet(() -> {\n                        MacroTaskTO task = new MacroTaskTO();\n                        task.setName(\"Test Macro\");\n                        task.setActive(true);\n                        task.setRealm(\"/odd\");\n                        task.getCommands().add(new CommandTO.Builder(\"GroovyCommand\").build());\n                        task.getCommands().add(\n                                new CommandTO.Builder(TestCommand.class.getSimpleName()).args(TCA).build());\n\n                        FormPropertyDefTO realm = new FormPropertyDefTO();\n                        realm.setName(\"realm\");\n                        realm.getLabels().put(Locale.ENGLISH, \"Realm\");\n                        realm.setWritable(true);\n                        realm.setRequired(true);\n                        realm.setType(FormPropertyType.String);\n                        task.getFormPropertyDefs().add(realm);\n\n                        FormPropertyDefTO parent = new FormPropertyDefTO();\n                        parent.setName(\"parent\");\n                        parent.getLabels().put(Locale.ENGLISH, \"Parent Realm\");\n                        parent.setWritable(true);\n                        parent.setRequired(true);\n                        parent.setType(FormPropertyType.Dropdown);\n                        task.getFormPropertyDefs().add(parent);\n\n                        task.setMacroActions(TestMacroActions.class.getSimpleName());\n\n                        Response response = TASK_SERVICE.create(TaskType.MACRO, task);\n                        return response.getHeaderString(RESTHeaders.RESOURCE_KEY);\n                    });\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/084_apache_syncope_88c2b5b0/before/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java",
+        "after_path": "file_dataset/084_apache_syncope_88c2b5b0/after/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java",
+        "symbol": "MacroTaskITCase.execute()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void execute() {\n        SyncopeForm form = TASK_SERVICE.getMacroTaskForm(MACRO_TASK_KEY, Locale.ENGLISH.toLanguageTag());\n        form.getProperty(\"realm\").orElseThrow().setValue(\"macro\");\n        FormProperty parent = form.getProperty(\"parent\").orElseThrow();\n        assertTrue(parent.getDropdownValues().stream().anyMatch(v -> \"/odd\".equals(v.getKey())));\n        parent.setValue(\"/odd\");\n\n        int preExecs = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().size();\n        ExecTO execution = TASK_SERVICE.execute(new ExecSpecs.Builder().key(MACRO_TASK_KEY).build(), form);\n        assertNotNull(execution.getExecutor());\n\n        await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {\n            try {\n                return preExecs < TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().size();\n            } catch (Exception e) {\n                return false;\n            }\n        });\n\n        ExecTO exec = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().get(preExecs);\n        assertEquals(ExecStatus.SUCCESS.name(), exec.getStatus());\n\n        AnyObjectTO printer = ANY_OBJECT_SERVICE.read(PRINTER, TCA.getPrinterName());\n        assertNotNull(printer);\n        assertEquals(\"/odd/macro\", printer.getRealm());\n        assertFalse(REALM_SERVICE.search(\n                new RealmQuery.Builder().base(printer.getRealm()).build()).getResult().isEmpty());\n    }",
+        "after_fix": "@Test\n    public void execute() {\n        SyncopeForm form = TASK_SERVICE.getMacroTaskForm(MACRO_TASK_KEY, Locale.ENGLISH.toLanguageTag());\n        form.getProperty(\"realm\").orElseThrow().setValue(\"macro\");\n        FormProperty parent = form.getProperty(\"parent\").orElseThrow();\n        assertTrue(parent.getDropdownValues().stream().anyMatch(v -> \"/odd\".equals(v.getKey())));\n        parent.setValue(\"/odd\");\n\n        int preExecs = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().size();\n        ExecTO exec = TASK_SERVICE.execute(new ExecSpecs.Builder().key(MACRO_TASK_KEY).build(), form);\n        assertNotNull(exec.getExecutor());\n\n        await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {\n            try {\n                return preExecs < TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().size();\n            } catch (Exception e) {\n                return false;\n            }\n        });\n\n        exec = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().get(preExecs);\n        assertEquals(ExecStatus.SUCCESS.name(), exec.getStatus());\n\n        AnyObjectTO printer = ANY_OBJECT_SERVICE.read(PRINTER, TCA.getPrinterName());\n        assertNotNull(printer);\n        assertEquals(\"/odd/macro\", printer.getRealm());\n        assertFalse(REALM_SERVICE.search(\n                new RealmQuery.Builder().base(printer.getRealm()).build()).getResult().isEmpty());\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,13 @@
+{
+  "fix_commit": "1fb12d2780f37b34a1b4dfdf8457d97ce5cbb2df",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/test/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImplTest.java"
+    }
+  ]
+}

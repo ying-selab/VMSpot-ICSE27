@@ -1,0 +1,9 @@
+{
+  "fix_commit": "a49b2fd5c93ca38175ac30d41152fc3b75d20691",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jspwiki-main/src/main/java/org/apache/wiki/plugin/Image.java"
+    }
+  ]
+}

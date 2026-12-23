@@ -1,0 +1,57 @@
+diff --git a/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java b/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java
+index b4cfba25b40..61555da2793 100644
+--- a/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java
++++ b/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java
+@@ -42,6 +42,8 @@
+ import org.slf4j.LoggerFactory;
+ 
+ import java.io.IOException;
++import java.net.URLDecoder;
++import java.nio.charset.StandardCharsets;
+ import java.security.PrivilegedExceptionAction;
+ import java.sql.Connection;
+ import java.sql.DriverManager;
+@@ -587,10 +589,13 @@ public Connection getConnection(InterpreterContext context)
+   }
+ 
+   private void validateConnectionUrl(String url) {
+-    if (containsIgnoreCase(url, ALLOW_LOAD_LOCAL_IN_FILE_NAME) ||
+-        containsIgnoreCase(url, AUTO_DESERIALIZE) ||
+-        containsIgnoreCase(url, ALLOW_LOCAL_IN_FILE_NAME) ||
+-        containsIgnoreCase(url, ALLOW_URL_IN_LOCAL_IN_FILE_NAME)) {
++    String decodedUrl;
++    decodedUrl = URLDecoder.decode(url, StandardCharsets.UTF_8);
++
++    if (containsIgnoreCase(decodedUrl, ALLOW_LOAD_LOCAL_IN_FILE_NAME) ||
++            containsIgnoreCase(decodedUrl, AUTO_DESERIALIZE) ||
++            containsIgnoreCase(decodedUrl, ALLOW_LOCAL_IN_FILE_NAME) ||
++            containsIgnoreCase(decodedUrl, ALLOW_URL_IN_LOCAL_IN_FILE_NAME)) {
+       throw new IllegalArgumentException("Connection URL contains sensitive configuration");
+     }
+   }
+diff --git a/jdbc/src/test/java/org/apache/zeppelin/jdbc/JDBCInterpreterTest.java b/jdbc/src/test/java/org/apache/zeppelin/jdbc/JDBCInterpreterTest.java
+index 4089eb802c0..529ebc18fc8 100644
+--- a/jdbc/src/test/java/org/apache/zeppelin/jdbc/JDBCInterpreterTest.java
++++ b/jdbc/src/test/java/org/apache/zeppelin/jdbc/JDBCInterpreterTest.java
+@@ -762,6 +762,21 @@ void testValidateConnectionUrl() throws IOException, InterpreterException {
+             interpreterResult.message().get(0).getData());
+   }
+ 
++  @Test
++  void testValidateConnectionUrlEncoded() throws IOException, InterpreterException {
++    Properties properties = new Properties();
++    properties.setProperty("default.driver", "org.h2.Driver");
++    properties.setProperty("default.url", getJdbcConnection() + ";%61llowLoadLocalInfile=true");
++    properties.setProperty("default.user", "");
++    properties.setProperty("default.password", "");
++    JDBCInterpreter jdbcInterpreter = new JDBCInterpreter(properties);
++    jdbcInterpreter.open();
++    InterpreterResult interpreterResult = jdbcInterpreter.interpret("SELECT 1", context);
++    assertEquals(InterpreterResult.Code.ERROR, interpreterResult.code());
++    assertEquals("Connection URL contains improper configuration",
++            interpreterResult.message().get(0).getData());
++  }
++
+   private InterpreterContext getInterpreterContext() {
+     return InterpreterContext.builder()
+             .setAuthenticationInfo(new AuthenticationInfo("testUser"))

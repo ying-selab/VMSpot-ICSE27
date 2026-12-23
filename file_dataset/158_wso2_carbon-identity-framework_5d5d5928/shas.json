@@ -1,0 +1,9 @@
+{
+  "fix_commit": "5d5d592882a0377c12e19967c6272ccce0fb18ab",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java"
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+[
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java",
+        "symbol": "ASN1InputStream.createPrimitiveDERObject(int,DefiniteLengthInputStream,byte[][])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "static ASN1Primitive createPrimitiveDERObject(\n        int     tagNo,\n        DefiniteLengthInputStream defIn,\n        byte[][] tmpBuffers)\n        throws IOException\n    {\n        /*\n         * TODO[asn1] Lookup the universal type object and get it to parse the stream directly (possibly with\n         * access to a single temporary buffer replacing tmpBuffers).\n         */\n        try\n        {\n            switch (tagNo)\n            {\n            case BIT_STRING:\n                return ASN1BitString.createPrimitive(defIn.toByteArray());\n            case BMP_STRING:\n                return ASN1BMPString.createPrimitive(getBMPCharBuffer(defIn));\n            case BOOLEAN:\n                return ASN1Boolean.createPrimitive(getBuffer(defIn, tmpBuffers));\n            case ENUMERATED:\n                // TODO Ideally only clone if we used a buffer\n                return ASN1Enumerated.createPrimitive(getBuffer(defIn, tmpBuffers), true);\n            case GENERAL_STRING:\n                return ASN1GeneralString.createPrimitive(defIn.toByteArray());\n            case GENERALIZED_TIME:\n                return ASN1GeneralizedTime.createPrimitive(defIn.toByteArray());\n            case GRAPHIC_STRING:\n                return ASN1GraphicString.createPrimitive(defIn.toByteArray());\n            case IA5_STRING:\n                return ASN1IA5String.createPrimitive(defIn.toByteArray());\n            case INTEGER:\n                return ASN1Integer.createPrimitive(defIn.toByteArray());\n            case NULL:\n                return ASN1Null.createPrimitive(defIn.toByteArray());\n            case NUMERIC_STRING:\n                return ASN1NumericString.createPrimitive(defIn.toByteArray());\n            case OBJECT_DESCRIPTOR:\n                return ASN1ObjectDescriptor.createPrimitive(defIn.toByteArray());\n            case OBJECT_IDENTIFIER:\n                // TODO Ideally only clone if we used a buffer\n                return ASN1ObjectIdentifier.createPrimitive(getBuffer(defIn, tmpBuffers), true);\n            case OCTET_STRING:\n                return ASN1OctetString.createPrimitive(defIn.toByteArray());\n            case PRINTABLE_STRING:\n                return ASN1PrintableString.createPrimitive(defIn.toByteArray());\n            case RELATIVE_OID:\n                // TODO Ideally only clone if we used a buffer\n                return ASN1RelativeOID.createPrimitive(getBuffer(defIn, tmpBuffers), true);\n            case T61_STRING:\n                return ASN1T61String.createPrimitive(defIn.toByteArray());\n            case UNIVERSAL_STRING:\n                return ASN1UniversalString.createPrimitive(defIn.toByteArray());\n            case UTC_TIME:\n                return ASN1UTCTime.createPrimitive(defIn.toByteArray());\n            case UTF8_STRING:\n                return ASN1UTF8String.createPrimitive(defIn.toByteArray());\n            case VIDEOTEX_STRING:\n                return ASN1VideotexString.createPrimitive(defIn.toByteArray());\n            case VISIBLE_STRING:\n                return ASN1VisibleString.createPrimitive(defIn.toByteArray());\n            case TIME:\n            case DATE:\n            case TIME_OF_DAY:\n            case DATE_TIME:\n            case DURATION:\n            case OBJECT_IDENTIFIER_IRI:\n            case RELATIVE_OID_IRI:\n                throw new IOException(\"unsupported tag \" + tagNo + \" encountered\");\n            default:\n                throw new IOException(\"unknown tag \" + tagNo + \" encountered\");\n            }\n        }\n        catch (IllegalArgumentException e)\n        {\n            throw new ASN1Exception(e.getMessage(), e);\n        }\n        catch (IllegalStateException e)\n        {\n            throw new ASN1Exception(e.getMessage(), e);\n        }\n    }",
+        "after_fix": "static ASN1Primitive createPrimitiveDERObject(\n        int     tagNo,\n        DefiniteLengthInputStream defIn,\n        byte[][] tmpBuffers)\n        throws IOException\n    {\n        /*\n         * TODO[asn1] Lookup the universal type object and get it to parse the stream directly (possibly with\n         * access to a single temporary buffer replacing tmpBuffers).\n         */\n        try\n        {\n            switch (tagNo)\n            {\n            case BIT_STRING:\n                return ASN1BitString.createPrimitive(defIn.toByteArray());\n            case BMP_STRING:\n                return ASN1BMPString.createPrimitive(getBMPCharBuffer(defIn));\n            case BOOLEAN:\n                return ASN1Boolean.createPrimitive(getBuffer(defIn, tmpBuffers));\n            case ENUMERATED:\n                // TODO Ideally only clone if we used a buffer\n                return ASN1Enumerated.createPrimitive(getBuffer(defIn, tmpBuffers), true);\n            case GENERAL_STRING:\n                return ASN1GeneralString.createPrimitive(defIn.toByteArray());\n            case GENERALIZED_TIME:\n                return ASN1GeneralizedTime.createPrimitive(defIn.toByteArray());\n            case GRAPHIC_STRING:\n                return ASN1GraphicString.createPrimitive(defIn.toByteArray());\n            case IA5_STRING:\n                return ASN1IA5String.createPrimitive(defIn.toByteArray());\n            case INTEGER:\n                return ASN1Integer.createPrimitive(defIn.toByteArray());\n            case NULL:\n                return ASN1Null.createPrimitive(defIn.toByteArray());\n            case NUMERIC_STRING:\n                return ASN1NumericString.createPrimitive(defIn.toByteArray());\n            case OBJECT_DESCRIPTOR:\n                return ASN1ObjectDescriptor.createPrimitive(defIn.toByteArray());\n            case OBJECT_IDENTIFIER:\n            {\n                ASN1ObjectIdentifier.checkContentsLength(defIn.getRemaining());\n                // TODO Ideally only clone if we used a buffer\n                return ASN1ObjectIdentifier.createPrimitive(getBuffer(defIn, tmpBuffers), true);\n            }\n            case OCTET_STRING:\n                return ASN1OctetString.createPrimitive(defIn.toByteArray());\n            case PRINTABLE_STRING:\n                return ASN1PrintableString.createPrimitive(defIn.toByteArray());\n            case RELATIVE_OID:\n            {\n                ASN1RelativeOID.checkContentsLength(defIn.getRemaining());\n                // TODO Ideally only clone if we used a buffer\n                return ASN1RelativeOID.createPrimitive(getBuffer(defIn, tmpBuffers), true);\n            }\n            case T61_STRING:\n                return ASN1T61String.createPrimitive(defIn.toByteArray());\n            case UNIVERSAL_STRING:\n                return ASN1UniversalString.createPrimitive(defIn.toByteArray());\n            case UTC_TIME:\n                return ASN1UTCTime.createPrimitive(defIn.toByteArray());\n            case UTF8_STRING:\n                return ASN1UTF8String.createPrimitive(defIn.toByteArray());\n            case VIDEOTEX_STRING:\n                return ASN1VideotexString.createPrimitive(defIn.toByteArray());\n            case VISIBLE_STRING:\n                return ASN1VisibleString.createPrimitive(defIn.toByteArray());\n            case TIME:\n            case DATE:\n            case TIME_OF_DAY:\n            case DATE_TIME:\n            case DURATION:\n            case OBJECT_IDENTIFIER_IRI:\n            case RELATIVE_OID_IRI:\n                throw new IOException(\"unsupported tag \" + tagNo + \" encountered\");\n            default:\n                throw new IOException(\"unknown tag \" + tagNo + \" encountered\");\n            }\n        }\n        catch (IllegalArgumentException e)\n        {\n            throw new ASN1Exception(e.getMessage(), e);\n        }\n        catch (IllegalStateException e)\n        {\n            throw new ASN1Exception(e.getMessage(), e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.checkContentsLength(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static void checkContentsLength(int contentsLength)\n    {\n        if (contentsLength > MAX_CONTENTS_LENGTH)\n        {\n            throw new IllegalArgumentException(\"exceeded OID contents length limit\");\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.checkIdentifier(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static void checkIdentifier(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (identifier.length() > MAX_IDENTIFIER_LENGTH)\n        {\n            throw new IllegalArgumentException(\"exceeded OID contents length limit\");\n        }\n        if (!isValidIdentifier(identifier))\n        {\n            throw new IllegalArgumentException(\"string \" + identifier + \" not a valid OID\");\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.ASN1ObjectIdentifier(byte[],boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private ASN1ObjectIdentifier(byte[] contents, boolean clone)\n    {\n        if (!ASN1RelativeOID.isValidContents(contents))\n        {\n            throw new IllegalArgumentException(\"invalid OID contents\");\n        }\n\n        this.contents = clone ? Arrays.clone(contents) : contents;\n        this.identifier = null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.MAX_IDENTIFIER_LENGTH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int MAX_IDENTIFIER_LENGTH = MAX_CONTENTS_LENGTH * 4 + 1;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.MAX_CONTENTS_LENGTH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * Implementation limit on the length of the contents octets for an Object Identifier.\n     * <p/>\n     * We adopt the same value used by OpenJDK. In theory there is no limit on the length of the contents, or\n     * the number of subidentifiers, or the length of individual subidentifiers. In practice, supporting\n     * arbitrary lengths can lead to issues, e.g. denial-of-service attacks when attempting to convert a\n     * parsed value to its (decimal) string form.\n     */\n    private static final int MAX_CONTENTS_LENGTH = 4096;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.createPrimitive(byte[],boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "static ASN1ObjectIdentifier createPrimitive(byte[] contents, boolean clone)\n    {\n        final OidHandle hdl = new OidHandle(contents);\n        ASN1ObjectIdentifier oid = pool.get(hdl);\n        if (oid != null)\n        {\n            return oid;\n        }\n        return new ASN1ObjectIdentifier(contents, clone);\n    }",
+        "after_fix": "static ASN1ObjectIdentifier createPrimitive(byte[] contents, boolean clone)\n    {\n        checkContentsLength(contents.length);\n        \n        final OidHandle hdl = new OidHandle(contents);\n        ASN1ObjectIdentifier oid = pool.get(hdl);\n        if (oid != null)\n        {\n            return oid;\n        }\n\n        if (!ASN1RelativeOID.isValidContents(contents))\n        {\n            throw new IllegalArgumentException(\"invalid OID contents\");\n        }\n\n        return new ASN1ObjectIdentifier(clone ? Arrays.clone(contents) : contents, null);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.ASN1ObjectIdentifier(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Create an OID based on the passed in String.\n     *\n     * @param identifier a string representation of an OID.\n     */\n    public ASN1ObjectIdentifier(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (!isValidIdentifier(identifier))\n        {\n            throw new IllegalArgumentException(\"string \" + identifier + \" not an OID\");\n        }\n\n        this.contents = parseIdentifier(identifier);\n        this.identifier = identifier;\n    }",
+        "after_fix": "/**\n     * Create an OID based on the passed in String.\n     *\n     * @param identifier a string representation of an OID.\n     */\n    public ASN1ObjectIdentifier(String identifier)\n    {\n        checkIdentifier(identifier);\n\n        byte[] contents = parseIdentifier(identifier);\n        checkContentsLength(contents.length);\n\n        this.contents = contents;\n        this.identifier = identifier;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.branch(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Return an OID that creates a branch under the current one.\n     *\n     * @param branchID node numbers for the new branch.\n     * @return the OID for the new created branch.\n     */\n    public ASN1ObjectIdentifier branch(String branchID)\n    {\n        if (!ASN1RelativeOID.isValidIdentifier(branchID, 0))\n        {\n            throw new IllegalArgumentException(\"string \" + branchID + \" not a valid OID branch\");\n        }\n\n        byte[] contents = Arrays.concatenate(this.contents, ASN1RelativeOID.parseIdentifier(branchID));\n        String identifier = getId() + \".\" + branchID; \n\n        return new ASN1ObjectIdentifier(contents, identifier);\n    }",
+        "after_fix": "/**\n     * Return an OID that creates a branch under the current one.\n     *\n     * @param branchID node numbers for the new branch.\n     * @return the OID for the new created branch.\n     */\n    public ASN1ObjectIdentifier branch(String branchID)\n    {\n        ASN1RelativeOID.checkIdentifier(branchID);\n\n        byte[] branchContents = ASN1RelativeOID.parseIdentifier(branchID);\n        checkContentsLength(this.contents.length + branchContents.length);\n\n        byte[] contents = Arrays.concatenate(this.contents, branchContents);\n        String identifier = getId() + \".\" + branchID; \n\n        return new ASN1ObjectIdentifier(contents, identifier);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java",
+        "symbol": "ASN1ObjectIdentifier.tryFromID(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static ASN1ObjectIdentifier tryFromID(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (!isValidIdentifier(identifier))\n        {\n            return null;\n        }\n\n        return new ASN1ObjectIdentifier(parseIdentifier(identifier), identifier);\n    }",
+        "after_fix": "public static ASN1ObjectIdentifier tryFromID(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (identifier.length() <= MAX_IDENTIFIER_LENGTH && isValidIdentifier(identifier))\n        {\n            byte[] contents = parseIdentifier(identifier);\n            if (contents.length <= MAX_CONTENTS_LENGTH)\n            {\n                return new ASN1ObjectIdentifier(contents, identifier);\n            }\n        }\n\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.checkIdentifier(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static void checkIdentifier(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (identifier.length() > MAX_IDENTIFIER_LENGTH)\n        {\n            throw new IllegalArgumentException(\"exceeded relative OID contents length limit\");\n        }\n        if (!isValidIdentifier(identifier, 0))\n        {\n            throw new IllegalArgumentException(\"string \" + identifier + \" not a valid relative OID\");\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.checkContentsLength(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static void checkContentsLength(int contentsLength)\n    {\n        if (contentsLength > MAX_CONTENTS_LENGTH)\n        {\n            throw new IllegalArgumentException(\"exceeded relative OID contents length limit\");\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.ASN1RelativeOID(ASN1RelativeOID,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private ASN1RelativeOID(ASN1RelativeOID oid, String branchID)\n    {\n        if (!isValidIdentifier(branchID, 0))\n        {\n            throw new IllegalArgumentException(\"string \" + branchID + \" not a valid relative OID branch\");\n        }\n\n        this.contents = Arrays.concatenate(oid.contents, parseIdentifier(branchID));\n        this.identifier = oid.getId() + \".\" + branchID;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.ASN1RelativeOID(byte[],boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private ASN1RelativeOID(byte[] contents, boolean clone)\n    {\n        if (!isValidContents(contents))\n            throw new IllegalArgumentException(\"invalid relative OID contents\");\n\n        this.contents = clone ? Arrays.clone(contents) : contents;\n        this.identifier = null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.MAX_CONTENTS_LENGTH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "/**\n     * Implementation limit on the length of the contents octets for a Relative OID.\n     * <p/>\n     * We adopt the same value used by OpenJDK for Object Identifier. In theory there is no limit on the\n     * length of the contents, or the number of subidentifiers, or the length of individual subidentifiers. In\n     * practice, supporting arbitrary lengths can lead to issues, e.g. denial-of-service attacks when\n     * attempting to convert a parsed value to its (decimal) string form.\n     */\n    private static final int MAX_CONTENTS_LENGTH = 4096;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.MAX_IDENTIFIER_LENGTH",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final int MAX_IDENTIFIER_LENGTH = MAX_CONTENTS_LENGTH * 4 - 1;",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.ASN1RelativeOID(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public ASN1RelativeOID(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (!isValidIdentifier(identifier, 0))\n        {\n            throw new IllegalArgumentException(\"string \" + identifier + \" not a relative OID\");\n        }\n\n        this.contents = parseIdentifier(identifier);\n        this.identifier = identifier;        \n    }",
+        "after_fix": "public ASN1RelativeOID(String identifier)\n    {\n        checkIdentifier(identifier);\n\n        byte[] contents = parseIdentifier(identifier);\n        checkContentsLength(contents.length);\n\n        this.contents = contents;\n        this.identifier = identifier;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.tryFromID(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static ASN1RelativeOID tryFromID(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (!isValidIdentifier(identifier, 0))\n        {\n            return null;\n        }\n\n        return new ASN1RelativeOID(parseIdentifier(identifier), identifier);\n    }",
+        "after_fix": "public static ASN1RelativeOID tryFromID(String identifier)\n    {\n        if (identifier == null)\n        {\n            throw new NullPointerException(\"'identifier' cannot be null\");\n        }\n        if (identifier.length() <= MAX_IDENTIFIER_LENGTH && isValidIdentifier(identifier, 0))\n        {\n            byte[] contents = parseIdentifier(identifier);\n            if (contents.length <= MAX_CONTENTS_LENGTH)\n            {\n                return new ASN1RelativeOID(contents, identifier);\n            }\n        }\n\n        return null;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.branch(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public ASN1RelativeOID branch(String branchID)\n    {\n        return new ASN1RelativeOID(this, branchID);\n    }",
+        "after_fix": "public ASN1RelativeOID branch(String branchID)\n    {\n        checkIdentifier(branchID);\n\n        byte[] branchContents = parseIdentifier(branchID);\n        checkContentsLength(this.contents.length + branchContents.length);\n\n        byte[] contents = Arrays.concatenate(this.contents, branchContents);\n        String identifier = getId() + \".\" + branchID;\n\n        return new ASN1RelativeOID(contents, identifier);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/060_bcgit_bc-java_3790993d/before/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "after_path": "file_dataset/060_bcgit_bc-java_3790993d/after/core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java",
+        "symbol": "ASN1RelativeOID.createPrimitive(byte[],boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "static ASN1RelativeOID createPrimitive(byte[] contents, boolean clone)\n    {\n        final ASN1ObjectIdentifier.OidHandle hdl = new ASN1ObjectIdentifier.OidHandle(contents);\n        ASN1RelativeOID oid = pool.get(hdl);\n        if (oid != null)\n        {\n            return oid;\n        }\n        return new ASN1RelativeOID(contents, clone);\n    }",
+        "after_fix": "static ASN1RelativeOID createPrimitive(byte[] contents, boolean clone)\n    {\n        checkContentsLength(contents.length);\n\n        final ASN1ObjectIdentifier.OidHandle hdl = new ASN1ObjectIdentifier.OidHandle(contents);\n        ASN1RelativeOID oid = pool.get(hdl);\n        if (oid != null)\n        {\n            return oid;\n        }\n\n        if (!isValidContents(contents))\n        {\n            throw new IllegalArgumentException(\"invalid relative OID contents\");\n        }\n\n        return new ASN1RelativeOID(clone ? Arrays.clone(contents) : contents, null);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

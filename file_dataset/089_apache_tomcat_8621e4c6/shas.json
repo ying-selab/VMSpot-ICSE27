@@ -1,0 +1,13 @@
+{
+  "fix_commit": "8621e4c6ba2c916a41eb34cb0f781171ead33fb6",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/connector/Request.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/valves/rewrite/RewriteValve.java"
+    }
+  ]
+}

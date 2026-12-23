@@ -1,0 +1,12 @@
+[
+    {
+        "before_path": "file_dataset/030_codelibs_fess_25b2009f/before/src/main/java/org/codelibs/fess/helper/SystemHelper.java",
+        "after_path": "file_dataset/030_codelibs_fess_25b2009f/after/src/main/java/org/codelibs/fess/helper/SystemHelper.java",
+        "symbol": "SystemHelper.createTempFile(String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public File createTempFile(final String prefix, final String suffix) {\n        try {\n            final File file = File.createTempFile(prefix, suffix);\n            if (logger.isDebugEnabled()) {\n                logger.debug(\"Create {} as a temp file.\", file.getAbsolutePath());\n            }\n            return file;\n        } catch (final IOException e) {\n            throw new IORuntimeException(e);\n        }\n    }",
+        "after_fix": "public File createTempFile(final String prefix, final String suffix) {\n        try {\n            final File file = File.createTempFile(prefix, suffix);\n            file.setReadable(false, false);\n            file.setReadable(true, true);\n            file.setWritable(false, false);\n            file.setWritable(true, true);\n            if (logger.isDebugEnabled()) {\n                logger.debug(\"Create {} as a temp file.\", file.getAbsolutePath());\n            }\n            return file;\n        } catch (final IOException e) {\n            throw new IORuntimeException(e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

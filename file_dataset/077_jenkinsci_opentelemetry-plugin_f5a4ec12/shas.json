@@ -1,0 +1,17 @@
+{
+  "fix_commit": "f5a4ec123769096ad9a4930ede56588b0fee40f3",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticLogsBackendWithJenkinsVisualization.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/io/jenkins/plugins/opentelemetry/backend/elastic/ElasticsearchBackendITTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/io/jenkins/plugins/opentelemetry/job/log/ElasticStackConfigurationFormTest.java"
+    }
+  ]
+}

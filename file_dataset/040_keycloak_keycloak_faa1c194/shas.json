@@ -1,0 +1,17 @@
+{
+  "fix_commit": "faa1c194f3169d3b7a1f89703932db78b6a3aa73",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java"
+    }
+  ]
+}

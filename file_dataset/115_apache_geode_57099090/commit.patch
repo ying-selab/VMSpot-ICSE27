@@ -1,0 +1,13 @@
+diff --git a/geode-web/src/main/java/org/apache/geode/management/internal/web/controllers/ShellCommandsController.java b/geode-web/src/main/java/org/apache/geode/management/internal/web/controllers/ShellCommandsController.java
+index dc7a8f0ced00..3bc43a48e8d8 100644
+--- a/geode-web/src/main/java/org/apache/geode/management/internal/web/controllers/ShellCommandsController.java
++++ b/geode-web/src/main/java/org/apache/geode/management/internal/web/controllers/ShellCommandsController.java
+@@ -79,7 +79,7 @@ public class ShellCommandsController extends AbstractCommandsController {
+ 
+   private static final String DEFAULT_INDEX_TYPE = "range";
+ 
+-  @RequestMapping(method = {RequestMethod.GET, RequestMethod.POST}, value = "/management/commands")
++  @RequestMapping(method = {RequestMethod.POST}, value = "/management/commands")
+   public ResponseEntity<InputStreamResource> command(@RequestParam(value = "cmd") String command,
+       @RequestParam(value = "resources", required = false) MultipartFile[] fileResource)
+       throws IOException {

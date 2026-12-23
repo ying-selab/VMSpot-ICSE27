@@ -1,0 +1,62 @@
+[
+    {
+        "before_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/before/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java",
+        "after_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/after/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java",
+        "symbol": "EndpointRequest$EndpointServerWebExchangeMatcher.getDelegateMatcher(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private PathPatternParserServerWebExchangeMatcher getDelegateMatcher(String path) {\n\t\t\treturn new PathPatternParserServerWebExchangeMatcher(path + \"/**\");\n\t\t}",
+        "after_fix": "private PathPatternParserServerWebExchangeMatcher getDelegateMatcher(String path) {\n\t\t\tAssert.notNull(path, \"'path' must not be null\");\n\t\t\treturn new PathPatternParserServerWebExchangeMatcher(path + \"/**\");\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/before/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java",
+        "after_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/after/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java",
+        "symbol": "EndpointRequest$EndpointServerWebExchangeMatcher.streamPaths(List<Object>,PathMappedEndpoints)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Stream<String> streamPaths(List<Object> source, PathMappedEndpoints pathMappedEndpoints) {\n\t\t\treturn source.stream().filter(Objects::nonNull).map(this::getEndpointId).map(pathMappedEndpoints::getPath);\n\t\t}",
+        "after_fix": "private Stream<String> streamPaths(List<Object> source, PathMappedEndpoints pathMappedEndpoints) {\n\t\t\treturn source.stream()\n\t\t\t\t.filter(Objects::nonNull)\n\t\t\t\t.map(this::getEndpointId)\n\t\t\t\t.map(pathMappedEndpoints::getPath)\n\t\t\t\t.filter(Objects::nonNull);\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/before/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java",
+        "after_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/after/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/reactive/EndpointRequest.java",
+        "symbol": "EndpointRequest$EndpointServerWebExchangeMatcher.createDelegate(PathMappedEndpoints)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private ServerWebExchangeMatcher createDelegate(PathMappedEndpoints pathMappedEndpoints) {\n\t\t\tSet<String> paths = new LinkedHashSet<>();\n\t\t\tif (this.includes.isEmpty()) {\n\t\t\t\tpaths.addAll(pathMappedEndpoints.getAllPaths());\n\t\t\t}\n\t\t\tstreamPaths(this.includes, pathMappedEndpoints).forEach(paths::add);\n\t\t\tstreamPaths(this.excludes, pathMappedEndpoints).forEach(paths::remove);\n\t\t\tList<ServerWebExchangeMatcher> delegateMatchers = getDelegateMatchers(paths);\n\t\t\tif (this.includeLinks && StringUtils.hasText(pathMappedEndpoints.getBasePath())) {\n\t\t\t\tdelegateMatchers.add(new LinksServerWebExchangeMatcher());\n\t\t\t}\n\t\t\treturn new OrServerWebExchangeMatcher(delegateMatchers);\n\t\t}",
+        "after_fix": "private ServerWebExchangeMatcher createDelegate(PathMappedEndpoints pathMappedEndpoints) {\n\t\t\tSet<String> paths = new LinkedHashSet<>();\n\t\t\tif (this.includes.isEmpty()) {\n\t\t\t\tpaths.addAll(pathMappedEndpoints.getAllPaths());\n\t\t\t}\n\t\t\tstreamPaths(this.includes, pathMappedEndpoints).forEach(paths::add);\n\t\t\tstreamPaths(this.excludes, pathMappedEndpoints).forEach(paths::remove);\n\t\t\tList<ServerWebExchangeMatcher> delegateMatchers = getDelegateMatchers(paths);\n\t\t\tif (this.includeLinks && StringUtils.hasText(pathMappedEndpoints.getBasePath())) {\n\t\t\t\tdelegateMatchers.add(new LinksServerWebExchangeMatcher());\n\t\t\t}\n\t\t\tif (delegateMatchers.isEmpty()) {\n\t\t\t\treturn EMPTY_MATCHER;\n\t\t\t}\n\t\t\treturn new OrServerWebExchangeMatcher(delegateMatchers);\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/before/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java",
+        "after_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/after/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java",
+        "symbol": "EndpointRequest$EndpointRequestMatcher.createDelegate(WebApplicationContext,RequestMatcherFactory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n\t\tprotected RequestMatcher createDelegate(WebApplicationContext context,\n\t\t\t\tRequestMatcherFactory requestMatcherFactory) {\n\t\t\tPathMappedEndpoints pathMappedEndpoints = context.getBean(PathMappedEndpoints.class);\n\t\t\tRequestMatcherProvider matcherProvider = getRequestMatcherProvider(context);\n\t\t\tSet<String> paths = new LinkedHashSet<>();\n\t\t\tif (this.includes.isEmpty()) {\n\t\t\t\tpaths.addAll(pathMappedEndpoints.getAllPaths());\n\t\t\t}\n\t\t\tstreamPaths(this.includes, pathMappedEndpoints).forEach(paths::add);\n\t\t\tstreamPaths(this.excludes, pathMappedEndpoints).forEach(paths::remove);\n\t\t\tList<RequestMatcher> delegateMatchers = getDelegateMatchers(requestMatcherFactory, matcherProvider, paths);\n\t\t\tString basePath = pathMappedEndpoints.getBasePath();\n\t\t\tif (this.includeLinks && StringUtils.hasText(basePath)) {\n\t\t\t\tdelegateMatchers.addAll(getLinksMatchers(requestMatcherFactory, matcherProvider, basePath));\n\t\t\t}\n\t\t\treturn new OrRequestMatcher(delegateMatchers);\n\t\t}",
+        "after_fix": "@Override\n\t\tprotected RequestMatcher createDelegate(WebApplicationContext context,\n\t\t\t\tRequestMatcherFactory requestMatcherFactory) {\n\t\t\tPathMappedEndpoints pathMappedEndpoints = context.getBean(PathMappedEndpoints.class);\n\t\t\tRequestMatcherProvider matcherProvider = getRequestMatcherProvider(context);\n\t\t\tSet<String> paths = new LinkedHashSet<>();\n\t\t\tif (this.includes.isEmpty()) {\n\t\t\t\tpaths.addAll(pathMappedEndpoints.getAllPaths());\n\t\t\t}\n\t\t\tstreamPaths(this.includes, pathMappedEndpoints).forEach(paths::add);\n\t\t\tstreamPaths(this.excludes, pathMappedEndpoints).forEach(paths::remove);\n\t\t\tList<RequestMatcher> delegateMatchers = getDelegateMatchers(requestMatcherFactory, matcherProvider, paths);\n\t\t\tString basePath = pathMappedEndpoints.getBasePath();\n\t\t\tif (this.includeLinks && StringUtils.hasText(basePath)) {\n\t\t\t\tdelegateMatchers.addAll(getLinksMatchers(requestMatcherFactory, matcherProvider, basePath));\n\t\t\t}\n\t\t\tif (delegateMatchers.isEmpty()) {\n\t\t\t\treturn EMPTY_MATCHER;\n\t\t\t}\n\t\t\treturn new OrRequestMatcher(delegateMatchers);\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/before/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java",
+        "after_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/after/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java",
+        "symbol": "EndpointRequest$RequestMatcherFactory.antPath(RequestMatcherProvider,String...)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "RequestMatcher antPath(RequestMatcherProvider matcherProvider, String... parts) {\n\t\t\tStringBuilder pattern = new StringBuilder();\n\t\t\tfor (String part : parts) {\n\t\t\t\tpattern.append(part);\n\t\t\t}\n\t\t\treturn matcherProvider.getRequestMatcher(pattern.toString());\n\t\t}",
+        "after_fix": "RequestMatcher antPath(RequestMatcherProvider matcherProvider, String... parts) {\n\t\t\tStringBuilder pattern = new StringBuilder();\n\t\t\tfor (String part : parts) {\n\t\t\t\tAssert.notNull(part, \"'part' must not be null\");\n\t\t\t\tpattern.append(part);\n\t\t\t}\n\t\t\treturn matcherProvider.getRequestMatcher(pattern.toString());\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/before/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java",
+        "after_path": "file_dataset/046_spring-projects_spring-boot_55f67c9a/after/spring-boot-project/spring-boot-actuator-autoconfigure/src/main/java/org/springframework/boot/actuate/autoconfigure/security/servlet/EndpointRequest.java",
+        "symbol": "EndpointRequest$EndpointRequestMatcher.streamPaths(List<Object>,PathMappedEndpoints)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Stream<String> streamPaths(List<Object> source, PathMappedEndpoints pathMappedEndpoints) {\n\t\t\treturn source.stream().filter(Objects::nonNull).map(this::getEndpointId).map(pathMappedEndpoints::getPath);\n\t\t}",
+        "after_fix": "private Stream<String> streamPaths(List<Object> source, PathMappedEndpoints pathMappedEndpoints) {\n\t\t\treturn source.stream()\n\t\t\t\t.filter(Objects::nonNull)\n\t\t\t\t.map(this::getEndpointId)\n\t\t\t\t.map(pathMappedEndpoints::getPath)\n\t\t\t\t.filter(Objects::nonNull);\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,17 @@
+{
+  "fix_commit": "898c0078ad1fee02b899b8e8987d2c944c8d6f54",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/java.base/share/classes/sun/security/ssl/CertificateMessage.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java.base/share/classes/sun/security/ssl/CertificateVerify.java"
+    },
+    {
+      "status": "M",
+      "path": "src/java.base/share/classes/sun/security/ssl/Finished.java"
+    }
+  ]
+}

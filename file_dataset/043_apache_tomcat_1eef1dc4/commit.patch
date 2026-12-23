@@ -1,0 +1,17 @@
+diff --git a/java/org/apache/coyote/http2/Stream.java b/java/org/apache/coyote/http2/Stream.java
+index 643689ad4ca4..9170a3ba0ed2 100644
+--- a/java/org/apache/coyote/http2/Stream.java
++++ b/java/org/apache/coyote/http2/Stream.java
+@@ -456,6 +456,12 @@ public final void emitHeader(String name, String value) throws HpackException {
+                     setIncremental(p.getIncremental());
+                 } catch (IOException ioe) {
+                     // Not possible with StringReader
++                } catch (IllegalArgumentException iae) {
++                    // Invalid priority header field values should be ignored
++                    if (log.isTraceEnabled()) {
++                        log.trace(sm.getString("http2Parser.processFramePriorityUpdate.invalid", getConnectionId(),
++                                getIdAsString()), iae);
++                    }
+                 }
+                 break;
+             }

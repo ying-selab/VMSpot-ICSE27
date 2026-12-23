@@ -1,0 +1,21 @@
+{
+  "fix_commit": "1d28c0cd35a186551cf4114cbd6cdf75b9e3fe58",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "server-spi-private/src/main/java/org/keycloak/models/AdminRoles.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/services/resources/admin/AdminRoot.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/services/resources/admin/info/ServerInfoAdminResource.java"
+    },
+    {
+      "status": "M",
+      "path": "tests/base/src/test/java/org/keycloak/tests/admin/PermissionsTest.java"
+    }
+  ]
+}

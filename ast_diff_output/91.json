@@ -1,0 +1,272 @@
+[
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$Http2RstCounterEncoder.writeRstStream(ChannelHandlerContext,int,long,ChannelPromise)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public ChannelFuture writeRstStream(\n        ChannelHandlerContext ctx, int streamId, long errorCode, ChannelPromise promise) {\n      ChannelFuture future = super.writeRstStream(ctx, streamId, errorCode, promise);\n      // We want to count \"induced\" RST_STREAM, where the server sent a reset because of a malformed\n      // frame.\n      boolean normalRst\n          = errorCode == Http2Error.NO_ERROR.code() || errorCode == Http2Error.CANCEL.code();\n      if (!normalRst) {\n        Http2Exception tooManyRstStream = rstStreamCounter.countRstStream();\n        if (tooManyRstStream != null) {\n          lifecycleManager.onError(ctx, true, tooManyRstStream);\n          ctx.close();\n        }\n      }\n      return future;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.fillInStackTrace()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"UnsynchronizedOverridesSynchronized\") // No memory accesses\n            @Override\n            public Throwable fillInStackTrace() {\n              // Avoid the CPU cycles, since the resets may be a CPU consumption attack\n              return this;\n            }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.countRstStream()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/** Returns non-{@code null} when the connection should be killed by the caller. */\n    private Http2Exception countRstStream() {\n      if (maxRstCount == 0) {\n        return null;\n      }\n      long now = ticker.read();\n      if (now - lastRstNanoTime > maxRstPeriodNanos) {\n        lastRstNanoTime = now;\n        rstCount = 1;\n      } else {\n        rstCount++;\n        if (rstCount > maxRstCount) {\n          return new Http2Exception(Http2Error.ENHANCE_YOUR_CALM, \"too_many_rststreams\") {\n            @SuppressWarnings(\"UnsynchronizedOverridesSynchronized\") // No memory accesses\n            @Override\n            public Throwable fillInStackTrace() {\n              // Avoid the CPU cycles, since the resets may be a CPU consumption attack\n              return this;\n            }\n          };\n        }\n      }\n      return null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$Http2RstCounterEncoder.Http2RstCounterEncoder(Http2ConnectionEncoder,RstStreamCounter)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Http2RstCounterEncoder(Http2ConnectionEncoder encoder, RstStreamCounter rstStreamCounter) {\n      super(encoder);\n      this.rstStreamCounter = rstStreamCounter;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.RstStreamCounter(int,long,Ticker)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "RstStreamCounter(int maxRstCount, long maxRstPeriodNanos, Ticker ticker) {\n      checkArgument(maxRstCount >= 0, \"maxRstCount must be non-negative: %s\", maxRstCount);\n      this.maxRstCount = maxRstCount;\n      this.maxRstPeriodNanos = maxRstPeriodNanos;\n      this.ticker = checkNotNull(ticker, \"ticker\");\n      this.lastRstNanoTime = ticker.read();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.NettyServerHandler(ChannelPromise,Http2Connection,ServerTransportListener,List<? extends ServerStreamTracer.Factory>,TransportTracer,Http2ConnectionDecoder,Http2ConnectionEncoder,Http2Settings,int,int,int,long,long,long,long,long,KeepAliveEnforcer,boolean,RstStreamCounter,Attributes,Ticker)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private NettyServerHandler(\n      ChannelPromise channelUnused,\n      final Http2Connection connection,\n      ServerTransportListener transportListener,\n      List<? extends ServerStreamTracer.Factory> streamTracerFactories,\n      TransportTracer transportTracer,\n      Http2ConnectionDecoder decoder,\n      Http2ConnectionEncoder encoder,\n      Http2Settings settings,\n      int maxMessageSize,\n      int maxHeaderListSize,\n      int softLimitHeaderListSize,\n      long keepAliveTimeInNanos,\n      long keepAliveTimeoutInNanos,\n      long maxConnectionIdleInNanos,\n      long maxConnectionAgeInNanos,\n      long maxConnectionAgeGraceInNanos,\n      final KeepAliveEnforcer keepAliveEnforcer,\n      boolean autoFlowControl,\n      RstStreamCounter rstStreamCounter,\n      Attributes eagAttributes,\n      Ticker ticker) {\n    super(\n        channelUnused,\n        decoder,\n        encoder,\n        settings,\n        new ServerChannelLogger(),\n        autoFlowControl,\n        null,\n        ticker,\n        maxHeaderListSize,\n        softLimitHeaderListSize);\n\n    final MaxConnectionIdleManager maxConnectionIdleManager;\n    if (maxConnectionIdleInNanos == MAX_CONNECTION_IDLE_NANOS_DISABLED) {\n      maxConnectionIdleManager = null;\n    } else {\n      maxConnectionIdleManager = new MaxConnectionIdleManager(maxConnectionIdleInNanos);\n    }\n\n    connection.addListener(new Http2ConnectionAdapter() {\n      @Override\n      public void onStreamActive(Http2Stream stream) {\n        if (connection.numActiveStreams() == 1) {\n          keepAliveEnforcer.onTransportActive();\n          if (maxConnectionIdleManager != null) {\n            maxConnectionIdleManager.onTransportActive();\n          }\n        }\n      }\n\n      @Override\n      public void onStreamClosed(Http2Stream stream) {\n        if (connection.numActiveStreams() == 0) {\n          keepAliveEnforcer.onTransportIdle();\n          if (maxConnectionIdleManager != null) {\n            maxConnectionIdleManager.onTransportIdle();\n          }\n        }\n      }\n    });\n\n    checkArgument(maxMessageSize >= 0, \"maxMessageSize must be non-negative: %s\", maxMessageSize);\n    this.maxMessageSize = maxMessageSize;\n    this.keepAliveTimeInNanos = keepAliveTimeInNanos;\n    this.keepAliveTimeoutInNanos = keepAliveTimeoutInNanos;\n    this.maxConnectionIdleManager = maxConnectionIdleManager;\n    this.maxConnectionAgeInNanos = maxConnectionAgeInNanos;\n    this.maxConnectionAgeGraceInNanos = maxConnectionAgeGraceInNanos;\n    this.keepAliveEnforcer = checkNotNull(keepAliveEnforcer, \"keepAliveEnforcer\");\n    this.rstStreamCounter = rstStreamCounter;\n    this.eagAttributes = checkNotNull(eagAttributes, \"eagAttributes\");\n\n    streamKey = encoder.connection().newKey();\n    this.transportListener = checkNotNull(transportListener, \"transportListener\");\n    this.streamTracerFactories = checkNotNull(streamTracerFactories, \"streamTracerFactories\");\n    this.transportTracer = checkNotNull(transportTracer, \"transportTracer\");\n    // Set the frame listener on the decoder.\n    decoder().frameListener(new FrameListener());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$Http2RstCounterEncoder.lifecycleManager(Http2LifecycleManager)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void lifecycleManager(Http2LifecycleManager lifecycleManager) {\n      this.lifecycleManager = lifecycleManager;\n      super.lifecycleManager(lifecycleManager);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.NettyServerHandler(ChannelPromise,Http2Connection,ServerTransportListener,List<? extends ServerStreamTracer.Factory>,TransportTracer,Http2ConnectionDecoder,Http2ConnectionEncoder,Http2Settings,int,int,int,long,long,long,long,long,KeepAliveEnforcer,boolean,int,long,Attributes,Ticker)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private NettyServerHandler(\n      ChannelPromise channelUnused,\n      final Http2Connection connection,\n      ServerTransportListener transportListener,\n      List<? extends ServerStreamTracer.Factory> streamTracerFactories,\n      TransportTracer transportTracer,\n      Http2ConnectionDecoder decoder,\n      Http2ConnectionEncoder encoder,\n      Http2Settings settings,\n      int maxMessageSize,\n      int maxHeaderListSize,\n      int softLimitHeaderListSize,\n      long keepAliveTimeInNanos,\n      long keepAliveTimeoutInNanos,\n      long maxConnectionIdleInNanos,\n      long maxConnectionAgeInNanos,\n      long maxConnectionAgeGraceInNanos,\n      final KeepAliveEnforcer keepAliveEnforcer,\n      boolean autoFlowControl,\n      int maxRstCount,\n      long maxRstPeriodNanos,\n      Attributes eagAttributes,\n      Ticker ticker) {\n    super(\n        channelUnused,\n        decoder,\n        encoder,\n        settings,\n        new ServerChannelLogger(),\n        autoFlowControl,\n        null,\n        ticker,\n        maxHeaderListSize,\n        softLimitHeaderListSize);\n\n    final MaxConnectionIdleManager maxConnectionIdleManager;\n    if (maxConnectionIdleInNanos == MAX_CONNECTION_IDLE_NANOS_DISABLED) {\n      maxConnectionIdleManager = null;\n    } else {\n      maxConnectionIdleManager = new MaxConnectionIdleManager(maxConnectionIdleInNanos);\n    }\n\n    connection.addListener(new Http2ConnectionAdapter() {\n      @Override\n      public void onStreamActive(Http2Stream stream) {\n        if (connection.numActiveStreams() == 1) {\n          keepAliveEnforcer.onTransportActive();\n          if (maxConnectionIdleManager != null) {\n            maxConnectionIdleManager.onTransportActive();\n          }\n        }\n      }\n\n      @Override\n      public void onStreamClosed(Http2Stream stream) {\n        if (connection.numActiveStreams() == 0) {\n          keepAliveEnforcer.onTransportIdle();\n          if (maxConnectionIdleManager != null) {\n            maxConnectionIdleManager.onTransportIdle();\n          }\n        }\n      }\n    });\n\n    checkArgument(maxMessageSize >= 0, \"maxMessageSize must be non-negative: %s\", maxMessageSize);\n    this.maxMessageSize = maxMessageSize;\n    this.keepAliveTimeInNanos = keepAliveTimeInNanos;\n    this.keepAliveTimeoutInNanos = keepAliveTimeoutInNanos;\n    this.maxConnectionIdleManager = maxConnectionIdleManager;\n    this.maxConnectionAgeInNanos = maxConnectionAgeInNanos;\n    this.maxConnectionAgeGraceInNanos = maxConnectionAgeGraceInNanos;\n    this.keepAliveEnforcer = checkNotNull(keepAliveEnforcer, \"keepAliveEnforcer\");\n    this.maxRstCount = maxRstCount;\n    this.maxRstPeriodNanos = maxRstPeriodNanos;\n    this.eagAttributes = checkNotNull(eagAttributes, \"eagAttributes\");\n    this.ticker = checkNotNull(ticker, \"ticker\");\n\n    this.lastRstNanoTime = ticker.read();\n    streamKey = encoder.connection().newKey();\n    this.transportListener = checkNotNull(transportListener, \"transportListener\");\n    this.streamTracerFactories = checkNotNull(streamTracerFactories, \"streamTracerFactories\");\n    this.transportTracer = checkNotNull(transportTracer, \"transportTracer\");\n    // Set the frame listener on the decoder.\n    decoder().frameListener(new FrameListener());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$Http2RstCounterEncoder.lifecycleManager",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Http2LifecycleManager lifecycleManager;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.lastRstNanoTime",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private long lastRstNanoTime;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.rstStreamCounter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final RstStreamCounter rstStreamCounter;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$Http2RstCounterEncoder.rstStreamCounter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final RstStreamCounter rstStreamCounter;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.ticker",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Ticker ticker;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.maxRstPeriodNanos",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final long maxRstPeriodNanos;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.rstCount",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int rstCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.maxRstCount",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final int maxRstCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.maxRstCount",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final int maxRstCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.ticker",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final Ticker ticker;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.lastRstNanoTime",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private long lastRstNanoTime;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.rstCount",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private int rstCount;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.maxRstPeriodNanos",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final long maxRstPeriodNanos;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$Http2RstCounterEncoder.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"UnsynchronizedOverridesSynchronized\")",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler$RstStreamCounter.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@SuppressWarnings(\"UnsynchronizedOverridesSynchronized\")",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "io.netty.handler.codec.http2.Http2LifecycleManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.handler.codec.http2.Http2LifecycleManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "io.netty.handler.codec.http2.DecoratingHttp2ConnectionEncoder",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.handler.codec.http2.DecoratingHttp2ConnectionEncoder",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "after_path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.onRstStreamRead(int,long)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void onRstStreamRead(int streamId, long errorCode) throws Http2Exception {\n    if (maxRstCount > 0) {\n      long now = ticker.read();\n      if (now - lastRstNanoTime > maxRstPeriodNanos) {\n        lastRstNanoTime = now;\n        rstCount = 1;\n      } else {\n        rstCount++;\n        if (rstCount > maxRstCount) {\n          throw new Http2Exception(Http2Error.ENHANCE_YOUR_CALM, \"too_many_rststreams\") {\n            @SuppressWarnings(\"UnsynchronizedOverridesSynchronized\") // No memory accesses\n            @Override\n            public Throwable fillInStackTrace() {\n              // Avoid the CPU cycles, since the resets may be a CPU consumption attack\n              return this;\n            }\n          };\n        }\n      }\n    }\n\n    try {\n      NettyServerStream.TransportState stream = serverStream(connection().stream(streamId));\n      if (stream != null) {\n        try (TaskCloseable ignore = PerfMark.traceTask(\"NettyServerHandler.onRstStreamRead\")) {\n          PerfMark.attachTag(stream.tag());\n          stream.transportReportStatus(\n              Status.CANCELLED.withDescription(\"RST_STREAM received for code \" + errorCode));\n        }\n      }\n    } catch (Throwable e) {\n      logger.log(Level.WARNING, \"Exception in onRstStreamRead()\", e);\n      // Throw an exception that will get handled by onStreamError.\n      throw newStreamException(streamId, e);\n    }\n  }",
+        "after_fix": "private void onRstStreamRead(int streamId, long errorCode) throws Http2Exception {\n    Http2Exception tooManyRstStream = rstStreamCounter.countRstStream();\n    if (tooManyRstStream != null) {\n      throw tooManyRstStream;\n    }\n\n    try {\n      NettyServerStream.TransportState stream = serverStream(connection().stream(streamId));\n      if (stream != null) {\n        try (TaskCloseable ignore = PerfMark.traceTask(\"NettyServerHandler.onRstStreamRead\")) {\n          PerfMark.attachTag(stream.tag());\n          stream.transportReportStatus(\n              Status.CANCELLED.withDescription(\"RST_STREAM received for code \" + errorCode));\n        }\n      }\n    } catch (Throwable e) {\n      logger.log(Level.WARNING, \"Exception in onRstStreamRead()\", e);\n      // Throw an exception that will get handled by onStreamError.\n      throw newStreamException(streamId, e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "after_path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/main/java/io/grpc/netty/NettyServerHandler.java",
+        "symbol": "NettyServerHandler.newHandler(ChannelPromise,Http2FrameReader,Http2FrameWriter,ServerTransportListener,List<? extends ServerStreamTracer.Factory>,TransportTracer,int,boolean,int,int,int,int,long,long,long,long,long,boolean,long,int,long,Attributes,Ticker)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "static NettyServerHandler newHandler(\n      ChannelPromise channelUnused,\n      Http2FrameReader frameReader,\n      Http2FrameWriter frameWriter,\n      ServerTransportListener transportListener,\n      List<? extends ServerStreamTracer.Factory> streamTracerFactories,\n      TransportTracer transportTracer,\n      int maxStreams,\n      boolean autoFlowControl,\n      int flowControlWindow,\n      int maxHeaderListSize,\n      int softLimitHeaderListSize,\n      int maxMessageSize,\n      long keepAliveTimeInNanos,\n      long keepAliveTimeoutInNanos,\n      long maxConnectionIdleInNanos,\n      long maxConnectionAgeInNanos,\n      long maxConnectionAgeGraceInNanos,\n      boolean permitKeepAliveWithoutCalls,\n      long permitKeepAliveTimeInNanos,\n      int maxRstCount,\n      long maxRstPeriodNanos,\n      Attributes eagAttributes,\n      Ticker ticker) {\n    Preconditions.checkArgument(maxStreams > 0, \"maxStreams must be positive: %s\", maxStreams);\n    Preconditions.checkArgument(flowControlWindow > 0, \"flowControlWindow must be positive: %s\",\n        flowControlWindow);\n    Preconditions.checkArgument(maxHeaderListSize > 0, \"maxHeaderListSize must be positive: %s\",\n        maxHeaderListSize);\n    Preconditions.checkArgument(\n        softLimitHeaderListSize > 0, \"softLimitHeaderListSize must be positive: %s\",\n        softLimitHeaderListSize);\n    Preconditions.checkArgument(maxMessageSize > 0, \"maxMessageSize must be positive: %s\",\n        maxMessageSize);\n\n    final Http2Connection connection = new DefaultHttp2Connection(true);\n    UniformStreamByteDistributor dist = new UniformStreamByteDistributor(connection);\n    dist.minAllocationChunk(MIN_ALLOCATED_CHUNK); // Increased for benchmarks performance.\n    DefaultHttp2RemoteFlowController controller =\n        new DefaultHttp2RemoteFlowController(connection, dist);\n    connection.remote().flowController(controller);\n    final KeepAliveEnforcer keepAliveEnforcer = new KeepAliveEnforcer(\n        permitKeepAliveWithoutCalls, permitKeepAliveTimeInNanos, TimeUnit.NANOSECONDS);\n\n    // Create the local flow controller configured to auto-refill the connection window.\n    connection.local().flowController(\n        new DefaultHttp2LocalFlowController(connection, DEFAULT_WINDOW_UPDATE_RATIO, true));\n    frameWriter = new WriteMonitoringFrameWriter(frameWriter, keepAliveEnforcer);\n    Http2ConnectionEncoder encoder =\n        new DefaultHttp2ConnectionEncoder(connection, frameWriter);\n    encoder = new Http2ControlFrameLimitEncoder(encoder, 10000);\n    Http2ConnectionDecoder decoder = new DefaultHttp2ConnectionDecoder(connection, encoder,\n        frameReader);\n\n    Http2Settings settings = new Http2Settings();\n    settings.initialWindowSize(flowControlWindow);\n    settings.maxConcurrentStreams(maxStreams);\n    settings.maxHeaderListSize(maxHeaderListSize);\n\n    if (ticker == null) {\n      ticker = Ticker.systemTicker();\n    }\n\n    return new NettyServerHandler(\n        channelUnused,\n        connection,\n        transportListener,\n        streamTracerFactories,\n        transportTracer,\n        decoder, encoder, settings,\n        maxMessageSize,\n        maxHeaderListSize,\n        softLimitHeaderListSize,\n        keepAliveTimeInNanos,\n        keepAliveTimeoutInNanos,\n        maxConnectionIdleInNanos,\n        maxConnectionAgeInNanos, maxConnectionAgeGraceInNanos,\n        keepAliveEnforcer,\n        autoFlowControl,\n        maxRstCount,\n        maxRstPeriodNanos,\n        eagAttributes, ticker);\n  }",
+        "after_fix": "static NettyServerHandler newHandler(\n      ChannelPromise channelUnused,\n      Http2FrameReader frameReader,\n      Http2FrameWriter frameWriter,\n      ServerTransportListener transportListener,\n      List<? extends ServerStreamTracer.Factory> streamTracerFactories,\n      TransportTracer transportTracer,\n      int maxStreams,\n      boolean autoFlowControl,\n      int flowControlWindow,\n      int maxHeaderListSize,\n      int softLimitHeaderListSize,\n      int maxMessageSize,\n      long keepAliveTimeInNanos,\n      long keepAliveTimeoutInNanos,\n      long maxConnectionIdleInNanos,\n      long maxConnectionAgeInNanos,\n      long maxConnectionAgeGraceInNanos,\n      boolean permitKeepAliveWithoutCalls,\n      long permitKeepAliveTimeInNanos,\n      int maxRstCount,\n      long maxRstPeriodNanos,\n      Attributes eagAttributes,\n      Ticker ticker) {\n    Preconditions.checkArgument(maxStreams > 0, \"maxStreams must be positive: %s\", maxStreams);\n    Preconditions.checkArgument(flowControlWindow > 0, \"flowControlWindow must be positive: %s\",\n        flowControlWindow);\n    Preconditions.checkArgument(maxHeaderListSize > 0, \"maxHeaderListSize must be positive: %s\",\n        maxHeaderListSize);\n    Preconditions.checkArgument(\n        softLimitHeaderListSize > 0, \"softLimitHeaderListSize must be positive: %s\",\n        softLimitHeaderListSize);\n    Preconditions.checkArgument(maxMessageSize > 0, \"maxMessageSize must be positive: %s\",\n        maxMessageSize);\n\n    final Http2Connection connection = new DefaultHttp2Connection(true);\n    UniformStreamByteDistributor dist = new UniformStreamByteDistributor(connection);\n    dist.minAllocationChunk(MIN_ALLOCATED_CHUNK); // Increased for benchmarks performance.\n    DefaultHttp2RemoteFlowController controller =\n        new DefaultHttp2RemoteFlowController(connection, dist);\n    connection.remote().flowController(controller);\n    final KeepAliveEnforcer keepAliveEnforcer = new KeepAliveEnforcer(\n        permitKeepAliveWithoutCalls, permitKeepAliveTimeInNanos, TimeUnit.NANOSECONDS);\n\n    if (ticker == null) {\n      ticker = Ticker.systemTicker();\n    }\n\n    RstStreamCounter rstStreamCounter\n        = new RstStreamCounter(maxRstCount, maxRstPeriodNanos, ticker);\n    // Create the local flow controller configured to auto-refill the connection window.\n    connection.local().flowController(\n        new DefaultHttp2LocalFlowController(connection, DEFAULT_WINDOW_UPDATE_RATIO, true));\n    frameWriter = new WriteMonitoringFrameWriter(frameWriter, keepAliveEnforcer);\n    Http2ConnectionEncoder encoder =\n        new DefaultHttp2ConnectionEncoder(connection, frameWriter);\n    encoder = new Http2ControlFrameLimitEncoder(encoder, 10000);\n    encoder = new Http2RstCounterEncoder(encoder, rstStreamCounter);\n    Http2ConnectionDecoder decoder = new DefaultHttp2ConnectionDecoder(connection, encoder,\n        frameReader);\n\n    Http2Settings settings = new Http2Settings();\n    settings.initialWindowSize(flowControlWindow);\n    settings.maxConcurrentStreams(maxStreams);\n    settings.maxHeaderListSize(maxHeaderListSize);\n\n    return new NettyServerHandler(\n        channelUnused,\n        connection,\n        transportListener,\n        streamTracerFactories,\n        transportTracer,\n        decoder, encoder, settings,\n        maxMessageSize,\n        maxHeaderListSize,\n        softLimitHeaderListSize,\n        keepAliveTimeInNanos,\n        keepAliveTimeoutInNanos,\n        maxConnectionIdleInNanos,\n        maxConnectionAgeInNanos, maxConnectionAgeGraceInNanos,\n        keepAliveEnforcer,\n        autoFlowControl,\n        rstStreamCounter,\n        eagAttributes, ticker);\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/test/java/io/grpc/netty/NettyServerHandlerTest.java",
+        "symbol": "NettyServerHandlerTest.maxRstCountSent_withinLimit_succeeds()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void maxRstCountSent_withinLimit_succeeds() throws Exception {\n    maxRstCount = 10;\n    maxRstPeriodNanos = TimeUnit.MILLISECONDS.toNanos(100);\n    manualSetUp();\n    madeYouReset(maxRstCount);\n\n    assertTrue(channel().isOpen());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/test/java/io/grpc/netty/NettyServerHandlerTest.java",
+        "symbol": "NettyServerHandlerTest.maxRstCountSent_exceedsLimit_fails()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void maxRstCountSent_exceedsLimit_fails() throws Exception {\n    maxRstCount = 10;\n    maxRstPeriodNanos = TimeUnit.MILLISECONDS.toNanos(100);\n    manualSetUp();\n    assertThrows(ClosedChannelException.class, () -> madeYouReset(maxRstCount + 1));\n\n    assertFalse(channel().isOpen());\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/test/java/io/grpc/netty/NettyServerHandlerTest.java",
+        "symbol": "NettyServerHandlerTest.madeYouReset(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void madeYouReset(int burstSize) throws Exception {\n    when(streamTracerFactory.newServerStreamTracer(anyString(), any(Metadata.class)))\n        .thenAnswer((args) -> new TestServerStreamTracer());\n    Http2Headers headers = new DefaultHttp2Headers()\n        .method(HTTP_METHOD)\n        .set(CONTENT_TYPE_HEADER, new AsciiString(\"application/grpc\", UTF_8))\n        .set(TE_HEADER, TE_TRAILERS)\n        .path(new AsciiString(\"/foo/bar\"));\n    int streamId = 1;\n    long rpcTimeNanos = maxRstPeriodNanos / 2 / burstSize;\n    for (int period = 0; period < 3; period++) {\n      for (int i = 0; i < burstSize; i++) {\n        channelRead(headersFrame(streamId, headers));\n        channelRead(windowUpdate(streamId, 0));\n        streamId += 2;\n        fakeClock().forwardNanos(rpcTimeNanos);\n      }\n      while (channel().readOutbound() != null) {}\n      fakeClock().forwardNanos(maxRstPeriodNanos - rpcTimeNanos * burstSize + 1);\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/091_grpc_grpc-java_6462ef9a/before/netty/src/test/java/io/grpc/netty/NettyServerHandlerTest.java",
+        "after_path": "file_dataset/091_grpc_grpc-java_6462ef9a/after/netty/src/test/java/io/grpc/netty/NettyServerHandlerTest.java",
+        "symbol": "NettyServerHandlerTest.rapidReset(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void rapidReset(int burstSize) throws Exception {\n    Http2Headers headers = new DefaultHttp2Headers()\n        .method(HTTP_METHOD)\n        .set(CONTENT_TYPE_HEADER, new AsciiString(\"application/grpc\", UTF_8))\n        .set(TE_HEADER, TE_TRAILERS)\n        .path(new AsciiString(\"/foo/bar\"));\n    int streamId = 1;\n    long rpcTimeNanos = maxRstPeriodNanos / 2 / burstSize;\n    for (int period = 0; period < 3; period++) {\n      for (int i = 0; i < burstSize; i++) {\n        channelRead(headersFrame(streamId, headers));\n        channelRead(rstStreamFrame(streamId, (int) Http2Error.CANCEL.code()));\n        streamId += 2;\n        fakeClock().forwardNanos(rpcTimeNanos);\n      }\n      while (channel().readOutbound() != null) {}\n      fakeClock().forwardNanos(maxRstPeriodNanos - rpcTimeNanos * burstSize + 1);\n    }\n  }",
+        "after_fix": "private void rapidReset(int burstSize) throws Exception {\n    when(streamTracerFactory.newServerStreamTracer(anyString(), any(Metadata.class)))\n        .thenAnswer((args) -> new TestServerStreamTracer());\n    Http2Headers headers = new DefaultHttp2Headers()\n        .method(HTTP_METHOD)\n        .set(CONTENT_TYPE_HEADER, new AsciiString(\"application/grpc\", UTF_8))\n        .set(TE_HEADER, TE_TRAILERS)\n        .path(new AsciiString(\"/foo/bar\"));\n    int streamId = 1;\n    long rpcTimeNanos = maxRstPeriodNanos / 2 / burstSize;\n    for (int period = 0; period < 3; period++) {\n      for (int i = 0; i < burstSize; i++) {\n        channelRead(headersFrame(streamId, headers));\n        channelRead(rstStreamFrame(streamId, (int) Http2Error.CANCEL.code()));\n        streamId += 2;\n        fakeClock().forwardNanos(rpcTimeNanos);\n      }\n      while (channel().readOutbound() != null) {}\n      fakeClock().forwardNanos(maxRstPeriodNanos - rpcTimeNanos * burstSize + 1);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

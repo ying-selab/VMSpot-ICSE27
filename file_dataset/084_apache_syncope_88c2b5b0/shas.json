@@ -1,0 +1,46 @@
+{
+  "fix_commit": "88c2b5b0be9e2ed66007d672e786165bc266e717",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java"
+    },
+    {
+      "status": "A",
+      "path": "core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java"
+    },
+    {
+      "status": "M",
+      "path": "core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java"
+    },
+    {
+      "status": "M",
+      "path": "core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java"
+    },
+    {
+      "status": "M",
+      "path": "core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java"
+    },
+    {
+      "status": "M",
+      "path": "core/spring/src/test/java/org/apache/syncope/core/spring/SpringTestConfiguration.java"
+    },
+    {
+      "status": "A",
+      "path": "core/spring/src/test/java/org/apache/syncope/core/spring/implementation/GroovySandboxTest.java"
+    },
+    {
+      "status": "R",
+      "path": "core/spring/src/test/java/org/apache/syncope/core/spring/implementation/PasswordRuleTest.java",
+      "old_path": "core/spring/src/test/java/org/apache/syncope/core/spring/implementation/ImplementationManagerTest.java"
+    },
+    {
+      "status": "M",
+      "path": "core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java"
+    },
+    {
+      "status": "M",
+      "path": "fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java"
+    }
+  ]
+}

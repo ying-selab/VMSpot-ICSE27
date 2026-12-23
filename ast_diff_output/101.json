@@ -1,0 +1,204 @@
+[
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2$Handler.handle(StepContext,Throwable)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@NonNull\n            @Override\n            public Throwable handle(@NonNull StepContext ctx, @NonNull Throwable t) {\n                return MaskedException.of(t, Pattern.compile(secretPattern.getPlainText()));\n            }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2$Handler.Handler(Collection<String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "Handler(Collection<String> secrets) {\n                this.secretPattern = Secret.fromString(SecretPatterns.getAggregateSecretPattern(secrets).pattern());\n            }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2$Handler.serialVersionUID",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long serialVersionUID = 1;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2$Handler.secretPattern",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Secret secretPattern;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2$Handler.@NonNull",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2$Handler.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "org.jenkinsci.plugins.workflow.steps.FailureHandler",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.jenkinsci.plugins.workflow.steps.FailureHandler",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/before/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "after_path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java",
+        "symbol": "BindingStep$Execution2.doStart()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void doStart() throws Exception {\n            Run<?,?> run = getContext().get(Run.class);\n            TaskListener listener = getContext().get(TaskListener.class);\n\n            FilePath workspace = getContext().get(FilePath.class);\n            Launcher launcher = getContext().get(Launcher.class);\n\n            Map<String,String> secretOverrides = new LinkedHashMap<>();\n            Map<String,String> publicOverrides = new LinkedHashMap<>();\n            List<MultiBinding.Unbinder> unbinders = new ArrayList<>();\n            for (MultiBinding<?> binding : step.bindings) {\n                if (binding.getDescriptor().requiresWorkspace() &&\n                        (workspace == null || launcher == null)) {\n                    throw new MissingContextVariableException(FilePath.class, step.getDescriptor());\n                }\n                MultiBinding.MultiEnvironment environment = binding.bind(run, workspace, launcher, listener);\n                unbinders.add(environment.getUnbinder());\n                secretOverrides.putAll(environment.getSecretValues());\n                publicOverrides.putAll(environment.getPublicValues());\n            }\n            if (!secretOverrides.isEmpty()) {\n                boolean unix = launcher == null || launcher.isUnix();\n                listener.getLogger().println(\"Masking supported pattern matches of \" + secretOverrides.keySet().stream().map(\n                    v -> unix ? \"$\" + v : \"%\" + v + \"%\"\n                ).collect(Collectors.joining(\" or \")));\n            }\n            getContext().newBodyInvoker().\n                    withContext(EnvironmentExpander.merge(getContext().get(EnvironmentExpander.class), new Overrider(secretOverrides, publicOverrides))).\n                    withContext(BodyInvoker.mergeConsoleLogFilters(getContext().get(ConsoleLogFilter.class), new Filter(secretOverrides.values(), run.getCharset().name()))).\n                    withCallback(new Callback2(unbinders)).\n                    start();\n        }",
+        "after_fix": "private void doStart() throws Exception {\n            Run<?,?> run = getContext().get(Run.class);\n            TaskListener listener = getContext().get(TaskListener.class);\n\n            FilePath workspace = getContext().get(FilePath.class);\n            Launcher launcher = getContext().get(Launcher.class);\n\n            Map<String,String> secretOverrides = new LinkedHashMap<>();\n            Map<String,String> publicOverrides = new LinkedHashMap<>();\n            List<MultiBinding.Unbinder> unbinders = new ArrayList<>();\n            for (MultiBinding<?> binding : step.bindings) {\n                if (binding.getDescriptor().requiresWorkspace() &&\n                        (workspace == null || launcher == null)) {\n                    throw new MissingContextVariableException(FilePath.class, step.getDescriptor());\n                }\n                MultiBinding.MultiEnvironment environment = binding.bind(run, workspace, launcher, listener);\n                unbinders.add(environment.getUnbinder());\n                secretOverrides.putAll(environment.getSecretValues());\n                publicOverrides.putAll(environment.getPublicValues());\n            }\n            if (!secretOverrides.isEmpty()) {\n                boolean unix = launcher == null || launcher.isUnix();\n                listener.getLogger().println(\"Masking supported pattern matches of \" + secretOverrides.keySet().stream().map(\n                    v -> unix ? \"$\" + v : \"%\" + v + \"%\"\n                ).collect(Collectors.joining(\" or \")));\n            }\n\n            getContext().newBodyInvoker().\n                    withContext(EnvironmentExpander.merge(getContext().get(EnvironmentExpander.class), new Overrider(secretOverrides, publicOverrides))).\n                    withContext(BodyInvoker.mergeConsoleLogFilters(getContext().get(ConsoleLogFilter.class), new Filter(secretOverrides.values(), run.getCharset().name()))).\n                    withContext(FailureHandler.merge(getContext().get(FailureHandler.class), new Handler(secretOverrides.values()))).\n                    withCallback(new Callback2(unbinders)).\n                    start();\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "MaskedException",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class MaskedException added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "MaskedException.MaskedException(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private MaskedException(String message) {\n        super(message);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "MaskedException.of(Throwable,Pattern)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "static Throwable of(@NonNull Throwable unmasked, Pattern pattern) {\n        return of(unmasked, new HashSet<>(), pattern);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "MaskedException.of(Throwable,Set<Throwable>,Pattern)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static Throwable of(@NonNull Throwable unmasked, @NonNull Set<Throwable> visited, Pattern pattern) {\n        if (!visited.add(unmasked)) {\n            return new Exception(\"cycle\");\n        }\n        var text = Functions.printThrowable(unmasked);\n        if (pattern.matcher(text).find()) {\n            var masked = new MaskedException(pattern.matcher(Objects.requireNonNullElse(unmasked.getMessage(), \"\")).replaceAll(\"****\"));\n            masked.setStackTrace(unmasked.getStackTrace());\n            var cause = unmasked.getCause();\n            if (cause != null) {\n                masked.initCause(of(cause, visited, pattern));\n            }\n            for (var suppressed : unmasked.getSuppressed()) {\n                masked.addSuppressed(of(suppressed, visited, pattern));\n            }\n            return masked;\n        } else {\n            return unmasked;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "MaskedException.serialVersionUID",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final long serialVersionUID = 1L;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "MaskedException.@NonNull",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "hudson.Functions",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.Functions",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "edu.umd.cs.findbugs.annotations.NonNull",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import edu.umd.cs.findbugs.annotations.NonNull",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "java.util.Objects",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Objects",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java",
+        "symbol": "java.util.regex.Pattern",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Pattern",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/test/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStepTest.java",
+        "symbol": "BindingStepTest.maskingExceptionInError()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3499\")\n    @Test public void maskingExceptionInError() throws Throwable {\n        rr.then(r -> {\n            CredentialsProvider.lookupStores(r.jenkins).iterator().next().addCredentials(Domain.global(), new StringCredentialsImpl(CredentialsScope.GLOBAL, \"creds\", \"sample\", Secret.fromString(\"s3cr3t\")));\n            var p = r.jenkins.createProject(WorkflowJob.class, \"p\");\n            p.setDefinition(new CpsFlowDefinition(\n                    \"\"\"\n                            withCredentials([string(credentialsId: 'creds', variable: 'SECRET')]) {\n                                error(/should not mention $SECRET/)\n                            }\n                            \"\"\", true));\n            var b = r.buildAndAssertStatus(Result.FAILURE, p);\n            r.assertLogNotContains(\"s3cr3t\", b);\n            r.assertLogContains(\"should not mention ****\", b);\n            assertErrorActionsDoNotContainString(b, \"s3cr3t\");\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/test/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStepTest.java",
+        "symbol": "BindingStepTest.maskingExceptionForIncorrectArgs()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3499\")\n    @Test public void maskingExceptionForIncorrectArgs() throws Throwable {\n        rr.then(r -> {\n            CredentialsProvider.lookupStores(r.jenkins).iterator().next().addCredentials(Domain.global(), new StringCredentialsImpl(CredentialsScope.GLOBAL, \"creds\", \"sample\", Secret.fromString(\"s3cr3t\")));\n            var p = r.jenkins.createProject(WorkflowJob.class, \"p\");\n            p.setDefinition(new CpsFlowDefinition(\n                    \"\"\"\n                            withCredentials([string(credentialsId: 'creds', variable: 'SECRET')]) {\n                                writeFile([file: \"creds.txt\", text: \"${SECRET}\", encoding: 'Base64']) {\n                                }\n                            }\n                            \"\"\", false));\n            var b = r.buildAndAssertStatus(Result.FAILURE, p);\n            r.assertLogNotContains(\"s3cr3t\", b);\n            r.assertLogContains(\"text=****\", b);\n            assertErrorActionsDoNotContainString(b, \"s3cr3t\");\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/test/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStepTest.java",
+        "symbol": "BindingStepTest.maskingExceptionInNestedError()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3499\")\n    @Test public void maskingExceptionInNestedError() throws Throwable {\n        rr.then(r -> {\n            CredentialsProvider.lookupStores(r.jenkins).iterator().next().addCredentials(Domain.global(), new StringCredentialsImpl(CredentialsScope.GLOBAL, \"creds\", \"sample\", Secret.fromString(\"s3cr3t\")));\n            var p = r.jenkins.createProject(WorkflowJob.class, \"p\");\n            p.setDefinition(new CpsFlowDefinition(\n                    \"\"\"\n                            withCredentials([string(credentialsId: 'creds', variable: 'SECRET')]) {\n                                try {\n                                    error(/nested exception should not mention $SECRET/)\n                                }\n                                catch (err) {\n                                    throw new Exception(\"normal exception should not mention $SECRET\", err)\n                                }\n                            }\n                            \"\"\", false));\n            var b = r.buildAndAssertStatus(Result.FAILURE, p);\n            r.assertLogNotContains(\"s3cr3t\", b);\n            r.assertLogContains(\"nested exception should not mention ****\", b);\n            r.assertLogContains(\"normal exception should not mention ****\", b);\n            assertErrorActionsDoNotContainString(b, \"s3cr3t\");\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/test/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStepTest.java",
+        "symbol": "BindingStepTest.assertErrorActionsDoNotContainString(WorkflowRun,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void assertErrorActionsDoNotContainString(WorkflowRun b, String needle) {\n        var errorActionStackTraces = new DepthFirstScanner().allNodes(b.getExecution()).stream()\n                .map(n -> n.getPersistentAction(ErrorAction.class))\n                .filter(ea -> ea != null)\n                .map(ea -> ea.getError())\n                .map(t -> {\n                    var writer = new StringWriter();\n                    t.printStackTrace(new PrintWriter(writer));\n                    return writer.toString();\n                })\n                .collect(Collectors.toList());\n        assertThat(errorActionStackTraces, not(hasItem(containsString(needle))));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/101_jenkinsci_credentials-binding-plugin_1af77533/after/src/test/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStepTest.java",
+        "symbol": "BindingStepTest.maskingExceptionInSuppressedError()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Issue(\"SECURITY-3499\")\n    @Test public void maskingExceptionInSuppressedError() throws Throwable {\n        rr.then(r -> {\n            CredentialsProvider.lookupStores(r.jenkins).iterator().next().addCredentials(Domain.global(), new StringCredentialsImpl(CredentialsScope.GLOBAL, \"creds\", \"sample\", Secret.fromString(\"s3cr3t\")));\n            var p = r.jenkins.createProject(WorkflowJob.class, \"p\");\n            p.setDefinition(new CpsFlowDefinition(\n                    \"\"\"\n                            withCredentials([string(credentialsId: 'creds', variable: 'SECRET')]) {\n                                def main = new Exception(\"normal exception should not mention $SECRET\")\n                                main.addSuppressed(new Exception(\"suppressed exception should not mention $SECRET\"))\n                                throw main\n                            }\n                            \"\"\", false));\n            var b = r.buildAndAssertStatus(Result.FAILURE, p);\n            r.assertLogNotContains(\"s3cr3t\", b);\n            r.assertLogContains(\"suppressed exception should not mention ****\", b);\n            r.assertLogContains(\"normal exception should not mention ****\", b);\n            assertErrorActionsDoNotContainString(b, \"s3cr3t\");\n        });\n    }",
+        "source": "tree-sitter"
+    }
+]

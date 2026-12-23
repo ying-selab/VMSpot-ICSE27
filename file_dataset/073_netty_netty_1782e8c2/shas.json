@@ -1,0 +1,17 @@
+{
+  "fix_commit": "1782e8c2060a244c4d4e6f9d9112d5517ca05120",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "codec-smtp/src/main/java/io/netty/handler/codec/smtp/DefaultSmtpRequest.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-smtp/src/main/java/io/netty/handler/codec/smtp/SmtpUtils.java"
+    },
+    {
+      "status": "A",
+      "path": "codec-smtp/src/test/java/io/netty/handler/codec/smtp/SmtpRequestsTest.java"
+    }
+  ]
+}

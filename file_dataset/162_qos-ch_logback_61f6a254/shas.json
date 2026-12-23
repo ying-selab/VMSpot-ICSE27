@@ -1,0 +1,13 @@
+{
+  "fix_commit": "61f6a2544f36b3016e0efd434ee21f19269f1df7",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "logback-core-blackbox/src/test/java/ch/qos/logback/core/blackbox/joran/conditional/IfThenElseTest.java"
+    },
+    {
+      "status": "M",
+      "path": "logback-core/src/main/java/ch/qos/logback/core/model/processor/conditional/IfModelHandler.java"
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "fix_commit": "5ad4a940ed84abca27c7e8be86cb371a49900491",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/InternalProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/Procedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/ProcedureExecutor.java"
+    },
+    {
+      "status": "D",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureAbortedException.java"
+    },
+    {
+      "status": "D",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureSuspendedException.java"
+    },
+    {
+      "status": "D",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureTimeoutException.java"
+    },
+    {
+      "status": "D",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/exception/ProcedureYieldException.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/StateMachineProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/cq/CreateCQProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/node/RemoveAINodeProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/AbstractOperatePipeProcedureV2.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/CreatePipePluginProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/pipe/plugin/DropPipePluginProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/AddRegionPeerProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/NotifyRegionMigrationProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/ReconstructRegionProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/region/RemoveRegionPeerProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/AlterLogicalViewProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeactivateTemplateProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteDatabaseProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteLogicalViewProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/DeleteTimeSeriesProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTTLProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/SetTemplateProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/UnsetTemplateProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/AddTableColumnProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/CreateTableProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DeleteDevicesProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableColumnProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/DropTableProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableColumnProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/RenameTableProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/schema/table/SetTablePropertiesProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/subscription/AbstractOperateSubscriptionProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/sync/AbstractOperatePipeProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/testonly/AddNeverFinishSubProcedureProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/main/java/org/apache/iotdb/confignode/procedure/impl/testonly/NeverFinishProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/IncProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/NoopProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SimpleLockProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SimpleSTMProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/SleepProcedure.java"
+    },
+    {
+      "status": "M",
+      "path": "iotdb-core/confignode/src/test/java/org/apache/iotdb/confignode/procedure/entity/StuckSTMProcedure.java"
+    }
+  ]
+}

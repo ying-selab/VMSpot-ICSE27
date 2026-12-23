@@ -1,0 +1,25 @@
+{
+  "fix_commit": "138d7f5cfaae683078948303333c080e6faa75d2",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/juli/JdkLoggerFormatter.java"
+    },
+    {
+      "status": "A",
+      "path": "java/org/apache/juli/LogUtil.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/juli/OneLineFormatter.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/juli/VerbatimFormatter.java"
+    },
+    {
+      "status": "A",
+      "path": "test/org/apache/juli/TestLogUtil.java"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "fix_commit": "83eccd68f3c529483089c7d1c513e490a58afdba",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "geode-web-api/src/main/java/org/apache/geode/rest/internal/web/controllers/AbstractBaseController.java"
+    },
+    {
+      "status": "M",
+      "path": "geode-web-api/src/main/java/org/apache/geode/rest/internal/web/controllers/BaseControllerAdvice.java"
+    },
+    {
+      "status": "M",
+      "path": "geode-web-api/src/main/java/org/apache/geode/rest/internal/web/controllers/PdxBasedCrudController.java"
+    }
+  ]
+}

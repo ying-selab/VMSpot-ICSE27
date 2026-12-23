@@ -1,0 +1,13 @@
+{
+  "fix_commit": "6936bd16a783c2944a3d2f1e83902062520f90e3",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "graylog2-server/src/main/java/org/graylog2/rest/resources/users/UsersResource.java"
+    },
+    {
+      "status": "M",
+      "path": "graylog2-server/src/test/java/org/graylog2/rest/resources/users/UsersResourceTest.java"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "fix_commit": "e9816501df1e364a3d39d7fe37d6e167c40eaa1b",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "conductor-clients/java/conductor-java-sdk/sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/com/netflix/conductor/core/events/ScriptEvaluator.java"
+    },
+    {
+      "status": "M",
+      "path": "java-sdk/src/main/java/com/netflix/conductor/sdk/workflow/def/tasks/Javascript.java"
+    }
+  ]
+}

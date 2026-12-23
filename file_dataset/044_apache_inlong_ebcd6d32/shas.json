@@ -1,0 +1,21 @@
+{
+  "fix_commit": "ebcd6d3230b73abdc41edb93619be2a26c9b8c97",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-pojo/src/main/java/org/apache/inlong/manager/pojo/util/MySQLSensitiveUrlUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-pojo/src/test/java/org/apache/inlong/manager/pojo/sink/mysql/MySQLSinkDTOTest.java"
+    },
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-service/src/main/java/org/apache/inlong/manager/service/cluster/InlongClusterServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "inlong-manager/manager-service/src/main/java/org/apache/inlong/manager/service/resource/queue/pulsar/PulsarQueueResourceOperator.java"
+    }
+  ]
+}

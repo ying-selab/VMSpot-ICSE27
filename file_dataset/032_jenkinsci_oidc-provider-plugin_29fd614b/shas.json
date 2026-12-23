@@ -1,0 +1,13 @@
+{
+  "fix_commit": "29fd614b36171048ddc78a995ce44bd12bd7997d",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/io/jenkins/plugins/oidc_provider/IdTokenCredentials.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/io/jenkins/plugins/oidc_provider/IdTokenCredentialsTest.java"
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+[
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "ApplitoolsBuildWrapper.ApplitoolsBuildWrapper(String,boolean,Secret,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@DataBoundConstructor\n    public ApplitoolsBuildWrapper(String serverURL, boolean notifyOnCompletion,\n                                  Secret applitoolsApiKey, boolean dontCloseBatches, boolean eyesScmIntegrationEnabled) {\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n        if (serverURL != null && !serverURL.isEmpty())\n        {\n            if (DescriptorImpl.validURL(serverURL))\n            {\n                this.serverURL = serverURL.trim();\n            }\n        } else {\n            this.serverURL = ApplitoolsCommon.APPLITOOLS_DEFAULT_URL;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "ApplitoolsBuildWrapper.ApplitoolsBuildWrapper(String,boolean,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@DataBoundConstructor\n    public ApplitoolsBuildWrapper(String serverURL, boolean notifyOnCompletion,\n                                  String applitoolsApiKey, boolean dontCloseBatches, boolean eyesScmIntegrationEnabled) {\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n        if (serverURL != null && !serverURL.isEmpty())\n        {\n            if (DescriptorImpl.validURL(serverURL))\n            {\n                this.serverURL = serverURL.trim();\n            }\n        } else {\n            this.serverURL = ApplitoolsCommon.APPLITOOLS_DEFAULT_URL;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "hudson.util.Secret",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.Secret",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "ApplitoolsBuildWrapper$DescriptorImpl.newInstance(StaplerRequest,JSONObject)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public BuildWrapper newInstance(StaplerRequest req, JSONObject formData) {\n            return new ApplitoolsBuildWrapper(\n                    formData.getString(\"serverURL\"),\n                    formData.getBoolean(\"notifyOnCompletion\"),\n                    formData.getString(\"applitoolsApiKey\"),\n                    formData.getBoolean(\"dontCloseBatches\"),\n                    formData.getBoolean(\"eyesScmIntegrationEnabled\"));\n        }",
+        "after_fix": "@Override\n        public BuildWrapper newInstance(StaplerRequest req, JSONObject formData) {\n            return new ApplitoolsBuildWrapper(\n                    formData.getString(\"serverURL\"),\n                    formData.getBoolean(\"notifyOnCompletion\"),\n                    Secret.fromString(formData.getString(\"applitoolsApiKey\")),\n                    formData.getBoolean(\"dontCloseBatches\"),\n                    formData.getBoolean(\"eyesScmIntegrationEnabled\"));\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsBuildWrapper.java",
+        "symbol": "ApplitoolsBuildWrapper.applitoolsApiKey",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "public String applitoolsApiKey;",
+        "after_fix": "public Secret applitoolsApiKey;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.buildEnvVariablesForExternalUsage(Map<String, String>,Run<?, ?>,TaskListener,FilePath,Launcher,String,Secret,Map<String, String>,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void buildEnvVariablesForExternalUsage(Map<String, String> env, final Run<?, ?> build,\n                                                         final TaskListener listener, FilePath workspace,\n                                                         Launcher launcher, String serverURL, Secret applitoolsApiKey,\n                                                         Map<String, String> artifacts, boolean scmIntegrationEnabled) {\n        ApplitoolsCommon.env = env;\n        String projectName = build.getParent().getDisplayName();\n        MutableBoolean isCustom = new MutableBoolean(false);\n\n        String batchId = ApplitoolsStatusDisplayAction.generateBatchId(\n                env, projectName, build.getNumber(), build.getTimestamp(), artifacts, isCustom, scmIntegrationEnabled);\n\n        if (scmIntegrationEnabled) {\n\n            String buildId = null;\n            if (env.get(\"APPLITOOLS_BATCH_ID\") != null) {\n                buildId = env.get(\"APPLITOOLS_BATCH_ID\");\n            } else {\n                buildId = env.get(\"GIT_COMMIT\");\n            }\n\n            String apiKeySysEnv = System.getenv(\"APPLITOOLS_API_KEY\");\n            if (applitoolsApiKey.getPlainText().equals(apiKeySysEnv)) {\n                listener.getLogger().println(\"API Key is the same as the one in the system environment variable APPLITOOLS_API_KEY\");\n            } else {\n                listener.getLogger().println(\"API Key is different from the one in the system environment variable APPLITOOLS_API_KEY\");\n            }\n\n            String apiKeyEnv = env.get(\"APPLITOOLS_API_KEY\");\n            if (applitoolsApiKey.getPlainText().equals(apiKeyEnv)) {\n                listener.getLogger().println(\"API Key is the same as the one in the environment variable APPLITOOLS_API_KEY\");\n            } else {\n                listener.getLogger().println(\"API Key is different from the one in the environment variable APPLITOOLS_API_KEY\");\n            }\n\n            if (apiKeySysEnv != null && apiKeySysEnv.equals(apiKeyEnv)) {\n                listener.getLogger().println(\"System env var APPLITOOLS_API_KEY is the same as the loaded env var\");\n            } else {\n                listener.getLogger().println(\"System env var APPLITOOLS_API_KEY is different from the loaded env var\");\n            }\n\n            String decryptedApiKey = applitoolsApiKey.getPlainText();\n\n            listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY exists in global context: \" + System.getenv().containsKey(\"APPLITOOLS_SHOW_API_KEY\"));\n            listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY exists in local context: \" + env.containsKey(\"APPLITOOLS_SHOW_API_KEY\"));\n            listener.getLogger().println(\"API KEY length: \" + decryptedApiKey.length());\n\n            if (decryptedApiKey.length() > 10) {\n                listener.getLogger().println(\"Partial API KEY: \" + decryptedApiKey.substring(0, 5)+\"...\"+decryptedApiKey.substring(decryptedApiKey.length()-5));\n            }\n            if (System.getenv().containsKey(\"APPLITOOLS_SHOW_API_KEY\") || env.containsKey(\"APPLITOOLS_SHOW_API_KEY\")) {\n                listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY exists. API KEY: \" + splitAndJoin(decryptedApiKey, 5, \"-\"));\n            } else {\n                listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY does not exist.\");\n            }\n\n            try {\n                sendBindBatchPointersRequest(serverURL, batchId, buildId, applitoolsApiKey, listener);\n            } catch (IOException e) {\n                throw new RuntimeException(e);\n            }\n            batchId = buildId;\n        }\n\n        String filepath = ARTIFACT_PATHS.get(APPLITOOLS_ARTIFACT_PREFIX + \"_\" + APPLITOOLS_BATCH_ID);\n        FilePath batchIdFilePath = workspace.child(filepath);\n        if (isCustom.isTrue()) {\n            try {\n                batchIdFilePath.write(batchId, StandardCharsets.UTF_8.name());\n            } catch (IOException | InterruptedException e) {\n                throw new RuntimeException(e);\n            }\n            archiveArtifacts(build, workspace, launcher, listener);\n        }\n        String batchName = projectName;\n        ApplitoolsEnvironmentUtil.outputVariables(listener, build, env, serverURL, batchName, batchId, projectName,\n                applitoolsApiKey);\n        try {\n            batchIdFilePath.delete();\n        } catch (IOException | InterruptedException e) {\n            throw new RuntimeException(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.sendBindBatchPointersRequest(String,String,String,Secret,TaskListener)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static void sendBindBatchPointersRequest(String serverURL, String batchId, String buildId, Secret apiKey,\n                                                     final TaskListener listener)\n            throws IOException {\n        HttpClient httpClient = HttpClientBuilder.create().build();\n        URI targetUrl = null;\n        try {\n            targetUrl = new URIBuilder(serverURL)\n                    .setPath(String.format(BATCH_BIND_POINTERS_PATH, buildId))\n                    .addParameter(\"apiKey\", apiKey.getPlainText())\n                    .build();\n        } catch (URISyntaxException e) {\n            logger.warning(\"Couldn't build URI: \" + e.getMessage());\n        }\n\n        HttpPost request = new HttpPost(targetUrl);\n        String jsonData = \"{\\\"secondaryBatchPointerId\\\":\\\"\" + batchId + \"\\\"}\";\n        HttpEntity params = new StringEntity(jsonData, ContentType.APPLICATION_JSON);\n        request.setEntity(params);\n        try {\n            listener.getLogger().printf(\"Batch Bind Pointers request called with batch id %s and secondary batch pointer id %s%n\", buildId, batchId);\n            listener.getLogger().printf(\"REQUEST: %s%n\", request);\n            listener.getLogger().printf(\"REQUEST BODY: %s %s%n\", params, jsonData);\n            HttpResponse httpResponse = httpClient.execute(request);\n            StatusLine statusLine = httpResponse.getStatusLine();\n            int statusCode = statusLine.getStatusCode();\n            listener.getLogger().println(\"Batch binding is done with \" + statusCode + \" status\");\n            if (statusCode >= 400) {\n                listener.error(\"Batch binding failed with \" + statusCode + \" status\");\n            }\n        } catch (IOException e) {\n            listener.error(\"Batch binding failed with \" + e.getMessage());\n            throw e;\n        } finally {\n            request.abort();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.integrateWithApplitools(Run,String,boolean,Secret,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"rawtypes\")\n    public static void integrateWithApplitools(Run run, String serverURL, boolean notifyOnCompletion,\n                                               Secret applitoolsApiKey, boolean dontCloseBatches,\n                                               boolean eyesScmIntegrationEnabled\n    ) throws IOException {\n        updateProjectProperties(run, serverURL, notifyOnCompletion, applitoolsApiKey, dontCloseBatches, eyesScmIntegrationEnabled);\n        addApplitoolsActionToBuild(run);\n        run.save();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.updateProjectProperties(Run,String,boolean,Secret,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"rawtypes\")\n    private static void updateProjectProperties(Run run, String serverURL, boolean notifyOnCompletion,\n                                                Secret applitoolsApiKey, boolean dontCloseBatches,\n                                                boolean eyesScmIntegrationEnabled\n    ) throws IOException {\n        boolean found = false;\n        for (Object property : run.getParent().getAllProperties()) {\n            if (property instanceof ApplitoolsProjectConfigProperty) {\n                ((ApplitoolsProjectConfigProperty) property).setServerURL(serverURL);\n                ((ApplitoolsProjectConfigProperty) property).setNotifyOnCompletion(notifyOnCompletion);\n                ((ApplitoolsProjectConfigProperty) property).setApplitoolsApiKey(applitoolsApiKey);\n                ((ApplitoolsProjectConfigProperty) property).setDontCloseBatches(dontCloseBatches);\n                ((ApplitoolsProjectConfigProperty) property).setEyesScmIntegrationEnabled(eyesScmIntegrationEnabled);\n                found = true;\n                break;\n            }\n        }\n        if (!found) {\n            JobProperty jp = new ApplitoolsProjectConfigProperty(\n                    serverURL, notifyOnCompletion, applitoolsApiKey, dontCloseBatches, eyesScmIntegrationEnabled);\n            run.getParent().addProperty(jp);\n        }\n        run.getParent().save();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.closeBatch(Run<?, ?>,TaskListener,String,boolean,Secret,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void closeBatch(Run<?, ?> run, TaskListener listener, String serverURL,\n                                  boolean notifyOnCompletion, Secret applitoolsApiKey, boolean scmIntegrationEnabled)\n            throws IOException {\n        if (notifyOnCompletion && applitoolsApiKey != null && !applitoolsApiKey.getPlainText().isEmpty()) {\n            String batchId = ApplitoolsStatusDisplayAction.generateBatchId(\n                    env,\n                    run.getParent().getDisplayName(),\n                    run.getNumber(),\n                    run.getTimestamp(),\n                    ApplitoolsCommon.checkApplitoolsArtifacts(\n                            run.getArtifacts(),\n                            run.getArtifactManager().root()\n                    ),\n                    null, scmIntegrationEnabled\n            );\n            HttpClient httpClient = HttpClientBuilder.create().build();\n            URI targetUrl = null;\n            try {\n                targetUrl = new URIBuilder(serverURL)\n                        .setPath(String.format(BATCH_NOTIFICATION_PATH, batchId))\n                        .addParameter(\"apiKey\", applitoolsApiKey.getPlainText())\n                        .build();\n            } catch (URISyntaxException e) {\n                logger.warning(\"Couldn't build URI: \" + e.getMessage());\n            }\n\n            HttpUriRequest deleteRequest = new HttpDelete(targetUrl);\n            try {\n                listener.getLogger().printf(\"Batch notification called with %s%n\", batchId);\n                int statusCode = httpClient.execute(deleteRequest).getStatusLine().getStatusCode();\n                listener.getLogger().println(\"Delete batch is done with \" + statusCode + \" status\");\n            } finally {\n                deleteRequest.abort();\n            }\n        }\n\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.integrateWithApplitools(Run,String,boolean,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SuppressWarnings(\"rawtypes\")\n    public static void integrateWithApplitools(Run run, String serverURL, boolean notifyOnCompletion,\n                                               String applitoolsApiKey, boolean dontCloseBatches,\n                                               boolean eyesScmIntegrationEnabled\n    ) throws IOException {\n        updateProjectProperties(run, serverURL, notifyOnCompletion, applitoolsApiKey, dontCloseBatches, eyesScmIntegrationEnabled);\n        addApplitoolsActionToBuild(run);\n        run.save();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.buildEnvVariablesForExternalUsage(Map<String, String>,Run<?, ?>,TaskListener,FilePath,Launcher,String,String,Map<String, String>,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public static void buildEnvVariablesForExternalUsage(Map<String, String> env, final Run<?, ?> build,\n                                                         final TaskListener listener, FilePath workspace,\n                                                         Launcher launcher, String serverURL, String applitoolsApiKey,\n                                                         Map<String, String> artifacts, boolean scmIntegrationEnabled) {\n        ApplitoolsCommon.env = env;\n        String projectName = build.getParent().getDisplayName();\n        MutableBoolean isCustom = new MutableBoolean(false);\n\n        String batchId = ApplitoolsStatusDisplayAction.generateBatchId(\n                env, projectName, build.getNumber(), build.getTimestamp(), artifacts, isCustom, scmIntegrationEnabled);\n\n        if (scmIntegrationEnabled) {\n\n            String buildId = null;\n            if (env.get(\"APPLITOOLS_BATCH_ID\") != null) {\n                buildId = env.get(\"APPLITOOLS_BATCH_ID\");\n            } else {\n                buildId = env.get(\"GIT_COMMIT\");\n            }\n\n            String apiKeySysEnv = System.getenv(\"APPLITOOLS_API_KEY\");\n            if (applitoolsApiKey.equals(apiKeySysEnv)) {\n                listener.getLogger().println(\"API Key is the same as the one in the system environment variable APPLITOOLS_API_KEY\");\n            } else {\n                listener.getLogger().println(\"API Key is different from the one in the system environment variable APPLITOOLS_API_KEY\");\n            }\n\n            String apiKeyEnv = env.get(\"APPLITOOLS_API_KEY\");\n            if (applitoolsApiKey.equals(apiKeyEnv)) {\n                listener.getLogger().println(\"API Key is the same as the one in the environment variable APPLITOOLS_API_KEY\");\n            } else {\n                listener.getLogger().println(\"API Key is different from the one in the environment variable APPLITOOLS_API_KEY\");\n            }\n\n            if (apiKeySysEnv != null && apiKeySysEnv.equals(apiKeyEnv)) {\n                listener.getLogger().println(\"System env var APPLITOOLS_API_KEY is the same as the loaded env var\");\n            } else {\n                listener.getLogger().println(\"System env var APPLITOOLS_API_KEY is different from the loaded env var\");\n            }\n\n            listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY exists in global context: \" + System.getenv().containsKey(\"APPLITOOLS_SHOW_API_KEY\"));\n            listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY exists in local context: \" + env.containsKey(\"APPLITOOLS_SHOW_API_KEY\"));\n            listener.getLogger().println(\"API KEY length: \" + applitoolsApiKey.length());\n\n            if (applitoolsApiKey.length() > 10) {\n                listener.getLogger().println(\"Partial API KEY: \" + applitoolsApiKey.substring(0, 5)+\"...\"+applitoolsApiKey.substring(applitoolsApiKey.length()-5));\n            }\n            if (System.getenv().containsKey(\"APPLITOOLS_SHOW_API_KEY\") || env.containsKey(\"APPLITOOLS_SHOW_API_KEY\")) {\n                listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY exists. API KEY: \" + splitAndJoin(applitoolsApiKey, 5, \"-\"));\n            } else {\n                listener.getLogger().println(\"APPLITOOLS_SHOW_API_KEY does not exist.\");\n            }\n\n            try {\n                sendBindBatchPointersRequest(serverURL, batchId, buildId, applitoolsApiKey, listener);\n            } catch (IOException e) {\n                throw new RuntimeException(e);\n            }\n            batchId = buildId;\n        }\n\n        String filepath = ARTIFACT_PATHS.get(APPLITOOLS_ARTIFACT_PREFIX + \"_\" + APPLITOOLS_BATCH_ID);\n        FilePath batchIdFilePath = workspace.child(filepath);\n        if (isCustom.isTrue()) {\n            try {\n                batchIdFilePath.write(batchId, StandardCharsets.UTF_8.name());\n            } catch (IOException | InterruptedException e) {\n                throw new RuntimeException(e);\n            }\n            archiveArtifacts(build, workspace, launcher, listener);\n        }\n        String batchName = projectName;\n        ApplitoolsEnvironmentUtil.outputVariables(listener, build, env, serverURL, batchName, batchId, projectName,\n                applitoolsApiKey);\n        try {\n            batchIdFilePath.delete();\n        } catch (IOException | InterruptedException e) {\n            throw new RuntimeException(e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.closeBatch(Run<?, ?>,TaskListener,String,boolean,String,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public static void closeBatch(Run<?, ?> run, TaskListener listener, String serverURL,\n                                  boolean notifyOnCompletion, String applitoolsApiKey, boolean scmIntegrationEnabled)\n            throws IOException {\n        if (notifyOnCompletion && applitoolsApiKey != null && !applitoolsApiKey.isEmpty()) {\n            String batchId = ApplitoolsStatusDisplayAction.generateBatchId(\n                    env,\n                    run.getParent().getDisplayName(),\n                    run.getNumber(),\n                    run.getTimestamp(),\n                    ApplitoolsCommon.checkApplitoolsArtifacts(\n                            run.getArtifacts(),\n                            run.getArtifactManager().root()\n                    ),\n                    null, scmIntegrationEnabled\n            );\n            HttpClient httpClient = HttpClientBuilder.create().build();\n            URI targetUrl = null;\n            try {\n                targetUrl = new URIBuilder(serverURL)\n                        .setPath(String.format(BATCH_NOTIFICATION_PATH, batchId))\n                        .addParameter(\"apiKey\", applitoolsApiKey)\n                        .build();\n            } catch (URISyntaxException e) {\n                logger.warning(\"Couldn't build URI: \" + e.getMessage());\n            }\n\n            HttpUriRequest deleteRequest = new HttpDelete(targetUrl);\n            try {\n                listener.getLogger().printf(\"Batch notification called with %s%n\", batchId);\n                int statusCode = httpClient.execute(deleteRequest).getStatusLine().getStatusCode();\n                listener.getLogger().println(\"Delete batch is done with \" + statusCode + \" status\");\n            } finally {\n                deleteRequest.abort();\n            }\n        }\n\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.updateProjectProperties(Run,String,boolean,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SuppressWarnings(\"rawtypes\")\n    private static void updateProjectProperties(Run run, String serverURL, boolean notifyOnCompletion,\n                                                String applitoolsApiKey, boolean dontCloseBatches,\n                                                boolean eyesScmIntegrationEnabled\n    ) throws IOException {\n        boolean found = false;\n        for (Object property : run.getParent().getAllProperties()) {\n            if (property instanceof ApplitoolsProjectConfigProperty) {\n                ((ApplitoolsProjectConfigProperty) property).setServerURL(serverURL);\n                ((ApplitoolsProjectConfigProperty) property).setNotifyOnCompletion(notifyOnCompletion);\n                ((ApplitoolsProjectConfigProperty) property).setApplitoolsApiKey(applitoolsApiKey);\n                ((ApplitoolsProjectConfigProperty) property).setDontCloseBatches(dontCloseBatches);\n                ((ApplitoolsProjectConfigProperty) property).setEyesScmIntegrationEnabled(eyesScmIntegrationEnabled);\n                found = true;\n                break;\n            }\n        }\n        if (!found) {\n            JobProperty jp = new ApplitoolsProjectConfigProperty(\n                    serverURL, notifyOnCompletion, applitoolsApiKey, dontCloseBatches, eyesScmIntegrationEnabled);\n            run.getParent().addProperty(jp);\n        }\n        run.getParent().save();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "ApplitoolsCommon.sendBindBatchPointersRequest(String,String,String,String,TaskListener)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void sendBindBatchPointersRequest(String serverURL, String batchId, String buildId, String apiKey,\n                                                     final TaskListener listener)\n            throws IOException {\n        HttpClient httpClient = HttpClientBuilder.create().build();\n        URI targetUrl = null;\n        try {\n            targetUrl = new URIBuilder(serverURL)\n                    .setPath(String.format(BATCH_BIND_POINTERS_PATH, buildId))\n                    .addParameter(\"apiKey\", apiKey)\n                    .build();\n        } catch (URISyntaxException e) {\n            logger.warning(\"Couldn't build URI: \" + e.getMessage());\n        }\n\n        HttpPost request = new HttpPost(targetUrl);\n        String jsonData = \"{\\\"secondaryBatchPointerId\\\":\\\"\" + batchId + \"\\\"}\";\n        HttpEntity params = new StringEntity(jsonData, ContentType.APPLICATION_JSON);\n        request.setEntity(params);\n        try {\n            listener.getLogger().printf(\"Batch Bind Pointers request called with batch id %s and secondary batch pointer id %s%n\", buildId, batchId);\n            listener.getLogger().printf(\"REQUEST: %s%n\", request);\n            listener.getLogger().printf(\"REQUEST BODY: %s %s%n\", params, jsonData);\n            HttpResponse httpResponse = httpClient.execute(request);\n            StatusLine statusLine = httpResponse.getStatusLine();\n            int statusCode = statusLine.getStatusCode();\n            listener.getLogger().println(\"Batch binding is done with \" + statusCode + \" status\");\n            if (statusCode >= 400) {\n                listener.error(\"Batch binding failed with \" + statusCode + \" status\");\n            }\n        } catch (IOException e) {\n            listener.error(\"Batch binding failed with \" + e.getMessage());\n            throw e;\n        } finally {\n            request.abort();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsCommon.java",
+        "symbol": "hudson.util.Secret",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.Secret",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsEnvironmentUtil.java",
+        "symbol": "ApplitoolsEnvironmentUtil.outputVariables(TaskListener,Run<?, ?>,Map<String, String>,String,String,String,String,Secret)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void outputVariables(final TaskListener listener, Run<?, ?> build,\n                                       Map<String, String> env, String serverURL, String batchName,\n                                       String batchId, String projectName, Secret applitoolsApiKey) {\n        listener.getLogger().println(\"Creating Applitools environment variables:\");\n\n        outputEnvironmentVariable(listener, env, APPLITOOLS_DONT_CLOSE_BATCHES, TRUE_VALUE, true);\n\n        if (serverURL != null && !serverURL.isEmpty()) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_PROJECT_SERVER_URL, serverURL, true);\n        }\n\n        if (batchId != null && !batchId.isEmpty()) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_BATCH_ID, batchId, true);\n        }\n\n        if (batchName != null && !batchName.isEmpty()) {\n//            String customersBatchId = process.env\n            outputEnvironmentVariable(listener, env, APPLITOOLS_BATCH_NAME, batchName, true);\n        }\n\n        if (projectName != null) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_BATCH_SEQUENCE, projectName, true);\n        }\n\n        if (applitoolsApiKey != null) {\n            String decryptedApiKey = applitoolsApiKey.getPlainText();\n            if (!decryptedApiKey.isEmpty()) {\n                outputEnvironmentVariable(listener, env, APPLITOOLS_API_KEY, decryptedApiKey, true);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsEnvironmentUtil.java",
+        "symbol": "ApplitoolsEnvironmentUtil.outputVariables(TaskListener,Run<?, ?>,Map<String, String>,String,String,String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public static void outputVariables(final TaskListener listener, Run<?, ?> build,\n                                       Map<String, String> env, String serverURL, String batchName,\n                                       String batchId, String projectName, String applitoolsApiKey) {\n        listener.getLogger().println(\"Creating Applitools environment variables:\");\n\n        outputEnvironmentVariable(listener, env, APPLITOOLS_DONT_CLOSE_BATCHES, TRUE_VALUE, true);\n\n        if (serverURL != null && !serverURL.isEmpty()) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_PROJECT_SERVER_URL, serverURL, true);\n        }\n\n        if (batchId != null && !batchId.isEmpty()) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_BATCH_ID, batchId, true);\n        }\n\n        if (batchName != null && !batchName.isEmpty()) {\n//            String customersBatchId = process.env\n            outputEnvironmentVariable(listener, env, APPLITOOLS_BATCH_NAME, batchName, true);\n        }\n\n        if (projectName != null) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_BATCH_SEQUENCE, projectName, true);\n        }\n\n        if (applitoolsApiKey != null && !applitoolsApiKey.isEmpty()) {\n            outputEnvironmentVariable(listener, env, APPLITOOLS_API_KEY, applitoolsApiKey, true);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsEnvironmentUtil.java",
+        "symbol": "hudson.util.Secret",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.Secret",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsJobDsl.java",
+        "symbol": "ApplitoolsJobDsl.applitools(String,Secret)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@DslExtensionMethod(context = WrapperContext.class)\n    public Object applitools(String serverUrl, Secret apiKey) {\n        return new ApplitoolsBuildWrapper(\n                serverUrl, true, apiKey, false, false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsJobDsl.java",
+        "symbol": "ApplitoolsJobDsl.applitools(String,boolean,Secret)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@DslExtensionMethod(context = WrapperContext.class)\n    public Object applitools(String serverUrl, boolean notifyOnCompletion, Secret apiKey) {\n        return new ApplitoolsBuildWrapper(\n                serverUrl, notifyOnCompletion, apiKey, false, false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsJobDsl.java",
+        "symbol": "ApplitoolsJobDsl.applitools(String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@DslExtensionMethod(context = WrapperContext.class)\n    public Object applitools(String serverUrl, String apiKey) {\n        return new ApplitoolsBuildWrapper(\n                serverUrl, true, apiKey, false, false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsJobDsl.java",
+        "symbol": "ApplitoolsJobDsl.applitools(String,boolean,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@DslExtensionMethod(context = WrapperContext.class)\n    public Object applitools(String serverUrl, boolean notifyOnCompletion, String apiKey) {\n        return new ApplitoolsBuildWrapper(\n                serverUrl, notifyOnCompletion, apiKey, false, false);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsJobDsl.java",
+        "symbol": "hudson.util.Secret",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.Secret",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.setApplitoolsApiKey(Secret)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void setApplitoolsApiKey(Secret value) {\n        this.applitoolsApiKey = value;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.ApplitoolsProjectConfigProperty(String,boolean,Secret,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public ApplitoolsProjectConfigProperty(String serverURL, boolean notifyOnCompletion, Secret applitoolsApiKey,\n                                           boolean dontCloseBatches, boolean eyesScmIntegrationEnabled) {\n        this.setServerURL(serverURL);\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.ApplitoolsProjectConfigProperty(String,boolean,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public ApplitoolsProjectConfigProperty(String serverURL, boolean notifyOnCompletion, String applitoolsApiKey,\n                                           boolean dontCloseBatches, boolean eyesScmIntegrationEnabled) {\n        this.setServerURL(serverURL);\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.setApplitoolsApiKey(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public void setApplitoolsApiKey(String value) {\n        this.applitoolsApiKey = value;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "hudson.util.Secret",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.Secret",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.getApplitoolsApiKey()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getApplitoolsApiKey() {\n        return applitoolsApiKey;\n    }",
+        "after_fix": "public Secret getApplitoolsApiKey() {\n        return applitoolsApiKey;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsProjectConfigProperty.java",
+        "symbol": "ApplitoolsProjectConfigProperty.applitoolsApiKey",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private String applitoolsApiKey;",
+        "after_fix": "private Secret applitoolsApiKey;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "symbol": "ApplitoolsStep.ApplitoolsStep(String,boolean,Secret,boolean,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@DataBoundConstructor\n    public ApplitoolsStep(String serverURL,\n                          boolean notifyOnCompletion,\n                          Secret applitoolsApiKey,\n                          boolean dontCloseBatches,\n                          boolean eyesScmIntegrationEnabled)\n    {\n        super(true);\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n        if (serverURL != null && !serverURL.isEmpty())\n            this.serverURL = serverURL;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "symbol": "ApplitoolsStep.ApplitoolsStep(String,boolean,String,boolean,boolean)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@DataBoundConstructor\n    public ApplitoolsStep(String serverURL,\n                          boolean notifyOnCompletion,\n                          String applitoolsApiKey,\n                          boolean dontCloseBatches,\n                          boolean eyesScmIntegrationEnabled)\n    {\n        super(true);\n        this.notifyOnCompletion = notifyOnCompletion;\n        this.applitoolsApiKey = applitoolsApiKey;\n        this.dontCloseBatches = dontCloseBatches;\n        this.eyesScmIntegrationEnabled = eyesScmIntegrationEnabled;\n        if (serverURL != null && !serverURL.isEmpty())\n            this.serverURL = serverURL;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "symbol": "hudson.util.Secret",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import hudson.util.Secret",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "symbol": "ApplitoolsStep$DescriptorImpl.newInstance(StaplerRequest,JSONObject)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public ApplitoolsStep newInstance(StaplerRequest req, JSONObject formData) {\n            return new ApplitoolsStep(\n                    formData.getString(\"serverURL\"),\n                    formData.getBoolean(\"notifyOnCompletion\"),\n                    formData.getString(\"applitoolsApiKey\"),\n                    formData.getBoolean(\"dontCloseBatches\"),\n                    formData.getBoolean(\"eyesScmIntegrationEnabled\")\n                    );\n        }",
+        "after_fix": "@Override\n        public ApplitoolsStep newInstance(StaplerRequest req, JSONObject formData) {\n            return new ApplitoolsStep(\n                    formData.getString(\"serverURL\"),\n                    formData.getBoolean(\"notifyOnCompletion\"),\n                    Secret.fromString(formData.getString(\"applitoolsApiKey\")),\n                    formData.getBoolean(\"dontCloseBatches\"),\n                    formData.getBoolean(\"eyesScmIntegrationEnabled\")\n                    );\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "symbol": "ApplitoolsStep.getApplitoolsApiKey()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public String getApplitoolsApiKey() {\n        return this.applitoolsApiKey;\n    }",
+        "after_fix": "public Secret getApplitoolsApiKey() {\n        return this.applitoolsApiKey;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/before/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "after_path": "file_dataset/098_jenkinsci_applitools-eyes-plugin_1d6fbbce/after/src/main/java/com/applitools/jenkins/ApplitoolsStep.java",
+        "symbol": "ApplitoolsStep.applitoolsApiKey",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private final String applitoolsApiKey;",
+        "after_fix": "private final Secret applitoolsApiKey;",
+        "source": "tree-sitter+gumtree"
+    }
+]

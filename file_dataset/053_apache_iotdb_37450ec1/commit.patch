@@ -1,0 +1,456 @@
+diff --git a/integration-test/src/test/java/org/apache/iotdb/ainode/it/AINodeBasicIT.java b/integration-test/src/test/java/org/apache/iotdb/ainode/it/AINodeBasicIT.java
+index 0306b1a52255..265fbf4e301d 100644
+--- a/integration-test/src/test/java/org/apache/iotdb/ainode/it/AINodeBasicIT.java
++++ b/integration-test/src/test/java/org/apache/iotdb/ainode/it/AINodeBasicIT.java
+@@ -56,6 +56,7 @@ public class AINodeBasicIT {
+ 
+   static String[] sqls =
+       new String[] {
++        "set configuration \"trusted_uri_pattern\"='.*'",
+         "create model identity using uri \"" + MODEL_PATH + "\"",
+         "CREATE DATABASE root.AI.data",
+         "CREATE TIMESERIES root.AI.data.s0 WITH DATATYPE=FLOAT, ENCODING=RLE",
+diff --git a/integration-test/src/test/java/org/apache/iotdb/db/it/udf/IoTDBUDFBlockQueryIT.java b/integration-test/src/test/java/org/apache/iotdb/db/it/udf/IoTDBUDFBlockQueryIT.java
+index 5de421ebd2a6..71555bce0e3c 100644
+--- a/integration-test/src/test/java/org/apache/iotdb/db/it/udf/IoTDBUDFBlockQueryIT.java
++++ b/integration-test/src/test/java/org/apache/iotdb/db/it/udf/IoTDBUDFBlockQueryIT.java
+@@ -152,4 +152,16 @@ public void testUDFSingleRowQuery() {
+       fail(throwable.getMessage());
+     }
+   }
++
++  @Test
++  public void testUntrustedUri() {
++    try (Connection connection = EnvFactory.getEnv().getConnection();
++        Statement statement = connection.createStatement()) {
++      statement.execute(
++          "CREATE FUNCTION two_sum AS 'org.apache.iotdb.db.query.udf.example.TwoSum' USING URI 'https://alioss.timecho.com/upload/library-udf.jar'");
++      fail("should fail");
++    } catch (SQLException throwable) {
++      assertTrue(throwable.getMessage().contains("701: Untrusted uri "));
++    }
++  }
+ }
+diff --git a/integration-test/src/test/java/org/apache/iotdb/pipe/it/autocreate/IoTDBPipeLifeCycleIT.java b/integration-test/src/test/java/org/apache/iotdb/pipe/it/autocreate/IoTDBPipeLifeCycleIT.java
+index d1ee92fd1419..f151463b396c 100644
+--- a/integration-test/src/test/java/org/apache/iotdb/pipe/it/autocreate/IoTDBPipeLifeCycleIT.java
++++ b/integration-test/src/test/java/org/apache/iotdb/pipe/it/autocreate/IoTDBPipeLifeCycleIT.java
+@@ -846,7 +846,7 @@ public void testPermission() {
+     assertNonQueryTestFail(
+         senderEnv,
+         "create pipePlugin TestProcessor as 'org.apache.iotdb.db.pipe.example.TestProcessor' USING URI 'xxx'",
+-        "1603: The scheme of URI is not set, please specify the scheme of URI.",
++        "701: Untrusted uri xxx",
+         "test",
+         "test123");
+     tryExecuteNonQueryWithRetry(senderEnv, "drop pipePlugin TestProcessor", "test", "test123");
+diff --git a/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/IoTDBSQLFunctionManagementIT.java b/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/IoTDBSQLFunctionManagementIT.java
+index a2f6e37c9724..59824c1c6e88 100644
+--- a/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/IoTDBSQLFunctionManagementIT.java
++++ b/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/IoTDBSQLFunctionManagementIT.java
+@@ -22,12 +22,12 @@
+ import org.apache.iotdb.commons.udf.builtin.relational.TableBuiltinScalarFunction;
+ import org.apache.iotdb.it.env.EnvFactory;
+ import org.apache.iotdb.it.framework.IoTDBTestRunner;
+-import org.apache.iotdb.itbase.category.ClusterIT;
+-import org.apache.iotdb.itbase.category.LocalStandaloneIT;
++import org.apache.iotdb.itbase.category.TableClusterIT;
++import org.apache.iotdb.itbase.category.TableLocalStandaloneIT;
+ 
+-import org.junit.After;
++import org.junit.AfterClass;
+ import org.junit.Assert;
+-import org.junit.Before;
++import org.junit.BeforeClass;
+ import org.junit.Test;
+ import org.junit.experimental.categories.Category;
+ import org.junit.runner.RunWith;
+@@ -44,7 +44,7 @@
+ import static org.junit.Assert.fail;
+ 
+ @RunWith(IoTDBTestRunner.class)
+-@Category({LocalStandaloneIT.class, ClusterIT.class})
++@Category({TableLocalStandaloneIT.class, TableClusterIT.class})
+ public class IoTDBSQLFunctionManagementIT {
+ 
+   private static final int BUILTIN_SCALAR_FUNCTIONS_COUNT =
+@@ -62,12 +62,12 @@ public class IoTDBSQLFunctionManagementIT {
+ 
+   private static final String UDF_JAR_PREFIX = new File(UDF_LIB_PREFIX).toURI().toString();
+ 
+-  @Before
++  @BeforeClass
+   public void setUp() throws Exception {
+     EnvFactory.getEnv().initClusterEnvironment();
+   }
+ 
+-  @After
++  @AfterClass
+   public void tearDown() {
+     EnvFactory.getEnv().cleanClusterEnvironment();
+   }
+@@ -220,7 +220,7 @@ public void testCreateFunctionWithInvalidURI() {
+                 ""));
+         fail();
+       } catch (Exception e) {
+-        assertTrue(e.getMessage().contains("URI"));
++        assertTrue(e.getMessage().contains("701: Untrusted uri "));
+       }
+ 
+       try {
+diff --git a/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/scalar/IoTDBScalarFunctionIT.java b/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/scalar/IoTDBScalarFunctionIT.java
+index 7d7f1cbbe357..c15adcb4c5d7 100644
+--- a/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/scalar/IoTDBScalarFunctionIT.java
++++ b/integration-test/src/test/java/org/apache/iotdb/relational/it/db/it/udf/scalar/IoTDBScalarFunctionIT.java
+@@ -24,9 +24,9 @@
+ import org.apache.iotdb.itbase.category.TableClusterIT;
+ import org.apache.iotdb.itbase.category.TableLocalStandaloneIT;
+ 
+-import org.junit.After;
++import org.junit.AfterClass;
+ import org.junit.Assert;
+-import org.junit.Before;
++import org.junit.BeforeClass;
+ import org.junit.Test;
+ import org.junit.experimental.categories.Category;
+ import org.junit.runner.RunWith;
+@@ -41,6 +41,7 @@
+ import java.util.List;
+ 
+ import static org.junit.Assert.assertEquals;
++import static org.junit.Assert.assertTrue;
+ import static org.junit.Assert.fail;
+ 
+ @RunWith(IoTDBTestRunner.class)
+@@ -64,13 +65,13 @@ public class IoTDBScalarFunctionIT {
+         "CREATE FUNCTION date_plus as 'org.apache.iotdb.db.query.udf.example.relational.DatePlusOne'"
+       };
+ 
+-  @Before
++  @BeforeClass
+   public void setUp() throws Exception {
+     EnvFactory.getEnv().initClusterEnvironment();
+     insertData();
+   }
+ 
+-  @After
++  @AfterClass
+   public void tearDown() throws Exception {
+     EnvFactory.getEnv().cleanClusterEnvironment();
+   }
+@@ -221,4 +222,16 @@ public void testDateFunction() {
+       fail(e.getMessage());
+     }
+   }
++
++  @Test
++  public void testUntrustedUri() {
++    try (Connection connection = EnvFactory.getEnv().getTableConnection();
++        Statement statement = connection.createStatement()) {
++      statement.execute(
++          "CREATE FUNCTION test as 'org.apache.iotdb.db.query.udf.example.relational.ContainNull' USING URI 'https://alioss.timecho.com/upload/library-udf.jar'");
++      fail("should fail");
++    } catch (Exception e) {
++      assertTrue(e.getMessage().contains("701: Untrusted uri "));
++    }
++  }
+ }
+diff --git a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/conf/IoTDBDescriptor.java b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/conf/IoTDBDescriptor.java
+index 50dd5b3f0bd4..8045ad3b6484 100755
+--- a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/conf/IoTDBDescriptor.java
++++ b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/conf/IoTDBDescriptor.java
+@@ -87,6 +87,7 @@
+ import java.util.Properties;
+ import java.util.ServiceLoader;
+ import java.util.Set;
++import java.util.regex.Pattern;
+ 
+ public class IoTDBDescriptor {
+ 
+@@ -2880,6 +2881,28 @@ public synchronized void loadHotModifiedProps(TrimProperties properties)
+       } else {
+         BinaryAllocator.getInstance().close(true);
+       }
++
++      // update trusted_uri_pattern
++      String trustedUriPattern =
++          Optional.ofNullable(
++                  properties.getProperty(
++                      "trusted_uri_pattern",
++                      ConfigurationFileUtils.getConfigurationDefaultValue("trusted_uri_pattern")))
++              .map(String::trim)
++              .orElse(ConfigurationFileUtils.getConfigurationDefaultValue("trusted_uri_pattern"));
++      Pattern pattern;
++      if (trustedUriPattern != null) {
++        try {
++          pattern = Pattern.compile(trustedUriPattern);
++        } catch (Exception e) {
++          LOGGER.warn("Failed to parse trusted_uri_pattern {}", trustedUriPattern);
++          pattern = commonDescriptor.getConfig().getTrustedUriPattern();
++        }
++      } else {
++        pattern = commonDescriptor.getConfig().getTrustedUriPattern();
++      }
++      commonDescriptor.getConfig().setTrustedUriPattern(pattern);
++
+     } catch (Exception e) {
+       if (e instanceof InterruptedException) {
+         Thread.currentThread().interrupt();
+diff --git a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TableConfigTaskVisitor.java b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TableConfigTaskVisitor.java
+index 5c6178830c32..c2ee7588162a 100644
+--- a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TableConfigTaskVisitor.java
++++ b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TableConfigTaskVisitor.java
+@@ -21,6 +21,7 @@
+ 
+ import org.apache.iotdb.common.rpc.thrift.Model;
+ import org.apache.iotdb.commons.exception.IllegalPathException;
++import org.apache.iotdb.commons.executable.ExecutableManager;
+ import org.apache.iotdb.commons.pipe.config.constant.SystemConstant;
+ import org.apache.iotdb.commons.schema.table.TsTable;
+ import org.apache.iotdb.commons.schema.table.column.TsTableColumnCategory;
+@@ -166,6 +167,7 @@
+ 
+ import static org.apache.iotdb.commons.conf.IoTDBConstant.MAX_DATABASE_NAME_LENGTH;
+ import static org.apache.iotdb.commons.conf.IoTDBConstant.TTL_INFINITE;
++import static org.apache.iotdb.commons.executable.ExecutableManager.isUriTrusted;
+ import static org.apache.iotdb.commons.schema.table.TsTable.TABLE_ALLOWED_PROPERTIES;
+ import static org.apache.iotdb.commons.schema.table.TsTable.TTL_PROPERTY;
+ import static org.apache.iotdb.db.queryengine.plan.execution.config.metadata.relational.CreateDBTask.DATA_REGION_GROUP_NUM_KEY;
+@@ -751,7 +753,14 @@ protected IConfigTask visitShowPipes(ShowPipes node, MPPQueryContext context) {
+   @Override
+   protected IConfigTask visitCreatePipePlugin(CreatePipePlugin node, MPPQueryContext context) {
+     context.setQueryType(QueryType.WRITE);
+-    return new CreatePipePluginTask(node);
++    if (node.getUriString() != null && isUriTrusted(node.getUriString())) {
++      // 1. user specified uri and that uri is trusted
++      // 2. user doesn't specify uri
++      return new CreatePipePluginTask(node);
++    } else {
++      // user specified uri and that uri is not trusted
++      throw new SemanticException("Untrusted uri " + node.getUriString());
++    }
+   }
+ 
+   @Override
+@@ -851,7 +860,14 @@ protected IConfigTask visitKillQuery(KillQuery node, MPPQueryContext context) {
+   @Override
+   protected IConfigTask visitCreateFunction(CreateFunction node, MPPQueryContext context) {
+     context.setQueryType(QueryType.WRITE);
+-    return new CreateFunctionTask(node);
++    if (node.getUriString().map(ExecutableManager::isUriTrusted).orElse(true)) {
++      // 1. user specified uri and that uri is trusted
++      // 2. user doesn't specify uri
++      return new CreateFunctionTask(node);
++    } else {
++      // user specified uri and that uri is not trusted
++      throw new SemanticException("Untrusted uri " + node.getUriString().get());
++    }
+   }
+ 
+   @Override
+diff --git a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TreeConfigTaskVisitor.java b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TreeConfigTaskVisitor.java
+index 5b1e513089c8..a9ce71182085 100644
+--- a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TreeConfigTaskVisitor.java
++++ b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/TreeConfigTaskVisitor.java
+@@ -20,6 +20,7 @@
+ package org.apache.iotdb.db.queryengine.plan.execution.config;
+ 
+ import org.apache.iotdb.common.rpc.thrift.Model;
++import org.apache.iotdb.commons.executable.ExecutableManager;
+ import org.apache.iotdb.commons.pipe.config.constant.SystemConstant;
+ import org.apache.iotdb.db.exception.sql.SemanticException;
+ import org.apache.iotdb.db.queryengine.common.MPPQueryContext;
+@@ -174,6 +175,8 @@
+ 
+ import org.apache.tsfile.exception.NotImplementedException;
+ 
++import static org.apache.iotdb.commons.executable.ExecutableManager.isUriTrusted;
++
+ public class TreeConfigTaskVisitor extends StatementVisitor<IConfigTask, MPPQueryContext> {
+ 
+   @Override
+@@ -319,7 +322,14 @@ public IConfigTask visitKillQuery(
+   @Override
+   public IConfigTask visitCreateFunction(
+       CreateFunctionStatement createFunctionStatement, MPPQueryContext context) {
+-    return new CreateFunctionTask(createFunctionStatement);
++    if (createFunctionStatement.getUriString().map(ExecutableManager::isUriTrusted).orElse(true)) {
++      // 1. user specified uri and that uri is trusted
++      // 2. user doesn't specify uri
++      return new CreateFunctionTask(createFunctionStatement);
++    } else {
++      // user specified uri and that uri is not trusted
++      throw new SemanticException("Untrusted uri " + createFunctionStatement.getUriString().get());
++    }
+   }
+ 
+   @Override
+@@ -337,7 +347,16 @@ public IConfigTask visitShowFunctions(
+   @Override
+   public IConfigTask visitCreateTrigger(
+       CreateTriggerStatement createTriggerStatement, MPPQueryContext context) {
+-    return new CreateTriggerTask(createTriggerStatement);
++    if (createTriggerStatement.isUsingURI()
++        && createTriggerStatement.getUriString() != null
++        && isUriTrusted(createTriggerStatement.getUriString())) {
++      // 1. user specified uri and that uri is trusted
++      // 2. user doesn't specify uri
++      return new CreateTriggerTask(createTriggerStatement);
++    } else {
++      // user specified uri and that uri is not trusted
++      throw new SemanticException("Untrusted uri " + createTriggerStatement.getUriString());
++    }
+   }
+ 
+   @Override
+@@ -355,7 +374,15 @@ public IConfigTask visitShowTriggers(
+   @Override
+   public IConfigTask visitCreatePipePlugin(
+       CreatePipePluginStatement createPipePluginStatement, MPPQueryContext context) {
+-    return new CreatePipePluginTask(createPipePluginStatement);
++    if (createPipePluginStatement.getUriString() != null
++        && isUriTrusted(createPipePluginStatement.getUriString())) {
++      // 1. user specified uri and that uri is trusted
++      // 2. user doesn't specify uri
++      return new CreatePipePluginTask(createPipePluginStatement);
++    } else {
++      // user specified uri and that uri is not trusted
++      throw new SemanticException("Untrusted uri " + createPipePluginStatement.getUriString());
++    }
+   }
+ 
+   @Override
+@@ -644,7 +671,14 @@ public IConfigTask visitShowThrottleQuota(
+   @Override
+   public IConfigTask visitCreateModel(
+       CreateModelStatement createModelStatement, MPPQueryContext context) {
+-    return new CreateModelTask(createModelStatement, context);
++    if (createModelStatement.getUri() != null && isUriTrusted(createModelStatement.getUri())) {
++      // 1. user specified uri and that uri is trusted
++      // 2. user doesn't specify uri
++      return new CreateModelTask(createModelStatement, context);
++    } else {
++      // user specified uri and that uri is not trusted
++      throw new SemanticException("Untrusted uri " + createModelStatement.getUri());
++    }
+   }
+ 
+   @Override
+diff --git a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/executor/ClusterConfigTaskExecutor.java b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/executor/ClusterConfigTaskExecutor.java
+index 286bfe8b5785..4e73064e58d6 100644
+--- a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/executor/ClusterConfigTaskExecutor.java
++++ b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/execution/config/executor/ClusterConfigTaskExecutor.java
+@@ -541,7 +541,6 @@ public SettableFuture<ConfigTaskResult> createFunction(
+             String jarFilePathUnderTempDir =
+                 UDFExecutableManager.getInstance()
+                         .getDirStringUnderTempRootByRequestId(resource.getRequestId())
+-                    + File.separator
+                     + jarFileName;
+             // libRoot should be the path of the specified jar
+             libRoot = jarFilePathUnderTempDir;
+@@ -568,12 +567,15 @@ public SettableFuture<ConfigTaskResult> createFunction(
+         tCreateFunctionReq.setJarFile(jarFile);
+         tCreateFunctionReq.setJarMD5(jarMd5);
+         tCreateFunctionReq.setIsUsingURI(true);
+-        tCreateFunctionReq.setJarName(
+-            String.format(
+-                "%s-%s.%s",
+-                jarFileName.substring(0, jarFileName.lastIndexOf(".")),
+-                jarMd5,
+-                jarFileName.substring(jarFileName.lastIndexOf(".") + 1)));
++        int index = jarFileName.lastIndexOf(".");
++        if (index < 0) {
++          tCreateFunctionReq.setJarName(String.format("%s-%s", jarFileName, jarMd5));
++        } else {
++          tCreateFunctionReq.setJarName(
++              String.format(
++                  "%s-%s.%s",
++                  jarFileName.substring(0, index), jarMd5, jarFileName.substring(index + 1)));
++        }
+       }
+ 
+       FunctionType functionType = FunctionType.NONE;
+@@ -728,7 +730,6 @@ public SettableFuture<ConfigTaskResult> createTrigger(
+             String jarFilePathUnderTempDir =
+                 TriggerExecutableManager.getInstance()
+                         .getDirStringUnderTempRootByRequestId(resource.getRequestId())
+-                    + File.separator
+                     + jarFileName;
+             // libRoot should be the path of the specified jar
+             libRoot = jarFilePathUnderTempDir;
+@@ -894,7 +895,6 @@ public SettableFuture<ConfigTaskResult> createPipePlugin(
+           final String jarFilePathUnderTempDir =
+               PipePluginExecutableManager.getInstance()
+                       .getDirStringUnderTempRootByRequestId(resource.getRequestId())
+-                  + File.separator
+                   + jarFileName;
+           // libRoot should be the path of the specified jar
+           libRoot = jarFilePathUnderTempDir;
+diff --git a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/parser/ASTVisitor.java b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/parser/ASTVisitor.java
+index 0df76ea1bdd6..60bfcb81cd0a 100644
+--- a/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/parser/ASTVisitor.java
++++ b/iotdb-core/datanode/src/main/java/org/apache/iotdb/db/queryengine/plan/parser/ASTVisitor.java
+@@ -1336,7 +1336,7 @@ public Statement visitCreateModel(IoTDBSqlParser.CreateModelContext ctx) {
+     String modelName = ctx.modelName.getText();
+     validateModelName(modelName);
+     createModelStatement.setModelName(parseIdentifier(modelName));
+-    createModelStatement.setUri(ctx.modelUri.getText());
++    createModelStatement.setUri(ctx.uriClause().uri().getText());
+     return createModelStatement;
+   }
+ 
+diff --git a/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/conf/CommonConfig.java b/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/conf/CommonConfig.java
+index 2d1585d65254..8d30d0c6d80d 100644
+--- a/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/conf/CommonConfig.java
++++ b/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/conf/CommonConfig.java
+@@ -36,6 +36,7 @@
+ import java.io.IOException;
+ import java.util.Set;
+ import java.util.concurrent.TimeUnit;
++import java.util.regex.Pattern;
+ 
+ import static org.apache.iotdb.commons.conf.IoTDBConstant.MB;
+ 
+@@ -343,6 +344,8 @@ public class CommonConfig {
+ 
+   private volatile long remoteWriteMaxRetryDurationInMs = 60000;
+ 
++  private volatile Pattern trustedUriPattern = Pattern.compile("file:.*");
++
+   CommonConfig() {
+     // Empty constructor
+   }
+@@ -1529,4 +1532,12 @@ public int getLog2SizeClassGroup() {
+   public void setLog2SizeClassGroup(int log2SizeClassGroup) {
+     this.log2SizeClassGroup = log2SizeClassGroup;
+   }
++
++  public Pattern getTrustedUriPattern() {
++    return trustedUriPattern;
++  }
++
++  public void setTrustedUriPattern(Pattern trustedUriPattern) {
++    this.trustedUriPattern = trustedUriPattern;
++  }
+ }
+diff --git a/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/executable/ExecutableManager.java b/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/executable/ExecutableManager.java
+index 435ee4892344..b00276db38a2 100644
+--- a/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/executable/ExecutableManager.java
++++ b/iotdb-core/node-commons/src/main/java/org/apache/iotdb/commons/executable/ExecutableManager.java
+@@ -19,6 +19,7 @@
+ 
+ package org.apache.iotdb.commons.executable;
+ 
++import org.apache.iotdb.commons.conf.CommonDescriptor;
+ import org.apache.iotdb.commons.trigger.exception.TriggerJarTooLargeException;
+ 
+ import org.apache.commons.io.FileUtils;
+@@ -282,4 +283,8 @@ public String getLibRoot() {
+   public String getInstallDir() {
+     return libRoot + File.separator + INSTALL_DIR;
+   }
++
++  public static boolean isUriTrusted(String uri) {
++    return CommonDescriptor.getInstance().getConfig().getTrustedUriPattern().matcher(uri).matches();
++  }
+ }

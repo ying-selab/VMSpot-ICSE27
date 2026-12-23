@@ -1,0 +1,21 @@
+{
+  "fix_commit": "1b3496c072ec68aaaf726996e2caa76f07c1adca",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "components/apimgt/org.wso2.carbon.apimgt.api/src/main/java/org/wso2/carbon/apimgt/api/ExceptionCodes.java"
+    },
+    {
+      "status": "M",
+      "path": "components/apimgt/org.wso2.carbon.apimgt.rest.api.publisher.v1/src/main/java/org/wso2/carbon/apimgt/rest/api/publisher/v1/impl/ApiProductsApiServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "components/apimgt/org.wso2.carbon.apimgt.rest.api.publisher.v1/src/main/java/org/wso2/carbon/apimgt/rest/api/publisher/v1/impl/ApisApiServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "components/apimgt/org.wso2.carbon.apimgt.rest.api.publisher.v1/src/main/java/org/wso2/carbon/apimgt/rest/api/publisher/v1/utils/RestApiPublisherUtils.java"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "fix_commit": "3d0d8dea4bc2fac2e9b45dc67244195f30e42e4b",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "hutool-extra/src/main/java/cn/hutool/extra/expression/engine/qlexpress/QLExpressEngine.java"
+    }
+  ]
+}

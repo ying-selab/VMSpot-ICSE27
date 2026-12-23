@@ -1,0 +1,9 @@
+{
+  "fix_commit": "e911e12db80b691a49bc8ff9ff9d418a9b6b42f1",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/crypto/engines/AESNativeCBC.java"
+    }
+  ]
+}

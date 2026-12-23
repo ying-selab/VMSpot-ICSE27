@@ -1,0 +1,13 @@
+{
+  "fix_commit": "bf32018bf075c06e5df649583557c82d42d8bb5c",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/hudson/model/ComputerSet.java"
+    },
+    {
+      "status": "A",
+      "path": "test/src/test/java/jenkins/security/Security3512Test.java"
+    }
+  ]
+}

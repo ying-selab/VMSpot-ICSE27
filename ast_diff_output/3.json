@@ -1,0 +1,62 @@
+[
+    {
+        "path": "file_dataset/003_apache_tomcat_43477293/after/java/org/apache/coyote/http2/ConnectionSettingsBase.java",
+        "symbol": "ConnectionSettingsBase.set(Setting,long,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "final void set(Setting setting, long value, boolean force) throws T {\n        if (log.isTraceEnabled()) {\n            log.trace(sm.getString(\"connectionSettings.debug\", connectionId, getEndpointName(), setting,\n                    Long.toString(value)));\n        }\n\n        switch (setting) {\n            case HEADER_TABLE_SIZE:\n                validateHeaderTableSize(value);\n                break;\n            case ENABLE_PUSH:\n                validateEnablePush(value);\n                break;\n            case MAX_CONCURRENT_STREAMS:\n                // No further validation required\n                break;\n            case INITIAL_WINDOW_SIZE:\n                validateInitialWindowSize(value);\n                break;\n            case MAX_FRAME_SIZE:\n                validateMaxFrameSize(value);\n                break;\n            case MAX_HEADER_LIST_SIZE:\n                // No further validation required\n                break;\n            case NO_RFC7540_PRIORITIES:\n                validateNoRfc7540Priorities(value);\n                break;\n            case ENABLE_CONNECT_PROTOCOL:\n            case TLS_RENEG_PERMITTED:\n                // Not supported. Ignore it.\n                return;\n            case UNKNOWN:\n                // Unrecognised. Ignore it.\n                return;\n        }\n\n        set(setting, Long.valueOf(value), force);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/003_apache_tomcat_43477293/after/java/org/apache/coyote/http2/ConnectionSettingsBase.java",
+        "symbol": "ConnectionSettingsBase.set(Setting,Long,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Specify a new value for setting with the option to force the change to take effect immediately rather than\n     * waiting until an {@code ACK} is received.\n     *\n     * @param setting The setting to update\n     * @param value   The new value for the setting\n     * @param force   {@code false} if an {@code ACK} must be received before the setting takes effect or {@code true}\n     *                    if the setting to take effect immediately. Even if the setting takes effect immediately, it\n     *                    will still be included in the next {@code SETTINGS} frame and an {@code ACK} will be expected.\n     */\n    synchronized void set(Setting setting, Long value, boolean force) {\n        current.put(setting, value);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/003_apache_tomcat_43477293/before/java/org/apache/coyote/http2/ConnectionSettingsBase.java",
+        "symbol": "ConnectionSettingsBase.set(Setting,Long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "synchronized void set(Setting setting, Long value) {\n        current.put(setting, value);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/003_apache_tomcat_43477293/before/java/org/apache/coyote/http2/ConnectionSettingsBase.java",
+        "after_path": "file_dataset/003_apache_tomcat_43477293/after/java/org/apache/coyote/http2/ConnectionSettingsBase.java",
+        "symbol": "ConnectionSettingsBase.set(Setting,long)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "final void set(Setting setting, long value) throws T {\n        if (log.isTraceEnabled()) {\n            log.trace(sm.getString(\"connectionSettings.debug\", connectionId, getEndpointName(), setting,\n                    Long.toString(value)));\n        }\n\n        switch (setting) {\n            case HEADER_TABLE_SIZE:\n                validateHeaderTableSize(value);\n                break;\n            case ENABLE_PUSH:\n                validateEnablePush(value);\n                break;\n            case MAX_CONCURRENT_STREAMS:\n                // No further validation required\n                break;\n            case INITIAL_WINDOW_SIZE:\n                validateInitialWindowSize(value);\n                break;\n            case MAX_FRAME_SIZE:\n                validateMaxFrameSize(value);\n                break;\n            case MAX_HEADER_LIST_SIZE:\n                // No further validation required\n                break;\n            case NO_RFC7540_PRIORITIES:\n                validateNoRfc7540Priorities(value);\n                break;\n            case ENABLE_CONNECT_PROTOCOL:\n            case TLS_RENEG_PERMITTED:\n                // Not supported. Ignore it.\n                return;\n            case UNKNOWN:\n                // Unrecognised. Ignore it.\n                return;\n        }\n\n        set(setting, Long.valueOf(value));\n    }",
+        "after_fix": "final void set(Setting setting, long value) throws T {\n        set(setting,  value, false);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/003_apache_tomcat_43477293/after/java/org/apache/coyote/http2/ConnectionSettingsLocal.java",
+        "symbol": "ConnectionSettingsLocal.set(Setting,Long,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    final synchronized void set(Setting setting, Long value, boolean force) {\n        checkSend();\n        if (current.get(setting).longValue() == value.longValue()) {\n            pending.remove(setting);\n        } else {\n            pending.put(setting, value);\n            if (force) {\n                current.put(setting, value);\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/003_apache_tomcat_43477293/before/java/org/apache/coyote/http2/ConnectionSettingsLocal.java",
+        "symbol": "ConnectionSettingsLocal.set(Setting,Long)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n    final synchronized void set(Setting setting, Long value) {\n        checkSend();\n        if (current.get(setting).longValue() == value.longValue()) {\n            pending.remove(setting);\n        } else {\n            pending.put(setting, value);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/003_apache_tomcat_43477293/before/java/org/apache/coyote/http2/Http2UpgradeHandler.java",
+        "after_path": "file_dataset/003_apache_tomcat_43477293/after/java/org/apache/coyote/http2/Http2UpgradeHandler.java",
+        "symbol": "Http2UpgradeHandler.Http2UpgradeHandler(Http2Protocol,Adapter,Request)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "Http2UpgradeHandler(Http2Protocol protocol, Adapter adapter, Request coyoteRequest) {\n        super(STREAM_ID_ZERO);\n        this.protocol = protocol;\n        this.adapter = adapter;\n        this.connectionId = Integer.toString(connectionIdGenerator.getAndIncrement());\n\n        // Defaults to -10 * the count factor.\n        // i.e. when the connection opens, 10 'overhead' frames in a row will\n        // cause the connection to be closed.\n        // Over time the count should be a slowly decreasing negative number.\n        // Therefore, the longer a connection is 'well-behaved', the greater\n        // tolerance it will have for a period of 'bad' behaviour.\n        overheadCount = new AtomicLong(-10L * protocol.getOverheadCountFactor());\n\n        lastNonFinalDataPayload = protocol.getOverheadDataThreshold() * 2;\n        lastWindowUpdate = protocol.getOverheadWindowUpdateThreshold() * 2;\n\n        remoteSettings = new ConnectionSettingsRemote(connectionId);\n        localSettings = new ConnectionSettingsLocal(connectionId);\n\n        localSettings.set(Setting.MAX_CONCURRENT_STREAMS, protocol.getMaxConcurrentStreams());\n        localSettings.set(Setting.INITIAL_WINDOW_SIZE, protocol.getInitialWindowSize());\n\n        pingManager.initiateDisabled = protocol.getInitiatePingDisabled();\n\n        // Initial HTTP request becomes stream 1.\n        if (coyoteRequest != null) {\n            if (log.isTraceEnabled()) {\n                log.trace(sm.getString(\"upgradeHandler.upgrade\", connectionId));\n            }\n            Integer key = Integer.valueOf(1);\n            Stream stream = new Stream(key, this, coyoteRequest);\n            streams.put(key, stream);\n            activeRemoteStreamCount.set(1);\n            maxProcessedStreamId = 1;\n        }\n    }",
+        "after_fix": "Http2UpgradeHandler(Http2Protocol protocol, Adapter adapter, Request coyoteRequest) {\n        super(STREAM_ID_ZERO);\n        this.protocol = protocol;\n        this.adapter = adapter;\n        this.connectionId = Integer.toString(connectionIdGenerator.getAndIncrement());\n\n        // Defaults to -10 * the count factor.\n        // i.e. when the connection opens, 10 'overhead' frames in a row will\n        // cause the connection to be closed.\n        // Over time the count should be a slowly decreasing negative number.\n        // Therefore, the longer a connection is 'well-behaved', the greater\n        // tolerance it will have for a period of 'bad' behaviour.\n        overheadCount = new AtomicLong(-10L * protocol.getOverheadCountFactor());\n\n        lastNonFinalDataPayload = protocol.getOverheadDataThreshold() * 2;\n        lastWindowUpdate = protocol.getOverheadWindowUpdateThreshold() * 2;\n\n        remoteSettings = new ConnectionSettingsRemote(connectionId);\n        localSettings = new ConnectionSettingsLocal(connectionId);\n\n        /*\n         * Force set these initial limits. A well-behaved client should ACK the settings and adhere to them before it\n         * reaches the limits anyway.\n         */\n        localSettings.set(Setting.MAX_CONCURRENT_STREAMS, protocol.getMaxConcurrentStreams(), true);\n        localSettings.set(Setting.INITIAL_WINDOW_SIZE, protocol.getInitialWindowSize(), true);\n\n        pingManager.initiateDisabled = protocol.getInitiatePingDisabled();\n\n        // Initial HTTP request becomes stream 1.\n        if (coyoteRequest != null) {\n            if (log.isTraceEnabled()) {\n                log.trace(sm.getString(\"upgradeHandler.upgrade\", connectionId));\n            }\n            Integer key = Integer.valueOf(1);\n            Stream stream = new Stream(key, this, coyoteRequest);\n            streams.put(key, stream);\n            activeRemoteStreamCount.set(1);\n            maxProcessedStreamId = 1;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

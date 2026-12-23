@@ -1,0 +1,65 @@
+{
+  "fix_commit": "55bddbb1fbb6c2d514bb4b1c3cafa21c46ecf4bf",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/Fory.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/config/Config.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/test/java/org/apache/fory/ForyTest.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java"
+    },
+    {
+      "status": "M",
+      "path": "java/fory-core/src/test/java/org/apache/fory/type/TypeUtilsTest.java"
+    }
+  ]
+}

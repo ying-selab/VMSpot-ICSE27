@@ -1,0 +1,184 @@
+[
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.readNonSeparator()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private boolean readNonSeparator() {\n            if (cursor == end) {\n                return false;\n            }\n            if (path.charAt(cursor) == SEPARATOR_CHAR) {\n                return false;\n            }\n            if (cursor + 2 >= end) {\n                cursor++;\n                return true;\n            }\n            final String sub = path.substring(cursor + 1, cursor + 3);\n            if (sub.equals(URLENCODED_SLASH_UC) || sub.equals(URLENCODED_SLASH_LC)) {\n                return false;\n            }\n            cursor++;\n            return true;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.removePreviousElement(int)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void removePreviousElement(final int to) throws FileSystemException {\n            if (lastSeparator == 0) {\n                // Previous element is missing\n                throw new FileSystemException(\"vfs.provider/invalid-relative-path.error\");\n            }\n            cursor = lastSeparator - 1;\n            while (readNonSeparator()) {\n                cursor -= 2;\n                if (cursor < 0) {\n                    // Previous element is the first element\n                    cursor = 0;\n                    break;\n                }\n            }\n            path.delete(cursor, to);\n            lastSeparator = cursor;\n            end = path.length();\n            readSeparator();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.readToNextSeparator()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void readToNextSeparator() {\n            boolean reading = true;\n            while (reading) {\n                reading = readNonSeparator();\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.readDot()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private boolean readDot() {\n            if (cursor == end) {\n                return false;\n            }\n            if (path.charAt(cursor) == '.') {\n                cursor++;\n                return true;\n            }\n            if (cursor + 2 >= end) {\n                return false;\n            }\n            final String sub = path.substring(cursor, cursor + 3);\n            if (sub.equals(\"%2e\") || sub.equals(\"%2E\")) {\n                cursor += 3;\n                return true;\n            }\n            return false;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.readSeparator()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private boolean readSeparator() {\n            if (cursor == end) {\n                return false;\n            }\n            if (path.charAt(cursor) == SEPARATOR_CHAR) {\n                cursor++;\n                return true;\n            }\n            if (cursor + 2 >= end) {\n                return false;\n            }\n            final String sub = path.substring(cursor, cursor + 3);\n            if (sub.equals(URLENCODED_SLASH_LC) || sub.equals(URLENCODED_SLASH_UC)) {\n                cursor += 3;\n                return true;\n            }\n            return false;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.readNonSeparators()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void readNonSeparators() {\n            boolean reading = true;\n            while (reading) {\n                reading = readNonSeparator();\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.consumeSeparator()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private boolean consumeSeparator() {\n            final int from = cursor;\n            if (readSeparator()) {\n                path.delete(from, cursor);\n                cursor = from;\n                end = path.length();\n                return true;\n            }\n            return false;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.run()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "void run() throws FileSystemException {\n            lastSeparator = cursor;\n            readSeparator();\n            while (cursor < end) {\n                consumeSeparators();\n                if (readDot()) {\n                    if (readDot()) {\n                        final int beforeNextSeparator = cursor;\n                        if (readSeparator() || cursor == end) {\n                            // '/../'\n                            removePreviousElement(beforeNextSeparator);\n                        } else {\n                            // '/..other'\n                            readNonSeparators();\n                            lastSeparator = cursor;\n                            readSeparator();\n                        }\n                    } else {\n                        final int beforeNextSeparator = cursor;\n                        if (readSeparator() || cursor == end) {\n                            // '/./'\n                            path.delete(lastSeparator, beforeNextSeparator);\n                            cursor = lastSeparator + cursor - beforeNextSeparator;\n                            end = path.length();\n                        } else {\n                            // '/.other'\n                            readNonSeparators();\n                            lastSeparator = cursor;\n                            readSeparator();\n                        }\n                    }\n                } else {\n                    readToNextSeparator();\n                    lastSeparator = cursor;\n                    readSeparator();\n                }\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.consumeSeparators()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void consumeSeparators() {\n            boolean consuming = true;\n            while (consuming) {\n                consuming = consumeSeparator();\n            }\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.PathNormalizer(StringBuilder)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "PathNormalizer(final StringBuilder path) {\n            this.path = path;\n            end = path.length();\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser.URLENCODED_SLASH_LC",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final String URLENCODED_SLASH_LC = \"%2f\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.cursor",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private int cursor;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.end",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private int end;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.lastSeparator",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private int lastSeparator;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser$PathNormalizer.path",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final StringBuilder path;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser.URLENCODED_SLASH_UC",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final String URLENCODED_SLASH_UC = \"%2F\";",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "after_path": "file_dataset/185_apache_commons-vfs_83d815af/after/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser.fixSeparators(StringBuilder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Normalises the separators in a name.\n     *\n     * @param name The StringBuilder containing the name\n     * @return true if the StringBuilder was modified.\n     */\n    public static boolean fixSeparators(final StringBuilder name) {\n        boolean changed = false;\n        final int maxlen = name.length();\n        for (int i = 0; i < maxlen; i++) {\n            final char ch = name.charAt(i);\n            if (ch == TRANS_SEPARATOR) {\n                name.setCharAt(i, SEPARATOR_CHAR);\n                changed = true;\n            }\n        }\n        return changed;\n    }",
+        "after_fix": "/**\r\n     * Normalises the separators in a name.\r\n     *\r\n     * @param name The StringBuilder containing the name\r\n     * @return true if the StringBuilder was modified.\r\n     */\r\n    public static boolean fixSeparators(final StringBuilder name) {\r\n        boolean changed = false;\r\n        int maxlen = name.length();\r\n        for (int i = 0; i < maxlen; i++) {\r\n            final char ch = name.charAt(i);\r\n            if (ch == TRANS_SEPARATOR) {\r\n                name.setCharAt(i, SEPARATOR_CHAR);\r\n                changed = true;\r\n            }\r\n            if (i < maxlen - 2 && name.charAt(i) == '%' && name.charAt(i + 1) == '2') {\r\n                if (name.charAt(i + 2) == 'f' || name.charAt(i + 2) == 'F') {\r\n                    name.setCharAt(i, SEPARATOR_CHAR);\r\n                    name.delete(i + 1, i + 3);\r\n                    maxlen -= 2;\r\n                    changed = true;\r\n                } else if (name.charAt(i + 2) == 'e' || name.charAt(i + 2) == 'E') {\r\n                    name.setCharAt(i, '.');\r\n                    name.delete(i + 1, i + 3);\r\n                    maxlen -= 2;\r\n                    changed = true;\r\n                }\r\n            }\r\n        }\r\n        return changed;\r\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "after_path": "file_dataset/185_apache_commons-vfs_83d815af/after/commons-vfs2/src/main/java/org/apache/commons/vfs2/provider/UriParser.java",
+        "symbol": "UriParser.normalisePath(StringBuilder)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Normalises a path. Does the following:\n     * <ul>\n     * <li>Removes empty path elements.\n     * <li>Handles '.' and '..' elements.\n     * <li>Removes trailing separator.\n     * </ul>\n     *\n     * Its assumed that the separators are already fixed.\n     *\n     * @param path The path to normalize.\n     * @return The FileType.\n     * @throws FileSystemException if an error occurs.\n     *\n     * @see #fixSeparators\n     */\n    public static FileType normalisePath(final StringBuilder path) throws FileSystemException {\n        FileType fileType = FileType.FOLDER;\n        if (path.length() == 0) {\n            return fileType;\n        }\n\n        // '/' or '.' or '..' or anyPath/..' or 'anyPath/.'  should always be a path\n        if (path.charAt(path.length() - 1) != '/'\n                && path.lastIndexOf(\"/..\") != path.length() - 3\n                && path.lastIndexOf(\"/.\") != path.length() - 2\n                && path.lastIndexOf(\"..\") != 0\n                && path.lastIndexOf(\".\") != 0\n        ) {\n            fileType = FileType.FILE;\n        }\n\n        // Adjust separators\n        // fixSeparators(path);\n\n        // Resolve double separators, '/./' and '/../':\n        new PathNormalizer(path).run();\n\n        // Remove trailing separator\n        if (!VFS.isUriStyle()) {\n            final int maxlen = path.length();\n            if (maxlen > 1 && path.charAt(maxlen - 1) == SEPARATOR_CHAR) {\n                path.delete(maxlen - 1, maxlen);\n            }\n            if (maxlen > 3) {\n                final String sub = path.substring(maxlen - 3);\n                if (sub.equals(URLENCODED_SLASH_UC) || sub.equals(URLENCODED_SLASH_LC)) {\n                    path.delete(maxlen - 3, maxlen);\n                }\n            }\n        }\n\n        return fileType;\n    }",
+        "after_fix": "/**\r\n     * Normalises a path. Does the following:\r\n     * <ul>\r\n     * <li>Removes empty path elements.\r\n     * <li>Handles '.' and '..' elements.\r\n     * <li>Removes trailing separator.\r\n     * </ul>\r\n     *\r\n     * Its assumed that the separators are already fixed.\r\n     *\r\n     * @param path The path to normalize.\r\n     * @return The FileType.\r\n     * @throws FileSystemException if an error occurs.\r\n     *\r\n     * @see #fixSeparators\r\n     */\r\n    public static FileType normalisePath(final StringBuilder path) throws FileSystemException {\r\n        FileType fileType = FileType.FOLDER;\r\n        if (path.length() == 0) {\r\n            return fileType;\r\n        }\r\n\r\n        // '/' or '.' or '..' or anyPath/..' or 'anyPath/.'  should always be a path\r\n        if (path.charAt(path.length() - 1) != '/'\r\n                && path.lastIndexOf(\"/..\") != path.length() - 3\r\n                && path.lastIndexOf(\"/.\") != path.length() - 2\r\n                && path.lastIndexOf(\"..\") != 0\r\n                && path.lastIndexOf(\".\") != 0\r\n        ) {\r\n            fileType = FileType.FILE;\r\n        }\r\n\r\n        // Adjust separators\r\n        // fixSeparators(path);\r\n\r\n        // Determine the start of the first element\r\n        int startFirstElem = 0;\r\n        if (path.charAt(0) == SEPARATOR_CHAR) {\r\n            if (path.length() == 1) {\r\n                return fileType;\r\n            }\r\n            startFirstElem = 1;\r\n        }\r\n\r\n        // Iterate over each element\r\n        int startElem = startFirstElem;\r\n        int maxlen = path.length();\r\n        while (startElem < maxlen) {\r\n            // Find the end of the element\r\n            int endElem = startElem;\r\n            while (endElem < maxlen && path.charAt(endElem) != SEPARATOR_CHAR) {\r\n                endElem++;\r\n            }\r\n\r\n            final int elemLen = endElem - startElem;\r\n            if (elemLen == 0) {\r\n                // An empty element - axe it\r\n                path.deleteCharAt(endElem);\r\n                maxlen = path.length();\r\n                continue;\r\n            }\r\n            if (elemLen == 1 && path.charAt(startElem) == '.') {\r\n                // A '.' element - axe it\r\n                path.deleteCharAt(startElem);\r\n                maxlen = path.length();\r\n                continue;\r\n            }\r\n            if (elemLen == 2 && path.charAt(startElem) == '.' && path.charAt(startElem + 1) == '.') {\r\n                // A '..' element - remove the previous element\r\n                if (startElem == startFirstElem) {\r\n                    // Previous element is missing\r\n                    throw new FileSystemException(\"vfs.provider/invalid-relative-path.error\");\r\n                }\r\n\r\n                // Find start of previous element\r\n                int pos = startElem - 2;\r\n                while (pos >= 0 && path.charAt(pos) != SEPARATOR_CHAR) {\r\n                    pos--;\r\n                }\r\n                startElem = pos + 1;\r\n\r\n                path.delete(startElem, endElem + 1);\r\n                maxlen = path.length();\r\n                continue;\r\n            }\r\n\r\n            // A regular element\r\n            startElem = endElem + 1;\r\n        }\r\n\r\n        // Remove trailing separator\r\n        if (!VFS.isUriStyle() && maxlen > 1 && path.charAt(maxlen - 1) == SEPARATOR_CHAR) {\r\n            path.deleteCharAt(maxlen - 1);\r\n        }\r\n\r\n        return fileType;\r\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/185_apache_commons-vfs_83d815af/before/commons-vfs2/src/test/java/org/apache/commons/vfs2/NamingTests.java",
+        "after_path": "file_dataset/185_apache_commons-vfs_83d815af/after/commons-vfs2/src/test/java/org/apache/commons/vfs2/NamingTests.java",
+        "symbol": "NamingTests.checkDescendentNames(FileName,NameScope)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Name resolution tests that are common for CHILD or DESCENDENT scope.\n     */\n    private void checkDescendentNames(final FileName name, final NameScope scope) throws Exception {\n        // Make some assumptions about the name\n        assertFalse(name.getPath().equals(\"/\"));\n        assertFalse(name.getPath().endsWith(\"/a\"));\n        assertFalse(name.getPath().endsWith(\"/a/b\"));\n\n        // Test names with the same prefix\n        final String path = name.getPath() + \"/a\";\n        assertSameName(path, name, path, scope);\n        assertSameName(path, name, \"../\" + name.getBaseName() + \"/a\", scope);\n        assertSameName(path, name, \"./a\", scope);\n        assertSameName(path, name, \"./a/foo/..\", scope);\n        assertSameName(path, name, \"foo/../a\", scope);\n        assertSameName(path, name, \"foo%2f..%2fa\", scope);\n\n        // Test an empty name\n        assertBadName(name, \"\", scope);\n\n        // Test . name\n        assertBadName(name, \".\", scope);\n        assertBadName(name, \"./\", scope);\n\n        // Test ancestor names\n        assertBadName(name, \"..\", scope);\n        assertBadName(name, \"../a\", scope);\n        assertBadName(name, \"../\" + name.getBaseName() + \"a\", scope);\n        assertBadName(name, \"a/..\", scope);\n        assertBadName(name, \"%2e%2e/ab\", scope);\n        assertBadName(name, \"..%2f../ab\", scope);\n\n        // Test absolute names\n        assertBadName(name, \"/\", scope);\n        assertBadName(name, \"/a\", scope);\n        assertBadName(name, \"/a/b\", scope);\n        assertBadName(name, name.getPath(), scope);\n        assertBadName(name, name.getPath() + \"a\", scope);\n    }",
+        "after_fix": "/**\n     * Name resolution tests that are common for CHILD or DESCENDENT scope.\n     */\n    private void checkDescendentNames(final FileName name, final NameScope scope) throws Exception {\n        // Make some assumptions about the name\n        assertFalse(name.getPath().equals(\"/\"));\n        assertFalse(name.getPath().endsWith(\"/a\"));\n        assertFalse(name.getPath().endsWith(\"/a/b\"));\n\n        // Test names with the same prefix\n        final String path = name.getPath() + \"/a\";\n        assertSameName(path, name, path, scope);\n        assertSameName(path, name, \"../\" + name.getBaseName() + \"/a\", scope);\n        assertSameName(path, name, \"./a\", scope);\n        assertSameName(path, name, \"./a/foo/..\", scope);\n        assertSameName(path, name, \"foo/../a\", scope);\n        assertSameName(path, name, \"foo%2f..%2fa\", scope);\n        assertSameName(path, name, \"foo%2f/..%2fa\", scope);\n        assertSameName(path, name, \"foo/%2f..%2fa\", scope);\n\n        // Test an empty name\n        assertBadName(name, \"\", scope);\n\n        // Test . name\n        assertBadName(name, \".\", scope);\n        assertBadName(name, \"./\", scope);\n\n        // Test ancestor names\n        assertBadName(name, \"..\", scope);\n        assertBadName(name, \"../a\", scope);\n        assertBadName(name, \"../\" + name.getBaseName() + \"a\", scope);\n        assertBadName(name, \"a/..\", scope);\n        assertBadName(name, \"%2e%2e/ab\", scope);\n        assertBadName(name, \"..%2f../ab\", scope);\n        assertBadName(name, \"foo%2f..%2f..%2fa\", scope);\n        assertBadName(name, \"foo%2f..%2f..%2fnone-child%2fa\", scope);\n\n        // Test absolute names\n        assertBadName(name, \"/\", scope);\n        assertBadName(name, \"/a\", scope);\n        assertBadName(name, \"/a/b\", scope);\n        assertBadName(name, name.getPath(), scope);\n        assertBadName(name, name.getPath() + \"a\", scope);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/after/commons-vfs2/src/test/java/org/apache/commons/vfs2/provider/UriParserBenchmark.java",
+        "symbol": "UriParserBenchmark.normalisePath()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Benchmark\n    public void normalisePath() throws FileSystemException {\n        StringBuilder path = new StringBuilder(PATH_TO_NORMALIZE);\n        UriParser.fixSeparators(path);\n        UriParser.normalisePath(path);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/after/commons-vfs2/src/test/java/org/apache/commons/vfs2/provider/UriParserTest.java",
+        "symbol": "UriParserTest.checkNormalizedPath(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void checkNormalizedPath(String path, String normalized) throws FileSystemException {\n        final StringBuilder pathBuilder = new StringBuilder(path);\n        UriParser.fixSeparators(pathBuilder);\n        UriParser.normalisePath(pathBuilder);\n        assertEquals(normalized, pathBuilder.toString());\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/185_apache_commons-vfs_83d815af/after/commons-vfs2/src/test/java/org/apache/commons/vfs2/provider/UriParserTest.java",
+        "symbol": "UriParserTest.testPathOfNormalizedPath()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testPathOfNormalizedPath() throws FileSystemException {\n        checkNormalizedPath(\"./Sub Folder/\", \"Sub Folder\");\n        checkNormalizedPath(\"./Sub Folder/../\", \"\");\n        checkNormalizedPath(\"./Sub Folder%2f..%2f\", \"\");\n        checkNormalizedPath(\"File.txt\", \"File.txt\");\n        checkNormalizedPath(\"./Sub Folder/./File.txt\", \"Sub Folder/File.txt\");\n        checkNormalizedPath(\"./Sub Folder%2F.%2FFile.txt\", \"Sub Folder/File.txt\");\n    }",
+        "source": "tree-sitter"
+    }
+]

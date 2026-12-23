@@ -1,0 +1,13 @@
+{
+  "fix_commit": "b424803abdb2bec818e4fbcb251ce031c22aca53",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/apache/commons/lang3/ClassUtils.java"
+    },
+    {
+      "status": "A",
+      "path": "src/test/java/org/apache/commons/lang3/ClassUtilsOssFuzzTest.java"
+    }
+  ]
+}

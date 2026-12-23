@@ -1,0 +1,17 @@
+{
+  "fix_commit": "310b30a4fbf36d13f6cc201ffa7771715641e67e",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "pkix/src/main/java/org/bouncycastle/pkix/jcajce/PKIXCertPathReviewer.java"
+    },
+    {
+      "status": "M",
+      "path": "pkix/src/test/java/org/bouncycastle/pkix/test/AllTests.java"
+    },
+    {
+      "status": "A",
+      "path": "pkix/src/test/java/org/bouncycastle/pkix/test/CheckNameConstraintsTest.java"
+    }
+  ]
+}

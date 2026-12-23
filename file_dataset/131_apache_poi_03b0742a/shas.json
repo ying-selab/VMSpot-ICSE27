@@ -1,0 +1,25 @@
+{
+  "fix_commit": "03b0742ad33783ec5e283467ea0993987e83f84a",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "poi-ooxml/src/main/java/org/apache/poi/ooxml/util/PackageHelper.java"
+    },
+    {
+      "status": "M",
+      "path": "poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java"
+    },
+    {
+      "status": "M",
+      "path": "poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipInputStreamZipEntrySource.java"
+    },
+    {
+      "status": "M",
+      "path": "poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipSecureFile.java"
+    },
+    {
+      "status": "M",
+      "path": "poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java"
+    }
+  ]
+}

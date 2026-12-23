@@ -1,0 +1,33 @@
+{
+  "fix_commit": "cbcb33719851ff70adce85d38e15d20fc58d4eb7",
+  "changed_files": [
+    {
+      "status": "A",
+      "path": "allure-plugin-api/src/main/java/io/qameta/allure/parser/ClasspathEntityResolver.java"
+    },
+    {
+      "status": "M",
+      "path": "plugins/junit-xml-plugin/src/main/java/io/qameta/allure/junitxml/JunitXmlPlugin.java"
+    },
+    {
+      "status": "M",
+      "path": "plugins/junit-xml-plugin/src/test/java/io/qameta/allure/junitxml/JunitXmlPluginTest.java"
+    },
+    {
+      "status": "M",
+      "path": "plugins/trx-plugin/src/main/java/io/qameta/allure/trx/TrxPlugin.java"
+    },
+    {
+      "status": "M",
+      "path": "plugins/trx-plugin/src/test/java/io/qameta/allure/trx/TrxPluginTest.java"
+    },
+    {
+      "status": "M",
+      "path": "plugins/xunit-xml-plugin/src/main/java/io/qameta/allure/xunitxml/XunitXmlPlugin.java"
+    },
+    {
+      "status": "M",
+      "path": "plugins/xunit-xml-plugin/src/test/java/io/qameta/allure/xunitxml/XunitXmlPluginTest.java"
+    }
+  ]
+}

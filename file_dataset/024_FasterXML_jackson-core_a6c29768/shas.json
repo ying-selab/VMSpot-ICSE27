@@ -1,0 +1,29 @@
+{
+  "fix_commit": "a6c297682737dde13337cb7c3020f299518609a8",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/JsonLocation.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/JsonGeneratorImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/ReaderBasedJsonParser.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/com/fasterxml/jackson/core/json/UTF8StreamJsonParser.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/fasterxml/jackson/core/BaseTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/fasterxml/jackson/core/TestExceptions.java"
+    }
+  ]
+}

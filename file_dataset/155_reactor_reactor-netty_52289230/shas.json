@@ -1,0 +1,17 @@
+{
+  "fix_commit": "522892307ea89bf24fe634e8bfea35728c9bf411",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "reactor-netty-http/src/main/java/reactor/netty/http/client/Http2ConnectionProvider.java"
+    },
+    {
+      "status": "M",
+      "path": "reactor-netty-http/src/main/java/reactor/netty/http/client/HttpClientConfig.java"
+    },
+    {
+      "status": "M",
+      "path": "reactor-netty-http/src/main/java/reactor/netty/http/client/HttpClientOperations.java"
+    }
+  ]
+}

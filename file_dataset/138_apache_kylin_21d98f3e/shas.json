@@ -1,0 +1,49 @@
+{
+  "fix_commit": "21d98f3ef29f71b50dacabbf039905f9f0f71b95",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java"
+    },
+    {
+      "status": "A",
+      "path": "src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java"
+    },
+    {
+      "status": "A",
+      "path": "src/common-service/src/test/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidatorTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-common/src/main/java/org/apache/kylin/common/KylinConfigBase.java"
+    },
+    {
+      "status": "D",
+      "path": "src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java"
+    },
+    {
+      "status": "A",
+      "path": "src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java"
+    },
+    {
+      "status": "A",
+      "path": "src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java"
+    },
+    {
+      "status": "A",
+      "path": "src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceConnectionValidator.java"
+    },
+    {
+      "status": "A",
+      "path": "src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java"
+    },
+    {
+      "status": "A",
+      "path": "src/datasource-sdk/src/test/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtilsTest.java"
+    }
+  ]
+}

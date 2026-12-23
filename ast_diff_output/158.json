@@ -1,0 +1,52 @@
+[
+    {
+        "path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/after/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "symbol": "InputValidationListener.skipUsernameValidation(Map<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Skip username validation when sharing users to sub-organizations.\n     *\n     * @param claims User claims.\n     * @return True if username validation is to be skipped.\n     */\n    private boolean skipUsernameValidation(Map<String, String> claims) {\n\n        String tenantDomain = PrivilegedCarbonContext.getThreadLocalCarbonContext().getTenantDomain();\n        try {\n            return OrganizationManagementUtil.isOrganization(tenantDomain) &&\n                    OrganizationSharedUserUtil.isSharedUser(claims);\n        } catch (OrganizationManagementException e) {\n            LOG.error(\"Error while checking if tenant: \" + tenantDomain + \" is an organization.\", e);\n        }\n        return false;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/after/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "symbol": "org.wso2.carbon.identity.organization.management.service.exception.OrganizationManagementException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wso2.carbon.identity.organization.management.service.exception.OrganizationManagementException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/after/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "symbol": "org.wso2.carbon.identity.organization.management.service.util.OrganizationManagementUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wso2.carbon.identity.organization.management.service.util.OrganizationManagementUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/after/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "symbol": "org.wso2.carbon.identity.organization.management.organization.user.sharing.util.OrganizationSharedUserUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wso2.carbon.identity.organization.management.organization.user.sharing.util.OrganizationSharedUserUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/after/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "symbol": "org.wso2.carbon.context.PrivilegedCarbonContext",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.wso2.carbon.context.PrivilegedCarbonContext",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/before/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "after_path": "file_dataset/158_wso2_carbon-identity-framework_5d5d5928/after/components/input-validation-mgt/org.wso2.carbon.identity.input.validation.mgt/src/main/java/org/wso2/carbon/identity/input/validation/mgt/listener/InputValidationListener.java",
+        "symbol": "InputValidationListener.doPreAddUser(String,Object,String[],Map<String, String>,String,UserStoreManager)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public boolean doPreAddUser(String userName, Object credential, String[] roleList, Map<String, String> claims,\n                                String profile, UserStoreManager userStoreManager) throws UserStoreException {\n\n        if (!isEnable()) {\n            return true;\n        }\n        Map<String, String> validationRequiredFieldWithValues = new HashMap<>();\n        if (!UserCoreUtil.getSkipPasswordPatternValidationThreadLocal()) {\n            validationRequiredFieldWithValues.put(PASSWORD, credential.toString());\n        }\n        if (IS_USERNAME_VALIDATION_ENABLED && !UserCoreUtil.getSkipUsernamePatternValidationThreadLocal()) {\n            validationRequiredFieldWithValues.put(USERNAME, userName);\n        }\n        return validate(validationRequiredFieldWithValues, userStoreManager);\n    }",
+        "after_fix": "public boolean doPreAddUser(String userName, Object credential, String[] roleList, Map<String, String> claims,\n                                String profile, UserStoreManager userStoreManager) throws UserStoreException {\n\n        if (!isEnable()) {\n            return true;\n        }\n        Map<String, String> validationRequiredFieldWithValues = new HashMap<>();\n        if (!UserCoreUtil.getSkipPasswordPatternValidationThreadLocal()) {\n            validationRequiredFieldWithValues.put(PASSWORD, credential.toString());\n        }\n        if (IS_USERNAME_VALIDATION_ENABLED && !UserCoreUtil.getSkipUsernamePatternValidationThreadLocal()) {\n            validationRequiredFieldWithValues.put(USERNAME, userName);\n        }\n        // Username validation should be skipped when sharing users to sub-organizations. Setting the relevant thread\n        // local flag to true to skip username validation in later stages of user creation as well.\n        if (skipUsernameValidation(claims)) {\n            validationRequiredFieldWithValues.remove(USERNAME);\n            UserCoreUtil.setSkipUsernamePatternValidationThreadLocal(true);\n        }\n        return validate(validationRequiredFieldWithValues, userStoreManager);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

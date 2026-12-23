@@ -1,0 +1,941 @@
+diff --git a/java/fory-core/src/main/java/org/apache/fory/Fory.java b/java/fory-core/src/main/java/org/apache/fory/Fory.java
+index 1786f8c959..e01a7994dc 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/Fory.java
++++ b/java/fory-core/src/main/java/org/apache/fory/Fory.java
+@@ -40,6 +40,7 @@
+ import org.apache.fory.exception.CopyException;
+ import org.apache.fory.exception.DeserializationException;
+ import org.apache.fory.exception.ForyException;
++import org.apache.fory.exception.InsecureException;
+ import org.apache.fory.exception.SerializationException;
+ import org.apache.fory.io.ForyInputStream;
+ import org.apache.fory.io.ForyReadableChannel;
+@@ -126,6 +127,7 @@ public final class Fory implements BaseFory {
+   private Iterator<MemoryBuffer> outOfBandBuffers;
+   private boolean peerOutOfBandEnabled;
+   private int depth;
++  private final int maxDepth;
+   private int copyDepth;
+   private final boolean copyRefTracking;
+   private final IdentityMap<Object, Object> originToCopyMap;
+@@ -141,6 +143,7 @@ public Fory(ForyBuilder builder, ClassLoader classLoader) {
+     this.shareMeta = config.isMetaShareEnabled();
+     compressInt = config.compressInt();
+     longEncoding = config.longEncoding();
++    maxDepth = config.maxDepth();
+     if (refTracking) {
+       this.refResolver = new MapRefResolver();
+     } else {
+@@ -653,17 +656,6 @@ private void writeData(MemoryBuffer buffer, ClassInfo classInfo, Object obj) {
+       case ClassResolver.STRING_CLASS_ID:
+         stringSerializer.writeJavaString(buffer, (String) obj);
+         break;
+-      case ClassResolver.ARRAYLIST_CLASS_ID:
+-        depth++;
+-        arrayListSerializer.write(buffer, (ArrayList) obj);
+-        depth--;
+-        break;
+-      case ClassResolver.HASHMAP_CLASS_ID:
+-        depth++;
+-        hashMapSerializer.write(buffer, (HashMap) obj);
+-        depth--;
+-        break;
+-        // TODO(add fastpath for other types)
+       default:
+         depth++;
+         classInfo.getSerializer().write(buffer, obj);
+@@ -1024,7 +1016,7 @@ public Object readNullable(MemoryBuffer buffer, ClassInfoHolder classInfoHolder)
+ 
+   /** Class should be read already. */
+   public Object readData(MemoryBuffer buffer, ClassInfo classInfo) {
+-    depth++;
++    incReadDepth();
+     Serializer<?> serializer = classInfo.getSerializer();
+     Object read = serializer.read(buffer);
+     depth--;
+@@ -1055,19 +1047,8 @@ private Object readDataInternal(MemoryBuffer buffer, ClassInfo classInfo) {
+         return buffer.readFloat64();
+       case ClassResolver.STRING_CLASS_ID:
+         return stringSerializer.readJavaString(buffer);
+-      case ClassResolver.ARRAYLIST_CLASS_ID:
+-        depth++;
+-        Object list = arrayListSerializer.read(buffer);
+-        depth--;
+-        return list;
+-      case ClassResolver.HASHMAP_CLASS_ID:
+-        depth++;
+-        Object map = hashMapSerializer.read(buffer);
+-        depth--;
+-        return map;
+-        // TODO(add fastpath for other types)
+       default:
+-        depth++;
++        incReadDepth();
+         Object read = classInfo.getSerializer().read(buffer);
+         depth--;
+         return read;
+@@ -1112,7 +1093,7 @@ public Object xreadNonRef(MemoryBuffer buffer) {
+   }
+ 
+   public Object xreadNonRef(MemoryBuffer buffer, Serializer<?> serializer) {
+-    depth++;
++    incReadDepth();
+     Object o = serializer.xread(buffer);
+     depth--;
+     return o;
+@@ -1142,7 +1123,7 @@ public Object xreadNonRef(MemoryBuffer buffer, ClassInfo classInfo) {
+         return buffer.readFloat64();
+         // TODO(add fastpath for other types)
+       default:
+-        depth++;
++        incReadDepth();
+         Object o = classInfo.getSerializer().xread(buffer);
+         depth--;
+         return o;
+@@ -1682,6 +1663,29 @@ public void incDepth(int diff) {
+     this.depth += diff;
+   }
+ 
++  public void incDepth() {
++    this.depth += 1;
++  }
++
++  public void decDepth() {
++    this.depth -= 1;
++  }
++
++  public void incReadDepth() {
++    if ((this.depth += 1) > maxDepth) {
++      throwReadDepthExceedException();
++    }
++  }
++
++  private void throwReadDepthExceedException() {
++    throw new InsecureException(
++        String.format(
++            "Read depth exceed max depth %s, "
++                + "the deserialization data may be malicious. If it's not malicious, "
++                + "please increase max read depth by ForyBuilder#withMaxDepth(largerDepth)",
++            maxDepth));
++  }
++
+   public void incCopyDepth(int diff) {
+     this.copyDepth += diff;
+   }
+diff --git a/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java b/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java
+index 7460664c2e..0b129581b4 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java
++++ b/java/fory-core/src/main/java/org/apache/fory/builder/BaseObjectCodecBuilder.java
+@@ -1636,13 +1636,13 @@ protected Expression deserializeForNotNull(
+         obj = deserializeForMap(buffer, typeRef, serializer, invokeHint);
+       } else {
+         if (serializer != null) {
+-          return new Invoke(serializer, "read", OBJECT_TYPE, buffer);
++          return read(serializer, buffer, OBJECT_TYPE);
+         }
+         if (isMonomorphic(cls)) {
+           serializer = getOrCreateSerializer(cls);
+           Class<?> returnType =
+               ReflectionUtils.getReturnType(getRawType(serializer.type()), "read");
+-          obj = new Invoke(serializer, "read", TypeRef.of(returnType), buffer);
++          obj = read(serializer, buffer, TypeRef.of(returnType));
+         } else {
+           obj = readForNotNullNonFinal(buffer, typeRef, serializer);
+         }
+@@ -1651,13 +1651,24 @@ protected Expression deserializeForNotNull(
+     }
+   }
+ 
++  protected Expression read(Expression serializer, Expression buffer, TypeRef<?> returnType) {
++    Class<?> type = returnType.getRawType();
++    Expression read = new Invoke(serializer, "read", returnType, buffer);
++    if (ReflectionUtils.isMonomorphic(type) && !TypeUtils.hasExpandableLeafs(type)) {
++      return read;
++    }
++    read = uninline(read);
++    return new ListExpression(
++        new Invoke(foryRef, "incReadDepth"), read, new Invoke(foryRef, "decDepth"), read);
++  }
++
+   protected Expression readForNotNullNonFinal(
+       Expression buffer, TypeRef<?> typeRef, Expression serializer) {
+     if (serializer == null) {
+       Expression classInfo = readClassInfo(getRawType(typeRef), buffer);
+       serializer = inlineInvoke(classInfo, "getSerializer", SERIALIZER_TYPE);
+     }
+-    return new Invoke(serializer, "read", OBJECT_TYPE, buffer);
++    return read(serializer, buffer, OBJECT_TYPE);
+   }
+ 
+   /**
+@@ -1693,7 +1704,7 @@ protected Expression deserializeForCollection(
+         new If(
+             supportHook,
+             new ListExpression(collection, hookRead),
+-            new Invoke(serializer, "read", OBJECT_TYPE, buffer),
++            read(serializer, buffer, OBJECT_TYPE),
+             false);
+     if (invokeHint != null && invokeHint.genNewMethod) {
+       invokeHint.add(buffer);
+@@ -1969,8 +1980,7 @@ chunkHeader, cast(bitand(sizeAndHeader2, ofInt(0xff)), PRIMITIVE_INT_TYPE)),
+     expressions.add(chunksLoop, newMap);
+     // first newMap to create map, last newMap as expr value
+     Expression map = inlineInvoke(serializer, "onMapRead", OBJECT_TYPE, expressions);
+-    Expression action =
+-        new If(supportHook, map, new Invoke(serializer, "read", OBJECT_TYPE, buffer), false);
++    Expression action = new If(supportHook, map, read(serializer, buffer, OBJECT_TYPE), false);
+     if (invokeHint != null && invokeHint.genNewMethod) {
+       invokeHint.add(buffer);
+       invokeHint.add(serializer);
+diff --git a/java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java b/java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java
+index b9d0b44bb3..ca155eb8cc 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java
++++ b/java/fory-core/src/main/java/org/apache/fory/builder/CodecBuilder.java
+@@ -95,7 +95,7 @@ public abstract class CodecBuilder {
+   protected final boolean isRecord;
+   protected final boolean isInterface;
+   private final Set<String> duplicatedFields;
+-  protected Reference foryRef = new Reference(FORY_NAME, TypeRef.of(Fory.class));
++  protected Reference foryRef = Reference.fieldRef(FORY_NAME, TypeRef.of(Fory.class));
+   public static final Reference recordComponentDefaultValues =
+       new Reference("recordComponentDefaultValues", OBJECT_ARRAY_TYPE);
+   protected final Map<String, Reference> fieldMap = new HashMap<>();
+diff --git a/java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java b/java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java
+index 85749ffb86..992370f759 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java
++++ b/java/fory-core/src/main/java/org/apache/fory/builder/ObjectCodecOptimizer.java
+@@ -121,7 +121,7 @@ private void buildGroups() {
+             MutableTuple3.of(
+                 new ArrayList<>(descriptorGrouper.getFinalDescriptors()), 5, finalReadGroups),
+             MutableTuple3.of(
+-                new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 5, otherReadGroups),
++                new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 4, otherReadGroups),
+             MutableTuple3.of(
+                 new ArrayList<>(descriptorGrouper.getOtherDescriptors()), 9, otherWriteGroups));
+     for (MutableTuple3<List<Descriptor>, Integer, List<List<Descriptor>>> decs : groups) {
+diff --git a/java/fory-core/src/main/java/org/apache/fory/config/Config.java b/java/fory-core/src/main/java/org/apache/fory/config/Config.java
+index 251f0223c8..904aa92ea1 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/config/Config.java
++++ b/java/fory-core/src/main/java/org/apache/fory/config/Config.java
+@@ -63,6 +63,7 @@ public class Config implements Serializable {
+   private final boolean deserializeNonexistentEnumValueAsNull;
+   private final boolean serializeEnumByName;
+   private final int bufferSizeLimitBytes;
++  private final int maxDepth;
+ 
+   public Config(ForyBuilder builder) {
+     name = builder.name;
+@@ -101,6 +102,7 @@ public Config(ForyBuilder builder) {
+     deserializeNonexistentEnumValueAsNull = builder.deserializeNonexistentEnumValueAsNull;
+     serializeEnumByName = builder.serializeEnumByName;
+     bufferSizeLimitBytes = builder.bufferSizeLimitBytes;
++    maxDepth = builder.maxDepth;
+   }
+ 
+   /** Returns the name for Fory serialization. */
+@@ -357,4 +359,9 @@ public int getConfigHash() {
+     }
+     return configHash;
+   }
++
++  /** Returns max depth for deserialization, when depth exceeds, an exception will be thrown. */
++  public int maxDepth() {
++    return maxDepth;
++  }
+ }
+diff --git a/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java b/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java
+index cd3955a1ce..69ee680b13 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java
++++ b/java/fory-core/src/main/java/org/apache/fory/config/ForyBuilder.java
+@@ -38,6 +38,7 @@
+ import org.apache.fory.serializer.TimeSerializers;
+ import org.apache.fory.serializer.collection.GuavaCollectionSerializers;
+ import org.apache.fory.util.GraalvmSupport;
++import org.apache.fory.util.Preconditions;
+ 
+ /** Builder class to config and create {@link Fory}. */
+ // Method naming style for this builder:
+@@ -86,6 +87,7 @@ public final class ForyBuilder {
+   boolean serializeEnumByName = false;
+   int bufferSizeLimitBytes = 128 * 1024;
+   MetaCompressor metaCompressor = new DeflaterMetaCompressor();
++  int maxDepth = 50;
+ 
+   public ForyBuilder() {}
+ 
+@@ -348,6 +350,16 @@ public ForyBuilder withAsyncCompilation(boolean asyncCompilation) {
+     return this;
+   }
+ 
++  /**
++   * Set max depth for deserialization, when depth exceeds, an exception will be thrown. Default max
++   * depth is 50.
++   */
++  public ForyBuilder withMaxDepth(int maxDepth) {
++    Preconditions.checkArgument(maxDepth >= 2, "maxDepth must >= 2 but got %s", maxDepth);
++    this.maxDepth = maxDepth;
++    return this;
++  }
++
+   /** Whether enable scala-specific serialization optimization. */
+   public ForyBuilder withScalaOptimizationEnabled(boolean enableScalaOptimization) {
+     this.scalaOptimizationEnabled = enableScalaOptimization;
+diff --git a/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java b/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java
+index dcdf71e5b0..3f70c4a01d 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java
++++ b/java/fory-core/src/main/java/org/apache/fory/resolver/XtypeResolver.java
+@@ -647,9 +647,9 @@ private void throwUnexpectTypeIdException(long xtypeId) {
+   }
+ 
+   private ClassInfo getListClassInfo() {
+-    fory.incDepth(1);
++    fory.incReadDepth();
+     GenericType genericType = generics.nextGenericType();
+-    fory.incDepth(-1);
++    fory.decDepth();
+     if (genericType != null) {
+       return getOrBuildClassInfo(genericType.getCls());
+     }
+@@ -657,9 +657,9 @@ private ClassInfo getListClassInfo() {
+   }
+ 
+   private ClassInfo getGenericClassInfo() {
+-    fory.incDepth(1);
++    fory.incReadDepth();
+     GenericType genericType = generics.nextGenericType();
+-    fory.incDepth(-1);
++    fory.decDepth();
+     if (genericType != null) {
+       return getOrBuildClassInfo(genericType.getCls());
+     }
+diff --git a/java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java b/java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java
+index bae348dc08..82b53321d0 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java
++++ b/java/fory-core/src/main/java/org/apache/fory/serializer/AbstractObjectSerializer.java
+@@ -89,15 +89,17 @@ static Object readFinalObjectFieldValue(
+       boolean isFinal,
+       MemoryBuffer buffer) {
+     Serializer<Object> serializer = fieldInfo.classInfo.getSerializer();
++    binding.incReadDepth();
+     Object fieldValue;
+     boolean nullable = fieldInfo.nullable;
+     if (isFinal) {
+       if (!fieldInfo.trackingRef) {
+-        return binding.readNullable(buffer, serializer, nullable);
++        fieldValue = binding.readNullable(buffer, serializer, nullable);
++      } else {
++        // whether tracking ref is recorded in `fieldInfo.serializer`, so it's still
++        // consistent with jit serializer.
++        fieldValue = binding.readRef(buffer, serializer);
+       }
+-      // whether tracking ref is recorded in `fieldInfo.serializer`, so it's still
+-      // consistent with jit serializer.
+-      fieldValue = binding.readRef(buffer, serializer);
+     } else {
+       if (serializer.needToWriteRef()) {
+         int nextReadRefId = refResolver.tryPreserveRefId(buffer);
+@@ -112,6 +114,7 @@ static Object readFinalObjectFieldValue(
+         if (nullable) {
+           byte headFlag = buffer.readByte();
+           if (headFlag == Fory.NULL_FLAG) {
++            binding.decDepth();
+             return null;
+           }
+         }
+@@ -119,6 +122,7 @@ static Object readFinalObjectFieldValue(
+         fieldValue = serializer.read(buffer);
+       }
+     }
++    binding.decDepth();
+     return fieldValue;
+   }
+ 
+diff --git a/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java b/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java
+index 9c5ff111e3..0871890494 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java
++++ b/java/fory-core/src/main/java/org/apache/fory/serializer/SerializationBinding.java
+@@ -34,63 +34,88 @@
+ // If it's used in other packages in fory, duplicate it in those packages.
+ @SuppressWarnings({"rawtypes", "unchecked"})
+ // noinspection Duplicates
+-interface SerializationBinding {
+-  <T> void writeRef(MemoryBuffer buffer, T obj);
++abstract class SerializationBinding {
++  protected final Fory fory;
++  protected final RefResolver refResolver;
+ 
+-  <T> void writeRef(MemoryBuffer buffer, T obj, Serializer<T> serializer);
++  SerializationBinding(Fory fory) {
++    this.fory = fory;
++    this.refResolver = fory.getRefResolver();
++  }
++
++  abstract <T> void writeRef(MemoryBuffer buffer, T obj);
++
++  abstract <T> void writeRef(MemoryBuffer buffer, T obj, Serializer<T> serializer);
+ 
+-  void writeRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);
++  abstract void writeRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);
+ 
+-  void writeRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);
++  abstract void writeRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);
+ 
+-  void writeNonRef(MemoryBuffer buffer, Object obj);
++  abstract void writeNonRef(MemoryBuffer buffer, Object obj);
+ 
+-  void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);
++  abstract void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfo classInfo);
+ 
+-  void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);
++  abstract void writeNonRef(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);
+ 
+-  void writeNullable(MemoryBuffer buffer, Object obj);
++  abstract void writeNullable(MemoryBuffer buffer, Object obj);
+ 
+-  void writeNullable(MemoryBuffer buffer, Object obj, Serializer serializer);
++  abstract void writeNullable(MemoryBuffer buffer, Object obj, Serializer serializer);
+ 
+-  void writeNullable(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);
++  abstract void writeNullable(MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder);
+ 
+-  void writeNullable(MemoryBuffer buffer, Object obj, ClassInfo classInfo);
++  abstract void writeNullable(MemoryBuffer buffer, Object obj, ClassInfo classInfo);
+ 
+-  void writeNullable(
++  abstract void writeNullable(
+       MemoryBuffer buffer, Object obj, ClassInfoHolder classInfoHolder, boolean nullable);
+ 
+-  void writeNullable(MemoryBuffer buffer, Object obj, Serializer serializer, boolean nullable);
++  abstract void writeNullable(
++      MemoryBuffer buffer, Object obj, Serializer serializer, boolean nullable);
+ 
+-  void writeContainerFieldValue(MemoryBuffer buffer, Object fieldValue, ClassInfo classInfo);
++  abstract void writeContainerFieldValue(
++      MemoryBuffer buffer, Object fieldValue, ClassInfo classInfo);
+ 
+-  void write(MemoryBuffer buffer, Serializer serializer, Object value);
++  abstract void write(MemoryBuffer buffer, Serializer serializer, Object value);
+ 
+-  Object read(MemoryBuffer buffer, Serializer serializer);
++  abstract Object read(MemoryBuffer buffer, Serializer serializer);
+ 
+-  <T> T readRef(MemoryBuffer buffer, Serializer<T> serializer);
++  abstract <T> T readRef(MemoryBuffer buffer, Serializer<T> serializer);
+ 
+-  Object readRef(MemoryBuffer buffer, GenericTypeField field);
++  abstract Object readRef(MemoryBuffer buffer, GenericTypeField field);
+ 
+-  Object readRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);
++  abstract Object readRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);
+ 
+-  Object readRef(MemoryBuffer buffer);
++  abstract Object readRef(MemoryBuffer buffer);
+ 
+-  Object readNonRef(MemoryBuffer buffer);
++  abstract Object readNonRef(MemoryBuffer buffer);
+ 
+-  Object readNonRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);
++  abstract Object readNonRef(MemoryBuffer buffer, ClassInfoHolder classInfoHolder);
+ 
+-  Object readNonRef(MemoryBuffer buffer, GenericTypeField field);
++  abstract Object readNonRef(MemoryBuffer buffer, GenericTypeField field);
+ 
+-  Object readNullable(MemoryBuffer buffer, Serializer<Object> serializer);
++  abstract Object readNullable(MemoryBuffer buffer, Serializer<Object> serializer);
+ 
+-  Object readNullable(MemoryBuffer buffer, Serializer<Object> serializer, boolean nullable);
++  abstract Object readNullable(
++      MemoryBuffer buffer, Serializer<Object> serializer, boolean nullable);
+ 
+-  Object readContainerFieldValue(MemoryBuffer buffer, GenericTypeField field);
++  abstract Object readContainerFieldValue(MemoryBuffer buffer, GenericTypeField field);
+ 
+-  Object readContainerFieldValueRef(MemoryBuffer buffer, GenericTypeField fieldInfo);
++  abstract Object readContainerFieldValueRef(MemoryBuffer buffer, GenericTypeField fieldInfo);
+ 
+-  int preserveRefId(int refId);
++  public int preserveRefId(int refId) {
++    return refResolver.preserveRefId(refId);
++  }
++
++  void incReadDepth() {
++    fory.incReadDepth();
++  }
++
++  void incDepth() {
++    fory.incDepth();
++  }
++
++  void decDepth() {
++    fory.decDepth();
++  }
+ 
+   static SerializationBinding createBinding(Fory fory) {
+     if (fory.isCrossLanguage()) {
+@@ -100,15 +125,12 @@ static SerializationBinding createBinding(Fory fory) {
+     }
+   }
+ 
+-  final class JavaSerializationBinding implements SerializationBinding {
+-    private final Fory fory;
++  static final class JavaSerializationBinding extends SerializationBinding {
+     private final ClassResolver classResolver;
+-    private final RefResolver refResolver;
+ 
+     JavaSerializationBinding(Fory fory) {
+-      this.fory = fory;
++      super(fory);
+       classResolver = fory.getClassResolver();
+-      refResolver = fory.getRefResolver();
+     }
+ 
+     @Override
+@@ -290,23 +312,14 @@ public void writeContainerFieldValue(
+         MemoryBuffer buffer, Object fieldValue, ClassInfo classInfo) {
+       fory.writeNonRef(buffer, fieldValue, classInfo);
+     }
+-
+-    @Override
+-    public int preserveRefId(int refId) {
+-      return refResolver.preserveRefId(refId);
+-    }
+   }
+ 
+-  final class XlangSerializationBinding implements SerializationBinding {
+-
+-    private final Fory fory;
++  static final class XlangSerializationBinding extends SerializationBinding {
+     private final XtypeResolver xtypeResolver;
+-    private final RefResolver refResolver;
+ 
+     XlangSerializationBinding(Fory fory) {
+-      this.fory = fory;
++      super(fory);
+       xtypeResolver = fory.getXtypeResolver();
+-      refResolver = fory.getRefResolver();
+     }
+ 
+     @Override
+@@ -500,10 +513,5 @@ public void writeContainerFieldValue(
+         MemoryBuffer buffer, Object fieldValue, ClassInfo classInfo) {
+       fory.xwriteData(buffer, classInfo, fieldValue);
+     }
+-
+-    @Override
+-    public int preserveRefId(int refId) {
+-      return refResolver.preserveRefId(refId);
+-    }
+   }
+ }
+diff --git a/java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java b/java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java
+index 29568d4d14..43b38be797 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java
++++ b/java/fory-core/src/main/java/org/apache/fory/serializer/collection/CollectionLikeSerializer.java
+@@ -662,7 +662,7 @@ private <T extends Collection> void readSameTypeElements(
+       int flags,
+       T collection,
+       int numElements) {
+-    fory.incDepth(1);
++    fory.incReadDepth();
+     if ((flags & CollectionFlags.TRACKING_REF) == CollectionFlags.TRACKING_REF) {
+       for (int i = 0; i < numElements; i++) {
+         collection.add(binding.readRef(buffer, serializer));
+@@ -682,7 +682,7 @@ private <T extends Collection> void readSameTypeElements(
+         }
+       }
+     }
+-    fory.incDepth(-1);
++    fory.decDepth();
+   }
+ 
+   /** Read elements whose type are different. */
+diff --git a/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java b/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java
+index c7aa2c59d4..3dc89a074f 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java
++++ b/java/fory-core/src/main/java/org/apache/fory/serializer/collection/MapLikeSerializer.java
+@@ -689,11 +689,13 @@ public long readJavaNullChunk(
+             if (keySerializer == null) {
+               key = readNonEmptyValueFromNullChunk(buffer, trackKeyRef, true);
+             } else {
++              fory.incReadDepth();
+               if (trackKeyRef) {
+                 key = binding.readRef(buffer, keySerializer);
+               } else {
+                 key = binding.read(buffer, keySerializer);
+               }
++              fory.decDepth();
+             }
+           } else {
+             key = binding.readRef(buffer, keyClassInfoReadCache);
+@@ -729,11 +731,13 @@ private void readNullKeyChunk(
+         if (valueSerializer == null) {
+           value = readNonEmptyValueFromNullChunk(buffer, trackValueRef, false);
+         } else {
++          fory.incReadDepth();
+           if (trackValueRef) {
+             value = binding.readRef(buffer, valueSerializer);
+           } else {
+             value = binding.read(buffer, valueSerializer);
+           }
++          fory.decDepth();
+         }
+       } else {
+         value = binding.readRef(buffer, valueClassInfoReadCache);
+@@ -753,15 +757,15 @@ private Object readNonEmptyValueFromNullChunk(
+     }
+     GenericType type = isKey ? genericType.getTypeParameter0() : genericType.getTypeParameter1();
+     generics.pushGenericType(type);
+-    fory.incDepth(1);
+     Serializer<?> serializer = type.getSerializer(typeResolver);
+     Object v;
++    fory.incReadDepth();
+     if (trackRef) {
+       v = binding.readRef(buffer, serializer);
+     } else {
+       v = binding.read(buffer, serializer);
+     }
+-    fory.incDepth(-1);
++    fory.decDepth();
+     generics.popGenericType();
+     return v;
+   }
+@@ -781,8 +785,10 @@ public long readNullChunkKVFinalNoRef(
+         if (!valueHasNull) {
+           return (size << 8) | chunkHeader;
+         } else {
++          fory.incReadDepth();
+           Object key = binding.read(buffer, keySerializer);
+           map.put(key, null);
++          fory.decDepth();
+         }
+       } else {
+         readNullKeyChunk(buffer, map, chunkHeader, valueSerializer, valueHasNull);
+@@ -815,6 +821,7 @@ private long readJavaChunk(
+     if (!valueIsDeclaredType) {
+       valueSerializer = typeResolver.readClassInfo(buffer, valueClassInfoReadCache).getSerializer();
+     }
++    fory.incReadDepth();
+     for (int i = 0; i < chunkSize; i++) {
+       Object key =
+           trackKeyRef
+@@ -827,6 +834,7 @@ private long readJavaChunk(
+       map.put(key, value);
+       size--;
+     }
++    fory.decDepth();
+     return size > 0 ? (size << 8) | buffer.readUnsignedByte() : 0;
+   }
+ 
+@@ -866,20 +874,20 @@ private long readJavaChunkGeneric(
+     if (keyGenericType.hasGenericParameters() || valueGenericType.hasGenericParameters()) {
+       for (int i = 0; i < chunkSize; i++) {
+         generics.pushGenericType(keyGenericType);
+-        fory.incDepth(1);
++        fory.incReadDepth();
+         Object key =
+             trackKeyRef
+                 ? binding.readRef(buffer, keySerializer)
+                 : binding.read(buffer, keySerializer);
+-        fory.incDepth(-1);
++        fory.decDepth();
+         generics.popGenericType();
+         generics.pushGenericType(valueGenericType);
+-        fory.incDepth(1);
++        fory.incReadDepth();
+         Object value =
+             trackValueRef
+                 ? binding.readRef(buffer, valueSerializer)
+                 : binding.read(buffer, valueSerializer);
+-        fory.incDepth(-1);
++        fory.decDepth();
+         generics.popGenericType();
+         map.put(key, value);
+         size--;
+@@ -887,7 +895,7 @@ private long readJavaChunkGeneric(
+     } else {
+       for (int i = 0; i < chunkSize; i++) {
+         // increase depth to avoid read wrong outer generic type
+-        fory.incDepth(1);
++        fory.incReadDepth();
+         Object key =
+             trackKeyRef
+                 ? binding.readRef(buffer, keySerializer)
+@@ -896,7 +904,7 @@ private long readJavaChunkGeneric(
+             trackValueRef
+                 ? binding.readRef(buffer, valueSerializer)
+                 : binding.read(buffer, valueSerializer);
+-        fory.incDepth(-1);
++        fory.decDepth();
+         map.put(key, value);
+         size--;
+       }
+diff --git a/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java b/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java
+index dde3fca6ab..2095d2000d 100644
+--- a/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java
++++ b/java/fory-core/src/main/java/org/apache/fory/type/TypeUtils.java
+@@ -20,6 +20,7 @@
+ package org.apache.fory.type;
+ 
+ import java.lang.reflect.Array;
++import java.lang.reflect.Field;
+ import java.lang.reflect.GenericArrayType;
+ import java.lang.reflect.Modifier;
+ import java.lang.reflect.ParameterizedType;
+@@ -30,12 +31,27 @@
+ import java.math.BigInteger;
+ import java.nio.charset.StandardCharsets;
+ import java.sql.Date;
++import java.sql.Time;
+ import java.sql.Timestamp;
++import java.time.Duration;
+ import java.time.Instant;
+ import java.time.LocalDate;
++import java.time.LocalDateTime;
++import java.time.LocalTime;
++import java.time.MonthDay;
++import java.time.OffsetDateTime;
++import java.time.OffsetTime;
++import java.time.Period;
++import java.time.Year;
++import java.time.YearMonth;
++import java.time.ZoneId;
++import java.time.ZoneOffset;
++import java.time.ZonedDateTime;
+ import java.util.ArrayList;
+ import java.util.Arrays;
++import java.util.Calendar;
+ import java.util.Collection;
++import java.util.GregorianCalendar;
+ import java.util.HashMap;
+ import java.util.HashSet;
+ import java.util.Iterator;
+@@ -48,6 +64,8 @@
+ import java.util.OptionalInt;
+ import java.util.OptionalLong;
+ import java.util.Set;
++import java.util.TimeZone;
++import java.util.WeakHashMap;
+ import java.util.stream.Collectors;
+ import org.apache.fory.collection.IdentityMap;
+ import org.apache.fory.collection.Tuple2;
+@@ -834,4 +852,61 @@ public static String qualifiedName(String pkg, String className) {
+       return pkg + "." + className;
+     }
+   }
++
++  private static Set<Class<?>> leafTypes = new HashSet<>();
++
++  static {
++    leafTypes.addAll(sortedPrimitiveClasses);
++    leafTypes.addAll(sortedBoxedClasses);
++    leafTypes.add(String.class);
++    leafTypes.addAll(
++        Arrays.asList(
++            java.util.Date.class,
++            java.sql.Date.class,
++            Time.class,
++            Timestamp.class,
++            LocalDate.class,
++            LocalTime.class,
++            LocalDateTime.class,
++            Instant.class,
++            Duration.class,
++            ZoneId.class,
++            ZoneOffset.class,
++            ZonedDateTime.class,
++            Year.class,
++            YearMonth.class,
++            MonthDay.class,
++            Period.class,
++            OffsetTime.class,
++            OffsetDateTime.class,
++            Calendar.class,
++            GregorianCalendar.class,
++            TimeZone.class));
++  }
++
++  private static final WeakHashMap<Class<?>, Boolean> hasExpandableLeafsCache = new WeakHashMap<>();
++
++  public static synchronized boolean hasExpandableLeafs(Class<?> cls) {
++    return hasExpandableLeafsCache.computeIfAbsent(
++        cls,
++        k -> {
++          if (cls.isEnum()) {
++            return false;
++          }
++          if (leafTypes.contains(cls)) {
++            return false;
++          }
++          List<Field> fields = ReflectionUtils.getFields(cls, true);
++          if (fields.isEmpty()) {
++            return false;
++          }
++          for (Field field : fields) {
++            Class<?> fieldType = field.getType();
++            if (!leafTypes.contains(fieldType) && !fieldType.isEnum()) {
++              return true;
++            }
++          }
++          return false;
++        });
++  }
+ }
+diff --git a/java/fory-core/src/test/java/org/apache/fory/ForyTest.java b/java/fory-core/src/test/java/org/apache/fory/ForyTest.java
+index cbb6fb32ce..01a2943cfd 100644
+--- a/java/fory-core/src/test/java/org/apache/fory/ForyTest.java
++++ b/java/fory-core/src/test/java/org/apache/fory/ForyTest.java
+@@ -35,6 +35,7 @@
+ import java.sql.Timestamp;
+ import java.time.Instant;
+ import java.time.LocalDate;
++import java.util.ArrayList;
+ import java.util.Arrays;
+ import java.util.Collections;
+ import java.util.Comparator;
+@@ -73,6 +74,7 @@
+ import org.apache.fory.test.bean.BeanA;
+ import org.apache.fory.test.bean.Struct;
+ import org.apache.fory.type.Descriptor;
++import org.apache.fory.type.TypeUtils;
+ import org.apache.fory.util.DateTimeUtils;
+ import org.testng.Assert;
+ import org.testng.annotations.DataProvider;
+@@ -690,4 +692,41 @@ public void testDeserializeJavaObjectWrongType() {
+     Assert.assertThrows(
+         DeserializationException.class, () -> fory.deserializeJavaObject(bytes, Struct2.class));
+   }
++
++  private Object maxDepthData() {
++    List<Object> list = new ArrayList<>();
++    for (int i = 0; i < 6; i++) {
++      List<Object> list1 = new ArrayList<>();
++      list1.add("abc");
++      list1.add(list);
++      list = list1;
++    }
++    return list;
++  }
++
++  @Test
++  public void testMaxDepth() {
++    byte[] bytes = Fory.builder().requireClassRegistration(false).build().serialize(maxDepthData());
++    Fory fory =
++        Fory.builder().requireClassRegistration(false).withName("fory1").withMaxDepth(3).build();
++    assertThrows(InsecureException.class, () -> fory.deserialize(bytes));
++  }
++
++  @AllArgsConstructor
++  static class MaxDepth {
++    int f1;
++    Object f2;
++  }
++
++  @Test
++  public void testMaxDepthCodegen() {
++    assertTrue(TypeUtils.hasExpandableLeafs(MaxDepth.class));
++    MaxDepth maxDepth =
++        new MaxDepth(
++            1, new MaxDepth(2, new MaxDepth(3, new MaxDepth(4, new MaxDepth(5, maxDepthData())))));
++    byte[] bytes = Fory.builder().requireClassRegistration(false).build().serialize(maxDepth);
++    Fory fory =
++        Fory.builder().requireClassRegistration(false).withName("fory2").withMaxDepth(3).build();
++    assertThrows(InsecureException.class, () -> fory.deserialize(bytes));
++  }
+ }
+diff --git a/java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java b/java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java
+index 6e156fce7d..2bb24606e8 100644
+--- a/java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java
++++ b/java/fory-core/src/test/java/org/apache/fory/ForyTestBase.java
+@@ -187,34 +187,7 @@ public static Object[][] javaForyConfig() {
+             .requireClassRegistration(false)
+             .suppressClassRegistrationWarnings(true)
+             .build()
+-      },
+-      {
+-        Fory.builder()
+-            .withLanguage(Language.JAVA)
+-            .withRefTracking(false)
+-            .withCodegen(false)
+-            .requireClassRegistration(false)
+-            .suppressClassRegistrationWarnings(true)
+-            .build()
+-      },
+-      {
+-        Fory.builder()
+-            .withLanguage(Language.JAVA)
+-            .withRefTracking(true)
+-            .withCodegen(true)
+-            .requireClassRegistration(false)
+-            .suppressClassRegistrationWarnings(true)
+-            .build()
+-      },
+-      {
+-        Fory.builder()
+-            .withLanguage(Language.JAVA)
+-            .withRefTracking(false)
+-            .withCodegen(true)
+-            .requireClassRegistration(false)
+-            .suppressClassRegistrationWarnings(true)
+-            .build()
+-      },
++      }
+     };
+   }
+ 
+diff --git a/java/fory-core/src/test/java/org/apache/fory/type/TypeUtilsTest.java b/java/fory-core/src/test/java/org/apache/fory/type/TypeUtilsTest.java
+index 1f22eec54c..f084e396c4 100644
+--- a/java/fory-core/src/test/java/org/apache/fory/type/TypeUtilsTest.java
++++ b/java/fory-core/src/test/java/org/apache/fory/type/TypeUtilsTest.java
+@@ -20,9 +20,14 @@
+ package org.apache.fory.type;
+ 
+ import static org.testng.Assert.assertEquals;
++import static org.testng.Assert.assertFalse;
++import static org.testng.Assert.assertTrue;
+ 
+ import com.google.common.collect.ImmutableList;
++import com.google.common.primitives.Primitives;
+ import java.lang.reflect.Type;
++import java.time.Duration;
++import java.time.Instant;
+ import java.util.AbstractList;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+@@ -39,6 +44,7 @@
+ import org.apache.fory.reflect.TypeRef;
+ import org.apache.fory.test.bean.BeanA;
+ import org.apache.fory.test.bean.BeanB;
++import org.apache.fory.test.bean.Foo;
+ import org.testng.Assert;
+ import org.testng.annotations.Test;
+ 
+@@ -289,4 +295,29 @@ public void getAllTypeArguments() {
+     assertEquals(allTypeArguments.size(), 3);
+     assertEquals(allTypeArguments.get(2).getRawType(), BeanA.class);
+   }
++
++  static class SingleBasicFieldStruct {
++    int f1;
++  }
++
++  static class SingleExpandableFieldStruct {
++    Object f1;
++  }
++
++  @Test
++  public void testHasExpandableLeafs() {
++    for (Class<?> type : Primitives.allPrimitiveTypes()) {
++      assertFalse(TypeUtils.hasExpandableLeafs(type));
++    }
++    for (Class<?> type : Primitives.allWrapperTypes()) {
++      assertFalse(TypeUtils.hasExpandableLeafs(type));
++    }
++    assertFalse(TypeUtils.hasExpandableLeafs(Instant.class));
++    assertFalse(TypeUtils.hasExpandableLeafs(Duration.class));
++    assertFalse(TypeUtils.hasExpandableLeafs(Foo.class));
++    assertTrue(TypeUtils.hasExpandableLeafs(BeanB.class));
++    assertTrue(TypeUtils.hasExpandableLeafs(BeanA.class));
++    assertFalse(TypeUtils.hasExpandableLeafs(SingleBasicFieldStruct.class));
++    assertTrue(TypeUtils.hasExpandableLeafs(SingleExpandableFieldStruct.class));
++  }
+ }

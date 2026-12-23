@@ -1,0 +1,65 @@
+{
+  "fix_commit": "f9b6b57d1d0f76e2d14291c04fb50abeb642cfbf",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustachePlugin.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/lang-mustache/src/main/java/org/elasticsearch/script/mustache/MustacheScriptEngine.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/CustomMustacheFactoryTests.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/MustacheScriptEngineTests.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/lang-mustache/src/test/java/org/elasticsearch/script/mustache/MustacheTests.java"
+    },
+    {
+      "status": "M",
+      "path": "qa/smoke-test-ingest-with-all-dependencies/src/yamlRestTest/java/org/elasticsearch/ingest/AbstractScriptTestCase.java"
+    },
+    {
+      "status": "A",
+      "path": "server/src/main/java/org/elasticsearch/common/text/SizeLimitingStringWriter.java"
+    },
+    {
+      "status": "A",
+      "path": "server/src/test/java/org/elasticsearch/common/text/SizeLimitingStringWriterTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authc/support/mapper/TemplateRoleNameTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/core/src/test/java/org/elasticsearch/xpack/core/security/authz/support/SecurityQueryTemplateEvaluatorTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/identity-provider/src/test/java/org/elasticsearch/xpack/idp/saml/sp/WildcardServiceProviderResolverTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/ldap/ActiveDirectoryRealmTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/ldap/LdapRealmTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/security/src/test/java/org/elasticsearch/xpack/security/authc/support/mapper/NativeRoleMappingStoreTests.java"
+    },
+    {
+      "status": "M",
+      "path": "x-pack/plugin/watcher/src/test/java/org/elasticsearch/xpack/watcher/support/WatcherTemplateTests.java"
+    }
+  ]
+}

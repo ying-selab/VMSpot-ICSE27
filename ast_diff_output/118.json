@@ -1,0 +1,184 @@
+[
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.accept(Principal)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic void accept(@Nullable Principal stompUser) {\n\t\t\tif (stompUser != null && stompUser != this.webSocketUser) {\n\t\t\t\tthis.stompUser = stompUser;\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.SessionInfo(MessageChannel,Principal)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "SessionInfo(MessageChannel channel, @Nullable Principal user) {\n\t\t\tthis.channel = channel;\n\t\t\tthis.webSocketUser = user;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.getMessageChannelToUse()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public MessageChannel getMessageChannelToUse() {\n\t\t\treturn this.channel;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.getUser()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Nullable\n\t\tpublic Principal getUser() {\n\t\t\treturn (this.stompUser != null ? this.stompUser : this.webSocketUser);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.sessions",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final Map<String, SessionInfo> sessions = new ConcurrentHashMap<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.webSocketUser",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@Nullable\n\t\tprivate final Principal webSocketUser;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.preserveReceiveOrder",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean preserveReceiveOrder;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.channel",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final MessageChannel channel;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.stompUser",
+        "kind": "field",
+        "change_type": "added",
+        "description": "@Nullable\n\t\tprivate volatile Principal stompUser;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.stompAuthentications",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private final Map<String, Principal> stompAuthentications = new ConcurrentHashMap<>();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.orderedHandlingMessageChannels",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@Nullable\n\tprivate Map<String, MessageChannel> orderedHandlingMessageChannels;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.@Nullable",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Nullable",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler$SessionInfo.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "java.util.function.Consumer",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.function.Consumer",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.setPreserveReceiveOrder(boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n\t * Whether client messages must be handled in the order received.\n\t * <p>By default messages sent to the {@code \"clientInboundChannel\"} may\n\t * not be handled in the same order because the channel is backed by a\n\t * ThreadPoolExecutor that in turn does not guarantee processing in order.\n\t * <p>When this flag is set to {@code true} messages within the same session\n\t * will be sent to the {@code \"clientInboundChannel\"} one at a time to\n\t * preserve the order in which they were received.\n\t * @param preserveReceiveOrder whether to publish in order\n\t * @since 6.1\n\t */\n\tpublic void setPreserveReceiveOrder(boolean preserveReceiveOrder) {\n\t\tthis.orderedHandlingMessageChannels = (preserveReceiveOrder ? new ConcurrentHashMap<>() : null);\n\t}",
+        "after_fix": "/**\n\t * Whether client messages must be handled in the order received.\n\t * <p>By default messages sent to the {@code \"clientInboundChannel\"} may\n\t * not be handled in the same order because the channel is backed by a\n\t * ThreadPoolExecutor that in turn does not guarantee processing in order.\n\t * <p>When this flag is set to {@code true} messages within the same session\n\t * will be sent to the {@code \"clientInboundChannel\"} one at a time to\n\t * preserve the order in which they were received.\n\t * @param preserveReceiveOrder whether to publish in order\n\t * @since 6.1\n\t */\n\tpublic void setPreserveReceiveOrder(boolean preserveReceiveOrder) {\n\t\tthis.preserveReceiveOrder = preserveReceiveOrder;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.afterSessionEnded(WebSocketSession,CloseStatus,MessageChannel)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n\tpublic void afterSessionEnded(WebSocketSession session, CloseStatus closeStatus, MessageChannel outputChannel) {\n\t\tthis.decoders.remove(session.getId());\n\n\t\tMessage<byte[]> message = createDisconnectMessage(session);\n\t\tSimpAttributes simpAttributes = SimpAttributes.fromMessage(message);\n\t\ttry {\n\t\t\tSimpAttributesContextHolder.setAttributes(simpAttributes);\n\t\t\tif (this.eventPublisher != null) {\n\t\t\t\tPrincipal user = getUser(session);\n\t\t\t\tpublishEvent(this.eventPublisher, new SessionDisconnectEvent(this, message, session.getId(), closeStatus, user));\n\t\t\t}\n\t\t\toutputChannel.send(message);\n\t\t}\n\t\tfinally {\n\t\t\tif (this.orderedHandlingMessageChannels != null) {\n\t\t\t\tthis.orderedHandlingMessageChannels.remove(session.getId());\n\t\t\t}\n\t\t\tthis.stompAuthentications.remove(session.getId());\n\t\t\tSimpAttributesContextHolder.resetAttributes();\n\t\t\tsimpAttributes.sessionCompleted();\n\t\t}\n\t}",
+        "after_fix": "@Override\n\tpublic void afterSessionEnded(WebSocketSession session, CloseStatus closeStatus, MessageChannel outputChannel) {\n\t\tthis.decoders.remove(session.getId());\n\n\t\tMessage<byte[]> message = createDisconnectMessage(session);\n\t\tSimpAttributes simpAttributes = SimpAttributes.fromMessage(message);\n\t\ttry {\n\t\t\tSimpAttributesContextHolder.setAttributes(simpAttributes);\n\t\t\tif (this.eventPublisher != null) {\n\t\t\t\tPrincipal user = getUser(session);\n\t\t\t\tpublishEvent(this.eventPublisher, new SessionDisconnectEvent(this, message, session.getId(), closeStatus, user));\n\t\t\t}\n\t\t\toutputChannel.send(message);\n\t\t}\n\t\tfinally {\n\t\t\tthis.sessions.remove(session.getId());\n\t\t\tSimpAttributesContextHolder.resetAttributes();\n\t\t\tsimpAttributes.sessionCompleted();\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.getUser(WebSocketSession)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Nullable\n\tprivate Principal getUser(WebSocketSession session) {\n\t\tPrincipal user = this.stompAuthentications.get(session.getId());\n\t\treturn (user != null ? user : session.getPrincipal());\n\t}",
+        "after_fix": "@Nullable\n\tprivate Principal getUser(WebSocketSession session) {\n\t\tSessionInfo info = this.sessions.get(session.getId());\n\t\treturn (info != null ? info.getUser() : session.getPrincipal());\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.handleMessageFromClient(WebSocketSession,WebSocketMessage<?>,MessageChannel)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n\t * Handle incoming WebSocket messages from clients.\n\t */\n\t@Override\n\tpublic void handleMessageFromClient(WebSocketSession session,\n\t\t\tWebSocketMessage<?> webSocketMessage, MessageChannel targetChannel) {\n\n\t\tList<Message<byte[]>> messages;\n\t\ttry {\n\t\t\tByteBuffer byteBuffer;\n\t\t\tif (webSocketMessage instanceof TextMessage textMessage) {\n\t\t\t\tbyteBuffer = ByteBuffer.wrap(textMessage.asBytes());\n\t\t\t}\n\t\t\telse if (webSocketMessage instanceof BinaryMessage binaryMessage) {\n\t\t\t\tbyteBuffer = binaryMessage.getPayload();\n\t\t\t}\n\t\t\telse {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tBufferingStompDecoder decoder = this.decoders.get(session.getId());\n\t\t\tif (decoder == null) {\n\t\t\t\tif (!session.isOpen()) {\n\t\t\t\t\tlogger.trace(\"Dropped inbound WebSocket message due to closed session\");\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tthrow new IllegalStateException(\"No decoder for session id '\" + session.getId() + \"'\");\n\t\t\t}\n\n\t\t\tmessages = decoder.decode(byteBuffer);\n\t\t\tif (messages.isEmpty()) {\n\t\t\t\tif (logger.isTraceEnabled()) {\n\t\t\t\t\tlogger.trace(\"Incomplete STOMP frame content received in session \" +\n\t\t\t\t\t\t\tsession + \", bufferSize=\" + decoder.getBufferSize() +\n\t\t\t\t\t\t\t\", bufferSizeLimit=\" + decoder.getBufferSizeLimit() + \".\");\n\t\t\t\t}\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t\tcatch (Throwable ex) {\n\t\t\tif (logger.isErrorEnabled()) {\n\t\t\t\tlogger.error(\"Failed to parse \" + webSocketMessage +\n\t\t\t\t\t\t\" in session \" + session.getId() + \". Sending STOMP ERROR to client.\", ex);\n\t\t\t}\n\t\t\thandleError(session, ex, null);\n\t\t\treturn;\n\t\t}\n\n\t\tMessageChannel channelToUse = targetChannel;\n\t\tif (this.orderedHandlingMessageChannels != null) {\n\t\t\tchannelToUse = this.orderedHandlingMessageChannels.computeIfAbsent(\n\t\t\t\t\tsession.getId(), id -> new OrderedMessageChannelDecorator(targetChannel, logger));\n\t\t}\n\n\t\tfor (Message<byte[]> message : messages) {\n\t\t\tStompHeaderAccessor headerAccessor =\n\t\t\t\t\tMessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);\n\t\t\tAssert.state(headerAccessor != null, \"No StompHeaderAccessor\");\n\n\t\t\tStompCommand command = headerAccessor.getCommand();\n\t\t\tboolean isConnect = StompCommand.CONNECT.equals(command) || StompCommand.STOMP.equals(command);\n\n\t\t\tboolean sent = false;\n\t\t\ttry {\n\n\t\t\t\theaderAccessor.setSessionId(session.getId());\n\t\t\t\theaderAccessor.setSessionAttributes(session.getAttributes());\n\t\t\t\theaderAccessor.setUser(getUser(session));\n\t\t\t\tif (isConnect) {\n\t\t\t\t\theaderAccessor.setUserChangeCallback(user -> {\n\t\t\t\t\t\tif (user != null && user != session.getPrincipal()) {\n\t\t\t\t\t\t\tthis.stompAuthentications.put(session.getId(), user);\n\t\t\t\t\t\t}\n\t\t\t\t\t});\n\t\t\t\t}\n\t\t\t\theaderAccessor.setHeader(SimpMessageHeaderAccessor.HEART_BEAT_HEADER, headerAccessor.getHeartbeat());\n\t\t\t\tif (!detectImmutableMessageInterceptor(targetChannel)) {\n\t\t\t\t\theaderAccessor.setImmutable();\n\t\t\t\t}\n\n\t\t\t\tif (logger.isTraceEnabled()) {\n\t\t\t\t\tlogger.trace(\"From client: \" + headerAccessor.getShortLogMessage(message.getPayload()));\n\t\t\t\t}\n\n\t\t\t\tif (isConnect) {\n\t\t\t\t\tthis.stats.incrementConnectCount();\n\t\t\t\t}\n\t\t\t\telse if (StompCommand.DISCONNECT.equals(command)) {\n\t\t\t\t\tthis.stats.incrementDisconnectCount();\n\t\t\t\t}\n\n\t\t\t\ttry {\n\t\t\t\t\tSimpAttributesContextHolder.setAttributesFromMessage(message);\n\t\t\t\t\tsent = channelToUse.send(message);\n\n\t\t\t\t\tif (sent) {\n\t\t\t\t\t\tif (this.eventPublisher != null) {\n\t\t\t\t\t\t\tPrincipal user = getUser(session);\n\t\t\t\t\t\t\tif (isConnect) {\n\t\t\t\t\t\t\t\tpublishEvent(this.eventPublisher, new SessionConnectEvent(this, message, user));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse if (StompCommand.SUBSCRIBE.equals(command)) {\n\t\t\t\t\t\t\t\tpublishEvent(this.eventPublisher, new SessionSubscribeEvent(this, message, user));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse if (StompCommand.UNSUBSCRIBE.equals(command)) {\n\t\t\t\t\t\t\t\tpublishEvent(this.eventPublisher, new SessionUnsubscribeEvent(this, message, user));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfinally {\n\t\t\t\t\tSimpAttributesContextHolder.resetAttributes();\n\t\t\t\t}\n\t\t\t}\n\t\t\tcatch (Throwable ex) {\n\t\t\t\tif (logger.isDebugEnabled()) {\n\t\t\t\t\tlogger.debug(\"Failed to send message to MessageChannel in session \" + session.getId(), ex);\n\t\t\t\t}\n\t\t\t\telse if (logger.isErrorEnabled()) {\n\t\t\t\t\t// Skip for unsent CONNECT or SUBSCRIBE (likely authentication/authorization issues)\n\t\t\t\t\tif (sent || !(isConnect || StompCommand.SUBSCRIBE.equals(command))) {\n\t\t\t\t\t\tlogger.error(\"Failed to send message to MessageChannel in session \" +\n\t\t\t\t\t\t\t\tsession.getId() + \":\" + ex.getMessage());\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\thandleError(session, ex, message);\n\t\t\t}\n\t\t}\n\t}",
+        "after_fix": "/**\n\t * Handle incoming WebSocket messages from clients.\n\t */\n\t@Override\n\tpublic void handleMessageFromClient(WebSocketSession session,\n\t\t\tWebSocketMessage<?> webSocketMessage, MessageChannel channel) {\n\n\t\tList<Message<byte[]>> messages;\n\t\ttry {\n\t\t\tByteBuffer byteBuffer;\n\t\t\tif (webSocketMessage instanceof TextMessage textMessage) {\n\t\t\t\tbyteBuffer = ByteBuffer.wrap(textMessage.asBytes());\n\t\t\t}\n\t\t\telse if (webSocketMessage instanceof BinaryMessage binaryMessage) {\n\t\t\t\tbyteBuffer = binaryMessage.getPayload();\n\t\t\t}\n\t\t\telse {\n\t\t\t\treturn;\n\t\t\t}\n\n\t\t\tBufferingStompDecoder decoder = this.decoders.get(session.getId());\n\t\t\tif (decoder == null) {\n\t\t\t\tif (!session.isOpen()) {\n\t\t\t\t\tlogger.trace(\"Dropped inbound WebSocket message due to closed session\");\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t\tthrow new IllegalStateException(\"No decoder for session id '\" + session.getId() + \"'\");\n\t\t\t}\n\n\t\t\tmessages = decoder.decode(byteBuffer);\n\t\t\tif (messages.isEmpty()) {\n\t\t\t\tif (logger.isTraceEnabled()) {\n\t\t\t\t\tlogger.trace(\"Incomplete STOMP frame content received in session \" +\n\t\t\t\t\t\t\tsession + \", bufferSize=\" + decoder.getBufferSize() +\n\t\t\t\t\t\t\t\", bufferSizeLimit=\" + decoder.getBufferSizeLimit() + \".\");\n\t\t\t\t}\n\t\t\t\treturn;\n\t\t\t}\n\t\t}\n\t\tcatch (Throwable ex) {\n\t\t\tif (logger.isErrorEnabled()) {\n\t\t\t\tlogger.error(\"Failed to parse \" + webSocketMessage +\n\t\t\t\t\t\t\" in session \" + session.getId() + \". Sending STOMP ERROR to client.\", ex);\n\t\t\t}\n\t\t\thandleError(session, ex, null);\n\t\t\treturn;\n\t\t}\n\n\t\tSessionInfo info = this.sessions.get(session.getId());\n\t\tMessageChannel channelToUse = (info != null ? info.getMessageChannelToUse() : null);\n\n\t\tfor (Message<byte[]> message : messages) {\n\t\t\tStompHeaderAccessor headerAccessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);\n\t\t\tAssert.state(headerAccessor != null, \"No StompHeaderAccessor\");\n\n\t\t\tStompCommand command = headerAccessor.getCommand();\n\t\t\tboolean isConnect = (StompCommand.CONNECT.equals(command) || StompCommand.STOMP.equals(command));\n\t\t\tString sessionId = session.getId();\n\t\t\tboolean sent = false;\n\n\t\t\ttry {\n\t\t\t\tif (isConnect) {\n\t\t\t\t\tchannelToUse = (this.preserveReceiveOrder ? new OrderedMessageChannelDecorator(channel, logger) : channel);\n\t\t\t\t\tinfo = new SessionInfo(channelToUse, session.getPrincipal());\n\t\t\t\t\tSessionInfo prevInfo = this.sessions.putIfAbsent(sessionId, info);\n\t\t\t\t\tAssert.state(prevInfo == null, \"Session already exists\");\n\t\t\t\t\theaderAccessor.setUserChangeCallback(info);\n\t\t\t\t}\n\t\t\t\telse {\n\t\t\t\t\tAssert.state(channelToUse != null, \"Unknown session: \" + sessionId);\n\t\t\t\t}\n\n\t\t\t\theaderAccessor.setSessionId(sessionId);\n\t\t\t\theaderAccessor.setSessionAttributes(session.getAttributes());\n\t\t\t\theaderAccessor.setUser(getUser(session));\n\t\t\t\theaderAccessor.setHeader(SimpMessageHeaderAccessor.HEART_BEAT_HEADER, headerAccessor.getHeartbeat());\n\n\t\t\t\tif (!detectImmutableMessageInterceptor(channel)) {\n\t\t\t\t\theaderAccessor.setImmutable();\n\t\t\t\t}\n\n\t\t\t\tif (logger.isTraceEnabled()) {\n\t\t\t\t\tlogger.trace(\"From client: \" + headerAccessor.getShortLogMessage(message.getPayload()));\n\t\t\t\t}\n\n\t\t\t\tif (isConnect) {\n\t\t\t\t\tthis.stats.incrementConnectCount();\n\t\t\t\t}\n\t\t\t\telse if (StompCommand.DISCONNECT.equals(command)) {\n\t\t\t\t\tthis.stats.incrementDisconnectCount();\n\t\t\t\t}\n\n\t\t\t\ttry {\n\t\t\t\t\tSimpAttributesContextHolder.setAttributesFromMessage(message);\n\t\t\t\t\tsent = channelToUse.send(message);\n\n\t\t\t\t\tif (sent) {\n\t\t\t\t\t\tif (this.eventPublisher != null) {\n\t\t\t\t\t\t\tPrincipal user = getUser(session);\n\t\t\t\t\t\t\tif (isConnect) {\n\t\t\t\t\t\t\t\tpublishEvent(this.eventPublisher, new SessionConnectEvent(this, message, user));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse if (StompCommand.SUBSCRIBE.equals(command)) {\n\t\t\t\t\t\t\t\tpublishEvent(this.eventPublisher, new SessionSubscribeEvent(this, message, user));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse if (StompCommand.UNSUBSCRIBE.equals(command)) {\n\t\t\t\t\t\t\t\tpublishEvent(this.eventPublisher, new SessionUnsubscribeEvent(this, message, user));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfinally {\n\t\t\t\t\tSimpAttributesContextHolder.resetAttributes();\n\t\t\t\t}\n\t\t\t}\n\t\t\tcatch (Throwable ex) {\n\t\t\t\tif (logger.isDebugEnabled()) {\n\t\t\t\t\tlogger.debug(\"Failed to send message to MessageChannel in session \" + sessionId, ex);\n\t\t\t\t}\n\t\t\t\telse if (logger.isErrorEnabled()) {\n\t\t\t\t\t// Skip for unsent CONNECT or SUBSCRIBE (likely authentication/authorization issues)\n\t\t\t\t\tif (sent || !(isConnect || StompCommand.SUBSCRIBE.equals(command))) {\n\t\t\t\t\t\tlogger.error(\"Failed to send message to MessageChannel in session \" +\n\t\t\t\t\t\t\t\tsessionId + \":\" + ex.getMessage());\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\thandleError(session, ex, message);\n\t\t\t}\n\n\t\t\tif (!sent && isConnect) {\n\t\t\t\tthis.sessions.remove(sessionId);\n\t\t\t\tbreak;\n\t\t\t}\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/main/java/org/springframework/web/socket/messaging/StompSubProtocolHandler.java",
+        "symbol": "StompSubProtocolHandler.isPreserveReceiveOrder()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n\t * Whether the handler is configured to handle inbound messages in the\n\t * order in which they were received.\n\t * @since 6.1\n\t */\n\tpublic boolean isPreserveReceiveOrder() {\n\t\treturn (this.orderedHandlingMessageChannels != null);\n\t}",
+        "after_fix": "/**\n\t * Whether the handler is configured to handle inbound messages in the\n\t * order in which they were received.\n\t * @since 6.1\n\t */\n\tpublic boolean isPreserveReceiveOrder() {\n\t\treturn this.preserveReceiveOrder;\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/test/java/org/springframework/web/socket/config/annotation/WebSocketMessageBrokerConfigurationSupportTests.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/test/java/org/springframework/web/socket/config/annotation/WebSocketMessageBrokerConfigurationSupportTests.java",
+        "symbol": "WebSocketMessageBrokerConfigurationSupportTests.clientInboundChannelSendMessage()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n\tvoid clientInboundChannelSendMessage() throws Exception {\n\t\tApplicationContext context = createContext(TestChannelConfig.class, TestConfigurer.class);\n\t\tTestChannel channel = context.getBean(\"clientInboundChannel\", TestChannel.class);\n\t\tSubProtocolWebSocketHandler webSocketHandler = context.getBean(SubProtocolWebSocketHandler.class);\n\n\t\tList<ChannelInterceptor> interceptors = channel.getInterceptors();\n\t\tassertThat(interceptors.get(interceptors.size() - 1).getClass()).isEqualTo(ImmutableMessageChannelInterceptor.class);\n\n\t\tTestWebSocketSession session = new TestWebSocketSession(\"s1\");\n\t\tsession.setOpen(true);\n\t\twebSocketHandler.afterConnectionEstablished(session);\n\n\t\twebSocketHandler.handleMessage(session,\n\t\t\t\tStompTextMessageBuilder.create(StompCommand.SEND).headers(\"destination:/foo\").build());\n\n\t\tMessage<?> message = channel.messages.get(0);\n\t\tStompHeaderAccessor accessor = StompHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);\n\t\tassertThat(accessor).isNotNull();\n\t\tassertThat(accessor.isMutable()).isFalse();\n\t\tassertThat(accessor.getMessageType()).isEqualTo(SimpMessageType.MESSAGE);\n\t\tassertThat(accessor.getDestination()).isEqualTo(\"/foo\");\n\t}",
+        "after_fix": "@Test\n\tvoid clientInboundChannelSendMessage() throws Exception {\n\t\tApplicationContext context = createContext(TestChannelConfig.class, TestConfigurer.class);\n\t\tTestChannel channel = context.getBean(\"clientInboundChannel\", TestChannel.class);\n\t\tSubProtocolWebSocketHandler webSocketHandler = context.getBean(SubProtocolWebSocketHandler.class);\n\n\t\tList<ChannelInterceptor> interceptors = channel.getInterceptors();\n\t\tassertThat(interceptors.get(interceptors.size() - 1).getClass()).isEqualTo(ImmutableMessageChannelInterceptor.class);\n\n\t\tTestWebSocketSession session = new TestWebSocketSession(\"s1\");\n\t\tsession.setOpen(true);\n\t\twebSocketHandler.afterConnectionEstablished(session);\n\n\t\twebSocketHandler.handleMessage(session,\n\t\t\t\tStompTextMessageBuilder.create(StompCommand.CONNECT).headers(\"destination:/foo\").build());\n\n\t\twebSocketHandler.handleMessage(session,\n\t\t\t\tStompTextMessageBuilder.create(StompCommand.SEND).headers(\"destination:/foo\").build());\n\n\t\tMessage<?> message = channel.messages.get(0);\n\t\tStompHeaderAccessor accessor = StompHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);\n\t\tassertThat(accessor).isNotNull();\n\t\tassertThat(accessor.isMutable()).isFalse();\n\t\tassertThat(accessor.getMessageType()).isEqualTo(SimpMessageType.CONNECT);\n\n\t\tmessage = channel.messages.get(1);\n\t\taccessor = StompHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);\n\t\tassertThat(accessor).isNotNull();\n\t\tassertThat(accessor.isMutable()).isFalse();\n\t\tassertThat(accessor.getMessageType()).isEqualTo(SimpMessageType.MESSAGE);\n\t\tassertThat(accessor.getDestination()).isEqualTo(\"/foo\");\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/before/spring-websocket/src/test/java/org/springframework/web/socket/messaging/StompWebSocketIntegrationTests.java",
+        "after_path": "file_dataset/118_spring-projects_spring-framework_c88bfc54/after/spring-websocket/src/test/java/org/springframework/web/socket/messaging/StompWebSocketIntegrationTests.java",
+        "symbol": "StompWebSocketIntegrationTests.sendMessageToController(WebSocketTestServer,WebSocketClient,TestInfo)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@ParameterizedWebSocketTest\n\tvoid sendMessageToController(\n\t\t\tWebSocketTestServer server, WebSocketClient webSocketClient, TestInfo testInfo) throws Exception {\n\n\t\tsuper.setup(server, webSocketClient, testInfo);\n\n\t\tTextMessage message = create(StompCommand.SEND).headers(\"destination:/app/simple\").build();\n\n\t\ttry (WebSocketSession session = execute(new TestClientWebSocketHandler(0, message), \"/ws\").get()) {\n\t\t\tassertThat(session).isNotNull();\n\t\t\tSimpleController controller = this.wac.getBean(SimpleController.class);\n\t\t\tassertThat(controller.latch.await(TIMEOUT, TimeUnit.SECONDS)).isTrue();\n\t\t}\n\t}",
+        "after_fix": "@ParameterizedWebSocketTest\n\tvoid sendMessageToController(\n\t\t\tWebSocketTestServer server, WebSocketClient webSocketClient, TestInfo testInfo) throws Exception {\n\n\t\tsuper.setup(server, webSocketClient, testInfo);\n\n\t\tTextMessage m1 = create(StompCommand.CONNECT).headers(\"accept-version:1.1\").build();\n\t\tTextMessage m2 = create(StompCommand.SEND).headers(\"destination:/app/simple\").build();\n\n\t\ttry (WebSocketSession session = execute(new TestClientWebSocketHandler(0, m1, m2), \"/ws\").get()) {\n\t\t\tassertThat(session).isNotNull();\n\t\t\tSimpleController controller = this.wac.getBean(SimpleController.class);\n\t\t\tassertThat(controller.latch.await(TIMEOUT, TimeUnit.SECONDS)).isTrue();\n\t\t}\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

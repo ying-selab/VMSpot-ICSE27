@@ -1,0 +1,382 @@
+[
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "RestReindexAction.transformBody(Map<String, Object>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n                @SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n                protected Map<String, Object> transformBody(Map<String, Object> map) {\n                    final var source = map.get(\"source\");\n                    if (source instanceof Map sourceMap) {\n                        final var remote = sourceMap.get(\"remote\");\n                        if (remote instanceof Map remoteMap) {\n                            remoteMap.computeIfPresent(\"password\", (key, value) -> \"::es-redacted::\");\n                            remoteMap.computeIfPresent(\"headers\", (key, value) -> {\n                                if (value instanceof Map<?, ?> headers) {\n                                    return headers.entrySet()\n                                        .stream()\n                                        .collect(Collectors.toMap(Map.Entry::getKey, ignore -> \"::es-redacted::\"));\n                                } else {\n                                    return null;\n                                }\n                            });\n                        }\n                    }\n                    return map;\n                }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "RestReindexAction.getFilteredRequest(RestRequest)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public RestRequest getFilteredRequest(RestRequest restRequest) {\n        if (restRequest.hasContent()) {\n            return new FilteredRestRequest(restRequest, Set.of()) {\n                @Override\n                @SuppressWarnings({ \"rawtypes\", \"unchecked\" })\n                protected Map<String, Object> transformBody(Map<String, Object> map) {\n                    final var source = map.get(\"source\");\n                    if (source instanceof Map sourceMap) {\n                        final var remote = sourceMap.get(\"remote\");\n                        if (remote instanceof Map remoteMap) {\n                            remoteMap.computeIfPresent(\"password\", (key, value) -> \"::es-redacted::\");\n                            remoteMap.computeIfPresent(\"headers\", (key, value) -> {\n                                if (value instanceof Map<?, ?> headers) {\n                                    return headers.entrySet()\n                                        .stream()\n                                        .collect(Collectors.toMap(Map.Entry::getKey, ignore -> \"::es-redacted::\"));\n                                } else {\n                                    return null;\n                                }\n                            });\n                        }\n                    }\n                    return map;\n                }\n            };\n        } else {\n            return restRequest;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "RestReindexAction.FILTERED_FIELDS",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private static final Set<String> FILTERED_FIELDS = Set.of(\"source.remote.host.password\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "RestReindexAction.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@SuppressWarnings({ \"rawtypes\", \"unchecked\" })",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "java.util.stream.Collectors",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.stream.Collectors",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "org.elasticsearch.rest.FilteredRestRequest",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.rest.FilteredRestRequest",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "after_path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java",
+        "symbol": "RestReindexAction.getFilteredFields()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public Set<String> getFilteredFields() {\n        return FILTERED_FIELDS;\n    }",
+        "after_fix": "/**\n     * This method isn't used because we implement {@link #getFilteredRequest(RestRequest)} instead\n     */\n    @Override\n    public Set<String> getFilteredFields() {\n        assert false : \"This method should never be called\";\n        throw new UnsupportedOperationException();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class FilteredRestRequest added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.FilteredRestRequest(RestRequest,Set<String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public FilteredRestRequest(RestRequest restRequest, Set<String> excludeFields) {\n        super(restRequest);\n        this.restRequest = restRequest;\n        this.excludeFields = excludeFields.toArray(String[]::new);\n        this.filteredBytes = null;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.content()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public ReleasableBytesReference content() {\n        if (filteredBytes == null) {\n            Tuple<XContentType, Map<String, Object>> result = XContentHelper.convertToMap(\n                restRequest.requiredContent(),\n                true,\n                restRequest.getXContentType()\n            );\n            final Map<String, Object> transformedSource = transformBody(result.v2());\n            try {\n                XContentBuilder xContentBuilder = XContentBuilder.builder(result.v1().xContent()).map(transformedSource);\n                filteredBytes = BytesReference.bytes(xContentBuilder);\n            } catch (IOException e) {\n                throw new ElasticsearchException(\"failed to parse request\", e);\n            }\n        }\n        return ReleasableBytesReference.wrap(filteredBytes);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.transformBody(Map<String, Object>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "protected Map<String, Object> transformBody(Map<String, Object> map) {\n        return XContentMapValues.filter(map, null, excludeFields);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.hasContent()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean hasContent() {\n        return true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.restRequest",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final RestRequest restRequest;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.filteredBytes",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private BytesReference filteredBytes;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.excludeFields",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private final String[] excludeFields;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "FilteredRestRequest.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.common.xcontent.XContentHelper",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.xcontent.XContentHelper",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.common.bytes.BytesReference",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.bytes.BytesReference",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.common.bytes.ReleasableBytesReference",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.bytes.ReleasableBytesReference",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.core.Tuple",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.core.Tuple",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.xcontent.XContentBuilder",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.xcontent.XContentBuilder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.common.xcontent.support.XContentMapValues",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.common.xcontent.support.XContentMapValues",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.ElasticsearchException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.ElasticsearchException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "org.elasticsearch.xcontent.XContentType",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.elasticsearch.xcontent.XContentType",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "RestRequestFilter.hasContent()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                public boolean hasContent() {\n                    return true;\n                }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "RestRequestFilter.content()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Override\n                public ReleasableBytesReference content() {\n                    if (filteredBytes == null) {\n                        Tuple<XContentType, Map<String, Object>> result = XContentHelper.convertToMap(\n                            restRequest.requiredContent(),\n                            true,\n                            restRequest.getXContentType()\n                        );\n                        Map<String, Object> transformedSource = XContentMapValues.filter(\n                            result.v2(),\n                            null,\n                            fields.toArray(Strings.EMPTY_ARRAY)\n                        );\n                        try {\n                            XContentBuilder xContentBuilder = XContentBuilder.builder(result.v1().xContent()).map(transformedSource);\n                            filteredBytes = BytesReference.bytes(xContentBuilder);\n                        } catch (IOException e) {\n                            throw new ElasticsearchException(\"failed to parse request\", e);\n                        }\n                    }\n                    return ReleasableBytesReference.wrap(filteredBytes);\n                }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "RestRequestFilter.filteredBytes",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "private BytesReference filteredBytes = null;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "RestRequestFilter.@Override",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.common.xcontent.XContentHelper",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.common.xcontent.XContentHelper",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "java.io.IOException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.io.IOException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.common.bytes.BytesReference",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.common.bytes.BytesReference",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.common.bytes.ReleasableBytesReference",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.common.bytes.ReleasableBytesReference",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.core.Tuple",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.core.Tuple",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.xcontent.XContentBuilder",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.xcontent.XContentBuilder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.ElasticsearchException",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.ElasticsearchException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.common.xcontent.support.XContentMapValues",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.common.xcontent.support.XContentMapValues",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.xcontent.XContentType",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.xcontent.XContentType",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "org.elasticsearch.common.Strings",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.elasticsearch.common.Strings",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/124_elastic_elasticsearch_e982eef4/before/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "after_path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java",
+        "symbol": "RestRequestFilter.getFilteredRequest(RestRequest)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Wraps the RestRequest and returns a version that provides the filtered content\n     */\n    default RestRequest getFilteredRequest(RestRequest restRequest) {\n        Set<String> fields = getFilteredFields();\n        if (restRequest.hasContent() && fields.isEmpty() == false) {\n            return new RestRequest(restRequest) {\n\n                private BytesReference filteredBytes = null;\n\n                @Override\n                public boolean hasContent() {\n                    return true;\n                }\n\n                @Override\n                public ReleasableBytesReference content() {\n                    if (filteredBytes == null) {\n                        Tuple<XContentType, Map<String, Object>> result = XContentHelper.convertToMap(\n                            restRequest.requiredContent(),\n                            true,\n                            restRequest.getXContentType()\n                        );\n                        Map<String, Object> transformedSource = XContentMapValues.filter(\n                            result.v2(),\n                            null,\n                            fields.toArray(Strings.EMPTY_ARRAY)\n                        );\n                        try {\n                            XContentBuilder xContentBuilder = XContentBuilder.builder(result.v1().xContent()).map(transformedSource);\n                            filteredBytes = BytesReference.bytes(xContentBuilder);\n                        } catch (IOException e) {\n                            throw new ElasticsearchException(\"failed to parse request\", e);\n                        }\n                    }\n                    return ReleasableBytesReference.wrap(filteredBytes);\n                }\n            };\n        } else {\n            return restRequest;\n        }\n    }",
+        "after_fix": "/**\n     * Wraps the RestRequest and returns a version that provides the filtered content\n     */\n    default RestRequest getFilteredRequest(RestRequest restRequest) {\n        Set<String> fields = getFilteredFields();\n        if (restRequest.hasContent() && fields.isEmpty() == false) {\n            return new FilteredRestRequest(restRequest, fields);\n        } else {\n            return restRequest;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/test/java/org/elasticsearch/reindex/RestReindexActionTests.java",
+        "symbol": "RestReindexActionTests.testFilterSource()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void testFilterSource() throws IOException {\n        final FakeRestRequest.Builder requestBuilder = new FakeRestRequest.Builder(xContentRegistry());\n        final var body = \"\"\"\n            {\n              \"source\" : {\n                \"index\": \"photos\",\n                \"remote\" : {\n                  \"host\": \"https://bugle.example.net:2400/\",\n                  \"username\": \"peter.parker\",\n                  \"password\": \"mj4ever!\",\n                  \"headers\": {\n                    \"X-Hero-Name\": \"spiderman\"\n                  }\n                }\n              },\n              \"dest\": {\n                \"index\": \"webshots\"\n              }\n            }\n            \"\"\";\n        requestBuilder.withContent(new BytesArray(body), XContentType.JSON);\n\n        final FakeRestRequest restRequest = requestBuilder.build();\n        ReindexRequest request = action.buildRequest(restRequest);\n\n        // Check that the request parsed correctly\n        assertThat(request.getRemoteInfo().getScheme(), equalTo(\"https\"));\n        assertThat(request.getRemoteInfo().getHost(), equalTo(\"bugle.example.net\"));\n        assertThat(request.getRemoteInfo().getPort(), equalTo(2400));\n        assertThat(request.getRemoteInfo().getUsername(), equalTo(\"peter.parker\"));\n        assertThat(request.getRemoteInfo().getPassword(), equalTo(\"mj4ever!\"));\n        assertThat(request.getRemoteInfo().getHeaders(), hasEntry(\"X-Hero-Name\", \"spiderman\"));\n        assertThat(request.getRemoteInfo().getHeaders(), aMapWithSize(1));\n\n        final RestRequest filtered = action.getFilteredRequest(restRequest);\n        assertToXContentEquivalent(new BytesArray(\"\"\"\n            {\n              \"source\" : {\n                \"index\": \"photos\",\n                \"remote\" : {\n                  \"host\": \"https://bugle.example.net:2400/\",\n                  \"username\": \"peter.parker\",\n                  \"password\": \"::es-redacted::\",\n                  \"headers\": {\n                    \"X-Hero-Name\": \"::es-redacted::\"\n                  }\n                }\n              },\n              \"dest\": {\n                \"index\": \"webshots\"\n              }\n            }\n            \"\"\"), filtered.content(), XContentType.JSON);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/test/java/org/elasticsearch/reindex/RestReindexActionTests.java",
+        "symbol": "RestReindexActionTests.testFilteringBadlyStructureSourceIsSafe()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void testFilteringBadlyStructureSourceIsSafe() throws IOException {\n        final FakeRestRequest.Builder requestBuilder = new FakeRestRequest.Builder(xContentRegistry());\n        final var remoteAsString = \"\"\"\n            {\n              \"source\" : {\n                \"index\": \"remote-index\",\n                \"remote\" : \"https://es.example.net:12345/\"\n              },\n              \"dest\": {\n                \"index\": \"my-index\"\n              }\n            }\n            \"\"\";\n        final var passwordAsNumber = \"\"\"\n            {\n              \"source\" : {\n                \"index\": \"remote-index\",\n                \"remote\" : {\n                  \"host\": \"https://es.example.net:12345/\",\n                  \"username\": \"skroob\",\n                  \"password\": 12345\n                }\n              },\n              \"dest\": {\n                \"index\": \"my-index\"\n              }\n            }\n            \"\"\";\n        final var headersAsList = \"\"\"\n            {\n              \"source\" : {\n                \"index\": \"remote-index\",\n                \"remote\" : {\n                  \"host\": \"https://es.example.net:12345/\",\n                  \"headers\": [ \"bogus\" ]\n                }\n              },\n              \"dest\": {\n                \"index\": \"my-index\"\n              }\n            }\n            \"\"\";\n        for (String body : List.of(remoteAsString, passwordAsNumber, headersAsList)) {\n            final BytesArray bodyAsBytes = new BytesArray(body);\n            requestBuilder.withContent(bodyAsBytes, XContentType.JSON);\n            final FakeRestRequest restRequest = requestBuilder.build();\n\n            final RestRequest filtered = action.getFilteredRequest(restRequest);\n            assertThat(filtered, notNullValue());\n\n            // We will redacted some parts of these bodies, so just check that they end up as valid JSON with the right top level fields\n            final Map<String, Object> filteredMap = XContentHelper.convertToMap(filtered.content(), false, XContentType.JSON).v2();\n            assertThat(filteredMap, notNullValue());\n            assertThat(filteredMap, hasKey(\"source\"));\n            assertThat(filteredMap, hasKey(\"dest\"));\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/124_elastic_elasticsearch_e982eef4/after/modules/reindex/src/test/java/org/elasticsearch/reindex/RestReindexActionTests.java",
+        "symbol": "RestReindexActionTests.testUnfilteredSource()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void testUnfilteredSource() throws IOException {\n        final FakeRestRequest.Builder requestBuilder = new FakeRestRequest.Builder(xContentRegistry());\n        final var empty1 = \"\";\n        final var empty2 = \"{}\";\n        final var nonRemote = \"\"\"\n                {\n                  \"source\" : { \"index\": \"your-index\" },\n                  \"dest\" : { \"index\": \"my-index\" }\n                }\n            \"\"\";\n        final var noCredentials = \"\"\"\n            {\n              \"source\" : {\n                \"index\": \"remote-index\",\n                \"remote\" : {\n                  \"host\": \"https://es.example.net:12345/\",\n                  \"headers\": {}\n                }\n              },\n              \"dest\": {\n                \"index\": \"my-index\"\n              }\n            }\n            \"\"\";\n        for (String body : List.of(empty1, empty2, nonRemote, noCredentials)) {\n            final BytesArray bodyAsBytes = new BytesArray(body);\n            requestBuilder.withContent(bodyAsBytes, XContentType.JSON);\n            final FakeRestRequest restRequest = requestBuilder.build();\n            final RestRequest filtered = action.getFilteredRequest(restRequest);\n            assertToXContentEquivalent(bodyAsBytes, filtered.content(), XContentType.JSON);\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

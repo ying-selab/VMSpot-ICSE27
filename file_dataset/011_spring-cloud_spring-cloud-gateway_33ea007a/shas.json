@@ -1,0 +1,85 @@
+{
+  "fix_commit": "33ea007a6baa3d9b79f94a9932cd6fe3ecf0cae9",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/main/java/org/springframework/cloud/gateway/server/mvc/GatewayServerMvcAutoConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/main/java/org/springframework/cloud/gateway/server/mvc/config/GatewayMvcProperties.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/main/java/org/springframework/cloud/gateway/server/mvc/filter/ForwardedRequestHeadersFilter.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-gateway-server-mvc/src/main/java/org/springframework/cloud/gateway/server/mvc/filter/TrustedProxies.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/main/java/org/springframework/cloud/gateway/server/mvc/filter/XForwardedRequestHeadersFilter.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/test/java/org/springframework/cloud/gateway/server/mvc/ServerMvcIntegrationTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/test/java/org/springframework/cloud/gateway/server/mvc/filter/ForwardedRequestHeadersFilterTests.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-gateway-server-mvc/src/test/java/org/springframework/cloud/gateway/server/mvc/filter/XForwardedRequestHeadersFilterTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server-mvc/src/test/java/org/springframework/cloud/gateway/server/mvc/test/TestUtils.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/config/DefaultNettyHttpForwardedHeaderHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/config/GatewayAutoConfiguration.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/config/GatewayProperties.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/filter/headers/ForwardedHeadersFilter.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/filter/headers/TrustedProxies.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/filter/headers/XForwardedHeadersFilter.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/config/GatewayAutoConfigurationTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/filter/factory/RetryGatewayFilterFactoryIntegrationTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/filter/headers/ForwardedHeadersFilterTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/filter/headers/XForwardedHeadersFilterTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/test/GatewayIntegrationTests.java"
+    }
+  ]
+}

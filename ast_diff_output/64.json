@@ -1,0 +1,46 @@
+[
+    {
+        "path": "file_dataset/064_sakaiproject_sakai_bde07010/after/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java",
+        "symbol": "java.security.SecureRandom",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.SecureRandom",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/064_sakaiproject_sakai_bde07010/before/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java",
+        "after_path": "file_dataset/064_sakaiproject_sakai_bde07010/after/jobscheduler/scheduler-component-shared/src/java/org/sakaiproject/component/app/scheduler/jobs/cm/processor/sis/UserProcessor.java",
+        "symbol": "UserProcessor.generatePassword()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "protected String generatePassword() {\n        return RandomStringUtils.randomAlphanumeric(9);\n    }",
+        "after_fix": "protected String generatePassword() {\n        final SecureRandom random = new SecureRandom();\n        return RandomStringUtils.random(12, 0, 0, true, true, null, random);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/064_sakaiproject_sakai_bde07010/after/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java",
+        "symbol": "java.security.SecureRandom",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.security.SecureRandom",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/064_sakaiproject_sakai_bde07010/before/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java",
+        "after_path": "file_dataset/064_sakaiproject_sakai_bde07010/after/kernel/kernel-impl/src/main/java/org/sakaiproject/util/impl/EncryptionUtilityServiceImpl.java",
+        "symbol": "EncryptionUtilityServiceImpl.init()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public void init() {\n        int keyLength = 30;\n        boolean useLetters = true;\n        boolean useNumbers = true;\n        String serverSecretKey = RandomStringUtils.random(keyLength, useLetters, useNumbers);\n        log.info(\"Server secret key has been set, not exposing it for security reasons.\");\n        textEncryptor.setPassword(serverSecretKey);\n    }",
+        "after_fix": "public void init() {\n        int keyLength = 30;\n        boolean useLetters = true;\n        boolean useNumbers = true;\n        final SecureRandom random = new SecureRandom();\n        final String serverSecretKey = RandomStringUtils.random(keyLength, 0, 0, useLetters, useNumbers, null, random);\n        log.info(\"Server secret key has been set, not exposing it for security reasons.\");\n        textEncryptor.setPassword(serverSecretKey);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/064_sakaiproject_sakai_bde07010/before/webapi/src/main/java/org/sakaiproject/webapi/controllers/ProfileController.java",
+        "symbol": "org.apache.commons.lang3.RandomStringUtils",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.commons.lang3.RandomStringUtils",
+        "source": "tree-sitter"
+    }
+]

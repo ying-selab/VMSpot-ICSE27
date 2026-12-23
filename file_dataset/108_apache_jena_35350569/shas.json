@@ -1,0 +1,61 @@
+{
+  "fix_commit": "35350569b4c1fd432d92e7c92af9597c4400debe",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-core/src/test/java/org/apache/jena/fuseki/servlets/TestCrossOriginFilterMock.java"
+    },
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-main/src/main/java/org/apache/jena/fuseki/mgt/ActionDatasets.java"
+    },
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-main/src/main/java/org/apache/jena/fuseki/mgt/FusekiAdmin.java"
+    },
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-main/src/main/java/org/apache/jena/fuseki/mgt/FusekiServerCtl.java"
+    },
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/main/FusekiTestLib.java"
+    },
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/TS_FusekiMods.java"
+    },
+    {
+      "status": "A",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/FusekiServerPerTest.java"
+    },
+    {
+      "status": "A",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/FusekiServerPerTestClass.java"
+    },
+    {
+      "status": "A",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/TSMod_Admin.java"
+    },
+    {
+      "status": "M",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/TestAdmin.java"
+    },
+    {
+      "status": "A",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/TestAdminAddDatasetTemplate.java"
+    },
+    {
+      "status": "A",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/TestAdminAddDatasetsConfigFile.java"
+    },
+    {
+      "status": "A",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/TestAdminDatabaseOps.java"
+    },
+    {
+      "status": "D",
+      "path": "jena-fuseki2/jena-fuseki-main/src/test/java/org/apache/jena/fuseki/mod/admin/TestTemplateAddDataset.java"
+    }
+  ]
+}

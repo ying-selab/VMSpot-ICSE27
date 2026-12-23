@@ -1,0 +1,15 @@
+diff --git a/src/main/java/org/codelibs/fess/helper/SystemHelper.java b/src/main/java/org/codelibs/fess/helper/SystemHelper.java
+index 0eae3eb8e..c75ab5587 100644
+--- a/src/main/java/org/codelibs/fess/helper/SystemHelper.java
++++ b/src/main/java/org/codelibs/fess/helper/SystemHelper.java
+@@ -594,6 +594,10 @@ public String getLogLevel() {
+     public File createTempFile(final String prefix, final String suffix) {
+         try {
+             final File file = File.createTempFile(prefix, suffix);
++            file.setReadable(false, false);
++            file.setReadable(true, true);
++            file.setWritable(false, false);
++            file.setWritable(true, true);
+             if (logger.isDebugEnabled()) {
+                 logger.debug("Create {} as a temp file.", file.getAbsolutePath());
+             }

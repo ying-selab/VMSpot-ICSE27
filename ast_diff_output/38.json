@@ -1,0 +1,404 @@
+[
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.creationDate(ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@literal creation-date} parameter.\n\t\t * @deprecated since 5.2.3 as per\n\t\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t\t * to be removed in a future release.\n\t\t */\n\t\t@Deprecated\n\t\tBuilder creationDate(@Nullable ZonedDateTime creationDate);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.attachment()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return a builder for a {@code ContentDisposition} of type {@literal \"attachment\"}.\n\t * @since 5.3\n\t */\n\tpublic static Builder attachment() {\n\t\treturn builder(\"attachment\");\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.isAttachment()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return whether the {@link #getType() type} is {@literal \"attachment\"}.\n\t * @since 5.3\n\t */\n\tpublic boolean isAttachment() {\n\t\treturn (this.type != null && this.type.equalsIgnoreCase(\"attachment\"));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getFilename()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the value of the {@literal filename} parameter, possibly decoded\n\t * from BASE64 encoding based on RFC 2047, or of the {@literal filename*}\n\t * parameter, possibly decoded as defined in the RFC 5987.\n\t */\n\t@Nullable\n\tpublic String getFilename() {\n\t\treturn this.filename;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getReadDate()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the value of the {@literal read-date} parameter, or {@code null} if not defined.\n\t * @deprecated since 5.2.3 as per\n\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t * to be removed in a future release.\n\t */\n\t@Deprecated\n\t@Nullable\n\tpublic ZonedDateTime getReadDate() {\n\t\treturn this.readDate;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.encodeQuotedPairs(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "private static String encodeQuotedPairs(String filename) {\n\t\tif (filename.indexOf('\"') == -1 && filename.indexOf('\\\\') == -1) {\n\t\t\treturn filename;\n\t\t}\n\t\tStringBuilder sb = new StringBuilder();\n\t\tfor (int i = 0; i < filename.length() ; i++) {\n\t\t\tchar c = filename.charAt(i);\n\t\t\tif (c == '\"' || c == '\\\\') {\n\t\t\t\tsb.append('\\\\');\n\t\t\t}\n\t\t\tsb.append(c);\n\t\t}\n\t\treturn sb.toString();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.hashCode()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\tpublic int hashCode() {\n\t\treturn ObjectUtils.nullSafeHash(this.type, this.name,this.filename,\n\t\t\t\tthis.charset, this.size, this.creationDate, this.modificationDate, this.readDate);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.filename(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\tpublic Builder filename(@Nullable String filename) {\n\t\t\tthis.filename = filename;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.modificationDate(ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@literal modification-date} parameter.\n\t\t * @deprecated since 5.2.3 as per\n\t\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t\t * to be removed in a future release.\n\t\t */\n\t\t@Deprecated\n\t\tBuilder modificationDate(@Nullable ZonedDateTime modificationDate);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.build()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Build the content disposition.\n\t\t */\n\t\tContentDisposition build();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getType()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the disposition type.\n\t * @see #isAttachment()\n\t * @see #isFormData()\n\t * @see #isInline()\n\t */\n\t@Nullable\n\tpublic String getType() {\n\t\treturn this.type;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.decodeRfc5987Filename(String,Charset)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Decode the given header field param as described in RFC 5987.\n\t * <p>Only the US-ASCII, UTF-8 and ISO-8859-1 charsets are supported.\n\t * @param filename the filename\n\t * @param charset the charset for the filename\n\t * @return the encoded header field param\n\t * @see <a href=\"https://tools.ietf.org/html/rfc5987\">RFC 5987</a>\n\t */\n\tprivate static String decodeRfc5987Filename(String filename, Charset charset) {\n\t\tAssert.notNull(filename, \"'filename' must not be null\");\n\t\tAssert.notNull(charset, \"'charset' must not be null\");\n\n\t\tbyte[] value = filename.getBytes(charset);\n\t\tByteArrayOutputStream baos = new ByteArrayOutputStream();\n\t\tint index = 0;\n\t\twhile (index < value.length) {\n\t\t\tbyte b = value[index];\n\t\t\tif (isRFC5987AttrChar(b)) {\n\t\t\t\tbaos.write((char) b);\n\t\t\t\tindex++;\n\t\t\t}\n\t\t\telse if (b == '%' && index < value.length - 2) {\n\t\t\t\tchar[] array = new char[]{(char) value[index + 1], (char) value[index + 2]};\n\t\t\t\ttry {\n\t\t\t\t\tbaos.write(Integer.parseInt(String.valueOf(array), 16));\n\t\t\t\t}\n\t\t\t\tcatch (NumberFormatException ex) {\n\t\t\t\t\tthrow new IllegalArgumentException(INVALID_HEADER_FIELD_PARAMETER_FORMAT, ex);\n\t\t\t\t}\n\t\t\t\tindex+=3;\n\t\t\t}\n\t\t\telse {\n\t\t\t\tthrow new IllegalArgumentException(INVALID_HEADER_FIELD_PARAMETER_FORMAT);\n\t\t\t}\n\t\t}\n\t\treturn StreamUtils.copyToString(baos, charset);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.isRFC5987AttrChar(byte)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "private static boolean isRFC5987AttrChar(byte c) {\n\t\treturn (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||\n\t\t\t\tc == '!' || c == '#' || c == '$' || c == '&' || c == '+' || c == '-' ||\n\t\t\t\tc == '.' || c == '^' || c == '_' || c == '`' || c == '|' || c == '~';\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getCreationDate()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the value of the {@literal creation-date} parameter, or {@code null} if not defined.\n\t * @deprecated since 5.2.3 as per\n\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t * to be removed in a future release.\n\t */\n\t@Deprecated\n\t@Nullable\n\tpublic ZonedDateTime getCreationDate() {\n\t\treturn this.creationDate;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.isPrintable(byte)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "private static boolean isPrintable(byte c) {\n\t\tint b = c;\n\t\tif (b < 0) {\n\t\t\tb = 256 + b;\n\t\t}\n\t\treturn PRINTABLE.get(b);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.size(Long)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@literal size} parameter.\n\t\t * @deprecated since 5.2.3 as per\n\t\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t\t * to be removed in a future release.\n\t\t */\n\t\t@Deprecated\n\t\tBuilder size(@Nullable Long size);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.readDate(ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@literal read-date} parameter.\n\t\t * @deprecated since 5.2.3 as per\n\t\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t\t * to be removed in a future release.\n\t\t */\n\t\t@Deprecated\n\t\tBuilder readDate(@Nullable ZonedDateTime readDate);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getModificationDate()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the value of the {@literal modification-date} parameter, or {@code null} if not defined.\n\t * @deprecated since 5.2.3 as per\n\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t * to be removed in a future release.\n\t */\n\t@Deprecated\n\t@Nullable\n\tpublic ZonedDateTime getModificationDate() {\n\t\treturn this.modificationDate;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.isFormData()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return whether the {@link #getType() type} is {@literal \"form-data\"}.\n\t * @since 5.3\n\t */\n\tpublic boolean isFormData() {\n\t\treturn (this.type != null && this.type.equalsIgnoreCase(\"form-data\"));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.filename(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@literal filename} parameter. The given\n\t\t * filename will be formatted as quoted-string, as defined in RFC 2616,\n\t\t * section 2.2, and any quote characters within the filename value will\n\t\t * be escaped with a backslash, for example, {@code \"foo\\\"bar.txt\"} becomes\n\t\t * {@code \"foo\\\\\\\"bar.txt\"}.\n\t\t */\n\t\tBuilder filename(@Nullable String filename);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.BuilderImpl(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "public BuilderImpl(String type) {\n\t\t\tAssert.hasText(type, \"'type' must not be not empty\");\n\t\t\tthis.type = type;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.tokenize(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "private static List<String> tokenize(String headerValue) {\n\t\tint index = headerValue.indexOf(';');\n\t\tString type = (index >= 0 ? headerValue.substring(0, index) : headerValue).trim();\n\t\tif (type.isEmpty()) {\n\t\t\tthrow new IllegalArgumentException(\"Content-Disposition header must not be empty\");\n\t\t}\n\t\tList<String> parts = new ArrayList<>();\n\t\tparts.add(type);\n\t\tif (index >= 0) {\n\t\t\tdo {\n\t\t\t\tint nextIndex = index + 1;\n\t\t\t\tboolean quoted = false;\n\t\t\t\tboolean escaped = false;\n\t\t\t\twhile (nextIndex < headerValue.length()) {\n\t\t\t\t\tchar ch = headerValue.charAt(nextIndex);\n\t\t\t\t\tif (ch == ';') {\n\t\t\t\t\t\tif (!quoted) {\n\t\t\t\t\t\t\tbreak;\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\telse if (!escaped && ch == '\"') {\n\t\t\t\t\t\tquoted = !quoted;\n\t\t\t\t\t}\n\t\t\t\t\tescaped = (!escaped && ch == '\\\\');\n\t\t\t\t\tnextIndex++;\n\t\t\t\t}\n\t\t\t\tString part = headerValue.substring(index + 1, nextIndex).trim();\n\t\t\t\tif (!part.isEmpty()) {\n\t\t\t\t\tparts.add(part);\n\t\t\t\t}\n\t\t\t\tindex = nextIndex;\n\t\t\t}\n\t\t\twhile (index < headerValue.length());\n\t\t}\n\t\treturn parts;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.hexDigit(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "private static char hexDigit(int b) {\n\t\treturn Character.toUpperCase(Character.forDigit(b & 0xF, 16));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getName()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the value of the {@literal name} parameter, or {@code null} if not defined.\n\t */\n\t@Nullable\n\tpublic String getName() {\n\t\treturn this.name;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.name(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\tpublic Builder name(@Nullable String name) {\n\t\t\tthis.name = name;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.inline()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return a builder for a {@code ContentDisposition} of type {@literal \"inline\"}.\n\t * @since 5.3\n\t */\n\tpublic static Builder inline() {\n\t\treturn builder(\"inline\");\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.size(Long)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\t@SuppressWarnings(\"deprecation\")\n\t\tpublic Builder size(@Nullable Long size) {\n\t\t\tthis.size = size;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.builder(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return a builder for a {@code ContentDisposition}.\n\t * @param type the disposition type like for example {@literal inline},\n\t * {@literal attachment}, or {@literal form-data}\n\t * @return the builder\n\t */\n\tpublic static Builder builder(String type) {\n\t\treturn new BuilderImpl(type);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.encodeRfc5987Filename(String,Charset)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Encode the given header field param as describe in RFC 5987.\n\t * @param input the header field param\n\t * @param charset the charset of the header field param string,\n\t * only the US-ASCII, UTF-8 and ISO-8859-1 charsets are supported\n\t * @return the encoded header field param\n\t * @see <a href=\"https://tools.ietf.org/html/rfc5987\">RFC 5987</a>\n\t */\n\tprivate static String encodeRfc5987Filename(String input, Charset charset) {\n\t\tAssert.notNull(input, \"'input' must not be null\");\n\t\tAssert.notNull(charset, \"'charset' must not be null\");\n\t\tAssert.isTrue(!StandardCharsets.US_ASCII.equals(charset), \"ASCII does not require encoding\");\n\t\tAssert.isTrue(UTF_8.equals(charset) || ISO_8859_1.equals(charset), \"Only UTF-8 and ISO-8859-1 are supported\");\n\n\t\tbyte[] source = input.getBytes(charset);\n\t\tStringBuilder sb = new StringBuilder(source.length << 1);\n\t\tsb.append(charset.name());\n\t\tsb.append(\"''\");\n\t\tfor (byte b : source) {\n\t\t\tif (isRFC5987AttrChar(b)) {\n\t\t\t\tsb.append((char) b);\n\t\t\t}\n\t\t\telse {\n\t\t\t\tsb.append('%');\n\t\t\t\tchar hex1 = hexDigit(b >> 4);\n\t\t\t\tchar hex2 = hexDigit(b);\n\t\t\t\tsb.append(hex1);\n\t\t\t\tsb.append(hex2);\n\t\t\t}\n\t\t}\n\t\treturn sb.toString();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getSize()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the value of the {@literal size} parameter, or {@code null} if not defined.\n\t * @deprecated since 5.2.3 as per\n\t * <a href=\"https://tools.ietf.org/html/rfc6266#appendix-B\">RFC 6266, Appendix B</a>,\n\t * to be removed in a future release.\n\t */\n\t@Deprecated\n\t@Nullable\n\tpublic Long getSize() {\n\t\treturn this.size;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.encodeQuotedPrintableFilename(String,Charset)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Encode the given header field param as described in RFC 2047.\n\t * @param filename the filename\n\t * @param charset the charset for the filename\n\t * @return the encoded header field param\n\t * @see <a href=\"https://tools.ietf.org/html/rfc2047\">RFC 2047</a>\n\t */\n\tprivate static String encodeQuotedPrintableFilename(String filename, Charset charset) {\n\t\tAssert.notNull(filename, \"'filename' must not be null\");\n\t\tAssert.notNull(charset, \"'charset' must not be null\");\n\n\t\tbyte[] source = filename.getBytes(charset);\n\t\tStringBuilder sb = new StringBuilder(source.length << 1);\n\t\tsb.append(\"=?\");\n\t\tsb.append(charset.name());\n\t\tsb.append(\"?Q?\");\n\t\tfor (byte b : source) {\n\t\t\tif (b == 32) { // RFC 2047, section 4.2, rule (2)\n\t\t\t\tsb.append('_');\n\t\t\t}\n\t\t\telse if (isPrintable(b)) {\n\t\t\t\tsb.append((char) b);\n\t\t\t}\n\t\t\telse {\n\t\t\t\tsb.append('=');\n\t\t\t\tchar ch1 = hexDigit(b >> 4);\n\t\t\t\tchar ch2 = hexDigit(b);\n\t\t\t\tsb.append(ch1);\n\t\t\t\tsb.append(ch2);\n\t\t\t}\n\t\t}\n\t\tsb.append(\"?=\");\n\t\treturn sb.toString();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.equals(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\tpublic boolean equals(@Nullable Object other) {\n\t\treturn (this == other || (other instanceof ContentDisposition that &&\n\t\t\t\tObjectUtils.nullSafeEquals(this.type, that.type) &&\n\t\t\t\tObjectUtils.nullSafeEquals(this.name, that.name) &&\n\t\t\t\tObjectUtils.nullSafeEquals(this.filename, that.filename) &&\n\t\t\t\tObjectUtils.nullSafeEquals(this.charset, that.charset) &&\n\t\t\t\tObjectUtils.nullSafeEquals(this.size, that.size) &&\n\t\t\t\tObjectUtils.nullSafeEquals(this.creationDate, that.creationDate)&&\n\t\t\t\tObjectUtils.nullSafeEquals(this.modificationDate, that.modificationDate)&&\n\t\t\t\tObjectUtils.nullSafeEquals(this.readDate, that.readDate)));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.readDate(ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\t@SuppressWarnings(\"deprecation\")\n\t\tpublic Builder readDate(@Nullable ZonedDateTime readDate) {\n\t\t\tthis.readDate = readDate;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.decodeQuotedPairs(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "private static String decodeQuotedPairs(String filename) {\n\t\tStringBuilder sb = new StringBuilder();\n\t\tint length = filename.length();\n\t\tfor (int i = 0; i < length; i++) {\n\t\t\tchar c = filename.charAt(i);\n\t\t\tif (filename.charAt(i) == '\\\\' && i + 1 < length) {\n\t\t\t\ti++;\n\t\t\t\tchar next = filename.charAt(i);\n\t\t\t\tif (next != '\"' && next != '\\\\') {\n\t\t\t\t\tsb.append(c);\n\t\t\t\t}\n\t\t\t\tsb.append(next);\n\t\t\t}\n\t\t\telse {\n\t\t\t\tsb.append(c);\n\t\t\t}\n\t\t}\n\t\treturn sb.toString();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.filename(String,Charset)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\tpublic Builder filename(@Nullable String filename, @Nullable Charset charset) {\n\t\t\tthis.filename = filename;\n\t\t\tthis.charset = charset;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.empty()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return an empty content disposition.\n\t */\n\tpublic static ContentDisposition empty() {\n\t\treturn new ContentDisposition(\"\", null, null, null, null, null, null, null);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.modificationDate(ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\t@SuppressWarnings(\"deprecation\")\n\t\tpublic Builder modificationDate(@Nullable ZonedDateTime modificationDate) {\n\t\t\tthis.modificationDate = modificationDate;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.formData()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return a builder for a {@code ContentDisposition} of type {@literal \"form-data\"}.\n\t * @since 5.3\n\t */\n\tpublic static Builder formData() {\n\t\treturn builder(\"form-data\");\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.name(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@literal name} parameter.\n\t\t */\n\t\tBuilder name(@Nullable String name);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.creationDate(ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\t@SuppressWarnings(\"deprecation\")\n\t\tpublic Builder creationDate(@Nullable ZonedDateTime creationDate) {\n\t\t\tthis.creationDate = creationDate;\n\t\t\treturn this;\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$BuilderImpl.build()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "@Override\n\t\tpublic ContentDisposition build() {\n\t\t\treturn new ContentDisposition(this.type, this.name, this.filename, this.charset,\n\t\t\t\t\tthis.size, this.creationDate, this.modificationDate, this.readDate);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.parse(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Parse a {@literal Content-Disposition} header value as defined in RFC 2183.\n\t * @param contentDisposition the {@literal Content-Disposition} header value\n\t * @return the parsed content disposition\n\t * @see #toString()\n\t */\n\tpublic static ContentDisposition parse(String contentDisposition) {\n\t\tList<String> parts = tokenize(contentDisposition);\n\t\tString type = parts.get(0);\n\t\tString name = null;\n\t\tString filename = null;\n\t\tCharset charset = null;\n\t\tLong size = null;\n\t\tZonedDateTime creationDate = null;\n\t\tZonedDateTime modificationDate = null;\n\t\tZonedDateTime readDate = null;\n\t\tfor (int i = 1; i < parts.size(); i++) {\n\t\t\tString part = parts.get(i);\n\t\t\tint eqIndex = part.indexOf('=');\n\t\t\tif (eqIndex != -1) {\n\t\t\t\tString attribute = part.substring(0, eqIndex).toLowerCase(Locale.ROOT);\n\t\t\t\tString value = (part.startsWith(\"\\\"\", eqIndex + 1) && part.endsWith(\"\\\"\") ?\n\t\t\t\t\t\tpart.substring(eqIndex + 2, part.length() - 1) :\n\t\t\t\t\t\tpart.substring(eqIndex + 1));\n\t\t\t\tif (attribute.equals(\"name\") ) {\n\t\t\t\t\tname = value;\n\t\t\t\t}\n\t\t\t\telse if (attribute.equals(\"filename*\") ) {\n\t\t\t\t\tint idx1 = value.indexOf('\\'');\n\t\t\t\t\tint idx2 = value.indexOf('\\'', idx1 + 1);\n\t\t\t\t\tif (idx1 != -1 && idx2 != -1) {\n\t\t\t\t\t\tcharset = Charset.forName(value.substring(0, idx1).trim());\n\t\t\t\t\t\tAssert.isTrue(UTF_8.equals(charset) || ISO_8859_1.equals(charset),\n\t\t\t\t\t\t\t\t\"Charset must be UTF-8 or ISO-8859-1\");\n\t\t\t\t\t\tfilename = decodeRfc5987Filename(value.substring(idx2 + 1), charset);\n\t\t\t\t\t}\n\t\t\t\t\telse {\n\t\t\t\t\t\t// US ASCII\n\t\t\t\t\t\tfilename = decodeRfc5987Filename(value, StandardCharsets.US_ASCII);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\telse if (attribute.equals(\"filename\") && (filename == null)) {\n\t\t\t\t\tif (value.startsWith(\"=?\") ) {\n\t\t\t\t\t\tMatcher matcher = BASE64_ENCODED_PATTERN.matcher(value);\n\t\t\t\t\t\tif (matcher.find()) {\n\t\t\t\t\t\t\tBase64.Decoder decoder = Base64.getDecoder();\n\t\t\t\t\t\t\tStringBuilder builder = new StringBuilder();\n\t\t\t\t\t\t\tdo {\n\t\t\t\t\t\t\t\tcharset = Charset.forName(matcher.group(1));\n\t\t\t\t\t\t\t\tbyte[] decoded = decoder.decode(matcher.group(2));\n\t\t\t\t\t\t\t\tbuilder.append(new String(decoded, charset));\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\twhile (matcher.find());\n\n\t\t\t\t\t\t\tfilename = builder.toString();\n\t\t\t\t\t\t}\n\t\t\t\t\t\telse {\n\t\t\t\t\t\t\tmatcher = QUOTED_PRINTABLE_ENCODED_PATTERN.matcher(value);\n\t\t\t\t\t\t\tif (matcher.find()) {\n\t\t\t\t\t\t\t\tStringBuilder builder = new StringBuilder();\n\t\t\t\t\t\t\t\tdo {\n\t\t\t\t\t\t\t\t\tcharset = Charset.forName(matcher.group(1));\n\t\t\t\t\t\t\t\t\tString decoded = decodeQuotedPrintableFilename(matcher.group(2), charset);\n\t\t\t\t\t\t\t\t\tbuilder.append(decoded);\n\t\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\t\twhile (matcher.find());\n\n\t\t\t\t\t\t\t\tfilename = builder.toString();\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\telse {\n\t\t\t\t\t\t\t\tfilename = value;\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t}\n\t\t\t\t\t}\n\t\t\t\t\telse if (value.indexOf('\\\\') != -1) {\n\t\t\t\t\t\tfilename = decodeQuotedPairs(value);\n\t\t\t\t\t}\n\t\t\t\t\telse {\n\t\t\t\t\t\tfilename = value;\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\telse if (attribute.equals(\"size\") ) {\n\t\t\t\t\tsize = Long.parseLong(value);\n\t\t\t\t}\n\t\t\t\telse if (attribute.equals(\"creation-date\")) {\n\t\t\t\t\ttry {\n\t\t\t\t\t\tcreationDate = ZonedDateTime.parse(value, RFC_1123_DATE_TIME);\n\t\t\t\t\t}\n\t\t\t\t\tcatch (DateTimeParseException ex) {\n\t\t\t\t\t\t// ignore\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\telse if (attribute.equals(\"modification-date\")) {\n\t\t\t\t\ttry {\n\t\t\t\t\t\tmodificationDate = ZonedDateTime.parse(value, RFC_1123_DATE_TIME);\n\t\t\t\t\t}\n\t\t\t\t\tcatch (DateTimeParseException ex) {\n\t\t\t\t\t\t// ignore\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\telse if (attribute.equals(\"read-date\")) {\n\t\t\t\t\ttry {\n\t\t\t\t\t\treadDate = ZonedDateTime.parse(value, RFC_1123_DATE_TIME);\n\t\t\t\t\t}\n\t\t\t\t\tcatch (DateTimeParseException ex) {\n\t\t\t\t\t\t// ignore\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t\telse {\n\t\t\t\tthrow new IllegalArgumentException(\"Invalid content disposition format\");\n\t\t\t}\n\t\t}\n\t\treturn new ContentDisposition(type, name, filename, charset, size, creationDate, modificationDate, readDate);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.getCharset()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the charset defined in {@literal filename*} parameter, or {@code null} if not defined.\n\t */\n\t@Nullable\n\tpublic Charset getCharset() {\n\t\treturn this.charset;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.toString()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return the header value for this content disposition as defined in RFC 6266.\n\t * @see #parse(String)\n\t */\n\t@Override\n\tpublic String toString() {\n\t\tStringBuilder sb = new StringBuilder();\n\t\tif (this.type != null) {\n\t\t\tsb.append(this.type);\n\t\t}\n\t\tif (this.name != null) {\n\t\t\tsb.append(\"; name=\\\"\");\n\t\t\tsb.append(this.name).append('\\\"');\n\t\t}\n\t\tif (this.filename != null) {\n\t\t\tif (this.charset == null || StandardCharsets.US_ASCII.equals(this.charset)) {\n\t\t\t\tsb.append(\"; filename=\\\"\");\n\t\t\t\tsb.append(encodeQuotedPairs(this.filename)).append('\\\"');\n\t\t\t}\n\t\t\telse {\n\t\t\t\tsb.append(\"; filename=\\\"\");\n\t\t\t\tsb.append(encodeQuotedPrintableFilename(this.filename, this.charset)).append('\\\"');\n\t\t\t\tsb.append(\"; filename*=\");\n\t\t\t\tsb.append(encodeRfc5987Filename(this.filename, this.charset));\n\t\t\t}\n\t\t}\n\t\tif (this.size != null) {\n\t\t\tsb.append(\"; size=\");\n\t\t\tsb.append(this.size);\n\t\t}\n\t\tif (this.creationDate != null) {\n\t\t\tsb.append(\"; creation-date=\\\"\");\n\t\t\tsb.append(RFC_1123_DATE_TIME.format(this.creationDate));\n\t\t\tsb.append('\\\"');\n\t\t}\n\t\tif (this.modificationDate != null) {\n\t\t\tsb.append(\"; modification-date=\\\"\");\n\t\t\tsb.append(RFC_1123_DATE_TIME.format(this.modificationDate));\n\t\t\tsb.append('\\\"');\n\t\t}\n\t\tif (this.readDate != null) {\n\t\t\tsb.append(\"; read-date=\\\"\");\n\t\t\tsb.append(RFC_1123_DATE_TIME.format(this.readDate));\n\t\t\tsb.append('\\\"');\n\t\t}\n\t\treturn sb.toString();\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition$Builder.filename(String,Charset)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t\t * Set the value of the {@code filename} that will be encoded as\n\t\t * defined in RFC 5987. Only the US-ASCII, UTF-8, and ISO-8859-1\n\t\t * charsets are supported.\n\t\t * <p><strong>Note:</strong> Do not use this for a\n\t\t * {@code \"multipart/form-data\"} request since\n\t\t * <a href=\"https://tools.ietf.org/html/rfc7578#section-4.2\">RFC 7578, Section 4.2</a>\n\t\t * and also RFC 5987 mention it does not apply to multipart requests.\n\t\t */\n\t\tBuilder filename(@Nullable String filename, @Nullable Charset charset);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.decodeQuotedPrintableFilename(String,Charset)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Decode the given header field param as described in RFC 2047.\n\t * @param filename the filename\n\t * @param charset the charset for the filename\n\t * @return the decoded header field param\n\t * @see <a href=\"https://tools.ietf.org/html/rfc2047\">RFC 2047</a>\n\t */\n\tprivate static String decodeQuotedPrintableFilename(String filename, Charset charset) {\n\t\tAssert.notNull(filename, \"'filename' must not be null\");\n\t\tAssert.notNull(charset, \"'charset' must not be null\");\n\n\t\tbyte[] value = filename.getBytes(US_ASCII);\n\t\tByteArrayOutputStream baos = new ByteArrayOutputStream();\n\t\tint index = 0;\n\t\twhile (index < value.length) {\n\t\t\tbyte b = value[index];\n\t\t\tif (b == '_') { // RFC 2047, section 4.2, rule (2)\n\t\t\t\tbaos.write(' ');\n\t\t\t\tindex++;\n\t\t\t}\n\t\t\telse if (b == '=' && index < value.length - 2) {\n\t\t\t\tint i1 = Character.digit((char) value[index + 1], 16);\n\t\t\t\tint i2 = Character.digit((char) value[index + 2], 16);\n\t\t\t\tif (i1 == -1 || i2 == -1) {\n\t\t\t\t\tthrow new IllegalArgumentException(\"Not a valid hex sequence: \" + filename.substring(index));\n\t\t\t\t}\n\t\t\t\tbaos.write((i1 << 4) | i2);\n\t\t\t\tindex += 3;\n\t\t\t}\n\t\t\telse {\n\t\t\t\tbaos.write(b);\n\t\t\t\tindex++;\n\t\t\t}\n\t\t}\n\t\treturn StreamUtils.copyToString(baos, charset);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.ContentDisposition(String,String,String,Charset,Long,ZonedDateTime,ZonedDateTime,ZonedDateTime)",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Private constructor. See static factory methods in this class.\n\t */\n\tprivate ContentDisposition(@Nullable String type, @Nullable String name, @Nullable String filename,\n\t\t\t@Nullable Charset charset, @Nullable Long size, @Nullable ZonedDateTime creationDate,\n\t\t\t@Nullable ZonedDateTime modificationDate, @Nullable ZonedDateTime readDate) {\n\n\t\tthis.type = type;\n\t\tthis.name = name;\n\t\tthis.filename = filename;\n\t\tthis.charset = charset;\n\t\tthis.size = size;\n\t\tthis.creationDate = creationDate;\n\t\tthis.modificationDate = modificationDate;\n\t\tthis.readDate = readDate;\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/main/java/org/springframework/http/ContentDisposition.java",
+        "symbol": "ContentDisposition.isInline()",
+        "kind": "method",
+        "change_type": "modified",
+        "description": "/**\n\t * Return whether the {@link #getType() type} is {@literal \"inline\"}.\n\t * @since 5.3\n\t */\n\tpublic boolean isInline() {\n\t\treturn (this.type != null && this.type.equalsIgnoreCase(\"inline\"));\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/test/java/org/springframework/http/ContentDispositionTests.java",
+        "symbol": "ContentDispositionTests.formatWithUtf8FilenameWithQuotes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tvoid formatWithUtf8FilenameWithQuotes() {\n\t\tString filename = \"\\\"中文.txt\";\n\t\tassertThat(ContentDisposition.formData().filename(filename, StandardCharsets.UTF_8).build().toString())\n\t\t\t\t.isEqualTo(\"form-data; filename=\\\"=?UTF-8?Q?=22=E4=B8=AD=E6=96=87.txt?=\\\"; filename*=UTF-8''%22%E4%B8%AD%E6%96%87.txt\");\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/before/spring-web/src/test/java/org/springframework/http/ContentDispositionTests.java",
+        "after_path": "file_dataset/038_spring-projects_spring-framework_f0e7b427/after/spring-web/src/test/java/org/springframework/http/ContentDispositionTests.java",
+        "symbol": "ContentDispositionTests.formatWithFilenameWithQuotes()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test  // gh-24220\n\tvoid formatWithFilenameWithQuotes() {\n\t\tBiConsumer<String, String> tester = (input, output) -> {\n\t\t\tassertThat(ContentDisposition.formData().filename(input).build().toString())\n\t\t\t\t\t.isEqualTo(\"form-data; filename=\\\"\" + output + \"\\\"\");\n\t\t\tassertThat(ContentDisposition.formData().filename(input, StandardCharsets.US_ASCII).build().toString())\n\t\t\t\t\t.isEqualTo(\"form-data; filename=\\\"\" + output + \"\\\"\");\n\t\t};\n\n\t\tString filename = \"\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\\\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\\\\\\\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\ttester.accept(\"\\\"\\\"foo.txt\", \"\\\\\\\"\\\\\\\"foo.txt\");\n\t\ttester.accept(\"\\\"\\\"\\\"foo.txt\", \"\\\\\\\"\\\\\\\"\\\\\\\"foo.txt\");\n\n\t\ttester.accept(\"foo.txt\\\\\", \"foo.txt\\\\\\\\\");\n\t\ttester.accept(\"foo.txt\\\\\\\\\", \"foo.txt\\\\\\\\\\\\\\\\\");\n\t\ttester.accept(\"foo.txt\\\\\\\\\\\\\", \"foo.txt\\\\\\\\\\\\\\\\\\\\\\\\\");\n\t}",
+        "after_fix": "@Test  // gh-24220\n\tvoid formatWithFilenameWithQuotes() {\n\t\tBiConsumer<String, String> tester = (input, output) -> {\n\t\t\tassertThat(ContentDisposition.formData().filename(input).build().toString())\n\t\t\t\t\t.isEqualTo(\"form-data; filename=\\\"\" + output + \"\\\"\");\n\t\t\tassertThat(ContentDisposition.formData().filename(input, StandardCharsets.US_ASCII).build().toString())\n\t\t\t\t\t.isEqualTo(\"form-data; filename=\\\"\" + output + \"\\\"\");\n\t\t};\n\n\t\tString filename = \"\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\\\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\tfilename = \"\\\\\\\\\\\\\\\\\\\"foo.txt\";\n\t\ttester.accept(filename, \"\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"foo.txt\");\n\n\t\ttester.accept(\"\\\"\\\"foo.txt\", \"\\\\\\\"\\\\\\\"foo.txt\");\n\t\ttester.accept(\"\\\"\\\"\\\"foo.txt\", \"\\\\\\\"\\\\\\\"\\\\\\\"foo.txt\");\n\n\t\ttester.accept(\"foo.txt\\\\\", \"foo.txt\\\\\\\\\");\n\t\ttester.accept(\"foo.txt\\\\\\\\\", \"foo.txt\\\\\\\\\\\\\\\\\");\n\t\ttester.accept(\"foo.txt\\\\\\\\\\\\\", \"foo.txt\\\\\\\\\\\\\\\\\\\\\\\\\");\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

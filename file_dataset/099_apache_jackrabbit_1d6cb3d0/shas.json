@@ -1,0 +1,13 @@
+{
+  "fix_commit": "1d6cb3d0fcc8d51980b90ddcf94122d3e4add83e",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jackrabbit-core/src/main/java/org/apache/jackrabbit/core/util/DOMWalker.java"
+    },
+    {
+      "status": "M",
+      "path": "jackrabbit-spi-commons/src/main/java/org/apache/jackrabbit/spi/commons/privilege/PrivilegeXmlHandler.java"
+    }
+  ]
+}

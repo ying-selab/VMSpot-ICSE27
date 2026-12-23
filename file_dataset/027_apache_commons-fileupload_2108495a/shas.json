@@ -1,0 +1,21 @@
+{
+  "fix_commit": "2108495a4775910b8559f18ed5a779d60542ee96",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/apache/commons/fileupload/FileUploadBase.java"
+    },
+    {
+      "status": "M",
+      "path": "src/main/java/org/apache/commons/fileupload/MultipartStream.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/org/apache/commons/fileupload/MultipartStreamTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/org/apache/commons/fileupload/SizesTest.java"
+    }
+  ]
+}

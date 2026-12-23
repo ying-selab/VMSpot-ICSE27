@@ -1,0 +1,17 @@
+{
+  "fix_commit": "66df351e7e8ad71ca04dcacb4b65782af820b8b1",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/com/hubspot/jinjava/el/ext/JinjavaBeanELResolver.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/hubspot/jinjava/el/ext/JinjavaBeanELResolverTest.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/com/hubspot/jinjava/interpret/JinjavaInterpreterTest.java"
+    }
+  ]
+}

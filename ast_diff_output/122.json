@@ -1,0 +1,78 @@
+[
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayEvaluationContext.isAssignmentEnabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic boolean isAssignmentEnabled() {\n\t\t\treturn delegate.isAssignmentEnabled();\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayEvaluationContext.assignVariable(String,Supplier<TypedValue>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic TypedValue assignVariable(String name, Supplier<TypedValue> valueSupplier) {\n\t\t\treturn delegate.assignVariable(name, valueSupplier);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayEvaluationContext.getIndexAccessors()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic List<IndexAccessor> getIndexAccessors() {\n\t\t\treturn delegate.getIndexAccessors();\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "org.springframework.expression.IndexAccessor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.expression.IndexAccessor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "java.util.function.Supplier",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.function.Supplier",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/before/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "after_path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayEvaluationContext.GatewayEvaluationContext(BeanFactory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public GatewayEvaluationContext(BeanFactory beanFactory) {\n\t\t\tthis.beanFactoryResolver = new BeanFactoryResolver(beanFactory);\n\t\t\tEnvironment env = beanFactory.getBean(Environment.class);\n\t\t\tboolean restrictive = env.getProperty(\"spring.cloud.gateway.restrictive-property-accessor.enabled\",\n\t\t\t\t\tBoolean.class, true);\n\t\t\tif (restrictive) {\n\t\t\t\tdelegate = SimpleEvaluationContext.forPropertyAccessors(new RestrictivePropertyAccessor())\n\t\t\t\t\t.withMethodResolvers((context, targetObject, name, argumentTypes) -> null)\n\t\t\t\t\t.build();\n\t\t\t}\n\t\t\telse {\n\t\t\t\tdelegate = SimpleEvaluationContext.forReadOnlyDataBinding().build();\n\t\t\t}\n\t\t}",
+        "after_fix": "public GatewayEvaluationContext(BeanFactory beanFactory) {\n\t\t\tthis.beanFactoryResolver = new BeanFactoryResolver(beanFactory);\n\t\t\tEnvironment env = beanFactory.getBean(Environment.class);\n\t\t\tboolean restrictive = env.getProperty(\"spring.cloud.gateway.restrictive-property-accessor.enabled\",\n\t\t\t\t\tBoolean.class, true);\n\t\t\tif (restrictive) {\n\t\t\t\tdelegate = SimpleEvaluationContext.forPropertyAccessors(new RestrictivePropertyAccessor())\n\t\t\t\t\t.withMethodResolvers((context, targetObject, name, argumentTypes) -> null)\n\t\t\t\t\t.withAssignmentDisabled()\n\t\t\t\t\t.build();\n\t\t\t}\n\t\t\telse {\n\t\t\t\tdelegate = SimpleEvaluationContext.forReadOnlyDataBinding().build();\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/before/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "after_path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayEvaluationContext.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java",
+        "symbol": "ShortcutConfigurableTests$TestConfig.myMap()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Bean\n\t\tpublic Map<String, Object> myMap() {\n\t\t\treturn new HashMap<>();\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/122_spring-cloud_spring-cloud-gateway_b957599e/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java",
+        "symbol": "ShortcutConfigurableTests.testNormalizeDefaultTypeWithSpelAssignmentAndInvalidInputFails()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelAssignmentAndInvalidInputFails() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"bean\", \"#{ @myMap['my.flag'] = true}\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tassertThatThrownBy(() -> {\n\t\t\tShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\t}).isInstanceOf(SpelEvaluationException.class);\n\t}",
+        "source": "tree-sitter"
+    }
+]

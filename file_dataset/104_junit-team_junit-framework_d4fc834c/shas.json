@@ -1,0 +1,17 @@
+{
+  "fix_commit": "d4fc834c8c1c0b3168cd030c13551d1d041f51bc",
+  "changed_files": [
+    {
+      "status": "A",
+      "path": "junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/GitInfoCollector.java"
+    },
+    {
+      "status": "M",
+      "path": "junit-platform-reporting/src/main/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListener.java"
+    },
+    {
+      "status": "M",
+      "path": "platform-tests/src/test/java/org/junit/platform/reporting/open/xml/OpenTestReportGeneratingListenerTests.java"
+    }
+  ]
+}

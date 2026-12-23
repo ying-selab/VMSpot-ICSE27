@@ -1,0 +1,143 @@
+diff --git a/quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java b/quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java
+index 28ec6fd735f1..ac621d7f2bc9 100644
+--- a/quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java
++++ b/quarkus/config-api/src/main/java/org/keycloak/config/TruststoreOptions.java
+@@ -13,7 +13,7 @@ public class TruststoreOptions {
+ 
+     public static final Option<HostnameVerificationPolicy> HOSTNAME_VERIFICATION_POLICY = new OptionBuilder<>("tls-hostname-verifier", HostnameVerificationPolicy.class)
+             .category(OptionCategory.TRUSTSTORE)
+-            .description("The TLS hostname verification policy for out-going HTTPS and SMTP requests.")
++            .description("The TLS hostname verification policy for out-going HTTPS and SMTP requests. ANY should not be used in production.")
+             .defaultValue(HostnameVerificationPolicy.DEFAULT)
+             .deprecatedValues("STRICT and WILDCARD have been deprecated, use DEFAULT instead.", HostnameVerificationPolicy.STRICT, HostnameVerificationPolicy.WILDCARD)
+             .build();
+diff --git a/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java b/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java
+index 3bbc12dc5aab..6904797f41f6 100755
+--- a/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java
++++ b/services/src/main/java/org/keycloak/truststore/JSSETruststoreConfigurator.java
+@@ -17,15 +17,12 @@
+ 
+ package org.keycloak.truststore;
+ 
+-import org.keycloak.common.enums.HostnameVerificationPolicy;
+-import org.keycloak.models.KeycloakSession;
+-import org.keycloak.models.KeycloakSessionFactory;
+-
+-import java.security.cert.X509Certificate;
+ import javax.net.ssl.SSLContext;
+ import javax.net.ssl.TrustManager;
+ import javax.net.ssl.TrustManagerFactory;
+-import javax.net.ssl.X509TrustManager;
++
++import org.keycloak.models.KeycloakSession;
++import org.keycloak.models.KeycloakSessionFactory;
+ 
+ /**
+  * @author <a href="mailto:mstrukel@redhat.com">Marko Strukelj</a>
+@@ -76,22 +73,6 @@ public TrustManager[] getTrustManagers() {
+             return null;
+         }
+ 
+-        if (getProvider().getPolicy() == HostnameVerificationPolicy.ANY) {
+-            return new TrustManager[] {
+-                    new X509TrustManager() {
+-                        public X509Certificate[] getAcceptedIssuers() {
+-                            return new X509Certificate[0];
+-                        }
+-
+-                        public void checkClientTrusted(X509Certificate[] certs, String authType) {
+-                        }
+-
+-                        public void checkServerTrusted(X509Certificate[] certs, String authType) {
+-                        }
+-                    }
+-            };
+-        }
+-
+         if (tm == null) {
+             synchronized (this) {
+                 if (tm == null) {
+diff --git a/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java b/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java
+index 071870fff5d7..1cc5625b2d59 100644
+--- a/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java
++++ b/testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/ssl/TrustStoreEmailTest.java
+@@ -18,8 +18,10 @@
+ 
+ import org.jboss.arquillian.graphene.page.Page;
+ import org.junit.After;
++import org.junit.FixMethodOrder;
+ import org.junit.Rule;
+ import org.junit.Test;
++import org.junit.runners.MethodSorters;
+ import org.keycloak.admin.client.resource.UserResource;
+ import org.keycloak.common.enums.HostnameVerificationPolicy;
+ import org.keycloak.events.Details;
+@@ -50,6 +52,7 @@
+  *
+  * @author fkiss
+  */
++@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+ public class TrustStoreEmailTest extends AbstractTestRealmKeycloakTest {
+ 
+     @Page
+@@ -149,12 +152,7 @@ public void verifyEmailWithSslEnabled(Boolean opportunistic) {
+     }
+ 
+     @Test
+-    public void verifyEmailWithSslEnabled() {
+-        verifyEmailWithSslEnabled(false);
+-    }
+-
+-    @Test
+-    public void verifyEmailWithSslWrongCertificate() throws Exception {
++    public void test01VerifyEmailWithSslWrongCertificate() throws Exception {
+         UserRepresentation user = ApiUtil.findUserByUsername(testRealm(), "test-user@localhost");
+ 
+         SslMailServer.startWithSsl(this.getClass().getClassLoader().getResource(SslMailServer.INVALID_KEY).getFile());
+@@ -179,7 +177,17 @@ public void verifyEmailWithSslWrongCertificate() throws Exception {
+     }
+ 
+     @Test
+-    public void verifyEmailWithSslWrongHostname() throws Exception {
++    public void test02VerifyEmailWithSslWrongCertificateAndAnyHostnamePolicy() throws Exception {
++        testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);
++        try {
++            test01VerifyEmailWithSslWrongCertificate();
++        } finally {
++            testingClient.testing().reenableTruststoreSpi();
++        }
++    }
++
++    @Test
++    public void test03erifyEmailWithSslWrongHostname() throws Exception {
+         UserRepresentation user = ApiUtil.findUserByUsername(testRealm(), "test-user@localhost");
+ 
+         try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())
+@@ -208,19 +216,24 @@ public void verifyEmailWithSslWrongHostname() throws Exception {
+     }
+ 
+     @Test
+-    public void verifyEmailWithSslWrongHostnameButAnyHostnamePolicy() throws Exception {
++    public void test04VerifyEmailWithSslEnabled() {
++        verifyEmailWithSslEnabled(false);
++    }
++
++    @Test
++    public void test05VerifyEmailWithSslWrongHostnameButAnyHostnamePolicy() throws Exception {
+         testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);
+         try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())
+                 .setSmtpServer("host", "localhost.localdomain")
+                 .update()) {
+-            verifyEmailWithSslEnabled();
++            test04VerifyEmailWithSslEnabled();
+         } finally {
+             testingClient.testing().reenableTruststoreSpi();
+         }
+     }
+ 
+     @Test
+-    public void verifyEmailOpportunisticEncryptionWithAnyHostnamePolicy() throws Exception {
++    public void test06VerifyEmailOpportunisticEncryptionWithAnyHostnamePolicy() throws Exception {
+         testingClient.testing().modifyTruststoreSpiHostnamePolicy(HostnameVerificationPolicy.ANY);
+         try (RealmAttributeUpdater updater = new RealmAttributeUpdater(testRealm())
+                 .setSmtpServer("host", "localhost.localdomain")

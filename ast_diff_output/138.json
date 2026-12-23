@@ -1,0 +1,718 @@
+[
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "org.apache.kylin.sdk.datasource.framework.utils.JdbcUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.sdk.datasource.framework.utils.JdbcUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "org.apache.kylin.common.util.JdbcUtils",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.kylin.common.util.JdbcUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/138_apache_kylin_21d98f3e/before/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "after_path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/service/ProjectService.java",
+        "symbol": "ProjectService.updateProjectOverrideKylinProps(String,Map<String, String>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void updateProjectOverrideKylinProps(String project, Map<String, String> overrideKylinProps) {\n        val projectManager = getManager(NProjectManager.class);\n        val projectInstance = projectManager.getProject(project);\n        if (projectInstance == null) {\n            throw new KylinException(PROJECT_NOT_EXIST, project);\n        }\n        if (overrideKylinProps.containsKey(KYLIN_JOB_MAX_CONCURRENT_JOBS)) {\n            val maxConcurrentJobs = Ints.tryParse(overrideKylinProps.get(KYLIN_JOB_MAX_CONCURRENT_JOBS));\n            if (Objects.isNull(maxConcurrentJobs) || maxConcurrentJobs < 0)\n                throw new KylinException(INVALID_PARAMETER,\n                        MsgPicker.getMsg().getIllegalNegative(KYLIN_JOB_MAX_CONCURRENT_JOBS));\n        }\n        encryptJdbcPassInOverrideKylinProps(overrideKylinProps);\n        projectManager.updateProject(project, copyForWrite -> copyForWrite.getOverrideKylinProps()\n                .putAll(KylinConfig.trimKVFromMap(overrideKylinProps)));\n    }",
+        "after_fix": "private void updateProjectOverrideKylinProps(String project, Map<String, String> overrideKylinProps) {\n        val projectManager = getManager(NProjectManager.class);\n        val projectInstance = projectManager.getProject(project);\n        if (projectInstance == null) {\n            throw new KylinException(PROJECT_NOT_EXIST, project);\n        }\n        if (overrideKylinProps.containsKey(KYLIN_JOB_MAX_CONCURRENT_JOBS)) {\n            val maxConcurrentJobs = Ints.tryParse(overrideKylinProps.get(KYLIN_JOB_MAX_CONCURRENT_JOBS));\n            if (Objects.isNull(maxConcurrentJobs) || maxConcurrentJobs < 0)\n                throw new KylinException(INVALID_PARAMETER,\n                        MsgPicker.getMsg().getIllegalNegative(KYLIN_JOB_MAX_CONCURRENT_JOBS));\n        }\n        if (overrideKylinProps.containsKey(KYLIN_SOURCE_JDBC_CONNECTION_URL_KEY)) {\n            String url = overrideKylinProps.get(KYLIN_SOURCE_JDBC_CONNECTION_URL_KEY);\n            if (KylinConfig.getInstanceFromEnv().isSourceJdbcWhiteListEnabled()\n                    && !JdbcUtils.validateUrlByWhiteList(url)) {\n                throw new KylinException(INVALID_JDBC_SOURCE_CONFIG, MsgPicker.getMsg().getJdbcConnectionInfoWrong());\n            }\n        }\n        encryptJdbcPassInOverrideKylinProps(overrideKylinProps);\n        projectManager.updateProject(project, copyForWrite -> copyForWrite.getOverrideKylinProps()\n                .putAll(KylinConfig.trimKVFromMap(overrideKylinProps)));\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class CommonJdbcSourceConnectionValidator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.isValid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public boolean isValid() {\n        if (!parsed) {\n            try {\n                parseUrl();\n            } catch (Exception e) {\n                log.error(\"Error on parseUrl\", e);\n                return false;\n            }\n        }\n        // Only query param keys need to be validated currently\n        return validateQueryParamKeys();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.validateQueryParamKeys()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private boolean validateQueryParamKeys() {\n        Set<String> validUrlParamKeys = settings.getValidUrlParamKeys();\n        Set<String> userInputKeys = queryParams.keySet();\n        return validUrlParamKeys.containsAll(userInputKeys);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.parseUrl()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void parseUrl() {\n        if (parsed) {\n            return;\n        }\n        if (StringUtils.isBlank(url)) {\n            throw new IllegalStateException(\"url cannot be empty\");\n        }\n        if (!url.startsWith(JDBC_COLON)) {\n            throw new IllegalStateException(\"url must start with \" + JDBC_COLON);\n        }\n\n        String noPrefixUrl = url.substring(JDBC_COLON.length());\n        UriComponents uri = UriComponentsBuilder.fromUriString(noPrefixUrl).build();\n        scheme = uri.getScheme();\n        host = uri.getHost();\n        port = uri.getPort();\n        path = uri.getPath();\n        queryParams = uri.getQueryParams();\n\n        parsed = true;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.port",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private int port;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.parsed",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private boolean parsed = false;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.host",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String host;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.JDBC_COLON",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String JDBC_COLON = \"jdbc:\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.scheme",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String scheme;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.queryParams",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Map<String, List<String>> queryParams;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.path",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private String path;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.@NoArgsConstructor",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@NoArgsConstructor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "CommonJdbcSourceConnectionValidator.@Slf4j",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Slf4j",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "org.springframework.web.util.UriComponentsBuilder",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.web.util.UriComponentsBuilder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "lombok.extern.slf4j.Slf4j",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.extern.slf4j.Slf4j",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "lombok.NoArgsConstructor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.NoArgsConstructor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "org.apache.kylin.sdk.datasource.security.AbstractJdbcSourceConnectionValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.sdk.datasource.security.AbstractJdbcSourceConnectionValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "org.springframework.web.util.UriComponents",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.web.util.UriComponents",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "org.apache.commons.lang3.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.lang3.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/main/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidator.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/core-common/src/main/java/org/apache/kylin/common/KylinConfigBase.java",
+        "symbol": "KylinConfigBase.getSourceJdbcWhiteListSchemes()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Set<String> getSourceJdbcWhiteListSchemes() {\n        String config = StringUtils.deleteWhitespace(getOptional(\"kylin.source.jdbc.white-list.schemes\", \"\"));\n        if (StringUtils.isBlank(config)) {\n            return Collections.emptySet();\n        }\n        return Sets.newHashSet(config.split(\",\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/core-common/src/main/java/org/apache/kylin/common/KylinConfigBase.java",
+        "symbol": "KylinConfigBase.getSourceJdbcWhiteListUrlParamKeysByScheme(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public Set<String> getSourceJdbcWhiteListUrlParamKeysByScheme(String scheme) {\n        Set<String> whiteListSchemes = getSourceJdbcWhiteListSchemes();\n        if (!whiteListSchemes.contains(scheme)) {\n            return Collections.emptySet();\n        }\n        String config = StringUtils.deleteWhitespace(getOptional(String.format(Locale.ROOT,\n                \"kylin.source.jdbc.white-list.%s.url-param-keys\", scheme), \"\"));\n        if (StringUtils.isBlank(config)) {\n            return Collections.emptySet();\n        }\n        return Sets.newHashSet(config.split(\",\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/core-common/src/main/java/org/apache/kylin/common/KylinConfigBase.java",
+        "symbol": "KylinConfigBase.getSourceJdbcWhiteListValidatorClassByScheme(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public String getSourceJdbcWhiteListValidatorClassByScheme(String scheme) {\n        Set<String> whiteListSchemes = getSourceJdbcWhiteListSchemes();\n        if (!whiteListSchemes.contains(scheme)) {\n            return null;\n        }\n        return getOptional(String.format(Locale.ROOT, \"kylin.source.jdbc.white-list.%s.validator-class\", scheme),\n                \"org.apache.kylin.rest.source.CommonJdbcSourceConnectionValidator\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/core-common/src/main/java/org/apache/kylin/common/KylinConfigBase.java",
+        "symbol": "KylinConfigBase.isSourceJdbcWhiteListEnabled()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public boolean isSourceJdbcWhiteListEnabled() {\n        return Boolean.parseBoolean(getOptional(\"kylin.source.jdbc.white-list.enabled\", FALSE));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "JdbcUtils",
+        "kind": "class",
+        "change_type": "removed",
+        "description": "class JdbcUtils removed (file deleted)",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "JdbcUtils.checkConnectionParameter(String,String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@SneakyThrows\n    public static boolean checkConnectionParameter(String driver, String url, String username, String password) {\n        Properties connProp = new Properties();\n        connProp.put(\"driverClassName\", driver);\n        connProp.put(\"url\", url);\n        connProp.put(\"username\", username);\n        connProp.put(\"password\", password);\n        try (val dataSource = BasicDataSourceFactory.createDataSource(connProp);\n                Connection conn = dataSource.getConnection()) {\n            return true;\n        } catch (Exception e) {\n            log.debug(\"jdbc connect check failed\", e);\n            return false;\n        }\n\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "JdbcUtils.@Slf4j",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@Slf4j",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "JdbcUtils.@SneakyThrows",
+        "kind": "annotation",
+        "change_type": "removed",
+        "description": "@SneakyThrows",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "java.util.Properties",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Properties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "java.sql.Connection",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.sql.Connection",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "lombok.extern.slf4j.Slf4j",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import lombok.extern.slf4j.Slf4j",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "org.apache.commons.dbcp2.BasicDataSourceFactory",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.apache.commons.dbcp2.BasicDataSourceFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "lombok.val",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import lombok.val",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/before/src/core-common/src/main/java/org/apache/kylin/common/util/JdbcUtils.java",
+        "symbol": "lombok.SneakyThrows",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import lombok.SneakyThrows",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java",
+        "symbol": "org.apache.kylin.common.exception.KylinException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.exception.KylinException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java",
+        "symbol": "org.apache.kylin.common.exception.ServerErrorCode.INVALID_JDBC_SOURCE_CONFIG",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.exception.ServerErrorCode.INVALID_JDBC_SOURCE_CONFIG",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java",
+        "symbol": "org.apache.kylin.common.msg.MsgPicker",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.msg.MsgPicker",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java",
+        "symbol": "org.apache.kylin.sdk.datasource.framework.utils.JdbcUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.sdk.datasource.framework.utils.JdbcUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/138_apache_kylin_21d98f3e/before/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java",
+        "after_path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/SourceConnectorFactory.java",
+        "symbol": "SourceConnectorFactory.getJdbcConnector(KylinConfig)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public static JdbcConnector getJdbcConnector(KylinConfig config) {\n        String jdbcUrl = config.getJdbcConnectionUrl();\n        String jdbcDriver = config.getJdbcDriver();\n        String jdbcUser = config.getJdbcUser();\n        String jdbcPass = config.getJdbcPass();\n        String adaptorClazz = config.getJdbcAdaptorClass();\n\n        Map<String, String> options = new HashMap<>();\n        if (config instanceof KylinConfigExt) {\n            options = ((KylinConfigExt) config).getExtendedOverrides();\n        }\n        AdaptorConfig jdbcConf = new AdaptorConfig(jdbcUrl, jdbcDriver, jdbcUser, jdbcPass, options);\n        jdbcConf.poolMaxIdle = config.getPoolMaxIdle();\n        jdbcConf.poolMinIdle = config.getPoolMinIdle();\n        jdbcConf.poolMaxTotal = config.getPoolMaxTotal();\n        jdbcConf.datasourceId = config.getJdbcDialect();\n\n        jdbcConf.setConnectRetryTimes(config.getJdbcConnectRetryTimes());\n        jdbcConf.setSleepMillisecBetweenRetry(config.getJdbcSleepIntervalBetweenRetry());\n\n        if (adaptorClazz == null)\n            adaptorClazz = decideAdaptorClassName(jdbcConf.datasourceId);\n\n        try {\n            return new JdbcConnector(AdaptorFactory.createJdbcAdaptor(adaptorClazz, jdbcConf));\n        } catch (Exception e) {\n            throw new RuntimeException(\"Failed to get JdbcConnector from env.\", e);\n        }\n    }",
+        "after_fix": "public static JdbcConnector getJdbcConnector(KylinConfig config) {\n        String jdbcUrl = config.getJdbcConnectionUrl();\n        String jdbcDriver = config.getJdbcDriver();\n        String jdbcUser = config.getJdbcUser();\n        String jdbcPass = config.getJdbcPass();\n        String adaptorClazz = config.getJdbcAdaptorClass();\n\n        if (KylinConfig.getInstanceFromEnv().isSourceJdbcWhiteListEnabled()\n                && !JdbcUtils.validateUrlByWhiteList(jdbcUrl)) {\n            throw new KylinException(INVALID_JDBC_SOURCE_CONFIG, MsgPicker.getMsg().getJdbcConnectionInfoWrong());\n        }\n\n        Map<String, String> options = new HashMap<>();\n        if (config instanceof KylinConfigExt) {\n            options = ((KylinConfigExt) config).getExtendedOverrides();\n        }\n        AdaptorConfig jdbcConf = new AdaptorConfig(jdbcUrl, jdbcDriver, jdbcUser, jdbcPass, options);\n        jdbcConf.poolMaxIdle = config.getPoolMaxIdle();\n        jdbcConf.poolMinIdle = config.getPoolMinIdle();\n        jdbcConf.poolMaxTotal = config.getPoolMaxTotal();\n        jdbcConf.datasourceId = config.getJdbcDialect();\n\n        jdbcConf.setConnectRetryTimes(config.getJdbcConnectRetryTimes());\n        jdbcConf.setSleepMillisecBetweenRetry(config.getJdbcSleepIntervalBetweenRetry());\n\n        if (adaptorClazz == null)\n            adaptorClazz = decideAdaptorClassName(jdbcConf.datasourceId);\n\n        try {\n            return new JdbcConnector(AdaptorFactory.createJdbcAdaptor(adaptorClazz, jdbcConf));\n        } catch (Exception e) {\n            throw new RuntimeException(\"Failed to get JdbcConnector from env.\", e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "JdbcUtils",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class JdbcUtils added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "JdbcUtils.checkConnectionParameter(String,String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@SneakyThrows\n    public static boolean checkConnectionParameter(String driver, String url, String username, String password) {\n        Properties connProp = new Properties();\n        connProp.put(\"driverClassName\", driver);\n        connProp.put(\"url\", url);\n        connProp.put(\"username\", username);\n        connProp.put(\"password\", password);\n\n        if (KylinConfig.getInstanceFromEnv().isSourceJdbcWhiteListEnabled() && !validateUrlByWhiteList(url)) {\n            log.warn(\"jdbc url white list check failed\");\n            return false;\n        }\n\n        try (val dataSource = BasicDataSourceFactory.createDataSource(connProp);\n                Connection conn = dataSource.getConnection()) {\n            return true;\n        } catch (Exception e) {\n            log.warn(\"jdbc connect check failed\", e);\n            return false;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "JdbcUtils.validateUrlByWhiteList(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static boolean validateUrlByWhiteList(String url) {\n        try {\n            KylinConfig config = KylinConfig.getInstanceFromEnv();\n            String scheme = null;\n\n            Matcher m = JDBC_SCHEMA_PATTERN.matcher(url);\n            if (m.find()) {\n                scheme = m.group();\n            }\n            if (StringUtils.isBlank(scheme) || !config.getSourceJdbcWhiteListSchemes().contains(scheme)) {\n                return false;\n            }\n\n            JdbcSourceValidationSettings settings = JdbcSourceValidationSettings.builder()\n                    .validUrlParamKeys(config.getSourceJdbcWhiteListUrlParamKeysByScheme(scheme)).build();\n\n            JdbcSourceConnectionValidator validator = (JdbcSourceConnectionValidator) ClassUtil\n                    .newInstance(config.getSourceJdbcWhiteListValidatorClassByScheme(scheme));\n\n            return validator.settings(settings).url(url).isValid();\n        } catch (Exception e) {\n            log.error(\"Error on validate url\", e);\n            return false;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "JdbcUtils.JDBC_SCHEMA_PATTERN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final Pattern JDBC_SCHEMA_PATTERN = Pattern.compile(\"(?<=jdbc:)[\\\\w\\\\-]+(?=:)\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "JdbcUtils.@Slf4j",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Slf4j",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "JdbcUtils.@SneakyThrows",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@SneakyThrows",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "org.apache.kylin.common.KylinConfig",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.KylinConfig",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "java.util.Properties",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Properties",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "org.apache.kylin.common.util.ClassUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.common.util.ClassUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "java.sql.Connection",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.sql.Connection",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "org.apache.kylin.sdk.datasource.security.JdbcSourceConnectionValidator",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.sdk.datasource.security.JdbcSourceConnectionValidator",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "lombok.extern.slf4j.Slf4j",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.extern.slf4j.Slf4j",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "org.apache.commons.dbcp2.BasicDataSourceFactory",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.dbcp2.BasicDataSourceFactory",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "lombok.val",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.val",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "org.apache.kylin.sdk.datasource.security.JdbcSourceValidationSettings",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.kylin.sdk.datasource.security.JdbcSourceValidationSettings",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "java.util.regex.Matcher",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Matcher",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "lombok.SneakyThrows",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.SneakyThrows",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "org.apache.commons.lang3.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.lang3.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtils.java",
+        "symbol": "java.util.regex.Pattern",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.regex.Pattern",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java",
+        "symbol": "AbstractJdbcSourceConnectionValidator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class AbstractJdbcSourceConnectionValidator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java",
+        "symbol": "AbstractJdbcSourceConnectionValidator.settings(JdbcSourceValidationSettings)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public JdbcSourceConnectionValidator settings(JdbcSourceValidationSettings settings) {\n        this.settings = settings;\n        return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java",
+        "symbol": "AbstractJdbcSourceConnectionValidator.url(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public JdbcSourceConnectionValidator url(String url) {\n        this.url = url;\n        return this;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java",
+        "symbol": "AbstractJdbcSourceConnectionValidator.url",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected String url;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java",
+        "symbol": "AbstractJdbcSourceConnectionValidator.settings",
+        "kind": "field",
+        "change_type": "added",
+        "description": "protected JdbcSourceValidationSettings settings;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/AbstractJdbcSourceConnectionValidator.java",
+        "symbol": "AbstractJdbcSourceConnectionValidator.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceConnectionValidator.java",
+        "symbol": "JdbcSourceConnectionValidator",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class JdbcSourceConnectionValidator added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceConnectionValidator.java",
+        "symbol": "JdbcSourceConnectionValidator.settings(JdbcSourceValidationSettings)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "JdbcSourceConnectionValidator settings(JdbcSourceValidationSettings settings);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceConnectionValidator.java",
+        "symbol": "JdbcSourceConnectionValidator.url(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "JdbcSourceConnectionValidator url(String url);",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceConnectionValidator.java",
+        "symbol": "JdbcSourceConnectionValidator.isValid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "boolean isValid();",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "JdbcSourceValidationSettings",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class JdbcSourceValidationSettings added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "JdbcSourceValidationSettings.validUrlParamKeys",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private Set<String> validUrlParamKeys;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "JdbcSourceValidationSettings.@Getter",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Getter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "JdbcSourceValidationSettings.@Builder",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Builder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "JdbcSourceValidationSettings.@AllArgsConstructor",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@AllArgsConstructor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "lombok.Builder",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.Builder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "lombok.AllArgsConstructor",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.AllArgsConstructor",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/main/java/org/apache/kylin/sdk/datasource/security/JdbcSourceValidationSettings.java",
+        "symbol": "lombok.Getter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import lombok.Getter",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/test/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidatorTest.java",
+        "symbol": "CommonJdbcSourceConnectionValidatorTest.testValidateFailed()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testValidateFailed() {\n        JdbcSourceValidationSettings settings = JdbcSourceValidationSettings.builder()\n                .validUrlParamKeys(Sets.newHashSet(\"q1\", \"q2\", \"q3\"))\n                .build();\n\n        {\n            CommonJdbcSourceConnectionValidator validator = new CommonJdbcSourceConnectionValidator();\n            validator.settings(settings).url(\"\");\n            assertFalse(validator.isValid());\n        }\n        {\n            CommonJdbcSourceConnectionValidator validator = new CommonJdbcSourceConnectionValidator();\n            validator.settings(settings).url(\"mysql://localhost:123/data_db\");\n            assertFalse(validator.isValid());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/common-service/src/test/java/org/apache/kylin/rest/source/CommonJdbcSourceConnectionValidatorTest.java",
+        "symbol": "CommonJdbcSourceConnectionValidatorTest.testValidate()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testValidate() {\n        JdbcSourceValidationSettings settings = JdbcSourceValidationSettings.builder()\n                .validUrlParamKeys(Sets.newHashSet(\"q1\", \"q2\", \"q3\"))\n                .build();\n\n        {\n            CommonJdbcSourceConnectionValidator validator = new CommonJdbcSourceConnectionValidator();\n            validator.settings(settings).url(\"jdbc:mysql://localhost:123/data_db?q1=v1&q2=v2&q3=v3\");\n            assertTrue(validator.isValid());\n        }\n        {\n            CommonJdbcSourceConnectionValidator validator = new CommonJdbcSourceConnectionValidator();\n            validator.settings(settings).url(\"jdbc:mysql://localhost:123/data_db?q1=v1&q2=v2&q4=v4\");\n            assertFalse(validator.isValid());\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/test/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtilsTest.java",
+        "symbol": "JdbcUtilsTest.setUp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Before\n    public void setUp() throws Exception {\n        createTestMetadata();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/test/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtilsTest.java",
+        "symbol": "JdbcUtilsTest.testValidateUrlByWhiteList_schemeCheck()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testValidateUrlByWhiteList_schemeCheck() {\n        overwriteSystemProp(\"kylin.source.jdbc.white-list.schemes\", \"mysql, postgresql\");\n        overwriteSystemProp(\"kylin.source.jdbc.white-list.mysql.validator-class\",\n                \"org.apache.kylin.sdk.datasource.framework.utils.JdbcUtilsTest$MockJdbcSourceConnectionValidator\");\n        overwriteSystemProp(\"kylin.source.jdbc.white-list.postgresql.validator-class\",\n                \"org.apache.kylin.sdk.datasource.framework.utils.JdbcUtilsTest$MockJdbcSourceConnectionValidator\");\n\n        // valid cases\n        assertTrue(JdbcUtils.validateUrlByWhiteList(\"jdbc:mysql://localhost:3306/db\"));\n        assertTrue(JdbcUtils.validateUrlByWhiteList(\"jdbc:postgresql://localhost:5433/db\"));\n\n        // invalid cases\n        assertFalse(JdbcUtils.validateUrlByWhiteList(\"xxx://localhost:3306/db\"));\n        assertFalse(JdbcUtils.validateUrlByWhiteList(\"jdbc:mongodb://localhost:1234/db\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/test/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtilsTest.java",
+        "symbol": "JdbcUtilsTest.tearDown()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@After\n    public void tearDown() throws Exception {\n        cleanupTestMetadata();\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/138_apache_kylin_21d98f3e/after/src/datasource-sdk/src/test/java/org/apache/kylin/sdk/datasource/framework/utils/JdbcUtilsTest.java",
+        "symbol": "JdbcUtilsTest$MockJdbcSourceConnectionValidator.isValid()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public boolean isValid() {\n            return true;\n        }",
+        "source": "tree-sitter"
+    }
+]

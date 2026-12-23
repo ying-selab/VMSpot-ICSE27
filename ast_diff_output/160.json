@@ -1,0 +1,316 @@
+[
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java",
+        "symbol": "ErrorHandlerImpl.escapeHTML(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "/**\n   * Very incomplete html escape that will escape the most common characters on error messages.\n   * This is to avoid pulling a full dependency to perform a compliant escape. Error messages\n   * are created by developers as such that they should not be to complex for logging.\n   */\n  private static String escapeHTML(String s) {\n    StringBuilder out = new StringBuilder(Math.max(16, s.length()));\n    for (int i = 0; i < s.length(); i++) {\n      char c = s.charAt(i);\n      if (c > 127 || c == '\"' || c == '\\'' || c == '<' || c == '>' || c == '&') {\n        out.append(\"&#\");\n        out.append((int) c);\n        out.append(';');\n      } else {\n        out.append(c);\n      }\n    }\n    return out.toString();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java",
+        "symbol": "io.vertx.ext.web.impl.Utils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.vertx.ext.web.impl.Utils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java",
+        "after_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java",
+        "symbol": "ErrorHandlerImpl.sendError(RoutingContext,String,int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private boolean sendError(RoutingContext context, String mime, int errorCode) {\n\n    final String title = \"An unexpected error occurred\";\n\n    final HttpServerResponse response = context.response();\n    final Throwable exception = context.failure();\n\n    final String errorMessage;\n\n    if (displayExceptionDetails) {\n      if (exception == null) {\n        errorMessage = response.getStatusMessage();\n      } else {\n        errorMessage = exception.getMessage();\n      }\n    } else {\n      errorMessage = response.getStatusMessage();\n    }\n\n    if (mime.startsWith(\"text/html\")) {\n      StringBuilder stack = null;\n      if (exception != null && displayExceptionDetails) {\n        stack = new StringBuilder();\n        for (StackTraceElement elem : exception.getStackTrace()) {\n          stack\n            .append(\"<li>\")\n            .append(escapeHTML(elem.toString()))\n            .append(\"</li>\");\n        }\n      }\n      response.putHeader(HttpHeaders.CONTENT_TYPE, \"text/html\");\n      response.end(\n        errorTemplate\n          .replace(\"{title}\", title)\n          .replace(\"{errorCode}\", Integer.toString(errorCode))\n          .replace(\"{errorMessage}\", htmlFormat(errorMessage))\n          .replace(\"{stackTrace}\", stack == null ? \"\" : stack.toString())\n      );\n      return true;\n    }\n\n    if (mime.startsWith(\"application/json\")) {\n      JsonObject jsonError = new JsonObject();\n      jsonError.put(\"error\", new JsonObject().put(\"code\", errorCode).put(\"message\", errorMessage));\n      if (exception != null && displayExceptionDetails) {\n        JsonArray stack = new JsonArray();\n        for (StackTraceElement elem : exception.getStackTrace()) {\n          stack.add(elem.toString());\n        }\n        jsonError.put(\"stack\", stack);\n      }\n      response.putHeader(HttpHeaders.CONTENT_TYPE, \"application/json\");\n      response.end(jsonError.encode());\n      return true;\n    }\n\n    if (mime.startsWith(\"text/plain\")) {\n      response.putHeader(HttpHeaders.CONTENT_TYPE, \"text/plain\");\n      StringBuilder sb = new StringBuilder();\n      sb.append(\"Error \");\n      sb.append(errorCode);\n      sb.append(\": \");\n      sb.append(errorMessage);\n      if (exception != null && displayExceptionDetails) {\n        for (StackTraceElement elem : exception.getStackTrace()) {\n          sb.append(\"\\tat \").append(elem).append(\"\\n\");\n        }\n      }\n      response.end(sb.toString());\n      return true;\n    }\n\n    return false;\n  }",
+        "after_fix": "private boolean sendError(RoutingContext context, String mime, int errorCode) {\n\n    final String title = \"An unexpected error occurred\";\n\n    final HttpServerResponse response = context.response();\n    final Throwable exception = context.failure();\n\n    final String errorMessage;\n\n    if (displayExceptionDetails) {\n      if (exception == null) {\n        errorMessage = response.getStatusMessage();\n      } else {\n        errorMessage = exception.getMessage();\n      }\n    } else {\n      errorMessage = response.getStatusMessage();\n    }\n\n    if (mime.startsWith(\"text/html\")) {\n      StringBuilder stack = null;\n      if (exception != null && displayExceptionDetails) {\n        stack = new StringBuilder();\n        for (StackTraceElement elem : exception.getStackTrace()) {\n          stack\n            .append(\"<li>\")\n            .append(Utils.escapeHTML(elem.toString()))\n            .append(\"</li>\");\n        }\n      }\n      response.putHeader(HttpHeaders.CONTENT_TYPE, \"text/html\");\n      response.end(\n        errorTemplate\n          .replace(\"{title}\", title)\n          .replace(\"{errorCode}\", Integer.toString(errorCode))\n          .replace(\"{errorMessage}\", htmlFormat(errorMessage))\n          .replace(\"{stackTrace}\", stack == null ? \"\" : stack.toString())\n      );\n      return true;\n    }\n\n    if (mime.startsWith(\"application/json\")) {\n      JsonObject jsonError = new JsonObject();\n      jsonError.put(\"error\", new JsonObject().put(\"code\", errorCode).put(\"message\", errorMessage));\n      if (exception != null && displayExceptionDetails) {\n        JsonArray stack = new JsonArray();\n        for (StackTraceElement elem : exception.getStackTrace()) {\n          stack.add(elem.toString());\n        }\n        jsonError.put(\"stack\", stack);\n      }\n      response.putHeader(HttpHeaders.CONTENT_TYPE, \"application/json\");\n      response.end(jsonError.encode());\n      return true;\n    }\n\n    if (mime.startsWith(\"text/plain\")) {\n      response.putHeader(HttpHeaders.CONTENT_TYPE, \"text/plain\");\n      StringBuilder sb = new StringBuilder();\n      sb.append(\"Error \");\n      sb.append(errorCode);\n      sb.append(\": \");\n      sb.append(errorMessage);\n      if (exception != null && displayExceptionDetails) {\n        for (StackTraceElement elem : exception.getStackTrace()) {\n          sb.append(\"\\tat \").append(elem).append(\"\\n\");\n        }\n      }\n      response.end(sb.toString());\n      return true;\n    }\n\n    return false;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java",
+        "after_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/ErrorHandlerImpl.java",
+        "symbol": "ErrorHandlerImpl.htmlFormat(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static String htmlFormat(String errorMessage) {\n    if (errorMessage == null) {\n      return \"\";\n    }\n\n    // step #1 (escape html entities)\n    String escaped = escapeHTML(errorMessage);\n    // step #2 (replace line endings with breaks)\n    return escaped.replaceAll(\"\\\\r?\\\\n\", \"<br>\");\n  }",
+        "after_fix": "private static String htmlFormat(String errorMessage) {\n    if (errorMessage == null) {\n      return \"\";\n    }\n\n    // step #1 (escape html entities)\n    String escaped = Utils.escapeHTML(errorMessage);\n    // step #2 (replace line endings with breaks)\n    return escaped.replaceAll(\"\\\\r?\\\\n\", \"<br>\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.vertx.core.http.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.netty.handler.codec.http.HttpResponseStatus.*",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import io.netty.handler.codec.http.HttpResponseStatus.*",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.ArrayList",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.ArrayList",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.netty.handler.codec.http.HttpResponseStatus.REQUESTED_RANGE_NOT_SATISFIABLE",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.handler.codec.http.HttpResponseStatus.REQUESTED_RANGE_NOT_SATISFIABLE",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.HttpServerResponse",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.vertx.core.http.HttpServerResponse",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.HttpVersion",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.vertx.core.http.HttpVersion",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.HttpMethod",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.vertx.core.http.HttpMethod",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.HttpServerRequest",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.vertx.core.http.HttpServerRequest",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.MimeMapping",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.vertx.core.http.MimeMapping",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.Collections",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Collections",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.netty.handler.codec.http.HttpResponseStatus.NOT_MODIFIED",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.handler.codec.http.HttpResponseStatus.NOT_MODIFIED",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.netty.handler.codec.http.HttpResponseStatus.FORBIDDEN",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.handler.codec.http.HttpResponseStatus.FORBIDDEN",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.Collection",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Collection",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.vertx.core.http.HttpHeaders",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.vertx.core.http.HttpHeaders",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.Objects",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Objects",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "io.netty.handler.codec.http.HttpResponseStatus.PARTIAL_CONTENT",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import io.netty.handler.codec.http.HttpResponseStatus.PARTIAL_CONTENT",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "after_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/handler/impl/StaticHandlerImpl.java",
+        "symbol": "StaticHandlerImpl.sendDirectoryListing(FileSystem,String,RoutingContext)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void sendDirectoryListing(FileSystem fileSystem, String dir, RoutingContext context) {\n    final HttpServerResponse response = context.response();\n\n    fileSystem.readDir(dir)\n      .onFailure(err -> {\n        if (!context.request().isEnded()) {\n          context.request().resume();\n        }\n        context.fail(err);\n      })\n      .onSuccess(list -> {\n\n        final List<MIMEHeader> accepts = context.parsedHeaders().accept();\n        String accept = \"text/plain\";\n        String file;\n\n        if (accepts != null) {\n          MIMEHeader header = context.parsedHeaders()\n            .findBestUserAcceptedIn(context.parsedHeaders().accept(), DIRECTORY_LISTING_ACCEPT);\n\n          if (header != null) {\n            accept = header.component() + \"/\" + header.subComponent();\n          }\n        }\n\n        switch (accept) {\n          case \"text/html\":\n            String normalizedDir = context.normalizedPath();\n            if (!normalizedDir.endsWith(\"/\")) {\n              normalizedDir += \"/\";\n            }\n\n            StringBuilder files = new StringBuilder(\"<ul id=\\\"files\\\">\");\n            Collections.sort(list);\n\n            for (String s : list) {\n              file = s.substring(s.lastIndexOf(File.separatorChar) + 1);\n              // skip dot files\n              if (!includeHidden && file.charAt(0) == '.') {\n                continue;\n              }\n              files.append(\"<li><a href=\\\"\");\n              files.append(normalizedDir);\n              files.append(file);\n              files.append(\"\\\" title=\\\"\");\n              files.append(file);\n              files.append(\"\\\">\");\n              files.append(file);\n              files.append(\"</a></li>\");\n            }\n\n            files.append(\"</ul>\");\n\n            // link to parent dir\n            int slashPos = 0;\n            for (int i = normalizedDir.length() - 2; i > 0; i--) {\n              if (normalizedDir.charAt(i) == '/') {\n                slashPos = i;\n                break;\n              }\n            }\n\n            String parent = \"<a href=\\\"\" + normalizedDir.substring(0, slashPos + 1) + \"\\\">..</a>\";\n\n            response\n              .putHeader(HttpHeaders.CONTENT_TYPE, \"text/html\")\n              .end(\n                directoryTemplate(fileSystem).replace(\"{directory}\", normalizedDir)\n                  .replace(\"{parent}\", parent)\n                  .replace(\"{files}\", files.toString()));\n            break;\n          case \"application/json\":\n            JsonArray json = new JsonArray();\n\n            for (String s : list) {\n              file = s.substring(s.lastIndexOf(File.separatorChar) + 1);\n              // skip dot files\n              if (!includeHidden && file.charAt(0) == '.') {\n                continue;\n              }\n              json.add(file);\n            }\n            response\n              .putHeader(HttpHeaders.CONTENT_TYPE, \"application/json\")\n              .end(json.encode());\n            break;\n          default:\n            StringBuilder buffer = new StringBuilder();\n\n            for (String s : list) {\n              file = s.substring(s.lastIndexOf(File.separatorChar) + 1);\n              // skip dot files\n              if (!includeHidden && file.charAt(0) == '.') {\n                continue;\n              }\n              buffer.append(file);\n              buffer.append('\\n');\n            }\n\n            response\n              .putHeader(HttpHeaders.CONTENT_TYPE, \"text/plain\")\n              .end(buffer.toString());\n        }\n    });\n  }",
+        "after_fix": "private void sendDirectoryListing(FileSystem fileSystem, String dir, RoutingContext context) {\n    final HttpServerResponse response = context.response();\n\n    fileSystem.readDir(dir)\n      .onFailure(err -> {\n        if (!context.request().isEnded()) {\n          context.request().resume();\n        }\n        context.fail(err);\n      })\n      .onSuccess(list -> {\n\n        final List<MIMEHeader> accepts = context.parsedHeaders().accept();\n        String accept = \"text/plain\";\n        String file;\n\n        if (accepts != null) {\n          MIMEHeader header = context.parsedHeaders()\n            .findBestUserAcceptedIn(context.parsedHeaders().accept(), DIRECTORY_LISTING_ACCEPT);\n\n          if (header != null) {\n            accept = header.component() + \"/\" + header.subComponent();\n          }\n        }\n\n        switch (accept) {\n          case \"text/html\":\n            String normalizedDir = context.normalizedPath();\n            if (!normalizedDir.endsWith(\"/\")) {\n              normalizedDir += \"/\";\n            }\n\n            StringBuilder files = new StringBuilder(\"<ul id=\\\"files\\\">\");\n            Collections.sort(list);\n\n            for (String s : list) {\n              file = s.substring(s.lastIndexOf(File.separatorChar) + 1);\n              // skip dot files\n              if (!includeHidden && file.charAt(0) == '.') {\n                continue;\n              }\n              files.append(\"<li><a href=\\\"\");\n              files.append(normalizedDir);\n              String encodedUriPath = Utils.encodeUriPath(file);\n              files.append(encodedUriPath);\n              files.append(\"\\\" title=\\\"\");\n              String escapedHTML = Utils.escapeHTML(file);\n              files.append(escapedHTML);\n              files.append(\"\\\">\");\n              files.append(escapedHTML);\n              files.append(\"</a></li>\");\n            }\n\n            files.append(\"</ul>\");\n\n            // link to parent dir\n            int slashPos = 0;\n            for (int i = normalizedDir.length() - 2; i > 0; i--) {\n              if (normalizedDir.charAt(i) == '/') {\n                slashPos = i;\n                break;\n              }\n            }\n\n            String parent = \"<a href=\\\"\" + normalizedDir.substring(0, slashPos + 1) + \"\\\">..</a>\";\n\n            response\n              .putHeader(HttpHeaders.CONTENT_TYPE, \"text/html\")\n              .end(\n                directoryTemplate(fileSystem).replace(\"{directory}\", normalizedDir)\n                  .replace(\"{parent}\", parent)\n                  .replace(\"{files}\", files.toString()));\n            break;\n          case \"application/json\":\n            JsonArray json = new JsonArray();\n\n            for (String s : list) {\n              file = s.substring(s.lastIndexOf(File.separatorChar) + 1);\n              // skip dot files\n              if (!includeHidden && file.charAt(0) == '.') {\n                continue;\n              }\n              json.add(file);\n            }\n            response\n              .putHeader(HttpHeaders.CONTENT_TYPE, \"application/json\")\n              .end(json.encode());\n            break;\n          default:\n            StringBuilder buffer = new StringBuilder();\n\n            for (String s : list) {\n              file = s.substring(s.lastIndexOf(File.separatorChar) + 1);\n              // skip dot files\n              if (!includeHidden && file.charAt(0) == '.') {\n                continue;\n              }\n              buffer.append(file);\n              buffer.append('\\n');\n            }\n\n            response\n              .putHeader(HttpHeaders.CONTENT_TYPE, \"text/plain\")\n              .end(buffer.toString());\n        }\n    });\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java",
+        "symbol": "Utils.isAllowedForPath(byte)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isAllowedForPath(byte c) {\n    return (c >= 'a' && c <= 'z')\n      || (c >= 'A' && c <= 'Z')\n      || (c >= '0' && c <= '9')\n      || '-' == c || '.' == c || '_' == c || '~' == c || '!' == c || '$' == c || '&' == c || '\\'' == c\n      || '(' == c || ')' == c || '*' == c || '+' == c || ',' == c || ';' == c || '=' == c || ':' == c\n      || '@' == c || '/' == c;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java",
+        "symbol": "Utils.encodeUriPath(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Encode the given URI path by replacing special characters as defined by RFC3986.\n   * Adapted from Spring <a href=\"https://github.com/spring-projects/spring-framework/blob/16edf9867a143f95cefadb7b2115dcbbf624e176/spring-web/src/main/java/org/springframework/web/util/UriUtils.java#L179\">UriUtils</a> code.\n   */\n  public static String encodeUriPath(String path) {\n    byte[] bytes = path.getBytes(StandardCharsets.UTF_8);\n    boolean needsReplacement = false;\n    for (byte b : bytes) {\n      if (isAllowedForPath(b)) {\n        needsReplacement = true;\n        break;\n      }\n    }\n    if (!needsReplacement) {\n      return path;\n    }\n    return replaceCharactersForUriPath(bytes);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java",
+        "symbol": "Utils.replaceCharactersForUriPath(byte[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String replaceCharactersForUriPath(byte[] bytes) {\n    // Create a buffer at least twice as big as the original byte array length.\n    // BAOS would double the buffer size the first time the min capacity is bigger than the current length anyway.\n    ByteArrayOutputStream baos = new ByteArrayOutputStream(2 * bytes.length);\n    for (byte b : bytes) {\n      if (isAllowedForPath(b)) {\n        baos.write(b);\n      } else {\n        baos.write('%');\n        baos.write(Character.toUpperCase(Character.forDigit((b >> 4) & 0xF, 16)));\n        baos.write(Character.toUpperCase(Character.forDigit(b & 0xF, 16)));\n      }\n    }\n    return baos.toString(StandardCharsets.UTF_8);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java",
+        "symbol": "Utils.escapeHTML(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n   * Very incomplete html escape that will escape the most common characters on error messages.\n   * This is to avoid pulling a full dependency to perform a compliant escape. Error messages\n   * are created by developers as such that they should not be to complex for logging.\n   */\n  public static String escapeHTML(String s) {\n    StringBuilder out = new StringBuilder(Math.max(16, s.length()));\n    for (int i = 0; i < s.length(); i++) {\n      char c = s.charAt(i);\n      if (c > 127 || c == '\"' || c == '\\'' || c == '<' || c == '>' || c == '&') {\n        out.append(\"&#\");\n        out.append((int) c);\n        out.append(';');\n      } else {\n        out.append(c);\n      }\n    }\n    return out.toString();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java",
+        "symbol": "java.nio.charset.StandardCharsets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.StandardCharsets",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/main/java/io/vertx/ext/web/impl/Utils.java",
+        "symbol": "java.io.ByteArrayOutputStream",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.io.ByteArrayOutputStream",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "symbol": "StaticHandlerTest.testDirectoryListingHtmlCustomTemplate(String,String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void testDirectoryListingHtmlCustomTemplate(String dirTemplateFile, String path, String parentLink, String files) throws Exception {\n    stat.setDirectoryListing(true);\n\n\n    String directoryTemplate = vertx.fileSystem().readFileBlocking(dirTemplateFile).toString();\n\n    String expected = directoryTemplate.replace(\"{directory}\", path).replace(\"{parent}\", parentLink).replace(\"{files}\", files);\n\n    testRequest(HttpMethod.GET, path, req -> req.putHeader(\"accept\", \"text/html\"), resp -> resp.bodyHandler(buff -> {\n      assertEquals(\"text/html\", resp.headers().get(\"content-type\"));\n      String sBuff = buff.toString();\n      assertEquals(expected, sBuff);\n      testComplete();\n    }), 200, \"OK\", null);\n    await();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "symbol": "StaticHandlerTest.testCustomDirectoryListingHtmlEscaping()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void testCustomDirectoryListingHtmlEscaping() throws Exception {\n    Assume.assumeFalse(PlatformDependent.isWindows());\n\n    File testDir = new File(\"target/test-classes/webroot/dirxss\");\n    Files.createDirectories(testDir.toPath());\n    File dangerousFile = new File(testDir, \"<img src=x onerror=alert('XSS-FILE')>.txt\");\n    Path dangerousFilePath = dangerousFile.toPath();\n    Files.deleteIfExists(dangerousFilePath);\n    Files.createFile(dangerousFilePath);\n\n    stat.setDirectoryListing(true);\n\n    testDirectoryListingHtmlCustomTemplate(\n      \"META-INF/vertx/web/vertx-web-directory.html\",\n      \"/dirxss/\",\n      \"<a href=\\\"/\\\">..</a>\",\n      \"<ul id=\\\"files\\\"><li><a href=\\\"/dirxss/%3Cimg%20src=x%20onerror=alert('XSS-FILE')%3E.txt\\\" title=\\\"&#60;img src=x onerror=alert(&#39;XSS-FILE&#39;)&#62;.txt\\\">&#60;img src=x onerror=alert(&#39;XSS-FILE&#39;)&#62;.txt</a></li></ul>\");\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "symbol": "StaticHandlerTest.testDirectoryListingHtmlCustomTemplate(String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void testDirectoryListingHtmlCustomTemplate(String dirTemplateFile) throws Exception {\n    stat.setDirectoryListing(true);\n\n\n    String directoryTemplate = vertx.fileSystem().readFileBlocking(dirTemplateFile).toString();\n\n    String parentLink = \"<a href=\\\"/\\\">..</a>\";\n    String files = \"<ul id=\\\"files\\\"><li><a href=\\\"/somedir2/foo2.json\\\" title=\\\"foo2.json\\\">foo2.json</a></li>\" +\n      \"<li><a href=\\\"/somedir2/somepage.html\\\" title=\\\"somepage.html\\\">somepage.html</a></li>\" +\n      \"<li><a href=\\\"/somedir2/somepage2.html\\\" title=\\\"somepage2.html\\\">somepage2.html</a></li></ul>\";\n\n    String expected = directoryTemplate.replace(\"{directory}\", \"/somedir2/\").replace(\"{parent}\", parentLink).replace(\"{files}\", files);\n\n    testRequest(HttpMethod.GET, \"/somedir2/\", req -> req.putHeader(\"accept\", \"text/html\"), resp -> resp.bodyHandler(buff -> {\n      assertEquals(\"text/html\", resp.headers().get(\"content-type\"));\n      String sBuff = buff.toString();\n      assertEquals(expected, sBuff);\n      testComplete();\n    }), 200, \"OK\", null);\n    await();\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "after_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "symbol": "StaticHandlerTest.testDirectoryListingHtml()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testDirectoryListingHtml() throws Exception {\n    stat.setDirectoryListing(true);\n\n    testDirectoryListingHtmlCustomTemplate(\"META-INF/vertx/web/vertx-web-directory.html\");\n  }",
+        "after_fix": "@Test\n  public void testDirectoryListingHtml() throws Exception {\n    stat.setDirectoryListing(true);\n\n    testDirectoryListingHtmlCustomTemplate(\"META-INF/vertx/web/vertx-web-directory.html\", \"/somedir2/\", \"<a href=\\\"/\\\">..</a>\", \"<ul id=\\\"files\\\"><li><a href=\\\"/somedir2/foo2.json\\\" title=\\\"foo2.json\\\">foo2.json</a></li>\" +\n      \"<li><a href=\\\"/somedir2/somepage.html\\\" title=\\\"somepage.html\\\">somepage.html</a></li>\" +\n      \"<li><a href=\\\"/somedir2/somepage2.html\\\" title=\\\"somepage2.html\\\">somepage2.html</a></li></ul>\");\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/before/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "after_path": "file_dataset/160_vert-x3_vertx-web_121d09c1/after/vertx-web/src/test/java/io/vertx/ext/web/tests/handler/StaticHandlerTest.java",
+        "symbol": "StaticHandlerTest.testCustomDirectoryListingHtml()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n  public void testCustomDirectoryListingHtml() throws Exception {\n    stat.setDirectoryListing(true);\n    String dirTemplate = \"custom_dir_template.html\";\n    stat.setDirectoryTemplate(dirTemplate);\n\n    testDirectoryListingHtmlCustomTemplate(dirTemplate);\n  }",
+        "after_fix": "@Test\n  public void testCustomDirectoryListingHtml() throws Exception {\n    stat.setDirectoryListing(true);\n    String dirTemplate = \"custom_dir_template.html\";\n    stat.setDirectoryTemplate(dirTemplate);\n\n    testDirectoryListingHtmlCustomTemplate(dirTemplate, \"/somedir2/\", \"<a href=\\\"/\\\">..</a>\", \"<ul id=\\\"files\\\"><li><a href=\\\"/somedir2/foo2.json\\\" title=\\\"foo2.json\\\">foo2.json</a></li>\" +\n      \"<li><a href=\\\"/somedir2/somepage.html\\\" title=\\\"somepage.html\\\">somepage.html</a></li>\" +\n      \"<li><a href=\\\"/somedir2/somepage2.html\\\" title=\\\"somepage2.html\\\">somepage2.html</a></li></ul>\");\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

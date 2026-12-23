@@ -1,0 +1,28 @@
+[
+    {
+        "before_path": "file_dataset/074_HubSpot_jinjava_66df351e/before/src/main/java/com/hubspot/jinjava/el/ext/JinjavaBeanELResolver.java",
+        "after_path": "file_dataset/074_HubSpot_jinjava_66df351e/after/src/main/java/com/hubspot/jinjava/el/ext/JinjavaBeanELResolver.java",
+        "symbol": "JinjavaBeanELResolver.getValue(ELContext,Object,Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n  public Object getValue(ELContext context, Object base, Object property) {\n    Object result = super.getValue(context, base, validatePropertyName(property));\n    return result instanceof Class ? null : result;\n  }",
+        "after_fix": "@Override\n  public Object getValue(ELContext context, Object base, Object property) {\n    if (isRestrictedClass(base)) {\n      return null;\n    }\n    Object result = super.getValue(context, base, validatePropertyName(property));\n    return result instanceof Class ? null : result;\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/074_HubSpot_jinjava_66df351e/after/src/test/java/com/hubspot/jinjava/el/ext/JinjavaBeanELResolverTest.java",
+        "symbol": "JinjavaBeanELResolverTest.itDoesNotAllowAccessingPropertiesOfInterpreter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void itDoesNotAllowAccessingPropertiesOfInterpreter() {\n    try (\n      AutoCloseableSupplier.AutoCloseableImpl<JinjavaInterpreter> c = JinjavaInterpreter\n        .closeablePushCurrent(interpreter)\n        .get()\n    ) {\n      assertThat(jinjavaBeanELResolver.getValue(elContext, interpreter, \"config\"))\n        .isNull();\n    }\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/074_HubSpot_jinjava_66df351e/after/src/test/java/com/hubspot/jinjava/interpret/JinjavaInterpreterTest.java",
+        "symbol": "JinjavaInterpreterTest.itDoesNotAllowAccessingPropertiesOfInterpreter()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  public void itDoesNotAllowAccessingPropertiesOfInterpreter() {\n    assertThat(jinjava.render(\"{{ ____int3rpr3t3r____.config }}\", new HashMap<>()))\n      .isEqualTo(\"\");\n  }",
+        "source": "tree-sitter"
+    }
+]

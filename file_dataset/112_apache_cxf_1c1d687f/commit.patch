@@ -1,0 +1,13 @@
+diff --git a/core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java b/core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java
+index cb4f9ba8807..5c8a1768146 100644
+--- a/core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java
++++ b/core/src/main/java/org/apache/cxf/io/DelayedCachedOutputStreamCleaner.java
+@@ -119,7 +119,7 @@ private void clean(Collection<DelayedCloseable> closeables) {
+                 final DelayedCloseable next = iterator.next();
+                 try {
+                     iterator.remove();
+-                    LOG.warning("Unclosed (leaked?) stream detected: " + next.closeable);
++                    LOG.warning("Unclosed (leaked?) stream detected: " + next.closeable.hashCode());
+                     next.closeable.close();
+                 } catch (final IOException | RuntimeException ex) {
+                     LOG.warning("Unable to close (leaked?) stream: " + ex.getMessage());

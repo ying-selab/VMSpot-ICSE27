@@ -1,0 +1,45 @@
+{
+  "fix_commit": "86f0a7864f2bdd991d5e24e6844ddabfce0aa6de",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "server-spi-private/src/main/java/org/keycloak/broker/provider/AbstractIdentityProvider.java"
+    },
+    {
+      "status": "M",
+      "path": "server-spi-private/src/main/java/org/keycloak/forms/login/LoginFormsProvider.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/authentication/actiontoken/idpverifyemail/IdpVerifyAccountLinkActionTokenHandler.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpConfirmLinkAuthenticator.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpEmailVerificationAuthenticator.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/authentication/authenticators/broker/IdpReviewProfileAuthenticator.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/forms/login/freemarker/FreeMarkerLoginFormsProvider.java"
+    },
+    {
+      "status": "M",
+      "path": "services/src/main/java/org/keycloak/services/messages/Messages.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/main/java/org/keycloak/testsuite/pages/IdpConfirmLinkPage.java"
+    },
+    {
+      "status": "M",
+      "path": "testsuite/integration-arquillian/tests/base/src/test/java/org/keycloak/testsuite/broker/AbstractFirstBrokerLoginTest.java"
+    }
+  ]
+}

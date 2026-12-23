@@ -1,0 +1,104 @@
+[
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayBeanFactoryResolver.resolve(EvaluationContext,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n\t\tpublic Object resolve(EvaluationContext context, String beanName) throws AccessException {\n\t\t\tif (SYSTEM_ENVIRONMENT_BEAN_NAME.equals(beanName) || SYSTEM_PROPERTIES_BEAN_NAME.equals(beanName)) {\n\t\t\t\tthrow new AccessException(beanName\n\t\t\t\t\t\t+ \" is not accessible when spring.cloud.gateway.restrictive-property-accessor.enabled=true\");\n\t\t\t}\n\t\t\treturn super.resolve(context, beanName);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayBeanFactoryResolver.GatewayBeanFactoryResolver(BeanFactory)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public GatewayBeanFactoryResolver(BeanFactory beanFactory) {\n\t\t\tsuper(beanFactory);\n\t\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayBeanFactoryResolver.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "org.springframework.expression.AccessException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.expression.AccessException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "org.springframework.context.ConfigurableApplicationContext.SYSTEM_PROPERTIES_BEAN_NAME",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.context.ConfigurableApplicationContext.SYSTEM_PROPERTIES_BEAN_NAME",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "org.springframework.context.ConfigurableApplicationContext.SYSTEM_ENVIRONMENT_BEAN_NAME",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.springframework.context.ConfigurableApplicationContext.SYSTEM_ENVIRONMENT_BEAN_NAME",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/before/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "after_path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java",
+        "symbol": "ShortcutConfigurable$GatewayEvaluationContext.GatewayEvaluationContext(BeanFactory)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public GatewayEvaluationContext(BeanFactory beanFactory) {\n\t\t\tthis.beanFactoryResolver = new BeanFactoryResolver(beanFactory);\n\t\t\tEnvironment env = beanFactory.getBean(Environment.class);\n\t\t\tboolean restrictive = env.getProperty(\"spring.cloud.gateway.restrictive-property-accessor.enabled\",\n\t\t\t\t\tBoolean.class, true);\n\t\t\tif (restrictive) {\n\t\t\t\tdelegate = SimpleEvaluationContext.forPropertyAccessors(new RestrictivePropertyAccessor())\n\t\t\t\t\t.withMethodResolvers((context, targetObject, name, argumentTypes) -> null)\n\t\t\t\t\t.withAssignmentDisabled()\n\t\t\t\t\t.build();\n\t\t\t}\n\t\t\telse {\n\t\t\t\tdelegate = SimpleEvaluationContext.forReadOnlyDataBinding().build();\n\t\t\t}\n\t\t}",
+        "after_fix": "public GatewayEvaluationContext(BeanFactory beanFactory) {\n\t\t\tthis.beanFactoryResolver = new ShortcutConfigurable.GatewayBeanFactoryResolver(beanFactory);\n\t\t\tEnvironment env = beanFactory.getBean(Environment.class);\n\t\t\tboolean restrictive = env.getProperty(\"spring.cloud.gateway.restrictive-property-accessor.enabled\",\n\t\t\t\t\tBoolean.class, true);\n\t\t\tif (restrictive) {\n\t\t\t\tdelegate = SimpleEvaluationContext.forPropertyAccessors(new RestrictivePropertyAccessor())\n\t\t\t\t\t.withMethodResolvers((context, targetObject, name, argumentTypes) -> null)\n\t\t\t\t\t.withAssignmentDisabled()\n\t\t\t\t\t.build();\n\t\t\t}\n\t\t\telse {\n\t\t\t\tdelegate = SimpleEvaluationContext.forReadOnlyDataBinding().build();\n\t\t\t}\n\t\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/actuate/GatewayControllerEndpointTests.java",
+        "symbol": "GatewayControllerEndpointTests.testPostInvalidSpelRouteDefinition()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void testPostInvalidSpelRouteDefinition() {\n\t\tRouteDefinition testRouteDefinition = new RouteDefinition();\n\t\ttestRouteDefinition.setUri(URI.create(\"http://example.org\"));\n\n\t\tFilterDefinition prefixPathFilterDefinition = new FilterDefinition(\"PrefixPath=/test-path\");\n\t\tFilterDefinition redirectToFilterDefinition = new FilterDefinition(\n\t\t\t\t\"AddResponseHeader=#{ @systemProperties['user.home'] ?: 'n.a' }\");\n\t\ttestRouteDefinition.setFilters(Arrays.asList(prefixPathFilterDefinition, redirectToFilterDefinition));\n\n\t\tPredicateDefinition hostRoutePredicateDefinition = new PredicateDefinition(\"Host=myhost.org\");\n\t\tPredicateDefinition methodRoutePredicateDefinition = new PredicateDefinition(\"Method=GET\");\n\t\ttestRouteDefinition.setPredicates(Arrays.asList(hostRoutePredicateDefinition, methodRoutePredicateDefinition));\n\n\t\ttestClient.post()\n\t\t\t.uri(\"http://localhost:\" + port + \"/actuator/gateway/routes/test-route\")\n\t\t\t.accept(MediaType.APPLICATION_JSON)\n\t\t\t.body(BodyInserters.fromValue(testRouteDefinition))\n\t\t\t.exchange()\n\t\t\t.expectStatus()\n\t\t\t.isCreated();\n\t\t// The refresh will try and create the new route but this should fail with an\n\t\t// exception due to\n\t\t// the invalid SpEL expression\n\t\t// The HTTP request still returns a 200 because all this is doing is firing an\n\t\t// event and it\n\t\t// is a \"fire and forget\" operation\n\t\ttestClient.post()\n\t\t\t.uri(\"http://localhost:\" + port + \"/actuator/gateway/refresh\")\n\t\t\t.exchange()\n\t\t\t.expectStatus()\n\t\t\t.isOk();\n\n\t\t// Check to make sure the route was not actually created\n\t\ttestClient.get()\n\t\t\t.uri(\"http://localhost:\" + port + \"/actuator/gateway/routes\")\n\t\t\t.exchange()\n\t\t\t.expectStatus()\n\t\t\t.isOk()\n\t\t\t.expectBodyList(Map.class)\n\t\t\t.consumeWith(result -> {\n\t\t\t\tList<Map> responseBody = result.getResponseBody();\n\t\t\t\tassertThat(responseBody).extracting(\"route_id\").doesNotContain(\"test-route\");\n\t\t\t});\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/before/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableNonRestrictiveTests.java",
+        "after_path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableNonRestrictiveTests.java",
+        "symbol": "ShortcutConfigurableNonRestrictiveTests.testNormalizeDefaultTypeWithSpelAndPropertyReferenceEnabled()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelAndPropertyReferenceEnabled() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"barproperty\", \"#{@bar.getInt}\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tMap<String, Object> map = ShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\tassertThat(map).isNotNull().containsEntry(\"barproperty\", 42).containsEntry(\"arg1\", \"val1\");\n\t}",
+        "after_fix": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelAndPropertyReferenceEnabled() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"barproperty\", \"#{@bar.property}\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tMap<String, Object> map = ShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\tassertThat(map).isNotNull().containsEntry(\"barproperty\", 42).containsEntry(\"arg1\", \"val1\");\n\t}",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java",
+        "symbol": "ShortcutConfigurableTests.testNormalizeDefaultTypeWithSpelSystemPropertiesFails()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelSystemPropertiesFails() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"bean\", \"#{ @systemProperties['user.home'] ?: 'n.a' }\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tassertThatThrownBy(() -> {\n\t\t\tShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\t}).isInstanceOf(SpelEvaluationException.class);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java",
+        "symbol": "ShortcutConfigurableTests.testNormalizeDefaultTypeWithSpelEnvironmentVariablesFails()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelEnvironmentVariablesFails() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"bean\", \"#{ @systemEnvironment['user.home'] ?: 'n.a' }\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tassertThatThrownBy(() -> {\n\t\t\tShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\t}).isInstanceOf(SpelEvaluationException.class);\n\t}",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/before/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java",
+        "after_path": "file_dataset/119_spring-cloud_spring-cloud-gateway_b2b75c60/after/spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java",
+        "symbol": "ShortcutConfigurableTests.testNormalizeDefaultTypeWithSpelAndInvalidPropertyReferenceFails()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelAndInvalidPropertyReferenceFails() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"barproperty\", \"#{@bar.getInt}\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tassertThatThrownBy(() -> {\n\t\t\tShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\t}).isInstanceOf(SpelEvaluationException.class);\n\t}",
+        "after_fix": "@Test\n\tpublic void testNormalizeDefaultTypeWithSpelAndInvalidPropertyReferenceFails() {\n\t\tparser = new SpelExpressionParser();\n\t\tShortcutConfigurable shortcutConfigurable = new ShortcutConfigurable() {\n\t\t\t@Override\n\t\t\tpublic List<String> shortcutFieldOrder() {\n\t\t\t\treturn Arrays.asList(\"bean\", \"arg1\");\n\t\t\t}\n\t\t};\n\t\tMap<String, String> args = new HashMap<>();\n\t\targs.put(\"barproperty\", \"#{@bar.property}\");\n\t\targs.put(\"arg1\", \"val1\");\n\t\tassertThatThrownBy(() -> {\n\t\t\tShortcutType.DEFAULT.normalize(args, shortcutConfigurable, parser, this.beanFactory);\n\t\t}).isInstanceOf(SpelEvaluationException.class)\n\t\t\t.hasMessageContaining(\"Property or field 'property' cannot be found\");\n\t}",
+        "source": "tree-sitter+gumtree"
+    }
+]

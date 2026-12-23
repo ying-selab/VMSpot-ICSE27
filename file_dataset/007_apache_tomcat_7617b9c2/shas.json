@@ -1,0 +1,21 @@
+{
+  "fix_commit": "7617b9c247bc77ed0444dd69adcd8aa48777886c",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/webresources/AbstractArchiveResourceSet.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/webresources/AbstractResourceSet.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/catalina/webresources/DirResourceSet.java"
+    },
+    {
+      "status": "M",
+      "path": "test/org/apache/catalina/webresources/AbstractTestResourceSet.java"
+    }
+  ]
+}

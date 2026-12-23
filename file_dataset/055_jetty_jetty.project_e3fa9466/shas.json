@@ -1,0 +1,13 @@
+{
+  "fix_commit": "e3fa9466633db6bf36e0eb0d17e3de166c788ede",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "jetty-server/src/main/java/org/eclipse/jetty/server/HttpInput.java"
+    },
+    {
+      "status": "M",
+      "path": "jetty-servlet/src/test/java/org/eclipse/jetty/servlet/GzipHandlerTest.java"
+    }
+  ]
+}

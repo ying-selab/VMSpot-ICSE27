@@ -1,0 +1,74 @@
+[
+    {
+        "path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.replace(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n        public String replace(String name) {\n          return null;\n        }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.noopFilter",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final Filter noopFilter =\n      new Filter() {\n        @Override\n        public String replace(String name) {\n          return null;\n        }\n      };",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.@Override",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@Override",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "org.simpleframework.xml.filter.Filter",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.simpleframework.xml.filter.Filter",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/070_minio_minio-java_f7a98d06/before/api/src/main/java/io/minio/Xml.java",
+        "after_path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.unmarshal(Class<? extends T>,Reader)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * This unmarshal method will read the contents of the XML document from the provided source and\n   * populate the object with the values deserialized.\n   */\n  public static <T> T unmarshal(Class<? extends T> type, Reader source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy());\n      return serializer.read(type, source);\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "after_fix": "/**\n   * This unmarshal method will read the contents of the XML document from the provided source and\n   * populate the object with the values deserialized.\n   */\n  public static <T> T unmarshal(Class<? extends T> type, Reader source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy(), noopFilter);\n      return serializer.read(type, source);\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/070_minio_minio-java_f7a98d06/before/api/src/main/java/io/minio/Xml.java",
+        "after_path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.unmarshal(Class<? extends T>,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * This unmarshal method will read the contents of the XML document from the provided source and\n   * populate the object with the values deserialized.\n   */\n  public static <T> T unmarshal(Class<? extends T> type, String source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy());\n      return serializer.read(type, new StringReader(source));\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "after_fix": "/**\n   * This unmarshal method will read the contents of the XML document from the provided source and\n   * populate the object with the values deserialized.\n   */\n  public static <T> T unmarshal(Class<? extends T> type, String source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy(), noopFilter);\n      return serializer.read(type, new StringReader(source));\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/070_minio_minio-java_f7a98d06/before/api/src/main/java/io/minio/Xml.java",
+        "after_path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.validate(Class,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * This validate method will validate the contents of the XML document against the specified XML\n   * class schema.\n   */\n  public static boolean validate(Class type, String source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy());\n      return serializer.validate(type, source);\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "after_fix": "/**\n   * This validate method will validate the contents of the XML document against the specified XML\n   * class schema.\n   */\n  public static boolean validate(Class type, String source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy(), noopFilter);\n      return serializer.validate(type, source);\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/070_minio_minio-java_f7a98d06/before/api/src/main/java/io/minio/Xml.java",
+        "after_path": "file_dataset/070_minio_minio-java_f7a98d06/after/api/src/main/java/io/minio/Xml.java",
+        "symbol": "Xml.marshal(Object)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n   * This marshal method will traverse the provided object checking for field annotations in order\n   * to compose the XML data.\n   */\n  public static String marshal(Object source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy(), new Format(0));\n      StringWriter writer = new StringWriter();\n      serializer.write(source, writer);\n      return writer.toString();\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "after_fix": "/**\n   * This marshal method will traverse the provided object checking for field annotations in order\n   * to compose the XML data.\n   */\n  public static String marshal(Object source) throws XmlParserException {\n    try {\n      Serializer serializer = new Persister(new AnnotationStrategy(), noopFilter, new Format(0));\n      StringWriter writer = new StringWriter();\n      serializer.write(source, writer);\n      return writer.toString();\n    } catch (Exception e) {\n      throw new XmlParserException(e);\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    }
+]

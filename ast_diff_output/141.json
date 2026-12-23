@@ -1,0 +1,30 @@
+[
+    {
+        "path": "file_dataset/141_apache_felix-dev_499518f5/after/http/webconsoleplugin/src/main/java/org/apache/felix/http/webconsoleplugin/impl/HttpServicePlugin.java",
+        "symbol": "HttpServicePlugin.getRequestPath(HttpServletRequest)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private String getRequestPath(final HttpServletRequest request) {\n        final int pos = request.getPathInfo().indexOf(\"/\", 1);\n        return request.getContextPath()\n            .concat(request.getServletPath())\n            .concat(pos == -1 ? request.getPathInfo() : request.getPathInfo().substring(0, pos));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/141_apache_felix-dev_499518f5/before/http/webconsoleplugin/src/main/java/org/apache/felix/http/webconsoleplugin/impl/HttpServicePlugin.java",
+        "after_path": "file_dataset/141_apache_felix-dev_499518f5/after/http/webconsoleplugin/src/main/java/org/apache/felix/http/webconsoleplugin/impl/HttpServicePlugin.java",
+        "symbol": "HttpServicePlugin.doPost(HttpServletRequest,HttpServletResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void doPost(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {\n        final String test = this.getTestPath(request);\n        final String path = request.getContextPath().concat(request.getServletPath()).concat(request.getPathInfo());\n        final String redirectTo = test == null ? path : path.concat(\"?\").concat(ATTR_TEST).concat(\"=\").concat(URLEncoder.encode(test, StandardCharsets.UTF_8));\n\n        response.sendRedirect(redirectTo);\n    }",
+        "after_fix": "@Override\n    protected void doPost(final HttpServletRequest request, final HttpServletResponse response) throws ServletException, IOException {\n        final String test = this.getTestPath(request);\n        final String path = this.getRequestPath(request);\n        final String redirectTo = test == null ? path : path.concat(\"?\").concat(ATTR_TEST).concat(\"=\").concat(URLEncoder.encode(test, StandardCharsets.UTF_8));\n\n        response.sendRedirect(redirectTo);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/141_apache_felix-dev_499518f5/before/http/webconsoleplugin/src/main/java/org/apache/felix/http/webconsoleplugin/impl/HttpServicePlugin.java",
+        "after_path": "file_dataset/141_apache_felix-dev_499518f5/after/http/webconsoleplugin/src/main/java/org/apache/felix/http/webconsoleplugin/impl/HttpServicePlugin.java",
+        "symbol": "HttpServicePlugin.doGet(HttpServletRequest,HttpServletResponse)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    protected void doGet(final HttpServletRequest req, final HttpServletResponse resp) throws IOException {\n        final RuntimeDTO dto = this.runtime.getRuntimeDTO();\n\n        final PrintWriter pw = resp.getWriter();\n\n        String path = req.getContextPath() + req.getServletPath();\n        if ( req.getPathInfo() != null ) {\n            path = path + req.getPathInfo();\n        }\n        printForm(pw, this.getTestPath(req), path);\n\n        printRuntimeDetails(pw, dto.serviceDTO);\n\n        printPreprocessorDetails(pw, dto.preprocessorDTOs);\n    \n        for(final ServletContextDTO ctxDto : dto.servletContextDTOs ) {\n            printContextDetails(pw, ctxDto);\n        }\n        printFailedPreprocessorDetails(pw, dto);\n        for(final FailedServletContextDTO ctxDto : dto.failedServletContextDTOs ) {\n            printFailedContextDetails(pw, ctxDto);\n        }\n        printFailedServletDetails(pw, dto);\n        printFailedFilterDetails(pw, dto);\n        printFailedResourceDetails(pw, dto);\n        printFailedErrorPageDetails(pw, dto);\n        printFailedListenerDetails(pw, dto);\n\n        pw.println(\"<br/>\");\n    }",
+        "after_fix": "@Override\n    protected void doGet(final HttpServletRequest req, final HttpServletResponse resp) throws IOException {\n        final RuntimeDTO dto = this.runtime.getRuntimeDTO();\n\n        final PrintWriter pw = resp.getWriter();\n\n        final String path = this.getRequestPath(req);\n        printForm(pw, this.getTestPath(req), path);\n\n        printRuntimeDetails(pw, dto.serviceDTO);\n\n        printPreprocessorDetails(pw, dto.preprocessorDTOs);\n\n        for(final ServletContextDTO ctxDto : dto.servletContextDTOs ) {\n            printContextDetails(pw, ctxDto);\n        }\n        printFailedPreprocessorDetails(pw, dto);\n        for(final FailedServletContextDTO ctxDto : dto.failedServletContextDTOs ) {\n            printFailedContextDetails(pw, ctxDto);\n        }\n        printFailedServletDetails(pw, dto);\n        printFailedFilterDetails(pw, dto);\n        printFailedResourceDetails(pw, dto);\n        printFailedErrorPageDetails(pw, dto);\n        printFailedListenerDetails(pw, dto);\n\n        pw.println(\"<br/>\");\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,42 @@
+diff --git a/components/org.wso2.carbon.identity.client.attestation.filter/src/main/java/org/wso2/carbon/identity/client/attestation/filter/ClientAttestationProxy.java b/components/org.wso2.carbon.identity.client.attestation.filter/src/main/java/org/wso2/carbon/identity/client/attestation/filter/ClientAttestationProxy.java
+index 54c2c89b077..4e17820081c 100644
+--- a/components/org.wso2.carbon.identity.client.attestation.filter/src/main/java/org/wso2/carbon/identity/client/attestation/filter/ClientAttestationProxy.java
++++ b/components/org.wso2.carbon.identity.client.attestation.filter/src/main/java/org/wso2/carbon/identity/client/attestation/filter/ClientAttestationProxy.java
+@@ -122,8 +122,7 @@ public void handleMessage(Message message) {
+                     } else {
+                         /* In order for client attestation to be enabled it requires API-based authentication to be
+                          enabled. Therefore, if API-based authentication is disabled, client attestation is disabled.*/
+-                        clientAttestationContext = new ClientAttestationContext();
+-                        clientAttestationContext.setAttestationEnabled(false);
++                        clientAttestationContext = new ClientAttestationContext(false);
+                         clientAttestationContext.setAttested(false);
+                     }
+                     // Set the client attestation context in the HTTP request.
+diff --git a/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/authz/OAuth2AuthzEndpoint.java b/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/authz/OAuth2AuthzEndpoint.java
+index 06534582797..99795eb2f92 100644
+--- a/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/authz/OAuth2AuthzEndpoint.java
++++ b/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/authz/OAuth2AuthzEndpoint.java
+@@ -4653,8 +4653,7 @@ private ClientAttestationContext getClientAttestationContext(HttpServletRequest
+         if (clientAttestationContextObj instanceof ClientAttestationContext) {
+             clientAttestationContext = (ClientAttestationContext) clientAttestationContextObj;
+         } else {
+-            clientAttestationContext = new ClientAttestationContext();
+-            clientAttestationContext.setAttestationEnabled(false);
++            clientAttestationContext = new ClientAttestationContext(false);
+             clientAttestationContext.setAttested(false);
+         }
+         return clientAttestationContext;
+diff --git a/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/par/OAuth2ParEndpoint.java b/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/par/OAuth2ParEndpoint.java
+index 86f8a36378f..eea97da9ddc 100644
+--- a/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/par/OAuth2ParEndpoint.java
++++ b/components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/par/OAuth2ParEndpoint.java
+@@ -457,8 +457,7 @@ private ClientAttestationContext getClientAttestationContext(HttpServletRequest
+         if (clientAttestationContextObj instanceof ClientAttestationContext) {
+             clientAttestationContext = (ClientAttestationContext) clientAttestationContextObj;
+         } else {
+-            clientAttestationContext = new ClientAttestationContext();
+-            clientAttestationContext.setAttestationEnabled(false);
++            clientAttestationContext = new ClientAttestationContext(false);
+             clientAttestationContext.setAttested(false);
+         }
+         return clientAttestationContext;

@@ -1,0 +1,25 @@
+{
+  "fix_commit": "6d710d482a6785b069e35022e81758953afc21ff",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotatedMethod.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-core/src/main/java/org/springframework/core/annotation/AnnotationsScanner.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-core/src/test/java/org/springframework/core/annotation/AnnotatedMethodTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-core/src/test/java/org/springframework/core/annotation/MergedAnnotationsTests.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-web/src/test/java/org/springframework/web/method/HandlerMethodTests.java"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "fix_commit": "ac1d642b4d86f10a02d75974055baf2a4b2025ac",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "h2o-core/src/main/java/water/jdbc/SQLManager.java"
+    },
+    {
+      "status": "M",
+      "path": "h2o-core/src/test/java/water/jdbc/SQLManagerTest.java"
+    }
+  ]
+}

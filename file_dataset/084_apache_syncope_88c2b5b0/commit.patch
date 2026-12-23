@@ -1,0 +1,651 @@
+diff --git a/core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java b/core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java
+index e8f1297d496..0f37b8c89f6 100644
+--- a/core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java
++++ b/core/provisioning-java/src/main/java/org/apache/syncope/core/provisioning/java/job/AbstractSchedTaskJobDelegate.java
+@@ -156,7 +156,7 @@ public void execute(
+             execution.setStatus(TaskJob.Status.SUCCESS.name());
+ 
+             result = AuditElements.Result.SUCCESS;
+-        } catch (JobExecutionException e) {
++        } catch (SecurityException | JobExecutionException e) {
+             LOG.error("While executing task {}", taskKey, e);
+             result = AuditElements.Result.FAILURE;
+ 
+diff --git a/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java b/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java
+new file mode 100644
+index 00000000000..ece31ad6119
+--- /dev/null
++++ b/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/GroovySandbox.java
+@@ -0,0 +1,52 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one
++ * or more contributor license agreements.  See the NOTICE file
++ * distributed with this work for additional information
++ * regarding copyright ownership.  The ASF licenses this file
++ * to you under the Apache License, Version 2.0 (the
++ * "License"); you may not use this file except in compliance
++ * with the License.  You may obtain a copy of the License at
++ *
++ *   http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing,
++ * software distributed under the License is distributed on an
++ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
++ * KIND, either express or implied.  See the License for the
++ * specific language governing permissions and limitations
++ * under the License.
++ */
++package org.apache.syncope.core.spring.implementation;
++
++import org.aspectj.lang.ProceedingJoinPoint;
++import org.aspectj.lang.annotation.Around;
++import org.aspectj.lang.annotation.Aspect;
++import org.jenkinsci.plugins.scriptsecurity.sandbox.Whitelist;
++import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.SandboxInterceptor;
++import org.kohsuke.groovy.sandbox.GroovyInterceptor;
++import org.slf4j.Logger;
++import org.slf4j.LoggerFactory;
++
++@Aspect
++public class GroovySandbox {
++
++    protected static final Logger LOG = LoggerFactory.getLogger(GroovySandbox.class);
++
++    protected final Whitelist whitelist;
++
++    public GroovySandbox(final Whitelist whitelist) {
++        this.whitelist = whitelist;
++    }
++
++    @Around("execution(* *(..))")
++    public Object around(final ProceedingJoinPoint joinPoint) throws Throwable {
++        GroovyInterceptor interceptor = new SandboxInterceptor(whitelist);
++        try {
++            interceptor.register();
++
++            return joinPoint.proceed();
++        } finally {
++            interceptor.unregister();
++        }
++    }
++}
+diff --git a/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java b/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java
+index f86cdacb6bf..24a216caaf9 100644
+--- a/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java
++++ b/core/spring/src/main/java/org/apache/syncope/core/spring/implementation/ImplementationManager.java
+@@ -18,6 +18,7 @@
+  */
+ package org.apache.syncope.core.spring.implementation;
+ 
++import groovy.grape.GrabAnnotationTransformation;
+ import groovy.lang.GroovyClassLoader;
+ import java.lang.reflect.Modifier;
+ import java.lang.reflect.ParameterizedType;
+@@ -26,6 +27,7 @@
+ import java.util.HashMap;
+ import java.util.Map;
+ import java.util.Optional;
++import java.util.Set;
+ import java.util.function.Consumer;
+ import java.util.function.Supplier;
+ import org.apache.commons.lang3.tuple.Pair;
+@@ -36,6 +38,7 @@
+ import org.apache.syncope.common.lib.policy.PushCorrelationRuleConf;
+ import org.apache.syncope.common.lib.report.ReportConf;
+ import org.apache.syncope.common.lib.types.IdRepoImplementationType;
++import org.apache.syncope.common.lib.types.ImplementationEngine;
+ import org.apache.syncope.common.lib.types.ImplementationTypesHolder;
+ import org.apache.syncope.core.persistence.api.entity.Implementation;
+ import org.apache.syncope.core.provisioning.api.ImplementationLookup;
+@@ -46,13 +49,26 @@
+ import org.apache.syncope.core.provisioning.api.rules.PushCorrelationRule;
+ import org.apache.syncope.core.provisioning.api.serialization.POJOHelper;
+ import org.apache.syncope.core.spring.ApplicationContextProvider;
++import org.codehaus.groovy.control.CompilerConfiguration;
++import org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist;
++import org.jenkinsci.plugins.scriptsecurity.sandbox.groovy.RejectASTTransformsCustomizer;
++import org.kohsuke.groovy.sandbox.SandboxTransformer;
++import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
+ 
+ public final class ImplementationManager {
+ 
+-    private static final GroovyClassLoader GROOVY_CLASSLOADER = new GroovyClassLoader();
++    private static final GroovyClassLoader GROOVY_CLASSLOADER;
+ 
+     private static final Map<String, Class<?>> CLASS_CACHE = Collections.synchronizedMap(new HashMap<>());
+ 
++    static {
++        CompilerConfiguration cc = new CompilerConfiguration();
++        cc.addCompilationCustomizers(new RejectASTTransformsCustomizer(), new SandboxTransformer());
++        cc.setDisabledGlobalASTTransformations(Set.of(GrabAnnotationTransformation.class.getName()));
++
++        GROOVY_CLASSLOADER = new GroovyClassLoader(Thread.currentThread().getContextClassLoader(), cc);
++    }
++
+     @SuppressWarnings("unchecked")
+     public static Optional<ReportJobDelegate> buildReportJobDelegate(
+             final Implementation impl,
+@@ -75,7 +91,7 @@ public static Optional<ReportJobDelegate> buildReportJobDelegate(
+                     return Optional.empty();
+                 }
+ 
+-                ReportJobDelegate report = build(clazz, true, cacheGetter, cachePutter);
++                ReportJobDelegate report = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);
+                 report.setConf(conf);
+                 return Optional.of(report);
+         }
+@@ -102,7 +118,7 @@ public static Optional<AccountRule> buildAccountRule(
+                     return Optional.empty();
+                 }
+ 
+-                AccountRule rule = build(clazz, true, cacheGetter, cachePutter);
++                AccountRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);
+                 rule.setConf(conf);
+                 return Optional.of(rule);
+         }
+@@ -129,7 +145,7 @@ public static Optional<PasswordRule> buildPasswordRule(
+                     return Optional.empty();
+                 }
+ 
+-                PasswordRule rule = build(clazz, true, cacheGetter, cachePutter);
++                PasswordRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);
+                 rule.setConf(conf);
+                 return Optional.of(rule);
+         }
+@@ -157,7 +173,7 @@ public static Optional<PullCorrelationRule> buildPullCorrelationRule(
+                     return Optional.empty();
+                 }
+ 
+-                PullCorrelationRule rule = build(clazz, true, cacheGetter, cachePutter);
++                PullCorrelationRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);
+                 rule.setConf(conf);
+                 return Optional.of(rule);
+         }
+@@ -185,7 +201,7 @@ public static Optional<PushCorrelationRule> buildPushCorrelationRule(
+                     return Optional.empty();
+                 }
+ 
+-                PushCorrelationRule rule = build(clazz, true, cacheGetter, cachePutter);
++                PushCorrelationRule rule = build(clazz, true, impl.getEngine(), cacheGetter, cachePutter);
+                 rule.setConf(conf);
+                 return Optional.of(rule);
+         }
+@@ -251,15 +267,27 @@ private static <T> Pair<Class<T>, Boolean> getClass(final Implementation impl) t
+         return Pair.of((Class<T>) clazz, false);
+     }
+ 
++    private static <T> T createBean(final Class<T> clazz, final ImplementationEngine engine) {
++        T bean = ApplicationContextProvider.getBeanFactory().createBean(clazz);
++        if (engine == ImplementationEngine.GROOVY) {
++            AspectJProxyFactory factory = new AspectJProxyFactory(bean);
++            factory.addAspect(new GroovySandbox(
++                    ApplicationContextProvider.getApplicationContext().getBean(Blacklist.class)));
++            bean = factory.getProxy();
++        }
++        return bean;
++    }
++
+     @SuppressWarnings("unchecked")
+     public static <T> T build(final Implementation impl) throws ClassNotFoundException {
+-        return (T) ApplicationContextProvider.getBeanFactory().createBean(getClass(impl).getLeft());
++        return createBean((Class<T>) getClass(impl).getLeft(), impl.getEngine());
+     }
+ 
+     @SuppressWarnings("unchecked")
+     private static <T> T build(
+             final Class<T> clazz,
+             final boolean classCached,
++            final ImplementationEngine engine,
+             final Supplier<T> cacheGetter,
+             final Consumer<T> cachePutter) {
+ 
+@@ -271,7 +299,7 @@ private static <T> T build(
+             instance = cacheGetter.get();
+         }
+         if (instance == null) {
+-            instance = ApplicationContextProvider.getBeanFactory().createBean(clazz);
++            instance = createBean(clazz, engine);
+ 
+             if (perContext) {
+                 cachePutter.accept(instance);
+@@ -286,7 +314,7 @@ public static <T> T build(final Implementation impl, final Supplier<T> cacheGett
+ 
+         Pair<Class<T>, Boolean> clazz = getClass(impl);
+ 
+-        return build(clazz.getLeft(), clazz.getRight(), cacheGetter, cachePutter);
++        return build(clazz.getLeft(), clazz.getRight(), impl.getEngine(), cacheGetter, cachePutter);
+     }
+ 
+     public static Class<?> purge(final String implementation) {
+diff --git a/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java b/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java
+index 14874401a14..ece1679733f 100644
+--- a/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java
++++ b/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityContext.java
+@@ -21,6 +21,10 @@
+ import com.nimbusds.jose.JOSEException;
+ import com.nimbusds.jose.JWSAlgorithm;
+ import com.nimbusds.jose.KeyLengthException;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.InputStreamReader;
++import java.io.Reader;
+ import java.security.NoSuchAlgorithmException;
+ import java.security.spec.InvalidKeySpecException;
+ import org.apache.syncope.common.lib.types.CipherAlgorithm;
+@@ -32,6 +36,7 @@
+ import org.apache.syncope.core.spring.policy.DefaultRuleEnforcer;
+ import org.apache.syncope.core.spring.security.jws.AccessTokenJWSSigner;
+ import org.apache.syncope.core.spring.security.jws.AccessTokenJWSVerifier;
++import org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ import org.springframework.beans.factory.config.BeanDefinition;
+@@ -39,10 +44,13 @@
+ import org.springframework.boot.context.properties.EnableConfigurationProperties;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
++import org.springframework.context.annotation.EnableAspectJAutoProxy;
+ import org.springframework.context.annotation.Role;
++import org.springframework.core.io.ResourceLoader;
+ import org.springframework.security.config.core.GrantedAuthorityDefaults;
+ 
+ @EnableConfigurationProperties(SecurityProperties.class)
++@EnableAspectJAutoProxy(proxyTargetClass = false)
+ @Configuration(proxyBeanMethods = false)
+ public class SecurityContext {
+ 
+@@ -146,4 +154,16 @@ public RuleEnforcer ruleEnforcer(final RealmDAO realmDAO) {
+     public ApplicationContextProvider applicationContextProvider() {
+         return new ApplicationContextProvider();
+     }
++
++    @ConditionalOnMissingBean
++    @Bean
++    public Blacklist groovyBlackList(final ResourceLoader resourceLoader, final SecurityProperties props)
++            throws IOException {
++
++        try (InputStream in = resourceLoader.getResource(props.getGroovyBlacklist()).getInputStream();
++                Reader reader = new InputStreamReader(in)) {
++
++            return new Blacklist(reader);
++        }
++    }
+ }
+diff --git a/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java b/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java
+index 734fba8d65a..c5d9690117d 100644
+--- a/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java
++++ b/core/spring/src/main/java/org/apache/syncope/core/spring/security/SecurityProperties.java
+@@ -100,6 +100,8 @@ public void setUseLenientSaltSizeCheck(final boolean useLenientSaltSizeCheck) {
+ 
+     private String secretKey;
+ 
++    private String groovyBlacklist = "classpath:META-INF/groovy.blacklist";
++
+     private final DigesterProperties digester = new DigesterProperties();
+ 
+     public String getAdminUser() {
+@@ -174,6 +176,14 @@ public void setSecretKey(final String secretKey) {
+         this.secretKey = secretKey;
+     }
+ 
++    public String getGroovyBlacklist() {
++        return groovyBlacklist;
++    }
++
++    public void setGroovyBlacklist(final String groovyBlacklist) {
++        this.groovyBlacklist = groovyBlacklist;
++    }
++
+     public DigesterProperties getDigester() {
+         return digester;
+     }
+diff --git a/core/spring/src/test/java/org/apache/syncope/core/spring/SpringTestConfiguration.java b/core/spring/src/test/java/org/apache/syncope/core/spring/SpringTestConfiguration.java
+index e8348007d62..8db7bf7fa63 100644
+--- a/core/spring/src/test/java/org/apache/syncope/core/spring/SpringTestConfiguration.java
++++ b/core/spring/src/test/java/org/apache/syncope/core/spring/SpringTestConfiguration.java
+@@ -18,12 +18,19 @@
+  */
+ package org.apache.syncope.core.spring;
+ 
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.InputStreamReader;
++import java.io.Reader;
+ import org.apache.syncope.core.provisioning.api.ImplementationLookup;
+ import org.apache.syncope.core.spring.security.DummyImplementationLookup;
++import org.jenkinsci.plugins.scriptsecurity.sandbox.blacklists.Blacklist;
+ import org.springframework.context.annotation.Bean;
+ import org.springframework.context.annotation.Configuration;
++import org.springframework.context.annotation.EnableAspectJAutoProxy;
+ import org.springframework.context.annotation.Primary;
+ 
++@EnableAspectJAutoProxy(proxyTargetClass = false)
+ @Configuration(proxyBeanMethods = false)
+ public class SpringTestConfiguration {
+ 
+@@ -37,4 +44,13 @@ public ApplicationContextProvider applicationContextProvider() {
+     public ImplementationLookup implementationLookup() {
+         return new DummyImplementationLookup();
+     }
++
++    @Bean
++    public Blacklist groovyBlackList() throws IOException {
++        try (InputStream is = getClass().getResourceAsStream("/META-INF/groovy.blacklist");
++                Reader reader = new InputStreamReader(is);) {
++
++            return new Blacklist(reader);
++        }
++    }
+ }
+diff --git a/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/GroovySandboxTest.java b/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/GroovySandboxTest.java
+new file mode 100644
+index 00000000000..9586d5ad90f
+--- /dev/null
++++ b/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/GroovySandboxTest.java
+@@ -0,0 +1,69 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one
++ * or more contributor license agreements.  See the NOTICE file
++ * distributed with this work for additional information
++ * regarding copyright ownership.  The ASF licenses this file
++ * to you under the Apache License, Version 2.0 (the
++ * "License"); you may not use this file except in compliance
++ * with the License.  You may obtain a copy of the License at
++ *
++ *   http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing,
++ * software distributed under the License is distributed on an
++ * "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
++ * KIND, either express or implied.  See the License for the
++ * specific language governing permissions and limitations
++ * under the License.
++ */
++package org.apache.syncope.core.spring.implementation;
++
++import static org.junit.jupiter.api.Assertions.assertThrows;
++import static org.junit.jupiter.api.Assertions.assertTrue;
++import static org.mockito.Mockito.mock;
++import static org.mockito.Mockito.when;
++
++import org.apache.cxf.helpers.IOUtils;
++import org.apache.syncope.common.lib.types.ImplementationEngine;
++import org.apache.syncope.core.persistence.api.entity.Implementation;
++import org.apache.syncope.core.provisioning.api.macro.MacroActions;
++import org.apache.syncope.core.spring.SpringTestConfiguration;
++import org.junit.jupiter.api.Test;
++import org.junit.jupiter.api.condition.EnabledOnOs;
++import org.junit.jupiter.api.condition.OS;
++import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
++
++@SpringJUnitConfig(classes = { SpringTestConfiguration.class })
++class GroovySandboxTest {
++
++    @Test
++    void processBuilder() throws Exception {
++        Implementation impl = mock(Implementation.class);
++        when(impl.getKey()).thenReturn("processBuilder");
++        when(impl.getEngine()).thenReturn(ImplementationEngine.GROOVY);
++        when(impl.getBody()).thenReturn(IOUtils.toString(
++                getClass().getResourceAsStream("/ProcessBuilderMacroActions.groovy")));
++
++        MacroActions actions = ImplementationManager.build(impl);
++
++        SecurityException e = assertThrows(
++                SecurityException.class, () -> actions.afterAll(new StringBuilder()));
++        assertTrue(e.getMessage().contains("Insecure call to 'new java.lang.ProcessBuilder java.lang.String[]'"));
++    }
++
++    @EnabledOnOs(OS.LINUX)
++    @Test
++    void bash() throws Exception {
++        Implementation impl = mock(Implementation.class);
++        when(impl.getKey()).thenReturn("bash");
++        when(impl.getEngine()).thenReturn(ImplementationEngine.GROOVY);
++        when(impl.getBody()).thenReturn(IOUtils.toString(
++                getClass().getResourceAsStream("/BashMacroActions.groovy")));
++
++        MacroActions actions = ImplementationManager.build(impl);
++
++        SecurityException e = assertThrows(
++                SecurityException.class, () -> actions.afterAll(new StringBuilder()));
++        assertTrue(e.getMessage().contains("Insecure call to 'new java.io.File java.lang.String'"));
++    }
++}
+diff --git a/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/ImplementationManagerTest.java b/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/PasswordRuleTest.java
+similarity index 98%
+rename from core/spring/src/test/java/org/apache/syncope/core/spring/implementation/ImplementationManagerTest.java
+rename to core/spring/src/test/java/org/apache/syncope/core/spring/implementation/PasswordRuleTest.java
+index d6b4d21944f..d7edb9723da 100644
+--- a/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/ImplementationManagerTest.java
++++ b/core/spring/src/test/java/org/apache/syncope/core/spring/implementation/PasswordRuleTest.java
+@@ -36,7 +36,7 @@
+ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+ 
+ @SpringJUnitConfig(classes = { SpringTestConfiguration.class })
+-public class ImplementationManagerTest {
++public class PasswordRuleTest {
+ 
+     public static DefaultPasswordRuleConf createBaseDefaultPasswordRuleConf() {
+         DefaultPasswordRuleConf baseDefaultPasswordRuleConf = new DefaultPasswordRuleConf();
+diff --git a/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java b/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java
+index 576b5a3686b..50ea8be8284 100644
+--- a/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java
++++ b/core/spring/src/test/java/org/apache/syncope/core/spring/security/PasswordGeneratorTest.java
+@@ -25,7 +25,7 @@
+ import org.apache.syncope.common.lib.policy.DefaultPasswordRuleConf;
+ import org.apache.syncope.core.provisioning.api.serialization.POJOHelper;
+ import org.apache.syncope.core.spring.SpringTestConfiguration;
+-import org.apache.syncope.core.spring.implementation.ImplementationManagerTest;
++import org.apache.syncope.core.spring.implementation.PasswordRuleTest;
+ import org.junit.jupiter.api.Test;
+ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+ 
+@@ -36,7 +36,7 @@ public class PasswordGeneratorTest {
+ 
+     @Test
+     public void digit() {
+-        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();
++        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();
+         pwdRuleConf.setDigit(1);
+         TestImplementation passwordRule = new TestImplementation();
+         passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));
+@@ -48,7 +48,7 @@ public void digit() {
+ 
+     @Test
+     public void alphabetical() {
+-        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();
++        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();
+         pwdRuleConf.setAlphabetical(1);
+         TestImplementation passwordRule = new TestImplementation();
+         passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));
+@@ -60,7 +60,7 @@ public void alphabetical() {
+ 
+     @Test
+     public void lowercase() {
+-        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();
++        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();
+         pwdRuleConf.setLowercase(1);
+         TestImplementation passwordRule = new TestImplementation();
+         passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));
+@@ -72,7 +72,7 @@ public void lowercase() {
+ 
+     @Test
+     public void uppercase() {
+-        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();
++        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();
+         pwdRuleConf.setUppercase(1);
+         TestImplementation passwordRule = new TestImplementation();
+         passwordRule.setBody(POJOHelper.serialize(pwdRuleConf));
+@@ -84,7 +84,7 @@ public void uppercase() {
+ 
+     @Test
+     public void special() {
+-        DefaultPasswordRuleConf pwdRuleConf = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();
++        DefaultPasswordRuleConf pwdRuleConf = PasswordRuleTest.createBaseDefaultPasswordRuleConf();
+         pwdRuleConf.setSpecial(1);
+         pwdRuleConf.getSpecialChars().add('@');
+         pwdRuleConf.getSpecialChars().add('!');
+@@ -102,7 +102,7 @@ public void issueSYNCOPE678() {
+         String password = passwordGenerator.generate(List.of());
+         assertNotNull(password);
+ 
+-        DefaultPasswordRuleConf pwdRuleConf1 = ImplementationManagerTest.createBaseDefaultPasswordRuleConf();
++        DefaultPasswordRuleConf pwdRuleConf1 = PasswordRuleTest.createBaseDefaultPasswordRuleConf();
+         pwdRuleConf1.setMinLength(0);
+         TestImplementation passwordRule = new TestImplementation();
+         passwordRule.setBody(POJOHelper.serialize(pwdRuleConf1));
+diff --git a/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java b/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java
+index d692c320d42..b04427a3409 100644
+--- a/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java
++++ b/fit/core-reference/src/test/java/org/apache/syncope/fit/core/MacroTaskITCase.java
+@@ -25,8 +25,10 @@
+ import static org.junit.jupiter.api.Assertions.assertTrue;
+ import static org.junit.jupiter.api.Assertions.fail;
+ 
++import java.io.IOException;
+ import java.nio.charset.StandardCharsets;
+ import java.util.Locale;
++import java.util.UUID;
+ import java.util.concurrent.TimeUnit;
+ import javax.ws.rs.core.Response;
+ import org.apache.commons.io.IOUtils;
+@@ -74,6 +76,27 @@ public class MacroTaskITCase extends AbstractITCase {
+         TCA.setPrinterName("aprinter112");
+     }
+ 
++    private static void createMacroActionsIfNeeded(final String key, final ImplementationEngine engine,
++            final String body) {
++        ImplementationTO macroActions = null;
++        try {
++            macroActions = IMPLEMENTATION_SERVICE.read(IdRepoImplementationType.MACRO_ACTIONS, key);
++        } catch (SyncopeClientException e) {
++            if (e.getType().getResponseStatus() == Response.Status.NOT_FOUND) {
++                macroActions = new ImplementationTO();
++                macroActions.setKey(key);
++                macroActions.setEngine(engine);
++                macroActions.setType(IdRepoImplementationType.MACRO_ACTIONS);
++                macroActions.setBody(body);
++                Response response = IMPLEMENTATION_SERVICE.create(macroActions);
++                macroActions = IMPLEMENTATION_SERVICE.read(
++                        macroActions.getType(), response.getHeaderString(RESTHeaders.RESOURCE_KEY));
++                assertNotNull(macroActions.getKey());
++            }
++        }
++        assertNotNull(macroActions);
++    }
++
+     @BeforeAll
+     public static void testCommandsSetup() throws Exception {
+         CommandITCase.testCommandSetup();
+@@ -98,24 +121,10 @@ public static void testCommandsSetup() throws Exception {
+         }
+         assertNotNull(transformer);
+ 
+-        ImplementationTO macroActions = null;
+-        try {
+-            macroActions = IMPLEMENTATION_SERVICE.read(IdRepoImplementationType.MACRO_ACTIONS,
+-                    TestMacroActions.class.getSimpleName());
+-        } catch (SyncopeClientException e) {
+-            if (e.getType().getResponseStatus() == Response.Status.NOT_FOUND) {
+-                macroActions = new ImplementationTO();
+-                macroActions.setKey(TestMacroActions.class.getSimpleName());
+-                macroActions.setEngine(ImplementationEngine.JAVA);
+-                macroActions.setType(IdRepoImplementationType.MACRO_ACTIONS);
+-                macroActions.setBody(TestMacroActions.class.getName());
+-                Response response = IMPLEMENTATION_SERVICE.create(macroActions);
+-                macroActions = IMPLEMENTATION_SERVICE.read(
+-                        macroActions.getType(), response.getHeaderString(RESTHeaders.RESOURCE_KEY));
+-                assertNotNull(macroActions.getKey());
+-            }
+-        }
+-        assertNotNull(macroActions);
++        createMacroActionsIfNeeded(
++                TestMacroActions.class.getSimpleName(),
++                ImplementationEngine.JAVA,
++                TestMacroActions.class.getName());
+ 
+         if (MACRO_TASK_KEY == null) {
+             MACRO_TASK_KEY = TASK_SERVICE.<MacroTaskTO>search(
+@@ -174,8 +183,8 @@ public void execute() {
+         parent.setValue("/odd");
+ 
+         int preExecs = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().size();
+-        ExecTO execution = TASK_SERVICE.execute(new ExecSpecs.Builder().key(MACRO_TASK_KEY).build(), form);
+-        assertNotNull(execution.getExecutor());
++        ExecTO exec = TASK_SERVICE.execute(new ExecSpecs.Builder().key(MACRO_TASK_KEY).build(), form);
++        assertNotNull(exec.getExecutor());
+ 
+         await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {
+             try {
+@@ -185,7 +194,7 @@ public void execute() {
+             }
+         });
+ 
+-        ExecTO exec = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().get(preExecs);
++        exec = TASK_SERVICE.read(TaskType.MACRO, MACRO_TASK_KEY, true).getExecutions().get(preExecs);
+         assertEquals(ExecStatus.SUCCESS.name(), exec.getStatus());
+ 
+         AnyObjectTO printer = ANY_OBJECT_SERVICE.read(PRINTER, TCA.getPrinterName());
+@@ -264,4 +273,61 @@ public void cantExecute() {
+             assertEquals(ClientExceptionType.DelegatedAdministration, e.getType());
+         }
+     }
++
++    @Test
++    public void groovySecuritySandbox() throws IOException {
++        createMacroActionsIfNeeded(
++                "ProcessBuilderMacroActions",
++                ImplementationEngine.GROOVY,
++                IOUtils.toString(
++                        getClass().getResourceAsStream("/ProcessBuilderMacroActions.groovy"), StandardCharsets.UTF_8));
++
++        MacroTaskTO task = new MacroTaskTO();
++        task.setName("groovySecuritySandbox" + UUID.randomUUID().toString());
++        task.setActive(true);
++        task.setRealm("/odd");
++        task.setMacroActions("ProcessBuilderMacroActions");
++
++        Response response = TASK_SERVICE.create(TaskType.MACRO, task);
++        String firstTaskKey = response.getHeaderString(RESTHeaders.RESOURCE_KEY);
++        assertNotNull(firstTaskKey);
++        TASK_SERVICE.execute(new ExecSpecs.Builder().key(firstTaskKey).build());
++
++        ExecTO exec = await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {
++            try {
++                return TASK_SERVICE.read(TaskType.MACRO, firstTaskKey, true).getExecutions().get(0);
++            } catch (Exception e) {
++                return null;
++            }
++        }, e -> e != null && !"JOB_FIRED".equals(e.getStatus()));
++        assertEquals(ExecStatus.FAILURE.name(), exec.getStatus());
++        assertTrue(exec.getMessage().startsWith("java.lang.SecurityException: Insecure call to"));
++
++        createMacroActionsIfNeeded(
++                "BashMacroActions",
++                ImplementationEngine.GROOVY,
++                IOUtils.toString(
++                        getClass().getResourceAsStream("/BashMacroActions.groovy"), StandardCharsets.UTF_8));
++
++        task = new MacroTaskTO();
++        task.setName("groovySecuritySandbox" + UUID.randomUUID().toString());
++        task.setActive(true);
++        task.setRealm("/odd");
++        task.setMacroActions("BashMacroActions");
++
++        response = TASK_SERVICE.create(TaskType.MACRO, task);
++        String secondTaskKey = response.getHeaderString(RESTHeaders.RESOURCE_KEY);
++        assertNotNull(secondTaskKey);
++        TASK_SERVICE.execute(new ExecSpecs.Builder().key(firstTaskKey).build());
++
++        exec = await().atMost(MAX_WAIT_SECONDS, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {
++            try {
++                return TASK_SERVICE.read(TaskType.MACRO, firstTaskKey, true).getExecutions().get(0);
++            } catch (Exception e) {
++                return null;
++            }
++        }, e -> e != null && !"JOB_FIRED".equals(e.getStatus()));
++        assertEquals(ExecStatus.FAILURE.name(), exec.getStatus());
++        assertTrue(exec.getMessage().startsWith("java.lang.SecurityException: Insecure call to"));
++    }
+ }

@@ -1,0 +1,36 @@
+[
+    {
+        "path": "file_dataset/167_apache_zeppelin_e4633730/after/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java",
+        "symbol": "java.net.URLDecoder",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.URLDecoder",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/167_apache_zeppelin_e4633730/after/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java",
+        "symbol": "java.nio.charset.StandardCharsets",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.nio.charset.StandardCharsets",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/167_apache_zeppelin_e4633730/before/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java",
+        "after_path": "file_dataset/167_apache_zeppelin_e4633730/after/jdbc/src/main/java/org/apache/zeppelin/jdbc/JDBCInterpreter.java",
+        "symbol": "JDBCInterpreter.validateConnectionUrl(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void validateConnectionUrl(String url) {\n    if (containsIgnoreCase(url, ALLOW_LOAD_LOCAL_IN_FILE_NAME) ||\n        containsIgnoreCase(url, AUTO_DESERIALIZE) ||\n        containsIgnoreCase(url, ALLOW_LOCAL_IN_FILE_NAME) ||\n        containsIgnoreCase(url, ALLOW_URL_IN_LOCAL_IN_FILE_NAME)) {\n      throw new IllegalArgumentException(\"Connection URL contains sensitive configuration\");\n    }\n  }",
+        "after_fix": "private void validateConnectionUrl(String url) {\n    String decodedUrl;\n    decodedUrl = URLDecoder.decode(url, StandardCharsets.UTF_8);\n\n    if (containsIgnoreCase(decodedUrl, ALLOW_LOAD_LOCAL_IN_FILE_NAME) ||\n            containsIgnoreCase(decodedUrl, AUTO_DESERIALIZE) ||\n            containsIgnoreCase(decodedUrl, ALLOW_LOCAL_IN_FILE_NAME) ||\n            containsIgnoreCase(decodedUrl, ALLOW_URL_IN_LOCAL_IN_FILE_NAME)) {\n      throw new IllegalArgumentException(\"Connection URL contains sensitive configuration\");\n    }\n  }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/167_apache_zeppelin_e4633730/after/jdbc/src/test/java/org/apache/zeppelin/jdbc/JDBCInterpreterTest.java",
+        "symbol": "JDBCInterpreterTest.testValidateConnectionUrlEncoded()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n  void testValidateConnectionUrlEncoded() throws IOException, InterpreterException {\n    Properties properties = new Properties();\n    properties.setProperty(\"default.driver\", \"org.h2.Driver\");\n    properties.setProperty(\"default.url\", getJdbcConnection() + \";%61llowLoadLocalInfile=true\");\n    properties.setProperty(\"default.user\", \"\");\n    properties.setProperty(\"default.password\", \"\");\n    JDBCInterpreter jdbcInterpreter = new JDBCInterpreter(properties);\n    jdbcInterpreter.open();\n    InterpreterResult interpreterResult = jdbcInterpreter.interpret(\"SELECT 1\", context);\n    assertEquals(InterpreterResult.Code.ERROR, interpreterResult.code());\n    assertEquals(\"Connection URL contains improper configuration\",\n            interpreterResult.message().get(0).getData());\n  }",
+        "source": "tree-sitter"
+    }
+]

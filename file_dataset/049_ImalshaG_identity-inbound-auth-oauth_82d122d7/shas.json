@@ -1,0 +1,17 @@
+{
+  "fix_commit": "82d122d74855646fb81fc4a37cf67f58397d63a0",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "components/org.wso2.carbon.identity.client.attestation.filter/src/main/java/org/wso2/carbon/identity/client/attestation/filter/ClientAttestationProxy.java"
+    },
+    {
+      "status": "M",
+      "path": "components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/authz/OAuth2AuthzEndpoint.java"
+    },
+    {
+      "status": "M",
+      "path": "components/org.wso2.carbon.identity.oauth.endpoint/src/main/java/org/wso2/carbon/identity/oauth/endpoint/par/OAuth2ParEndpoint.java"
+    }
+  ]
+}

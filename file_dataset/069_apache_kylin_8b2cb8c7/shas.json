@@ -1,0 +1,17 @@
+{
+  "fix_commit": "8b2cb8c71bd9885d70dad4f1a9822e38d9949b8c",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/common-server/src/main/java/org/apache/kylin/rest/config/SecurityConfig.java"
+    },
+    {
+      "status": "M",
+      "path": "src/core-common/src/main/java/org/apache/kylin/tool/restclient/RestClient.java"
+    },
+    {
+      "status": "M",
+      "path": "src/metadata-server/src/main/java/org/apache/kylin/rest/controller/NUserController.java"
+    }
+  ]
+}

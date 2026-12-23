@@ -1,0 +1,150 @@
+[
+    {
+        "before_path": "file_dataset/087_apache_tomcat_138d7f5c/before/java/org/apache/juli/JdkLoggerFormatter.java",
+        "after_path": "file_dataset/087_apache_tomcat_138d7f5c/after/java/org/apache/juli/JdkLoggerFormatter.java",
+        "symbol": "JdkLoggerFormatter.format(LogRecord)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public String format(LogRecord record) {\n        Throwable t = record.getThrown();\n        int level = record.getLevel().intValue();\n        String name = record.getLoggerName();\n        long time = record.getMillis();\n        String message = formatMessage(record);\n\n\n        if (name.indexOf('.') >= 0) {\n            name = name.substring(name.lastIndexOf('.') + 1);\n        }\n\n        // Use a string buffer for better performance\n        StringBuilder buf = new StringBuilder();\n\n        buf.append(time);\n\n        // pad to 8 to make it more readable\n        buf.append(\" \".repeat(Math.max(0, 8 - buf.length())));\n\n        // Append a readable representation of the log level.\n        switch (level) {\n            case LOG_LEVEL_TRACE:\n                buf.append(\" T \");\n                break;\n            case LOG_LEVEL_DEBUG:\n                buf.append(\" D \");\n                break;\n            case LOG_LEVEL_INFO:\n                buf.append(\" I \");\n                break;\n            case LOG_LEVEL_WARN:\n                buf.append(\" W \");\n                break;\n            case LOG_LEVEL_ERROR:\n                buf.append(\" E \");\n                break;\n            // case : buf.append(\" F \"); break;\n            default:\n                buf.append(\"   \");\n        }\n\n\n        // Append the name of the log instance if so configured\n        buf.append(name);\n        buf.append(' ');\n\n        // pad to 20 chars\n        buf.append(\" \".repeat(Math.max(0, 8 - buf.length())));\n\n        // Append the message\n        buf.append(message);\n\n        // Append stack trace if not null\n        if (t != null) {\n            buf.append(System.lineSeparator());\n\n            java.io.StringWriter sw = new java.io.StringWriter(1024);\n            java.io.PrintWriter pw = new java.io.PrintWriter(sw);\n            t.printStackTrace(pw);\n            pw.close();\n            buf.append(sw);\n        }\n\n        buf.append(System.lineSeparator());\n        // Print to the appropriate destination\n        return buf.toString();\n    }",
+        "after_fix": "@Override\n    public String format(LogRecord record) {\n        Throwable t = record.getThrown();\n        int level = record.getLevel().intValue();\n        String name = record.getLoggerName();\n        long time = record.getMillis();\n        String message = formatMessage(record);\n\n\n        if (name.indexOf('.') >= 0) {\n            name = name.substring(name.lastIndexOf('.') + 1);\n        }\n\n        // Use a string buffer for better performance\n        StringBuilder buf = new StringBuilder();\n\n        buf.append(time);\n\n        // pad to 8 to make it more readable\n        buf.append(\" \".repeat(Math.max(0, 8 - buf.length())));\n\n        // Append a readable representation of the log level.\n        switch (level) {\n            case LOG_LEVEL_TRACE:\n                buf.append(\" T \");\n                break;\n            case LOG_LEVEL_DEBUG:\n                buf.append(\" D \");\n                break;\n            case LOG_LEVEL_INFO:\n                buf.append(\" I \");\n                break;\n            case LOG_LEVEL_WARN:\n                buf.append(\" W \");\n                break;\n            case LOG_LEVEL_ERROR:\n                buf.append(\" E \");\n                break;\n            // case : buf.append(\" F \"); break;\n            default:\n                buf.append(\"   \");\n        }\n\n\n        // Append the name of the log instance if so configured\n        buf.append(name);\n        buf.append(' ');\n\n        // pad to 20 chars\n        buf.append(\" \".repeat(Math.max(0, 8 - buf.length())));\n\n        // Append the message\n        buf.append(LogUtil.escape(message));\n\n        // Append stack trace if not null\n        if (t != null) {\n            buf.append(System.lineSeparator());\n\n            java.io.StringWriter sw = new java.io.StringWriter(1024);\n            java.io.PrintWriter pw = new java.io.PrintWriter(sw);\n            t.printStackTrace(pw);\n            pw.close();\n            buf.append(LogUtil.escape(sw.toString()));\n        }\n\n        buf.append(System.lineSeparator());\n        // Print to the appropriate destination\n        return buf.toString();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/java/org/apache/juli/LogUtil.java",
+        "symbol": "LogUtil",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class LogUtil added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/java/org/apache/juli/LogUtil.java",
+        "symbol": "LogUtil.LogUtil()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private LogUtil() {\n        // Utility class. Hide default constructor\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/java/org/apache/juli/LogUtil.java",
+        "symbol": "LogUtil.escape(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Escape a string so it can be displayed in a readable format. Characters that may not be printable in some/all of\n     * the contexts in which log messages will be viewed will be escaped using Java \\\\uNNNN escaping.\n     * <p>\n     * All control characters are escaped apart from horizontal tab (\\\\u0009), new line (\\\\u000a) and carriage return\n     * (\\\\u000d).\n     *\n     * @param input The string to escape\n     *\n     * @return The escaped form of the input string\n     */\n    @SuppressWarnings(\"null\") // sb is not null when used\n    public static String escape(final String input) {\n        final int len = input.length();\n        int i = 0;\n        int lastControl = -1;\n        StringBuilder sb = null;\n        while (i < len) {\n            char c = input.charAt(i);\n            if (Character.getType(c) == Character.CONTROL) {\n                if (!(c == '\\t' || c == '\\n' || c == '\\r')) {\n                    if (lastControl == -1) {\n                        sb = new StringBuilder(len + 20);\n                    }\n                    sb.append(input.substring(lastControl + 1, i));\n                    sb.append(String.format(\"\\\\u%1$04x\", Integer.valueOf(c)));\n                    lastControl = i;\n                }\n            }\n            i++;\n        }\n        if (lastControl == -1) {\n            return input;\n        } else {\n            sb.append(input.substring(lastControl + 1, len));\n            return sb.toString();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/java/org/apache/juli/LogUtil.java",
+        "symbol": "LogUtil.@SuppressWarnings",
+        "kind": "annotation",
+        "change_type": "added",
+        "description": "@SuppressWarnings(\"null\")",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/087_apache_tomcat_138d7f5c/before/java/org/apache/juli/OneLineFormatter.java",
+        "after_path": "file_dataset/087_apache_tomcat_138d7f5c/after/java/org/apache/juli/OneLineFormatter.java",
+        "symbol": "OneLineFormatter.format(LogRecord)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public String format(LogRecord record) {\n        StringBuilder sb = new StringBuilder();\n\n        // Timestamp\n        addTimestamp(sb, record.getMillis());\n\n        // Severity\n        sb.append(' ');\n        sb.append(record.getLevel().getLocalizedName());\n\n        // Thread\n        sb.append(' ');\n        sb.append('[');\n        final String threadName = Thread.currentThread().getName();\n        if (threadName != null && threadName.startsWith(AsyncFileHandler.THREAD_PREFIX)) {\n            // If using the async handler can't get the thread name from the\n            // current thread.\n            sb.append(getThreadName(record.getThreadID()));\n        } else {\n            sb.append(threadName);\n        }\n        sb.append(']');\n\n        // Source\n        sb.append(' ');\n        sb.append(record.getSourceClassName());\n        sb.append('.');\n        sb.append(record.getSourceMethodName());\n\n        // Message\n        sb.append(' ');\n        sb.append(formatMessage(record));\n\n        // New line for next record\n        sb.append(System.lineSeparator());\n\n        // Stack trace\n        if (record.getThrown() != null) {\n            StringWriter sw = new StringWriter();\n            PrintWriter pw = new IndentingPrintWriter(sw);\n            record.getThrown().printStackTrace(pw);\n            pw.close();\n            sb.append(sw.getBuffer());\n        }\n\n        return sb.toString();\n    }",
+        "after_fix": "@Override\n    public String format(LogRecord record) {\n        StringBuilder sb = new StringBuilder();\n\n        // Timestamp\n        addTimestamp(sb, record.getMillis());\n\n        // Severity\n        sb.append(' ');\n        sb.append(record.getLevel().getLocalizedName());\n\n        // Thread\n        sb.append(' ');\n        sb.append('[');\n        final String threadName = Thread.currentThread().getName();\n        if (threadName != null && threadName.startsWith(AsyncFileHandler.THREAD_PREFIX)) {\n            // If using the async handler can't get the thread name from the\n            // current thread.\n            sb.append(getThreadName(record.getThreadID()));\n        } else {\n            sb.append(threadName);\n        }\n        sb.append(']');\n\n        // Source\n        sb.append(' ');\n        sb.append(record.getSourceClassName());\n        sb.append('.');\n        sb.append(record.getSourceMethodName());\n\n        // Message\n        sb.append(' ');\n        sb.append(LogUtil.escape(formatMessage(record)));\n\n        // New line for next record\n        sb.append(System.lineSeparator());\n\n        // Stack trace\n        if (record.getThrown() != null) {\n            StringWriter sw = new StringWriter();\n            PrintWriter pw = new IndentingPrintWriter(sw);\n            record.getThrown().printStackTrace(pw);\n            pw.close();\n            sb.append(LogUtil.escape(sw.toString()));\n        }\n\n        return sb.toString();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlsEnd()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlsEnd() {\n        doTestEscapeForLogging(\"Text\\u0006\\u0007\", \"Text\\\\u0006\\\\u0007\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlOnly()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlOnly() {\n        doTestEscapeForLogging(\"\\u0006\", \"\\\\u0006\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlEnd()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlEnd() {\n        doTestEscapeForLogging(\"Text\\u0006\", \"Text\\\\u0006\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlsOnly()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlsOnly() {\n        doTestEscapeForLogging(\"\\u0006\\u0007\", \"\\\\u0006\\\\u0007\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.doTestEscapeForLogging(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void doTestEscapeForLogging(String input, String expected) {\n        String result = LogUtil.escape(input);\n        Assert.assertEquals(expected, result);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlStart()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlStart() {\n        doTestEscapeForLogging(\"\\u0006Text\", \"\\\\u0006Text\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.doTestEscapeForLogging(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void doTestEscapeForLogging(String input) {\n        doTestEscapeForLogging(input, input);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlsMiddle()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlsMiddle() {\n        doTestEscapeForLogging(\"Text\\u0006\\u0007Text\", \"Text\\\\u0006\\\\u0007Text\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingEmptyString()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingEmptyString() {\n        doTestEscapeForLogging(\"\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlsStart()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlsStart() {\n        doTestEscapeForLogging(\"\\u0006\\u0007Text\", \"\\\\u0006\\\\u0007Text\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingControlMiddle()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingControlMiddle() {\n        doTestEscapeForLogging(\"Text\\u0006Text\", \"Text\\\\u0006Text\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/087_apache_tomcat_138d7f5c/after/test/org/apache/juli/TestLogUtil.java",
+        "symbol": "TestLogUtil.testEscapeForLoggingNone()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void testEscapeForLoggingNone() {\n        doTestEscapeForLogging(\"No escaping\");\n    }",
+        "source": "tree-sitter"
+    }
+]

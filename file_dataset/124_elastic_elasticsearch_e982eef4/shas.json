@@ -1,0 +1,21 @@
+{
+  "fix_commit": "e982eef416a5e1c2a4e94236d7d3b33b5c8d07db",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "modules/reindex/src/main/java/org/elasticsearch/reindex/RestReindexAction.java"
+    },
+    {
+      "status": "M",
+      "path": "modules/reindex/src/test/java/org/elasticsearch/reindex/RestReindexActionTests.java"
+    },
+    {
+      "status": "A",
+      "path": "server/src/main/java/org/elasticsearch/rest/FilteredRestRequest.java"
+    },
+    {
+      "status": "M",
+      "path": "server/src/main/java/org/elasticsearch/rest/RestRequestFilter.java"
+    }
+  ]
+}

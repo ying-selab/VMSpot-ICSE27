@@ -1,0 +1,168 @@
+[
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "LessCompilerScriptService.xcontextProvider",
+        "kind": "field",
+        "change_type": "removed",
+        "description": "@Inject\n    private Provider<XWikiContext> xcontextProvider;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "org.xwiki.security.authorization.ContextualAuthorizationManager",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.xwiki.security.authorization.ContextualAuthorizationManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "com.xpn.xwiki.XWikiContext",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import com.xpn.xwiki.XWikiContext",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "org.xwiki.security.authorization.AuthorizationManager",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import org.xwiki.security.authorization.AuthorizationManager",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "javax.inject.Provider",
+        "kind": "import",
+        "change_type": "removed",
+        "description": "import javax.inject.Provider",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "LessCompilerScriptService.clearCache()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Remove every generated files from the XWiki cache. The script calling this method needs the programming rights.\n     * @return true if the operation succeed\n     */\n    public boolean clearCache()\n    {\n        XWikiContext xcontext = xcontextProvider.get();\n\n        // Check if the current script has the programing rights\n        if (!authorizationManager.hasAccess(Right.PROGRAM, xcontext.getDoc().getAuthorReference(),\n            xcontext.getDoc().getDocumentReference())) {\n            return false;\n        }\n\n        lessCache.clear();\n        colorThemeCache.clear();\n        return true;\n    }",
+        "after_fix": "/**\n     * Remove every generated files from the XWiki cache. The script calling this method needs the programming rights.\n     * @return true if the operation succeed\n     */\n    public boolean clearCache()\n    {\n        // Check if the current script has the programing rights\n        if (!authorizationManager.hasAccess(Right.PROGRAM)) {\n            return false;\n        }\n\n        lessCache.clear();\n        colorThemeCache.clear();\n        return true;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "LessCompilerScriptService.clearCacheFromSkin(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Remove every generated files corresponding to a filesystem skin.\n     * The script calling this method needs the programming rights.\n     * @param skin name of the filesystem skin\n     * @return true if the operation succeed\n     *\n     * @since 6.4M2\n     */\n    public boolean clearCacheFromSkin(String skin)\n    {\n        XWikiContext xcontext = xcontextProvider.get();\n\n        // Check if the current script has the programing rights\n        if (!authorizationManager.hasAccess(Right.PROGRAM, xcontext.getDoc().getAuthorReference(),\n                xcontext.getDoc().getDocumentReference())) {\n            return false;\n        }\n\n        try {\n            SkinReference skinReference = skinReferenceFactory.createReference(skin);\n            lessCache.clearFromSkin(skinReference);\n            colorThemeCache.clearFromSkin(skinReference);\n            return true;\n        } catch (LESSCompilerException e) {\n            return false;\n        }\n    }",
+        "after_fix": "/**\n     * Remove every generated files corresponding to a filesystem skin.\n     * The script calling this method needs the programming rights.\n     * @param skin name of the filesystem skin\n     * @return true if the operation succeed\n     *\n     * @since 6.4M2\n     */\n    public boolean clearCacheFromSkin(String skin)\n    {\n        // Check if the current script has the programing rights\n        if (!authorizationManager.hasAccess(Right.PROGRAM)) {\n            return false;\n        }\n\n        try {\n            SkinReference skinReference = skinReferenceFactory.createReference(skin);\n            lessCache.clearFromSkin(skinReference);\n            colorThemeCache.clearFromSkin(skinReference);\n            return true;\n        } catch (LESSCompilerException e) {\n            return false;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "LessCompilerScriptService.clearCacheFromColorTheme(String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Remove every generated files corresponding to a color theme.\n     * The script calling this method needs the programming rights.\n     * @param colorTheme fullname of the color theme\n     * @return true if the operation succeed\n     */\n    public boolean clearCacheFromColorTheme(String colorTheme)\n    {\n        XWikiContext xcontext = xcontextProvider.get();\n\n        // Check if the current script has the programing rights\n        if (!authorizationManager.hasAccess(Right.PROGRAM, xcontext.getDoc().getAuthorReference(),\n                xcontext.getDoc().getDocumentReference())) {\n            return false;\n        }\n\n        try {\n            ColorThemeReference colorThemeReference = colorThemeReferenceFactory.createReference(colorTheme);\n            lessCache.clearFromColorTheme(colorThemeReference);\n            colorThemeCache.clearFromColorTheme(colorThemeReference);\n            return true;\n        } catch (LESSCompilerException e) {\n            return false;\n        }\n    }",
+        "after_fix": "/**\n     * Remove every generated files corresponding to a color theme.\n     * The script calling this method needs the programming rights.\n     * @param colorTheme fullname of the color theme\n     * @return true if the operation succeed\n     */\n    public boolean clearCacheFromColorTheme(String colorTheme)\n    {\n        // Check if the current script has the programing rights\n        if (!authorizationManager.hasAccess(Right.PROGRAM)) {\n            return false;\n        }\n\n        try {\n            ColorThemeReference colorThemeReference = colorThemeReferenceFactory.createReference(colorTheme);\n            lessCache.clearFromColorTheme(colorThemeReference);\n            colorThemeCache.clearFromColorTheme(colorThemeReference);\n            return true;\n        } catch (LESSCompilerException e) {\n            return false;\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/main/java/org/xwiki/lesscss/LessCompilerScriptService.java",
+        "symbol": "LessCompilerScriptService.authorizationManager",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "@Inject\n    private AuthorizationManager authorizationManager;",
+        "after_fix": "@Inject\n    private ContextualAuthorizationManager authorizationManager;",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheFromSkinWithException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void clearCacheFromSkinWithException() throws Exception\n    {\n        when(this.authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(true);\n\n        LESSCompilerException exception = new LESSCompilerException(\"test\");\n        when(skinReferenceFactory.createReference(\"skin\")).thenThrow(exception);\n\n        assertFalse(this.mocker.getComponentUnderTest().clearCacheFromSkin(\"skin\"));\n\n        verifyNoInteractions(this.lessCache);\n        verifyNoInteractions(this.colorThemeCache);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheFromColorThemeWithException()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void clearCacheFromColorThemeWithException() throws Exception\n    {\n        when(this.authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(true);\n\n        LESSCompilerException lessCompilerException = new LESSCompilerException(\"Test Exception\");\n        when(this.colorThemeReferenceFactory.createReference(\"colorTheme\")).thenThrow(lessCompilerException);\n\n        assertFalse(mocker.getComponentUnderTest().clearCacheFromColorTheme(\"colorTheme\"));\n\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheWithRights()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void clearCacheWithRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM, authorReference, currentDocReference)).thenReturn(true);\n\n        // Tests\n        assertTrue(mocker.getComponentUnderTest().clearCache());\n\n        // Verify\n        verify(lessCache).clear();\n        verify(colorThemeCache).clear();\n    }",
+        "after_fix": "@Test\n    public void clearCacheWithRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(true);\n\n        // Tests\n        assertTrue(mocker.getComponentUnderTest().clearCache());\n\n        // Verify\n        verify(lessCache).clear();\n        verify(colorThemeCache).clear();\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheFromColorThemeWithoutRights()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void clearCacheFromColorThemeWithoutRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM, authorReference, currentDocReference)).thenReturn(false);\n\n        // Tests\n        assertFalse(mocker.getComponentUnderTest().clearCacheFromColorTheme(\"colorTheme\"));\n\n        // Verify\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "after_fix": "@Test\n    public void clearCacheFromColorThemeWithoutRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(false);\n\n        // Tests\n        assertFalse(mocker.getComponentUnderTest().clearCacheFromColorTheme(\"colorTheme\"));\n\n        // Verify\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheFromSkinWithoutRights()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void clearCacheFromSkinWithoutRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM, authorReference, currentDocReference)).thenReturn(false);\n\n        // Tests\n        assertFalse(mocker.getComponentUnderTest().clearCacheFromSkin(\"skin\"));\n\n        // Verify\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "after_fix": "@Test\n    public void clearCacheFromSkinWithoutRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(false);\n\n        // Tests\n        assertFalse(mocker.getComponentUnderTest().clearCacheFromSkin(\"skin\"));\n\n        // Verify\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheWithoutRights()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void clearCacheWithoutRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM, authorReference, currentDocReference)).thenReturn(false);\n\n        // Tests\n        assertFalse(mocker.getComponentUnderTest().clearCache());\n\n        // Verify\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "after_fix": "@Test\n    public void clearCacheWithoutRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(false);\n\n        // Tests\n        assertFalse(mocker.getComponentUnderTest().clearCache());\n\n        // Verify\n        verifyNoInteractions(lessCache);\n        verifyNoInteractions(colorThemeCache);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheFromColorThemeWithRights()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void clearCacheFromColorThemeWithRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM, authorReference, currentDocReference)).thenReturn(true);\n\n        ColorThemeReference colorThemeReference = mock(ColorThemeReference.class);\n        when(colorThemeReferenceFactory.createReference(\"colorTheme\")).thenReturn(colorThemeReference);\n\n        // Tests\n        assertTrue(mocker.getComponentUnderTest().clearCacheFromColorTheme(\"colorTheme\"));\n\n        // Verify\n        verify(lessCache).clearFromColorTheme(colorThemeReference);\n        verify(colorThemeCache).clearFromColorTheme(colorThemeReference);\n    }",
+        "after_fix": "@Test\n    public void clearCacheFromColorThemeWithRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(true);\n\n        ColorThemeReference colorThemeReference = mock(ColorThemeReference.class);\n        when(colorThemeReferenceFactory.createReference(\"colorTheme\")).thenReturn(colorThemeReference);\n\n        // Tests\n        assertTrue(mocker.getComponentUnderTest().clearCacheFromColorTheme(\"colorTheme\"));\n\n        // Verify\n        verify(lessCache).clearFromColorTheme(colorThemeReference);\n        verify(colorThemeCache).clearFromColorTheme(colorThemeReference);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.clearCacheFromSkinWithRights()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void clearCacheFromSkinWithRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM, authorReference, currentDocReference)).thenReturn(true);\n\n        SkinReference skinReference = mock(SkinReference.class);\n        when(skinReferenceFactory.createReference(\"skin\")).thenReturn(skinReference);\n\n        // Tests\n        assertTrue(mocker.getComponentUnderTest().clearCacheFromSkin(\"skin\"));\n\n        // Verify\n        verify(lessCache).clearFromSkin(skinReference);\n        verify(colorThemeCache).clearFromSkin(skinReference);\n    }",
+        "after_fix": "@Test\n    public void clearCacheFromSkinWithRights() throws Exception\n    {\n        // Mocks\n        XWikiDocument doc = mock(XWikiDocument.class);\n        DocumentReference authorReference = new DocumentReference(\"wiki\", \"Space\", \"User\");\n        when(xcontext.getDoc()).thenReturn(doc);\n        when(doc.getAuthorReference()).thenReturn(authorReference);\n        DocumentReference currentDocReference = new DocumentReference(\"wiki\", \"Space\", \"Page\");\n        when(doc.getDocumentReference()).thenReturn(currentDocReference);\n\n        when(authorizationManager.hasAccess(Right.PROGRAM)).thenReturn(true);\n\n        SkinReference skinReference = mock(SkinReference.class);\n        when(skinReferenceFactory.createReference(\"skin\")).thenReturn(skinReference);\n\n        // Tests\n        assertTrue(mocker.getComponentUnderTest().clearCacheFromSkin(\"skin\"));\n\n        // Verify\n        verify(lessCache).clearFromSkin(skinReference);\n        verify(colorThemeCache).clearFromSkin(skinReference);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/013_xwiki_xwiki-platform_91752122/before/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "after_path": "file_dataset/013_xwiki_xwiki-platform_91752122/after/xwiki-platform-core/xwiki-platform-lesscss/xwiki-platform-lesscss-script/src/test/java/org/xwiki/lesscss/LessCompilerScriptServiceTest.java",
+        "symbol": "LessCompilerScriptServiceTest.setUp()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Before\n    public void setUp() throws Exception\n    {\n        lessCompiler = mocker.getInstance(LESSCompiler.class);\n        lessColorThemeConverter = mocker.getInstance(LESSColorThemeConverter.class);\n        lessCache = mocker.getInstance(LESSResourcesCache.class);\n        lessResourceReferenceFactory = mocker.getInstance(LESSResourceReferenceFactory.class);\n        colorThemeCache = mocker.getInstance(ColorThemeCache.class);\n        authorizationManager = mocker.getInstance(AuthorizationManager.class);\n        skinReferenceFactory = mocker.getInstance(SkinReferenceFactory.class);\n        colorThemeReferenceFactory = mocker.getInstance(ColorThemeReferenceFactory.class);\n        xcontextProvider = mocker.registerMockComponent(XWikiContext.TYPE_PROVIDER);\n        xcontext = mock(XWikiContext.class);\n        when(xcontextProvider.get()).thenReturn(xcontext);\n    }",
+        "after_fix": "@Before\n    public void setUp() throws Exception\n    {\n        lessCompiler = mocker.getInstance(LESSCompiler.class);\n        lessColorThemeConverter = mocker.getInstance(LESSColorThemeConverter.class);\n        lessCache = mocker.getInstance(LESSResourcesCache.class);\n        lessResourceReferenceFactory = mocker.getInstance(LESSResourceReferenceFactory.class);\n        colorThemeCache = mocker.getInstance(ColorThemeCache.class);\n        authorizationManager = mocker.getInstance(ContextualAuthorizationManager.class);\n        skinReferenceFactory = mocker.getInstance(SkinReferenceFactory.class);\n        colorThemeReferenceFactory = mocker.getInstance(ColorThemeReferenceFactory.class);\n        xcontextProvider = mocker.registerMockComponent(XWikiContext.TYPE_PROVIDER);\n        xcontext = mock(XWikiContext.class);\n        when(xcontextProvider.get()).thenReturn(xcontext);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

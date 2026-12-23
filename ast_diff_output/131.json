@@ -1,0 +1,138 @@
+[
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/ooxml/util/PackageHelper.java",
+        "symbol": "org.apache.poi.openxml4j.opc.internal.InvalidZipException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.poi.openxml4j.opc.internal.InvalidZipException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/main/java/org/apache/poi/ooxml/util/PackageHelper.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/ooxml/util/PackageHelper.java",
+        "symbol": "PackageHelper.open(InputStream,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * @param stream The InputStream to read from\n     * @param closeStream whether to close the stream\n     * @return OPCPackage\n     * @throws IOException If reading data from the stream fails\n     * @since POI 5.2.0\n     */\n    public static OPCPackage open(InputStream stream, boolean closeStream) throws IOException {\n        try {\n            return OPCPackage.open(stream, closeStream);\n        } catch (InvalidFormatException e){\n            throw new POIXMLException(e);\n        } finally {\n            if (closeStream) {\n                stream.close();\n            }\n        }\n    }",
+        "after_fix": "/**\n     * @param stream The InputStream to read from\n     * @param closeStream whether to close the stream\n     * @return OPCPackage\n     * @throws IOException If reading data from the stream fails\n     * @since POI 5.2.0\n     */\n    public static OPCPackage open(InputStream stream, boolean closeStream) throws IOException {\n        try {\n            return OPCPackage.open(stream, closeStream);\n        } catch (InvalidFormatException e) {\n            final Throwable cause = e.getCause();\n            if (cause instanceof IOException) {\n                throw (IOException) cause;\n            }\n            throw new IOException(e);\n        } finally {\n            if (closeStream) {\n                stream.close();\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "symbol": "org.apache.poi.openxml4j.opc.internal.InvalidZipException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.poi.openxml4j.opc.internal.InvalidZipException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "symbol": "OPCPackage.open(InputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Open a package.\n     *\n     * Note - uses quite a bit more memory than {@link #open(String)}, which\n     * doesn't need to hold the whole zip file in memory, and can take advantage\n     * of native methods\n     *\n     * @param in\n     *            The InputStream to read the package from. The stream is closed.\n     * @return A PackageBase object\n     *\n     * @throws InvalidFormatException\n     *              Throws if the specified file exist and is not valid.\n     * @throws IOException If reading the stream fails\n     */\n    public static OPCPackage open(InputStream in) throws InvalidFormatException,\n            IOException {\n        OPCPackage pack = new ZipPackage(in, PackageAccess.READ_WRITE);\n        try {\n            if (pack.partList == null) {\n                pack.getParts();\n            }\n        } catch (InvalidFormatException | RuntimeException e) {\n            IOUtils.closeQuietly(pack);\n            throw e;\n        }\n        return pack;\n    }",
+        "after_fix": "/**\n     * Open a package.\n     *\n     * Note - uses quite a bit more memory than {@link #open(String)}, which\n     * doesn't need to hold the whole zip file in memory, and can take advantage\n     * of native methods\n     *\n     * @param in\n     *            The InputStream to read the package from. The stream is closed.\n     * @return A PackageBase object\n     *\n     * @throws InvalidFormatException\n     *              Throws if the specified file exist and is not valid.\n     * @throws IOException If reading the stream fails\n     */\n    public static OPCPackage open(InputStream in) throws InvalidFormatException,\n            IOException {\n        final OPCPackage pack;\n        try {\n            pack = new ZipPackage(in, PackageAccess.READ_WRITE);\n        } catch (InvalidZipException e) {\n            throw new InvalidFormatException(e.getMessage(), e);\n        }        try {\n            if (pack.partList == null) {\n                pack.getParts();\n            }\n        } catch (InvalidFormatException | RuntimeException e) {\n            IOUtils.closeQuietly(pack);\n            throw e;\n        }\n        return pack;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "symbol": "OPCPackage.open(File,PackageAccess)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n    * Open a package.\n    *\n    * @param file\n    *            The file to open.\n    * @param access\n    *            PackageBase access.\n    * @return A PackageBase object, else <b>null</b>.\n    * @throws InvalidFormatException\n    *             If the specified file doesn't exist, and a parsing error\n    *             occur.\n    */\n   public static OPCPackage open(File file, PackageAccess access)\n         throws InvalidFormatException {\n       if (file == null) {\n           throw new IllegalArgumentException(\"'file' must be given\");\n       }\n       if (file.exists() && file.isDirectory()) {\n           throw new IllegalArgumentException(\"file must not be a directory\");\n       }\n\n       OPCPackage pack = new ZipPackage(file, access); //NOSONAR\n       try {\n           if (pack.partList == null && access != PackageAccess.WRITE) {\n               pack.getParts();\n           }\n           pack.originalPackagePath = file.getAbsolutePath();\n           return pack;\n       } catch (InvalidFormatException | RuntimeException e) {\n           if (access == PackageAccess.READ) {\n               pack.revert();\n           } else {\n               IOUtils.closeQuietly(pack);\n           }\n           throw e;\n       }\n   }",
+        "after_fix": "/**\n    * Open a package.\n    *\n    * @param file\n    *            The file to open.\n    * @param access\n    *            PackageBase access.\n    * @return A PackageBase object, else <b>null</b>.\n    * @throws InvalidFormatException\n    *             If the specified file doesn't exist, and a parsing error\n    *             occur.\n    */\n   public static OPCPackage open(File file, PackageAccess access)\n         throws InvalidFormatException {\n       if (file == null) {\n           throw new IllegalArgumentException(\"'file' must be given\");\n       }\n       if (file.exists() && file.isDirectory()) {\n           throw new IllegalArgumentException(\"file must not be a directory\");\n       }\n\n       final OPCPackage pack;\n       try {\n           pack = new ZipPackage(file, access); //NOSONAR\n       } catch (InvalidOperationException e) {\n           throw new InvalidFormatException(e.getMessage(), e);\n       }\n       try {\n           if (pack.partList == null && access != PackageAccess.WRITE) {\n               pack.getParts();\n           }\n           pack.originalPackagePath = file.getAbsolutePath();\n           return pack;\n       } catch (InvalidFormatException | RuntimeException e) {\n           if (access == PackageAccess.READ) {\n               pack.revert();\n           } else {\n               IOUtils.closeQuietly(pack);\n           }\n           throw e;\n       }\n   }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/opc/OPCPackage.java",
+        "symbol": "OPCPackage.open(InputStream,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Open a package.\n     *\n     * Note - uses quite a bit more memory than {@link #open(String)}, which\n     * doesn't need to hold the whole zip file in memory, and can take advantage\n     * of native methods\n     *\n     * @param in\n     *            The InputStream to read the package from.\n     * @param closeStream\n     *            Whether to close the input stream.\n     * @return A PackageBase object\n     *\n     * @throws InvalidFormatException\n     *              Throws if the specified file exist and is not valid.\n     * @throws IOException If reading the stream fails\n     * @since POI 5.2.5\n     */\n    public static OPCPackage open(InputStream in, boolean closeStream) throws InvalidFormatException,\n            IOException {\n        OPCPackage pack = new ZipPackage(in, PackageAccess.READ_WRITE, closeStream);\n        try {\n            if (pack.partList == null) {\n                pack.getParts();\n            }\n        } catch (InvalidFormatException | RuntimeException e) {\n            IOUtils.closeQuietly(pack);\n            throw e;\n        }\n        return pack;\n    }",
+        "after_fix": "/**\n     * Open a package.\n     *\n     * Note - uses quite a bit more memory than {@link #open(String)}, which\n     * doesn't need to hold the whole zip file in memory, and can take advantage\n     * of native methods\n     *\n     * @param in\n     *            The InputStream to read the package from.\n     * @param closeStream\n     *            Whether to close the input stream.\n     * @return A PackageBase object\n     *\n     * @throws InvalidFormatException\n     *              Throws if the specified file exist and is not valid.\n     * @throws IOException If reading the stream fails\n     * @since POI 5.2.5\n     */\n    public static OPCPackage open(InputStream in, boolean closeStream) throws InvalidFormatException,\n            IOException {\n        final OPCPackage pack;\n        try {\n            pack = new ZipPackage(in, PackageAccess.READ_WRITE, closeStream);\n        } catch (InvalidZipException e) {\n            throw new InvalidFormatException(e.getMessage(), e);\n        }\n        try {\n            if (pack.partList == null) {\n                pack.getParts();\n            }\n        } catch (InvalidFormatException | RuntimeException e) {\n            IOUtils.closeQuietly(pack);\n            throw e;\n        }\n        return pack;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipInputStreamZipEntrySource.java",
+        "symbol": "java.util.Set",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Set",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipInputStreamZipEntrySource.java",
+        "symbol": "java.util.HashSet",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.HashSet",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipInputStreamZipEntrySource.java",
+        "symbol": "org.apache.poi.openxml4j.opc.internal.InvalidZipException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.poi.openxml4j.opc.internal.InvalidZipException",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipInputStreamZipEntrySource.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipInputStreamZipEntrySource.java",
+        "symbol": "ZipInputStreamZipEntrySource.ZipInputStreamZipEntrySource(ZipArchiveThresholdInputStream)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Reads all the entries from the ZipInputStream \n     *  into memory, and don't close (since POI 4.0.1) the source stream.\n     * We'll then eat lots of memory, but be able to\n     *  work with the entries at-will.\n     * @see #setThresholdBytesForTempFiles\n     */\n    public ZipInputStreamZipEntrySource(ZipArchiveThresholdInputStream inp) throws IOException {\n        for (;;) {\n            final ZipArchiveEntry zipEntry = inp.getNextEntry();\n            if (zipEntry == null) {\n                break;\n            }\n            zipEntries.put(zipEntry.getName(), new ZipArchiveFakeEntry(zipEntry, inp));\n        }\n\n        streamToClose = inp;\n    }",
+        "after_fix": "/**\n     * Reads all the entries from the ZipInputStream \n     *  into memory, and don't close (since POI 4.0.1) the source stream.\n     * We'll then eat lots of memory, but be able to\n     *  work with the entries at-will.\n     * @see #setThresholdBytesForTempFiles\n     */\n    public ZipInputStreamZipEntrySource(ZipArchiveThresholdInputStream inp) throws IOException {\n        final Set<String> filenames = new HashSet<>();\n        for (;;) {\n            final ZipArchiveEntry zipEntry = inp.getNextEntry();\n            if (zipEntry == null) {\n                break;\n            }\n            String name = zipEntry.getName();\n            if (filenames.contains(name)) {\n                throw new InvalidZipException(\"Input file contains more than 1 entry with the name \" + name);\n            }\n            filenames.add(name);\n            zipEntries.put(name, new ZipArchiveFakeEntry(zipEntry, inp));\n        }\n\n        streamToClose = inp;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipSecureFile.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/main/java/org/apache/poi/openxml4j/util/ZipSecureFile.java",
+        "symbol": "ZipSecureFile.validateEntryNames()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void validateEntryNames() throws IOException {\n        Enumeration<ZipArchiveEntry> en = getEntries();\n        Set<String> filenames = new HashSet<>();\n        while (en.hasMoreElements()) {\n            String name = en.nextElement().getName();\n            if (filenames.contains(name)) {\n                throw new InvalidZipException(\"Input file contains more than 1 entry with the name \" + name);\n            }\n            filenames.add(name);\n        }\n    }",
+        "after_fix": "private void validateEntryNames() throws IOException {\n        final Enumeration<ZipArchiveEntry> en = getEntries();\n        final Set<String> filenames = new HashSet<>();\n        while (en.hasMoreElements()) {\n            String name = en.nextElement().getName();\n            if (filenames.contains(name)) {\n                throw new InvalidZipException(\"Input file contains more than 1 entry with the name \" + name);\n            }\n            filenames.add(name);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java",
+        "symbol": "TestXSSFWorkbook.testDuplicateFileReadAsStream()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testDuplicateFileReadAsStream() {\n        assertThrows(InvalidZipException.class, () -> {\n            try (XSSFWorkbook wb = new XSSFWorkbook(openSampleFileStream(\"duplicate-file.xlsx\"))) {\n                // expect exception here\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java",
+        "symbol": "TestXSSFWorkbook.testDuplicateFileReadAsOPCFile()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void testDuplicateFileReadAsOPCFile() {\n        assertThrows(InvalidFormatException.class, () -> {\n            try (OPCPackage pkg = OPCPackage.open(getSampleFile(\"duplicate-file.xlsx\"), PackageAccess.READ)) {\n                // expect exception here\n            }\n        });\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java",
+        "symbol": "TestXSSFWorkbook.testGithub321()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void testGithub321() throws Exception {\n        try (XSSFWorkbook wb = openSampleWorkbook(\"github-321.xlsx\")) {\n            XSSFSheet xssfSheet = wb.getSheetAt(0);\n            DataFormatter dataFormatter = new DataFormatter();\n            FormulaEvaluator formulaEvaluator = wb.getCreationHelper().createFormulaEvaluator();\n            XSSFCell a3 = xssfSheet.getRow(2).getCell(0);\n            assertEquals(2.05, a3.getNumericCellValue());\n            assertEquals(\"2.05\", dataFormatter.formatCellValue(a3));\n            assertEquals(\"2.05\", dataFormatter.formatCellValue(a3, formulaEvaluator));\n            XSSFCell a4 = xssfSheet.getRow(3).getCell(0);\n            assertEquals(2.05, a4.getNumericCellValue());\n            assertEquals(\"2.1\", dataFormatter.formatCellValue(a4));\n            assertEquals(\"2.1\", dataFormatter.formatCellValue(a4, formulaEvaluator));\n        }\n    }",
+        "after_fix": "@Test\n    void testGithub321() throws Exception {\n        try (XSSFWorkbook wb = openSampleWorkbook(\"github-321.xlsx\")) {\n            XSSFSheet xssfSheet = wb.getSheetAt(0);\n            DataFormatter dataFormatter = new DataFormatter();\n            FormulaEvaluator formulaEvaluator = wb.getCreationHelper().createFormulaEvaluator();\n            XSSFCell a3 = xssfSheet.getRow(2).getCell(0);\n            assertEquals(2.05, a3.getNumericCellValue());\n            assertEquals(\"2.05\", dataFormatter.formatCellValue(a3));\n            assertEquals(\"2.05\", dataFormatter.formatCellValue(a3, formulaEvaluator));\n            XSSFCell a4 = xssfSheet.getRow(3).getCell(0);\n            assertEquals(2.05, a4.getNumericCellValue());\n            assertEquals(\"2.1\", dataFormatter.formatCellValue(a4));\n            assertEquals(\"2.1\", dataFormatter.formatCellValue(a4, formulaEvaluator));\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/131_apache_poi_03b0742a/before/poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java",
+        "after_path": "file_dataset/131_apache_poi_03b0742a/after/poi-ooxml/src/test/java/org/apache/poi/xssf/usermodel/TestXSSFWorkbook.java",
+        "symbol": "TestXSSFWorkbook.testDuplicateFileReadAsFile()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    void testDuplicateFileReadAsFile() {\n        assertThrows(InvalidOperationException.class, () -> {\n            try (\n                    OPCPackage pkg = OPCPackage.open(getSampleFile(\"duplicate-file.xlsx\"), PackageAccess.READ);\n                    XSSFWorkbook wb = new XSSFWorkbook(pkg)\n            ) {\n                // expect exception here\n            }\n        });\n    }",
+        "after_fix": "@Test\n    void testDuplicateFileReadAsFile() {\n        assertThrows(InvalidFormatException.class, () -> {\n            try (XSSFWorkbook wb = new XSSFWorkbook(getSampleFile(\"duplicate-file.xlsx\"))) {\n                // expect exception here\n            }\n        });\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

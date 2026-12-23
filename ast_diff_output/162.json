@@ -1,0 +1,44 @@
+[
+    {
+        "path": "file_dataset/162_qos-ch_logback_61f6a254/after/logback-core/src/main/java/ch/qos/logback/core/model/processor/conditional/IfModelHandler.java",
+        "symbol": "IfModelHandler.hasNew(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private boolean hasNew(String conditionStr) {\n        return conditionStr.contains(\"new \");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/162_qos-ch_logback_61f6a254/after/logback-core/src/main/java/ch/qos/logback/core/model/processor/conditional/IfModelHandler.java",
+        "symbol": "IfModelHandler.NEW_OPERATOR_DISALLOWED_MSG",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String NEW_OPERATOR_DISALLOWED_MSG = \"The 'condition' attribute may not contain the 'new' operator.\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/162_qos-ch_logback_61f6a254/after/logback-core/src/main/java/ch/qos/logback/core/model/processor/conditional/IfModelHandler.java",
+        "symbol": "IfModelHandler.NEW_OPERATOR_DISALLOWED_SEE",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String NEW_OPERATOR_DISALLOWED_SEE = \"See also \" + CoreConstants.CODES_URL + \"#conditionNew\";",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/162_qos-ch_logback_61f6a254/before/logback-core/src/main/java/ch/qos/logback/core/model/processor/conditional/IfModelHandler.java",
+        "after_path": "file_dataset/162_qos-ch_logback_61f6a254/after/logback-core/src/main/java/ch/qos/logback/core/model/processor/conditional/IfModelHandler.java",
+        "symbol": "IfModelHandler.handle(ModelInterpretationContext,Model)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void handle(ModelInterpretationContext mic, Model model) throws ModelHandlerException {\n        \n        ifModel = (IfModel) model;\n        \n        if (!EnvUtil.isJaninoAvailable()) {\n            addError(MISSING_JANINO_MSG);\n            addError(MISSING_JANINO_SEE);\n            return;\n        }\n        \n        mic.pushModel(ifModel);\n        Condition condition = null;\n        int lineNum = model.getLineNumber();\n\n        String conditionStr = ifModel.getCondition();\n        if (!OptionHelper.isNullOrEmptyOrAllSpaces(conditionStr)) {\n            try {\n                conditionStr = OptionHelper.substVars(conditionStr, mic, context);\n            } catch (ScanException e) {\n               addError(\"Failed to parse input [\" + conditionStr + \"] on line \"+lineNum, e);\n               ifModel.setBranchState(BranchState.IN_ERROR);\n               return;\n            }\n\n            try {\n                PropertyEvalScriptBuilder pesb = new PropertyEvalScriptBuilder(mic);\n                pesb.setContext(context);\n                condition = pesb.build(conditionStr);\n            } catch (Exception|NoClassDefFoundError e) {\n                ifModel.setBranchState(BranchState.IN_ERROR);\n                addError(\"Failed to parse condition [\" + conditionStr + \"] on line \"+lineNum, e);\n                return;\n            }\n\n            if (condition != null) {\n                boolean boolResult = condition.evaluate();\n                addInfo(\"Condition [\"+conditionStr+\"] evaluated to \"+boolResult+ \" on line \"+lineNum);\n                ifModel.setBranchState(boolResult);\n            } else {\n                addError(\"The condition variable is null. This should not occur.\");\n                ifModel.setBranchState(BranchState.IN_ERROR);\n                return;\n            }\n        }\n    }",
+        "after_fix": "@Override\n    public void handle(ModelInterpretationContext mic, Model model) throws ModelHandlerException {\n        \n        ifModel = (IfModel) model;\n        \n        if (!EnvUtil.isJaninoAvailable()) {\n            addError(MISSING_JANINO_MSG);\n            addError(MISSING_JANINO_SEE);\n            return;\n        }\n        \n        mic.pushModel(ifModel);\n        Condition condition = null;\n        int lineNum = model.getLineNumber();\n\n        String conditionStr = ifModel.getCondition();\n        if (!OptionHelper.isNullOrEmptyOrAllSpaces(conditionStr)) {\n            try {\n                conditionStr = OptionHelper.substVars(conditionStr, mic, context);\n            } catch (ScanException e) {\n               addError(\"Failed to parse input [\" + conditionStr + \"] on line \"+lineNum, e);\n               ifModel.setBranchState(BranchState.IN_ERROR);\n               return;\n            }\n\n            // do not allow 'new' operator\n            if(hasNew(conditionStr)) {\n                addError(NEW_OPERATOR_DISALLOWED_MSG);\n                addError(NEW_OPERATOR_DISALLOWED_SEE);\n                return;\n            }\n\n            try {\n                PropertyEvalScriptBuilder pesb = new PropertyEvalScriptBuilder(mic);\n                pesb.setContext(context);\n                condition = pesb.build(conditionStr);\n            } catch (Exception|NoClassDefFoundError e) {\n                ifModel.setBranchState(BranchState.IN_ERROR);\n                addError(\"Failed to parse condition [\" + conditionStr + \"] on line \"+lineNum, e);\n                return;\n            }\n\n            if (condition != null) {\n                boolean boolResult = condition.evaluate();\n                addInfo(\"Condition [\"+conditionStr+\"] evaluated to \"+boolResult+ \" on line \"+lineNum);\n                ifModel.setBranchState(boolResult);\n            } else {\n                addError(\"The condition variable is null. This should not occur.\");\n                ifModel.setBranchState(BranchState.IN_ERROR);\n                return;\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/162_qos-ch_logback_61f6a254/after/logback-core-blackbox/src/test/java/ch/qos/logback/core/blackbox/joran/conditional/IfThenElseTest.java",
+        "symbol": "IfThenElseTest.ifWithNew()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void ifWithNew() throws JoranException {\n        context.putProperty(ki1, val1);\n        simpleConfigurator.doConfigure(CONDITIONAL_DIR_PREFIX + \"ifNew.xml\");\n        checker.containsMatch(Status.ERROR, IfModelHandler.NEW_OPERATOR_DISALLOWED_MSG);\n        checker.containsMatch(Status.ERROR, IfModelHandler.NEW_OPERATOR_DISALLOWED_SEE);\n        verifyConfig(new String[] { \"BEGIN\", \"END\" });\n    }",
+        "source": "tree-sitter"
+    }
+]

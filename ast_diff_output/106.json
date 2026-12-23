@@ -1,0 +1,106 @@
+[
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "symbol": "EscapeTool.javascript(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public String javascript(Object string)\n    {\n        // Escape { to avoid that when a JavaScript-escaped string is used inside the XWiki rendering framework, it\n        // influences macro opening/closing syntax or is wrongly escaped out of context.\n        return StringUtils.replace(super.javascript(string), CURLY_BRACE_OPEN, \"\\\\u007B\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "symbol": "EscapeTool.CURLY_BRACE_OPEN",
+        "kind": "field",
+        "change_type": "added",
+        "description": "private static final String CURLY_BRACE_OPEN = \"{\";",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "symbol": "org.apache.commons.lang3.StringUtils",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.apache.commons.lang3.StringUtils",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/before/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "after_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "symbol": "EscapeTool.XWIKI_ESCAPE_HTML4",
+        "kind": "field",
+        "change_type": "modified",
+        "before_fix": "private static final CharSequenceTranslator XWIKI_ESCAPE_HTML4 = StringEscapeUtils.ESCAPE_HTML4.with(\n        new LookupTranslator(Map.ofEntries(\n            Map.entry(\"{\", \"&lcub;\"),\n            Map.entry(\"}\", \"&rcub;\")\n        ))\n    );",
+        "after_fix": "private static final CharSequenceTranslator XWIKI_ESCAPE_HTML4 = StringEscapeUtils.ESCAPE_HTML4.with(\n        new LookupTranslator(Map.ofEntries(\n            Map.entry(CURLY_BRACE_OPEN, \"&lcub;\"),\n            Map.entry(\"}\", \"&rcub;\")\n        ))\n    );",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/before/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "after_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/EscapeTool.java",
+        "symbol": "EscapeTool.@Override",
+        "kind": "annotation",
+        "change_type": "modified",
+        "before_fix": "@Override",
+        "after_fix": "@Override",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java",
+        "symbol": "JSONTool$CustomCharacterEscapes.ESCAPED_LEFT_CURLY",
+        "kind": "field",
+        "change_type": "added",
+        "description": "// Use Unicode escaping for the left curly bracket as this is the only escaping that we can use in JSON.\n        private static final SerializedString ESCAPED_LEFT_CURLY = new SerializedString(\"\\\\u007B\");",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java",
+        "symbol": "com.fasterxml.jackson.core.io.SerializedString",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import com.fasterxml.jackson.core.io.SerializedString",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/before/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java",
+        "after_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java",
+        "symbol": "JSONTool$CustomCharacterEscapes.CustomCharacterEscapes()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "CustomCharacterEscapes()\n        {\n            this.asciiEscapes = standardAsciiEscapesForJSON();\n            // Forward slash can be escaped by \\/ according to the JSON specification.\n            this.asciiEscapes['/'] = '/';\n        }",
+        "after_fix": "CustomCharacterEscapes()\n        {\n            this.asciiEscapes = standardAsciiEscapesForJSON();\n            // Forward slash can be escaped by \\/ according to the JSON specification.\n            this.asciiEscapes['/'] = '/';\n            // Escape the opening curly bracket in XWiki to avoid that JSON interferes with opening/closing macro tags,\n            // and to avoid that escaping for opening/closing HTML macros interferes with JSON content.\n            // As standard escaping isn't available in JSON for curly brackets, we use custom escaping for it.\n            this.asciiEscapes['{'] = ESCAPE_CUSTOM;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/before/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java",
+        "after_path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/main/java/org/xwiki/velocity/tools/JSONTool.java",
+        "symbol": "JSONTool$CustomCharacterEscapes.getEscapeSequence(int)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n        public SerializableString getEscapeSequence(int i)\n        {\n            return null;\n        }",
+        "after_fix": "@Override\n        public SerializableString getEscapeSequence(int i)\n        {\n            if (i == '{') {\n                return ESCAPED_LEFT_CURLY;\n            }\n\n            return null;\n        }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/EscapeToolTest.java",
+        "symbol": "EscapeToolTest.javascript()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    void javascript()\n    {\n        assertEquals(\"\\\\\\\"\\\\u007B\", this.tool.javascript(\"\\\"{\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java",
+        "symbol": "JSONToolTest.serializeForwardSlashAndCurlyBrace(String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ParameterizedTest\n    @CsvSource({\n        \"</, \\\"<\\\\/\\\"\",\n        \"{{/, \\\"\\\\u007B\\\\u007B\\\\/\\\"\"\n    })\n    void serializeForwardSlashAndCurlyBrace(String input, String json)\n    {\n        assertEquals(json, this.tool.serialize(input));\n        assertEquals(input, this.tool.fromString(json));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/106_xwiki_xwiki-commons_e7961c62/after/xwiki-commons-core/xwiki-commons-velocity/src/test/java/org/xwiki/velocity/tools/JSONToolTest.java",
+        "symbol": "JSONToolTest.serializeForwardSlash()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "@Test\n    void serializeForwardSlash()\n    {\n        assertEquals(\"\\\"<\\\\/\\\"\", this.tool.serialize(\"</\"));\n        assertEquals(\"\\\"{{\\\\/\\\"\", this.tool.serialize(\"{{/\"));\n    }",
+        "source": "tree-sitter"
+    }
+]

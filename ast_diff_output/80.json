@@ -1,0 +1,96 @@
+[
+    {
+        "before_path": "file_dataset/080_apache_zookeeper_71e173fc/before/zookeeper-server/src/main/java/org/apache/zookeeper/server/admin/Commands.java",
+        "after_path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/main/java/org/apache/zookeeper/server/admin/Commands.java",
+        "symbol": "Commands.handleAuthorization(ZooKeeperServer,List<Id>,int,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private static void handleAuthorization(final ZooKeeperServer zkServer,\n                                            final List<Id> ids,\n                                            final int perm,\n                                            final String path)\n            throws KeeperException.NoNodeException, KeeperException.NoAuthException {\n        final DataNode dataNode = zkServer.getZKDatabase().getNode(path);\n        if (dataNode == null) {\n            throw new KeeperException.NoNodeException(path);\n        }\n        final List<ACL> acls = zkServer.getZKDatabase().aclForNode(dataNode);\n        zkServer.checkACL(null, acls, perm, ids, path, null);\n    }",
+        "after_fix": "/**\n     * Grant or deny authorization for a command by matching\n     * request-provided credentials with the ACLs present on a node.\n     *\n     * @param zkServer the ZooKeeper server object.\n     * @param ids the credentials extracted from the Authorization header.\n     * @param perm the set of permission bits required by the command.\n     * @param path the ZooKeeper node path whose ACLs should be used\n     * to satisfy the perm bits.\n     * @throws KeeperException.NoAuthException if one or more perm\n     * bits could not be satisfied.\n     */\n    private static void handleAuthorization(final ZooKeeperServer zkServer,\n                                            final List<Id> ids,\n                                            final int perm,\n                                            final String path)\n            throws KeeperException.NoNodeException, KeeperException.NoAuthException {\n        final DataNode dataNode = zkServer.getZKDatabase().getNode(path);\n        if (dataNode == null) {\n            throw new KeeperException.NoNodeException(path);\n        }\n        final List<ACL> acls = zkServer.getZKDatabase().aclForNode(dataNode);\n        // Check the individual bits of perm.\n        final int bitWidth = Integer.SIZE - Integer.numberOfLeadingZeros(perm);\n        for (int b = 0; b < bitWidth; b++) {\n            final int permBit = 1 << b;\n            if ((perm & permBit) != 0) {\n                zkServer.checkACL(null, acls, permBit, ids, path, null);\n            }\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.genACLForIP()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static List<ACL> genACLForIP() throws Exception  {\n        final ACL acl = new ACL(ZooDefs.Perms.ALL, new Id(IP_SCHEMA, \"127.0.0.1\"));\n        return Collections.singletonList(acl);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.setupRootACL(AuthSchema,List<ACL>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void setupRootACL(final AuthSchema authSchema, final List<ACL> extraEntries) throws Exception {\n        final List<ACL> aclEntries = new ArrayList<>();\n\n        switch (authSchema) {\n            case DIGEST:\n                aclEntries.addAll(genACLForDigest());\n                break;\n            case X509:\n                aclEntries.addAll(genACLForX509());\n                break;\n            case IP:\n                aclEntries.addAll(genACLForIP());\n                break;\n            default:\n                throw new IllegalArgumentException(\"Unknown auth schema\");\n        }\n\n        aclEntries.addAll(extraEntries);\n\n        zk.setACL(Commands.ROOT_PATH, aclEntries, -1);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.genACLForX509()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static List<ACL> genACLForX509() throws Exception  {\n        final ACL acl = new ACL(ZooDefs.Perms.ALL, new Id(X509_SCHEMA, X509_SUBJECT_PRINCIPAL));\n        return Collections.singletonList(acl);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.testAuthCheck_noPerms(AuthSchema)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@ParameterizedTest\n    @EnumSource(value = AuthSchema.class, names = {\"DIGEST\"})\n    public void testAuthCheck_noPerms(final AuthSchema authSchema) throws Exception {\n        // The extra ACL entry gives Perms.READ perms to the \"invalid\"\n        // DIGEST authInfo---but that should not permit access, as\n        // AuthTestCommand requires Perms.ADMIN.\n        setupRootACL(authSchema, ZooDefs.Ids.READ_ACL_UNSAFE);\n        try {\n            final HttpURLConnection authTestConn = sendAuthTestCommandRequest(authSchema, false);\n            assertEquals(HttpURLConnection.HTTP_FORBIDDEN, authTestConn.getResponseCode());\n        } finally {\n            addAuthInfo(zk, authSchema);\n            resetRootACL(zk);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.genACLForDigest()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static List<ACL> genACLForDigest() throws Exception  {\n        final String idPassword = String.format(\"%s:%s\", ROOT_USER, ROOT_PASSWORD);\n        final String digest = DigestAuthenticationProvider.generateDigest(idPassword);\n\n        final ACL acl = new ACL(ZooDefs.Perms.ALL, new Id(DIGEST_SCHEMA, digest));\n        return Collections.singletonList(acl);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.setupRootACLForDigest(ZooKeeper)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "public static void setupRootACLForDigest(final ZooKeeper zk) throws Exception  {\n        final String idPassword = String.format(\"%s:%s\", ROOT_USER, ROOT_PASSWORD);\n        final String digest = DigestAuthenticationProvider.generateDigest(idPassword);\n\n        final ACL acl = new ACL(ZooDefs.Perms.ALL, new Id(DIGEST_SCHEMA, digest));\n        zk.setACL(Commands.ROOT_PATH, Collections.singletonList(acl), -1);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.setupRootACLForIP(ZooKeeper)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void setupRootACLForIP(final ZooKeeper zk) throws Exception  {\n        final ACL acl = new ACL(ZooDefs.Perms.ALL, new Id(IP_SCHEMA, \"127.0.0.1\"));\n        zk.setACL(Commands.ROOT_PATH, Collections.singletonList(acl), -1);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.setupRootACLForX509(ZooKeeper)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private static void setupRootACLForX509(final ZooKeeper zk) throws Exception  {\n        final ACL acl = new ACL(ZooDefs.Perms.ALL, new Id(X509_SCHEMA, X509_SUBJECT_PRINCIPAL));\n        zk.setACL(Commands.ROOT_PATH, Collections.singletonList(acl), -1);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/080_apache_zookeeper_71e173fc/before/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "after_path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/CommandAuthTest.java",
+        "symbol": "CommandAuthTest.setupRootACL(AuthSchema)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void setupRootACL(final AuthSchema authSchema) throws Exception {\n        switch (authSchema) {\n            case DIGEST:\n                setupRootACLForDigest(zk);\n                break;\n            case X509:\n                setupRootACLForX509(zk);\n                break;\n            case IP:\n                setupRootACLForIP(zk);\n                break;\n            default:\n                throw new IllegalArgumentException(\"Unknown auth schema\");\n        }\n    }",
+        "after_fix": "private void setupRootACL(final AuthSchema authSchema) throws Exception {\n        setupRootACL(authSchema, Collections.<ACL>emptyList());\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/080_apache_zookeeper_71e173fc/before/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/SnapshotAndRestoreCommandTest.java",
+        "after_path": "file_dataset/080_apache_zookeeper_71e173fc/after/zookeeper-server/src/test/java/org/apache/zookeeper/server/admin/SnapshotAndRestoreCommandTest.java",
+        "symbol": "SnapshotAndRestoreCommandTest.setup()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@BeforeAll\n    public void setup() throws Exception {\n        // start ZookeeperServer\n        System.setProperty(\"zookeeper.4lw.commands.whitelist\", \"*\");\n        zks = new ZooKeeperServer(dataDir, logDir, 3000);\n        final int port = Integer.parseInt(hostPort.split(\":\")[1]);\n        cnxnFactory = ServerCnxnFactory.createFactory(port, -1);\n        cnxnFactory.startup(zks);\n        assertTrue(ClientBase.waitForServerUp(hostPort, 120000));\n\n        // start AdminServer\n        System.setProperty(\"zookeeper.admin.enableServer\", \"true\");\n        System.setProperty(\"zookeeper.admin.serverPort\", String.valueOf(jettyAdminPort));\n\n        System.setProperty(ADMIN_RATE_LIMITER_INTERVAL, \"0\");\n        System.setProperty(ADMIN_SNAPSHOT_ENABLED, \"true\");\n        System.setProperty(ZOOKEEPER_SERIALIZE_LAST_PROCESSED_ZXID_ENABLED, \"true\");\n        System.setProperty(ADMIN_RESTORE_ENABLED, \"true\");\n\n        adminServer = new JettyAdminServer();\n        adminServer.setZooKeeperServer(zks);\n        adminServer.start();\n\n        // create Zookeeper client\n        zk = ClientBase.createZKClient(hostPort);\n\n        // setup root ACL\n        setupRootACLForDigest(zk);\n\n        // add auth\n        addAuthInfoForDigest(zk);\n\n        // create test data\n        createData(zk, SNAPSHOT_TEST_PATH, NODE_COUNT);\n    }",
+        "after_fix": "@BeforeAll\n    public void setup() throws Exception {\n        // start ZookeeperServer\n        System.setProperty(\"zookeeper.4lw.commands.whitelist\", \"*\");\n        zks = new ZooKeeperServer(dataDir, logDir, 3000);\n        final int port = Integer.parseInt(hostPort.split(\":\")[1]);\n        cnxnFactory = ServerCnxnFactory.createFactory(port, -1);\n        cnxnFactory.startup(zks);\n        assertTrue(ClientBase.waitForServerUp(hostPort, 120000));\n\n        // start AdminServer\n        System.setProperty(\"zookeeper.admin.enableServer\", \"true\");\n        System.setProperty(\"zookeeper.admin.serverPort\", String.valueOf(jettyAdminPort));\n\n        System.setProperty(ADMIN_RATE_LIMITER_INTERVAL, \"0\");\n        System.setProperty(ADMIN_SNAPSHOT_ENABLED, \"true\");\n        System.setProperty(ZOOKEEPER_SERIALIZE_LAST_PROCESSED_ZXID_ENABLED, \"true\");\n        System.setProperty(ADMIN_RESTORE_ENABLED, \"true\");\n\n        adminServer = new JettyAdminServer();\n        adminServer.setZooKeeperServer(zks);\n        adminServer.start();\n\n        // create Zookeeper client\n        zk = ClientBase.createZKClient(hostPort);\n\n        // setup root ACL\n        zk.setACL(Commands.ROOT_PATH, genACLForDigest(), -1);\n\n        // add auth\n        addAuthInfoForDigest(zk);\n\n        // create test data\n        createData(zk, SNAPSHOT_TEST_PATH, NODE_COUNT);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

@@ -1,0 +1,13 @@
+{
+  "fix_commit": "24e50ffeca3132570c2f297c5c7dbd05a1bb1bfa",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "rt/transports/jms/src/main/java/org/apache/cxf/transport/jms/util/JndiHelper.java"
+    },
+    {
+      "status": "M",
+      "path": "rt/transports/jms/src/test/java/org/apache/cxf/transport/jms/JMSConfigFactoryTest.java"
+    }
+  ]
+}

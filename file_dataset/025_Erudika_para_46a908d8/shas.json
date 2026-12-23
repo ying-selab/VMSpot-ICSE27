@@ -1,0 +1,9 @@
+{
+  "fix_commit": "46a908d887da02037384193f70a69345f04887cf",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "para-server/src/main/java/com/erudika/para/server/security/filters/FacebookAuthFilter.java"
+    }
+  ]
+}

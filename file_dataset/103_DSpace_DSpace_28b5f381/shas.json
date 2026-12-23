@@ -1,0 +1,137 @@
+{
+  "fix_commit": "28b5f3810fa2b819516e706849a99a9bf5f3de87",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/administer/RegistryImporter.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/administer/RegistryLoader.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/administer/StructBuilder.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/itemupdate/ItemArchive.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/launcher/ScriptLauncher.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/sfx/SFXFileReaderServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/util/DCInputsReader.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/util/InitializeEntities.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/util/SubmissionConfigReader.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/util/XMLUtils.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/crosswalk/METSDisseminationCrosswalk.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/crosswalk/MODSDisseminationCrosswalk.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/crosswalk/QDCCrosswalk.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/crosswalk/RoleCrosswalk.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/crosswalk/XSLTIngestionCrosswalk.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/packager/METSManifest.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/content/packager/RoleIngester.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/ctask/general/MetadataWebService.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/external/provider/orcid/xml/Converter.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/identifier/doi/DataCiteConnector.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/arxiv/service/ArXivImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/cinii/CiniiImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/crossref/CrossRefAbstractProcessor.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/epo/service/EpoImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/openaire/service/OpenAireImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/pubmed/service/PubmedImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/pubmedeurope/PubmedEuropeMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/scopus/service/ScopusImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/importer/external/wos/service/WOSImportMetadataSourceServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/license/CCLicenseConnectorServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/orcid/client/OrcidClientImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/vocabulary/ControlledVocabulary.java"
+    }
+  ]
+}

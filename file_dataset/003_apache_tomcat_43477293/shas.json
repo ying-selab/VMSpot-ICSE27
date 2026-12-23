@@ -1,0 +1,17 @@
+{
+  "fix_commit": "434772930f362145516dd60681134e7f0cf8115b",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "java/org/apache/coyote/http2/ConnectionSettingsBase.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/coyote/http2/ConnectionSettingsLocal.java"
+    },
+    {
+      "status": "M",
+      "path": "java/org/apache/coyote/http2/Http2UpgradeHandler.java"
+    }
+  ]
+}

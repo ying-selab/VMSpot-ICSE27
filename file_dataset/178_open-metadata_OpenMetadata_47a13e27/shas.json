@@ -1,0 +1,29 @@
+{
+  "fix_commit": "47a13e27cf24465c44044ac79654b87dde8d39a8",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "openmetadata-service/src/main/java/org/openmetadata/service/OpenMetadataApplication.java"
+    },
+    {
+      "status": "M",
+      "path": "openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/CollectionDAO.java"
+    },
+    {
+      "status": "M",
+      "path": "openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityDAO.java"
+    },
+    {
+      "status": "M",
+      "path": "openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/EntityTimeSeriesDAO.java"
+    },
+    {
+      "status": "M",
+      "path": "openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/Filter.java"
+    },
+    {
+      "status": "M",
+      "path": "openmetadata-service/src/main/java/org/openmetadata/service/jdbi3/ListFilter.java"
+    }
+  ]
+}

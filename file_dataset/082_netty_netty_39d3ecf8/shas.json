@@ -1,0 +1,37 @@
+{
+  "fix_commit": "39d3ecf8f0c57a7469ba927b2163d4cb4314b138",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "codec-http/src/main/java/io/netty/handler/codec/http/HttpDecoderConfig.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-http/src/main/java/io/netty/handler/codec/http/HttpObjectDecoder.java"
+    },
+    {
+      "status": "A",
+      "path": "codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkExtensionException.java"
+    },
+    {
+      "status": "A",
+      "path": "codec-http/src/main/java/io/netty/handler/codec/http/InvalidChunkTerminationException.java"
+    },
+    {
+      "status": "A",
+      "path": "codec-http/src/main/java/io/netty/handler/codec/http/InvalidLineSeparatorException.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-http/src/test/java/io/netty/handler/codec/http/HttpRequestDecoderTest.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-http/src/test/java/io/netty/handler/codec/http/HttpResponseDecoderTest.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-http/src/test/java/io/netty/handler/codec/http/MultipleContentLengthHeadersTest.java"
+    }
+  ]
+}

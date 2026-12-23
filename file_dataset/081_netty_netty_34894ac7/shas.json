@@ -1,0 +1,49 @@
+{
+  "fix_commit": "34894ac73b02efefeacd9c0972780b32dc3de04f",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "codec-http/src/main/java/io/netty/handler/codec/http/HttpContentDecoder.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-http/src/test/java/io/netty/handler/codec/http/HttpContentDecompressorTest.java"
+    },
+    {
+      "status": "M",
+      "path": "codec-http2/src/main/java/io/netty/handler/codec/http2/DelegatingDecompressorFrameListener.java"
+    },
+    {
+      "status": "M",
+      "path": "codec/src/main/java/io/netty/handler/codec/compression/BrotliDecoder.java"
+    },
+    {
+      "status": "M",
+      "path": "codec/src/main/java/io/netty/handler/codec/compression/JZlibDecoder.java"
+    },
+    {
+      "status": "M",
+      "path": "codec/src/main/java/io/netty/handler/codec/compression/JdkZlibDecoder.java"
+    },
+    {
+      "status": "M",
+      "path": "codec/src/main/java/io/netty/handler/codec/compression/ZstdDecoder.java"
+    },
+    {
+      "status": "M",
+      "path": "codec/src/test/java/io/netty/handler/codec/compression/AbstractIntegrationTest.java"
+    },
+    {
+      "status": "A",
+      "path": "codec/src/test/java/io/netty/handler/codec/compression/BrotliIntegrationTest.java"
+    },
+    {
+      "status": "A",
+      "path": "codec/src/test/java/io/netty/handler/codec/compression/JZlibIntegrationTest.java"
+    },
+    {
+      "status": "A",
+      "path": "codec/src/test/java/io/netty/handler/codec/compression/JdkZlibIntegrationTest.java"
+    }
+  ]
+}

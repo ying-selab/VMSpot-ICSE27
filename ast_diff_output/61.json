@@ -1,0 +1,310 @@
+[
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/server-spi-private/src/main/java/org/keycloak/email/EmailSenderProvider.java",
+        "symbol": "EmailSenderProvider.validate(Map<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Validates configuration for the SMTP sender.\n     * @param config The configuration to test\n     * @throws EmailException If some error is found\n     */\n    void validate(Map<String, String> config) throws EmailException;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.checkUserAddress(String,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String checkUserAddress(String address, boolean allowutf8) throws EmailException {\n        final String convertedAddress = convertEmail(address, allowutf8);\n        if (convertedAddress == null) {\n            throw new EmailException(String.format(\"Invalid address '%s'. If the address contains UTF-8 characters in the local part please ensure the SMTP server supports the SMTPUTF8 extension and enable 'Allow UTF-8' in the email realm configuration.\", address));\n        }\n        return convertedAddress;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.buildMessage(Session,String,String,String,Map<String, String>,Multipart)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Message buildMessage(Session session, String address, String from, String subject, Map<String, String> config, Multipart multipart) throws EmailException {\n\n        String fromDisplayName = config.get(\"fromDisplayName\");\n        String replyTo = config.get(\"replyTo\");\n        String replyToDisplayName = config.get(\"replyToDisplayName\");\n\n        try {\n            Message msg = new MimeMessage(session);\n            msg.setFrom(toInternetAddress(from, fromDisplayName));\n            msg.setReplyTo(new Address[]{toInternetAddress(from, fromDisplayName)});\n\n            if (isNotBlank(replyTo)) {\n                msg.setReplyTo(new Address[]{toInternetAddress(replyTo, replyToDisplayName)});\n            }\n\n            msg.setHeader(\"To\", address);\n            msg.setSubject(MimeUtility.encodeText(subject, StandardCharsets.UTF_8.name(), null));\n            msg.setContent(multipart);\n            msg.saveChanges();\n            msg.setSentDate(new Date());\n\n            return msg;\n        } catch (UnsupportedEncodingException e) {\n            throw new EmailException(\"Failed to encode email address\", e);\n        } catch (AddressException e) {\n            throw new EmailException(\"Invalid email address format\", e);\n        } catch (MessagingException e) {\n            throw new EmailException(\"MessagingException occurred\", e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.checkFromAddress(String,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String checkFromAddress(String from, boolean allowutf8) throws EmailException {\n        final String covertedFrom = convertEmail(from, allowutf8);\n        if (from == null) {\n            throw new EmailException(String.format(\"Invalid sender address '%s'. If the address contains UTF-8 characters in the local part please ensure the SMTP server supports the SMTPUTF8 extension and enable 'Allow UTF-8' in the email realm configuration.\",\n                    from));\n        }\n        return covertedFrom;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.validate(Map<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n    public void validate(Map<String, String> config) throws EmailException {\n        // just static configuration checking here, not really testing email\n        checkFromAddress(config.get(\"from\"), isAllowUTF8(config));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.isAllowUTF8(Map<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static boolean isAllowUTF8(Map<String, String> config) {\n        return \"true\".equals(config.get(\"allowutf8\"));\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.buildEmailProperties(Map<String, String>,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Properties buildEmailProperties(Map<String, String> config, String from) throws EmailException {\n        Properties props = new Properties();\n\n        if (config.containsKey(\"host\")) {\n            props.setProperty(\"mail.smtp.host\", config.get(\"host\"));\n        }\n\n        if (config.containsKey(\"port\") && config.get(\"port\") != null) {\n            props.setProperty(\"mail.smtp.port\", config.get(\"port\"));\n        }\n\n        if (isAuthConfigured(config)) {\n            props.setProperty(\"mail.smtp.auth\", \"true\");\n        }\n\n        if (isAuthTypeTokenConfigured(config)) {\n            props.put(\"mail.smtp.auth.mechanisms\", \"XOAUTH2\");\n        }\n\n        if (isDebugEnabled(config)) {\n            props.put(\"mail.debug\", \"true\");\n        }\n\n        if (isSslConfigured(config)) {\n            props.setProperty(\"mail.smtp.ssl.enable\", \"true\");\n        }\n\n        if (isStarttlsConfigured(config)) {\n            props.setProperty(\"mail.smtp.starttls.enable\", \"true\");\n        }\n\n        if (isSslConfigured(config) || isStarttlsConfigured(config) || isAuthConfigured(config)) {\n            props.put(\"mail.smtp.ssl.protocols\", SUPPORTED_SSL_PROTOCOLS);\n\n            setupTruststore(props);\n        }\n\n        props.setProperty(\"mail.smtp.timeout\", \"10000\");\n        props.setProperty(\"mail.smtp.connectiontimeout\", \"10000\");\n        props.setProperty(\"mail.smtp.writetimeout\", \"10000\");\n\n        String envelopeFrom = config.get(\"envelopeFrom\");\n        if (isNotBlank(envelopeFrom)) {\n            props.setProperty(\"mail.smtp.from\", envelopeFrom);\n        }\n\n        final boolean allowutf8 = isAllowUTF8(config);\n        if (allowutf8) {\n            props.setProperty(\"mail.mime.allowutf8\", \"true\");\n        }\n\n        // Specify 'mail.from' as InternetAddress.getLocalAddress() would otherwise do a InetAddress.getCanonicalHostName\n        // and add this as a mail header. This would both be slow, and would reveal internal IP addresses that we don't want.\n        // https://jakarta.ee/specifications/mail/2.0/jakarta-mail-spec-2.0#a823\n        props.setProperty(\"mail.from\", from);\n\n        return props;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.convertEmail(String,boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private static String convertEmail(String email, boolean allowutf8) throws EmailException {\n        if (!EmailValidationUtil.isValidEmail(email)) {\n            return null;\n        }\n\n        if (allowutf8) {\n            // if allowutf8 the extension will manage both parts\n            return email;\n        }\n\n        // if no allowutf8, do the IDN conversion over the domain part\n        final String convertedEmail = SMTPUtil.convertIDNEmailAddress(email);\n        if (convertedEmail == null || !convertedEmail.chars().allMatch(c -> c < 128)) {\n            // now if there are non-ascii characters, we should send an error\n            return null;\n        }\n\n        return convertedEmail;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.buildEmailProperties(Map<String, String>)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private Properties buildEmailProperties(Map<String, String> config) throws EmailException {\n        Properties props = new Properties();\n\n        if (config.containsKey(\"host\")) {\n            props.setProperty(\"mail.smtp.host\", config.get(\"host\"));\n        }\n\n        if (config.containsKey(\"port\") && config.get(\"port\") != null) {\n            props.setProperty(\"mail.smtp.port\", config.get(\"port\"));\n        }\n\n        if (isAuthConfigured(config)) {\n            props.setProperty(\"mail.smtp.auth\", \"true\");\n        }\n\n        if (isAuthTypeTokenConfigured(config)) {\n            props.put(\"mail.smtp.auth.mechanisms\", \"XOAUTH2\");\n        }\n\n        if (isDebugEnabled(config)) {\n            props.put(\"mail.debug\", \"true\");\n        }\n\n        if (isSslConfigured(config)) {\n            props.setProperty(\"mail.smtp.ssl.enable\", \"true\");\n        }\n\n        if (isStarttlsConfigured(config)) {\n            props.setProperty(\"mail.smtp.starttls.enable\", \"true\");\n        }\n\n        if (isSslConfigured(config) || isStarttlsConfigured(config) || isAuthConfigured(config)) {\n            props.put(\"mail.smtp.ssl.protocols\", SUPPORTED_SSL_PROTOCOLS);\n\n            setupTruststore(props);\n        }\n\n        props.setProperty(\"mail.smtp.timeout\", \"10000\");\n        props.setProperty(\"mail.smtp.connectiontimeout\", \"10000\");\n        props.setProperty(\"mail.smtp.writetimeout\", \"10000\");\n\n        String envelopeFrom = config.get(\"envelopeFrom\");\n        if (isNotBlank(envelopeFrom)) {\n            props.setProperty(\"mail.smtp.from\", envelopeFrom);\n        }\n\n        String from = config.get(\"from\");\n        if (from == null) {\n            throw new EmailException(\"No sender address configured in the realm settings for emails\");\n        }\n\n        // Specify 'mail.from' as InternetAddress.getLocalAddress() would otherwise do a InetAddress.getCanonicalHostName\n        // and add this as a mail header. This would both be slow, and would reveal internal IP addresses that we don't want.\n        // https://jakarta.ee/specifications/mail/2.0/jakarta-mail-spec-2.0#a823\n        props.setProperty(\"mail.from\", from);\n\n        return props;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.buildMessage(Session,String,String,Map<String, String>,Multipart)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private Message buildMessage(Session session, String address, String subject, Map<String, String> config, Multipart multipart) throws EmailException {\n\n        String from = config.get(\"from\");\n        if (from == null) {\n            throw new EmailException(\"No sender address configured in the realm settings for emails\");\n        }\n        String fromDisplayName = config.get(\"fromDisplayName\");\n        String replyTo = config.get(\"replyTo\");\n        String replyToDisplayName = config.get(\"replyToDisplayName\");\n\n        try {\n            Message msg = new MimeMessage(session);\n            msg.setFrom(toInternetAddress(from, fromDisplayName));\n            msg.setReplyTo(new Address[]{toInternetAddress(from, fromDisplayName)});\n\n            if (isNotBlank(replyTo)) {\n                msg.setReplyTo(new Address[]{toInternetAddress(replyTo, replyToDisplayName)});\n            }\n\n            msg.setHeader(\"To\", address);\n            msg.setSubject(MimeUtility.encodeText(subject, StandardCharsets.UTF_8.name(), null));\n            msg.setContent(multipart);\n            msg.saveChanges();\n            msg.setSentDate(new Date());\n\n            return msg;\n        } catch (UnsupportedEncodingException e) {\n            throw new EmailException(\"Failed to encode email address\", e);\n        } catch (AddressException e) {\n            throw new EmailException(\"Invalid email address format\", e);\n        } catch (MessagingException e) {\n            throw new EmailException(\"MessagingException occurred\", e);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "org.keycloak.utils.EmailValidationUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.utils.EmailValidationUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "org.keycloak.utils.SMTPUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.utils.SMTPUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "after_path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/email/DefaultEmailSenderProvider.java",
+        "symbol": "DefaultEmailSenderProvider.send(Map<String, String>,String,String,String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Override\n    public void send(Map<String, String> config, String address, String subject, String textBody, String htmlBody) throws EmailException {\n        Session session = Session.getInstance(buildEmailProperties(config));\n\n        Message message = buildMessage(session, address, subject, config, buildMultipartBody(textBody, htmlBody));\n\n        try(Transport transport = session.getTransport(\"smtp\")) {\n\n            EmailAuthenticator selectedAuthenticator = selectAuthenticatorBasedOnConfig(config);\n            selectedAuthenticator.connect(this.session, config, transport);\n\n            transport.sendMessage(message, new InternetAddress[]{new InternetAddress(address)});\n\n        } catch (Exception e) {\n            ServicesLogger.LOGGER.failedToSendEmail(e);\n            throw new EmailException(\"Error when attempting to send the email to the server. More information is available in the server log.\", e);\n        }\n    }",
+        "after_fix": "@Override\n    public void send(Map<String, String> config, String address, String subject, String textBody, String htmlBody) throws EmailException {\n        final boolean allowutf8 = isAllowUTF8(config);\n        final String convertedAddress = checkUserAddress(address, allowutf8);\n        final String from = checkFromAddress(config.get(\"from\"), allowutf8);\n\n        Session session = Session.getInstance(buildEmailProperties(config, from));\n\n        Message message = buildMessage(session, convertedAddress, from, subject, config, buildMultipartBody(textBody, htmlBody));\n\n        try(Transport transport = session.getTransport(\"smtp\")) {\n\n            EmailAuthenticator selectedAuthenticator = selectAuthenticatorBasedOnConfig(config);\n            selectedAuthenticator.connect(this.session, config, transport);\n\n            transport.sendMessage(message, new InternetAddress[]{new InternetAddress(convertedAddress)});\n\n        } catch (Exception e) {\n            ServicesLogger.LOGGER.failedToSendEmail(e);\n            throw new EmailException(\"Error when attempting to send the email to the server. More information is available in the server log.\", e);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/managers/RealmManager.java",
+        "symbol": "org.keycloak.email.EmailException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.email.EmailException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/managers/RealmManager.java",
+        "symbol": "jakarta.ws.rs.BadRequestException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import jakarta.ws.rs.BadRequestException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/managers/RealmManager.java",
+        "symbol": "org.keycloak.utils.SMTPUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.utils.SMTPUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/services/src/main/java/org/keycloak/services/managers/RealmManager.java",
+        "after_path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/managers/RealmManager.java",
+        "symbol": "RealmManager.importRealm(RealmRepresentation,boolean)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * if \"skipUserDependent\" is true, then import of any models, which needs users already imported in DB, will be skipped. For example authorization\n     */\n    public RealmModel importRealm(RealmRepresentation rep, boolean skipUserDependent) {\n        String id = rep.getId();\n        if (id == null || id.trim().isEmpty()) {\n            id = KeycloakModelUtils.generateId();\n        } else {\n            ReservedCharValidator.validate(id);\n        }\n        if (StringUtil.isBlank(rep.getRealm())) {\n            throw new ModelException(\"Realm name cannot be empty\");\n        }\n        if (session.realms().getRealmByName(rep.getRealm()) != null) {\n            throw new ModelDuplicateException(\"Realm \" + rep.getRealm() + \" already exists\");\n        }\n\n        RealmModel realm = model.createRealm(id, rep.getRealm());\n        RealmModel currentRealm = session.getContext().getRealm();\n\n        try {\n            session.getContext().setRealm(realm);\n            ReservedCharValidator.validate(rep.getRealm());\n            ReservedCharValidator.validateLocales(rep.getSupportedLocales());\n            ReservedCharValidator.validateSecurityHeaders(rep.getBrowserSecurityHeaders());\n            realm.setName(rep.getRealm());\n\n            // setup defaults\n\n            setupRealmDefaults(realm);\n\n            if (rep.getDefaultRole() == null) {\n                KeycloakModelUtils.setupDefaultRole(realm, determineDefaultRoleName(rep));\n            } else {\n                realm.setDefaultRole(RepresentationToModel.createRole(realm, rep.getDefaultRole()));\n            }\n\n            if (Profile.isFeatureEnabled(Profile.Feature.ADMIN_FINE_GRAINED_AUTHZ_V2)) {\n                if (rep.getAdminPermissionsClient() != null) {\n                    ClientModel client = RepresentationToModel.createClient(session, realm, rep.getAdminPermissionsClient());\n                    realm.setAdminPermissionsClient(client);\n                    RepresentationToModel.createResourceServer(client, session, false);\n                } else if (Boolean.TRUE.equals(rep.isAdminPermissionsEnabled())) {\n                    AdminPermissionsSchema.SCHEMA.init(session, realm);\n                }\n            }\n\n            boolean postponeMasterClientSetup = postponeMasterClientSetup(rep);\n            if (!postponeMasterClientSetup) {\n                setupMasterAdminManagement(realm);\n            }\n\n            if (!hasRealmAdminManagementClient(rep)) setupRealmAdminManagement(realm);\n            if (!hasAccountManagementClient(rep)) setupAccountManagement(realm);\n\n            boolean postponeImpersonationSetup = hasRealmAdminManagementClient(rep);\n            if (!postponeImpersonationSetup) {\n                setupImpersonationService(realm);\n            }\n\n            if (!hasBrokerClient(rep)) setupBrokerService(realm);\n            if (!hasAdminConsoleClient(rep)) setupAdminConsole(realm);\n\n            boolean postponeAdminCliSetup = false;\n            if (!hasAdminCliClient(rep)) {\n                postponeAdminCliSetup = hasRealmAdminManagementClient(rep);\n\n                if(!postponeAdminCliSetup) {\n                    setupAdminCli(realm);\n                }\n            }\n\n            if (!hasRealmRole(rep, Constants.OFFLINE_ACCESS_ROLE) || !hasClientScope(rep, Constants.OFFLINE_ACCESS_ROLE)) {\n                setupOfflineTokens(realm, rep);\n            }\n\n\n            if (rep.getClientScopes() == null) {\n                createDefaultClientScopes(realm);\n            }\n\n            RepresentationToModel.importRealm(session, rep, realm, skipUserDependent);\n\n            setupClientServiceAccountsAndAuthorizationOnImport(rep, skipUserDependent);\n\n            setupAdminConsoleLocaleMapper(realm);\n\n            if (postponeMasterClientSetup) {\n                setupMasterAdminManagement(realm);\n            }\n\n            if (rep.getRoles() != null || hasRealmAdminManagementClient(rep)) {\n                // Assert all admin roles are available once import took place. This is needed due to import from previous version where JSON file may not contain all admin roles\n                checkMasterAdminManagementRoles(realm);\n                checkRealmAdminManagementRoles(realm);\n            }\n\n            // Could happen when migrating from older version and I have exported JSON file, which contains \"realm-management\" client but not \"impersonation\" client\n            // I need to postpone impersonation because it needs \"realm-management\" client and its roles set\n            if (postponeImpersonationSetup) {\n                setupImpersonationService(realm);\n            }\n\n            if (postponeAdminCliSetup) {\n                setupAdminCli(realm);\n            }\n\n            setupAuthenticationFlows(realm);\n            setupRequiredActions(realm);\n\n            if (!hasRealmRole(rep, AccountRoles.DELETE_ACCOUNT)) {\n                KeycloakModelUtils.setupDeleteAccount(realm.getClientByClientId(Constants.ACCOUNT_MANAGEMENT_CLIENT_ID));\n            }\n\n            // enlistAfterCompletion(..) as we need to ensure that the realm is committed to the database before we can update the sync tasks\n            session.getTransactionManager().enlistAfterCompletion(new AbstractKeycloakTransaction() {\n                @Override\n                protected void commitImpl() {\n                    // Refresh periodic sync tasks for configured storageProviders\n                    StoreSyncEvent.fire(session, realm, false);\n                }\n\n                @Override\n                protected void rollbackImpl() {\n                    // NOOP\n                }\n            });\n\n            setupAuthorizationServices(realm);\n            setupClientRegistrations(realm);\n\n            if (rep.getKeycloakVersion() != null) {\n                StoreMigrateRepresentationEvent.fire(session, realm, rep, skipUserDependent);\n            }\n\n            session.clientPolicy().updateRealmModelFromRepresentation(realm, rep);\n\n            fireRealmPostCreate(realm);\n        } finally {\n            session.getContext().setRealm(currentRealm);\n        }\n\n        return realm;\n    }",
+        "after_fix": "/**\n     * if \"skipUserDependent\" is true, then import of any models, which needs users already imported in DB, will be skipped. For example authorization\n     */\n    public RealmModel importRealm(RealmRepresentation rep, boolean skipUserDependent) {\n        String id = rep.getId();\n        if (id == null || id.trim().isEmpty()) {\n            id = KeycloakModelUtils.generateId();\n        } else {\n            ReservedCharValidator.validate(id);\n        }\n        if (StringUtil.isBlank(rep.getRealm())) {\n            throw new ModelException(\"Realm name cannot be empty\");\n        }\n        if (session.realms().getRealmByName(rep.getRealm()) != null) {\n            throw new ModelDuplicateException(\"Realm \" + rep.getRealm() + \" already exists\");\n        }\n\n        RealmModel realm = model.createRealm(id, rep.getRealm());\n        RealmModel currentRealm = session.getContext().getRealm();\n\n        try {\n            session.getContext().setRealm(realm);\n            ReservedCharValidator.validate(rep.getRealm());\n            ReservedCharValidator.validateLocales(rep.getSupportedLocales());\n            ReservedCharValidator.validateSecurityHeaders(rep.getBrowserSecurityHeaders());\n            SMTPUtil.checkSMTPConfiguration(session, rep.getSmtpServer());\n            realm.setName(rep.getRealm());\n\n            // setup defaults\n\n            setupRealmDefaults(realm);\n\n            if (rep.getDefaultRole() == null) {\n                KeycloakModelUtils.setupDefaultRole(realm, determineDefaultRoleName(rep));\n            } else {\n                realm.setDefaultRole(RepresentationToModel.createRole(realm, rep.getDefaultRole()));\n            }\n\n            if (Profile.isFeatureEnabled(Profile.Feature.ADMIN_FINE_GRAINED_AUTHZ_V2)) {\n                if (rep.getAdminPermissionsClient() != null) {\n                    ClientModel client = RepresentationToModel.createClient(session, realm, rep.getAdminPermissionsClient());\n                    realm.setAdminPermissionsClient(client);\n                    RepresentationToModel.createResourceServer(client, session, false);\n                } else if (Boolean.TRUE.equals(rep.isAdminPermissionsEnabled())) {\n                    AdminPermissionsSchema.SCHEMA.init(session, realm);\n                }\n            }\n\n            boolean postponeMasterClientSetup = postponeMasterClientSetup(rep);\n            if (!postponeMasterClientSetup) {\n                setupMasterAdminManagement(realm);\n            }\n\n            if (!hasRealmAdminManagementClient(rep)) setupRealmAdminManagement(realm);\n            if (!hasAccountManagementClient(rep)) setupAccountManagement(realm);\n\n            boolean postponeImpersonationSetup = hasRealmAdminManagementClient(rep);\n            if (!postponeImpersonationSetup) {\n                setupImpersonationService(realm);\n            }\n\n            if (!hasBrokerClient(rep)) setupBrokerService(realm);\n            if (!hasAdminConsoleClient(rep)) setupAdminConsole(realm);\n\n            boolean postponeAdminCliSetup = false;\n            if (!hasAdminCliClient(rep)) {\n                postponeAdminCliSetup = hasRealmAdminManagementClient(rep);\n\n                if(!postponeAdminCliSetup) {\n                    setupAdminCli(realm);\n                }\n            }\n\n            if (!hasRealmRole(rep, Constants.OFFLINE_ACCESS_ROLE) || !hasClientScope(rep, Constants.OFFLINE_ACCESS_ROLE)) {\n                setupOfflineTokens(realm, rep);\n            }\n\n\n            if (rep.getClientScopes() == null) {\n                createDefaultClientScopes(realm);\n            }\n\n            RepresentationToModel.importRealm(session, rep, realm, skipUserDependent);\n\n            setupClientServiceAccountsAndAuthorizationOnImport(rep, skipUserDependent);\n\n            setupAdminConsoleLocaleMapper(realm);\n\n            if (postponeMasterClientSetup) {\n                setupMasterAdminManagement(realm);\n            }\n\n            if (rep.getRoles() != null || hasRealmAdminManagementClient(rep)) {\n                // Assert all admin roles are available once import took place. This is needed due to import from previous version where JSON file may not contain all admin roles\n                checkMasterAdminManagementRoles(realm);\n                checkRealmAdminManagementRoles(realm);\n            }\n\n            // Could happen when migrating from older version and I have exported JSON file, which contains \"realm-management\" client but not \"impersonation\" client\n            // I need to postpone impersonation because it needs \"realm-management\" client and its roles set\n            if (postponeImpersonationSetup) {\n                setupImpersonationService(realm);\n            }\n\n            if (postponeAdminCliSetup) {\n                setupAdminCli(realm);\n            }\n\n            setupAuthenticationFlows(realm);\n            setupRequiredActions(realm);\n\n            if (!hasRealmRole(rep, AccountRoles.DELETE_ACCOUNT)) {\n                KeycloakModelUtils.setupDeleteAccount(realm.getClientByClientId(Constants.ACCOUNT_MANAGEMENT_CLIENT_ID));\n            }\n\n            // enlistAfterCompletion(..) as we need to ensure that the realm is committed to the database before we can update the sync tasks\n            session.getTransactionManager().enlistAfterCompletion(new AbstractKeycloakTransaction() {\n                @Override\n                protected void commitImpl() {\n                    // Refresh periodic sync tasks for configured storageProviders\n                    StoreSyncEvent.fire(session, realm, false);\n                }\n\n                @Override\n                protected void rollbackImpl() {\n                    // NOOP\n                }\n            });\n\n            setupAuthorizationServices(realm);\n            setupClientRegistrations(realm);\n\n            if (rep.getKeycloakVersion() != null) {\n                StoreMigrateRepresentationEvent.fire(session, realm, rep, skipUserDependent);\n            }\n\n            session.clientPolicy().updateRealmModelFromRepresentation(realm, rep);\n\n            fireRealmPostCreate(realm);\n        } catch (EmailException e) {\n            throw new BadRequestException(e.getMessage());\n        } finally {\n            session.getContext().setRealm(currentRealm);\n        }\n\n        return realm;\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/resources/admin/RealmAdminResource.java",
+        "symbol": "org.keycloak.email.EmailException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.email.EmailException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/resources/admin/RealmAdminResource.java",
+        "symbol": "org.keycloak.utils.SMTPUtil",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.utils.SMTPUtil",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/services/src/main/java/org/keycloak/services/resources/admin/RealmAdminResource.java",
+        "after_path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/services/resources/admin/RealmAdminResource.java",
+        "symbol": "RealmAdminResource.updateRealm(RealmRepresentation)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "/**\n     * Update the top-level information of the realm\n     *\n     * Any user, roles or client information in the representation\n     * will be ignored.  This will only update top-level attributes of the realm.\n     *\n     * @param rep\n     * @return\n     */\n    @PUT\n    @Consumes(MediaType.APPLICATION_JSON)\n    @Tag(name = KeycloakOpenAPI.Admin.Tags.REALMS_ADMIN)\n    @Operation(summary = \"Update the top-level information of the realm Any user, roles or client information in the representation will be ignored.\",\n            description = \"This will only update top-level attributes of the realm.\")\n    @APIResponses(value = {\n        @APIResponse(responseCode = \"204\", description = \"No Content\"),\n        @APIResponse(responseCode = \"400\", description = \"Bad Request\"),\n        @APIResponse(responseCode = \"403\", description = \"Forbidden\"),\n        @APIResponse(responseCode = \"404\", description = \"Not Found\"),\n        @APIResponse(responseCode = \"409\", description = \"Conflict\"),\n        @APIResponse(responseCode = \"500\", description = \"Internal Server Error\")\n    })\n    public Response updateRealm(final RealmRepresentation rep) {\n        auth.realm().requireManageRealm();\n\n        logger.debugf(\"updating realm: %s\", realm.getName());\n\n        if (Config.getAdminRealm().equals(realm.getName()) && (rep.getRealm() != null && !rep.getRealm().equals(Config.getAdminRealm()))) {\n            throw ErrorResponse.error(\"Can't rename master realm\", Status.BAD_REQUEST);\n        }\n\n        try {\n            ReservedCharValidator.validate(rep.getRealm());\n            ReservedCharValidator.validateLocales(rep.getSupportedLocales());\n            ReservedCharValidator.validateSecurityHeaders(rep.getBrowserSecurityHeaders());\n        } catch (ReservedCharValidator.ReservedCharException e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n        }\n\n        try {\n            if (!Constants.GENERATE.equals(rep.getPublicKey()) && (rep.getPrivateKey() != null && rep.getPublicKey() != null)) {\n                try {\n                    KeyPairVerifier.verify(rep.getPrivateKey(), rep.getPublicKey());\n                } catch (VerificationException e) {\n                    throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n                }\n            }\n\n            if (!Constants.GENERATE.equals(rep.getPublicKey()) && (rep.getCertificate() != null)) {\n                try {\n                    X509Certificate cert = PemUtils.decodeCertificate(rep.getCertificate());\n                    if (cert == null) {\n                        throw ErrorResponse.error(\"Failed to decode certificate\", Status.BAD_REQUEST);\n                    }\n                } catch (Exception e)  {\n                    throw ErrorResponse.error(\"Failed to decode certificate\", Status.BAD_REQUEST);\n                }\n            }\n\n            if (rep.getAccessCodeLifespanLogin() != null && rep.getAccessCodeLifespanUserAction() != null) {\n                if (rep.getAccessCodeLifespanLogin() < 1 || rep.getAccessCodeLifespanUserAction() < 1) {\n                    throw ErrorResponse.error(\"AccessCodeLifespanLogin or AccessCodeLifespanUserAction cannot be 0\", Status.BAD_REQUEST);\n                }\n            }\n\n            RepresentationToModel.updateRealm(rep, realm, session);\n\n            // Refresh periodic sync tasks for configured federationProviders\n            StoreSyncEvent.fire(session, realm, false);\n\n            // This populates the map in DefaultKeycloakContext to be used when treating the event\n            session.getContext().getUri();\n\n            adminEvent.operation(OperationType.UPDATE).representation(rep).success();\n\n            return Response.noContent().build();\n        } catch (ModelDuplicateException e) {\n            throw ErrorResponse.exists(\"Realm with same name exists\");\n        } catch (ModelIllegalStateException e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(e.getMessage(), Status.INTERNAL_SERVER_ERROR);\n        } catch (ModelException e) {\n            throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n        } catch (org.keycloak.services.ErrorResponseException e) {\n            throw e;\n        } catch (Exception e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(\"Failed to update realm\", Response.Status.INTERNAL_SERVER_ERROR);\n        }\n    }",
+        "after_fix": "/**\n     * Update the top-level information of the realm\n     *\n     * Any user, roles or client information in the representation\n     * will be ignored.  This will only update top-level attributes of the realm.\n     *\n     * @param rep\n     * @return\n     */\n    @PUT\n    @Consumes(MediaType.APPLICATION_JSON)\n    @Tag(name = KeycloakOpenAPI.Admin.Tags.REALMS_ADMIN)\n    @Operation(summary = \"Update the top-level information of the realm Any user, roles or client information in the representation will be ignored.\",\n            description = \"This will only update top-level attributes of the realm.\")\n    @APIResponses(value = {\n        @APIResponse(responseCode = \"204\", description = \"No Content\"),\n        @APIResponse(responseCode = \"400\", description = \"Bad Request\"),\n        @APIResponse(responseCode = \"403\", description = \"Forbidden\"),\n        @APIResponse(responseCode = \"404\", description = \"Not Found\"),\n        @APIResponse(responseCode = \"409\", description = \"Conflict\"),\n        @APIResponse(responseCode = \"500\", description = \"Internal Server Error\")\n    })\n    public Response updateRealm(final RealmRepresentation rep) {\n        auth.realm().requireManageRealm();\n\n        logger.debugf(\"updating realm: %s\", realm.getName());\n\n        if (Config.getAdminRealm().equals(realm.getName()) && (rep.getRealm() != null && !rep.getRealm().equals(Config.getAdminRealm()))) {\n            throw ErrorResponse.error(\"Can't rename master realm\", Status.BAD_REQUEST);\n        }\n\n        try {\n            ReservedCharValidator.validate(rep.getRealm());\n            ReservedCharValidator.validateLocales(rep.getSupportedLocales());\n            ReservedCharValidator.validateSecurityHeaders(rep.getBrowserSecurityHeaders());\n        } catch (ReservedCharValidator.ReservedCharException e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n        }\n\n        try {\n            SMTPUtil.checkSMTPConfiguration(session, rep.getSmtpServer());\n        } catch (EmailException e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n        }\n\n        try {\n            if (!Constants.GENERATE.equals(rep.getPublicKey()) && (rep.getPrivateKey() != null && rep.getPublicKey() != null)) {\n                try {\n                    KeyPairVerifier.verify(rep.getPrivateKey(), rep.getPublicKey());\n                } catch (VerificationException e) {\n                    throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n                }\n            }\n\n            if (!Constants.GENERATE.equals(rep.getPublicKey()) && (rep.getCertificate() != null)) {\n                try {\n                    X509Certificate cert = PemUtils.decodeCertificate(rep.getCertificate());\n                    if (cert == null) {\n                        throw ErrorResponse.error(\"Failed to decode certificate\", Status.BAD_REQUEST);\n                    }\n                } catch (Exception e)  {\n                    throw ErrorResponse.error(\"Failed to decode certificate\", Status.BAD_REQUEST);\n                }\n            }\n\n            if (rep.getAccessCodeLifespanLogin() != null && rep.getAccessCodeLifespanUserAction() != null) {\n                if (rep.getAccessCodeLifespanLogin() < 1 || rep.getAccessCodeLifespanUserAction() < 1) {\n                    throw ErrorResponse.error(\"AccessCodeLifespanLogin or AccessCodeLifespanUserAction cannot be 0\", Status.BAD_REQUEST);\n                }\n            }\n\n            RepresentationToModel.updateRealm(rep, realm, session);\n\n            // Refresh periodic sync tasks for configured federationProviders\n            StoreSyncEvent.fire(session, realm, false);\n\n            // This populates the map in DefaultKeycloakContext to be used when treating the event\n            session.getContext().getUri();\n\n            adminEvent.operation(OperationType.UPDATE).representation(rep).success();\n\n            return Response.noContent().build();\n        } catch (ModelDuplicateException e) {\n            throw ErrorResponse.exists(\"Realm with same name exists\");\n        } catch (ModelIllegalStateException e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(e.getMessage(), Status.INTERNAL_SERVER_ERROR);\n        } catch (ModelException e) {\n            throw ErrorResponse.error(e.getMessage(), Status.BAD_REQUEST);\n        } catch (org.keycloak.services.ErrorResponseException e) {\n            throw e;\n        } catch (Exception e) {\n            logger.error(e.getMessage(), e);\n            throw ErrorResponse.error(\"Failed to update realm\", Response.Status.INTERNAL_SERVER_ERROR);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "SMTPUtil",
+        "kind": "class",
+        "change_type": "added",
+        "description": "class SMTPUtil added",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "SMTPUtil.SMTPUtil()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private SMTPUtil() {\n        // static helper class\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "SMTPUtil.convertIDNEmailAddress(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Converts an email address to its ASCII representation using punycode\n     * (IDN.toASCII) for the domain part. The local part is not modified.\n     *\n     * @param email The email to convert\n     * @return The converted email or null (if IDN.toASCII throws an exception)\n     */\n    public static String convertIDNEmailAddress(String email) {\n        final int idx = email == null ? -1 : email.indexOf('@');\n        if (idx < 0) {\n            return email;\n        }\n        try {\n            return email.substring(0, idx) + '@' + IDN.toASCII(email.substring(idx + 1));\n        } catch (IllegalArgumentException e) {\n            return null;\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "SMTPUtil.checkSMTPConfiguration(KeycloakSession,Map<String, String>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "/**\n     * Validates the configuration using the email sender provider.\n     *\n     * @param session The keycloak session to use\n     * @param config The configuration to validate\n     * @throws EmailException If some error is found in the configuration\n     */\n    public static void checkSMTPConfiguration(KeycloakSession session, Map<String, String> config) throws EmailException {\n        if (config == null || config.isEmpty()) {\n            return;\n        }\n\n        final EmailSenderProvider sender = session.getProvider(EmailSenderProvider.class);\n        sender.validate(config);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "org.keycloak.email.EmailException",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.email.EmailException",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "org.keycloak.models.KeycloakSession",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.models.KeycloakSession",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "java.net.IDN",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.net.IDN",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "org.keycloak.email.EmailSenderProvider",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import org.keycloak.email.EmailSenderProvider",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/services/src/main/java/org/keycloak/utils/SMTPUtil.java",
+        "symbol": "java.util.Map",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Map",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/operator/src/test/java/org/keycloak/operator/testsuite/integration/RealmImportTest.java",
+        "after_path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/operator/src/test/java/org/keycloak/operator/testsuite/integration/RealmImportTest.java",
+        "symbol": "RealmImportTest.testWorkingRealmImportWithReplacement()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    public void testWorkingRealmImportWithReplacement() {\n        // Arrange\n        var kc = getTestKeycloakDeployment(false);\n\n        deploySmtpSecret();\n\n        kc.getSpec().setImage(null); // checks the job args for the base, not custom image\n        kc.getSpec().setImagePullSecrets(Arrays.asList(new LocalObjectReferenceBuilder().withName(\"my-empty-secret\").build()));\n        deployKeycloak(k8sclient, kc, false);\n\n        // Act\n        k8sclient.getKubernetesSerialization().registerKubernetesResource(KeycloakRealmImport.class);\n        K8sUtils.set(k8sclient, getClass().getResourceAsStream(\"/example-realm.yaml\"), obj -> {\n            KeycloakRealmImport realmImport = (KeycloakRealmImport) obj;\n            realmImport.getSpec().getRealm().setSmtpServer(Map.of(\"port\", \"${MY_SMTP_PORT}\", \"host\", \"${MY_SMTP_SERVER}\"));\n            realmImport.getSpec().setPlaceholders(Map.of(\"MY_SMTP_PORT\", new Placeholder(new SecretKeySelectorBuilder().withName(\"keycloak-smtp-secret\").withKey(\"SMTP_PORT\").build()),\n                            \"MY_SMTP_SERVER\", new Placeholder(new SecretKeySelectorBuilder().withName(\"keycloak-smtp-secret\").withKey(\"SMTP_SERVER\").build())));\n            return realmImport;\n        });\n\n        // Assert\n        var envvars = assertWorkingRealmImport(kc);\n\n        assertThat(envvars.stream().filter(e -> e.getName().equals(\"MY_SMTP_PORT\")).findAny().get().getValueFrom().getSecretKeyRef().getKey()).isEqualTo(\"SMTP_PORT\");\n        assertThat(envvars.stream().filter(e -> e.getName().equals(\"MY_SMTP_SERVER\")).findAny().get().getValueFrom().getSecretKeyRef().getKey()).isEqualTo(\"SMTP_SERVER\");\n    }",
+        "after_fix": "@Test\n    public void testWorkingRealmImportWithReplacement() {\n        // Arrange\n        var kc = getTestKeycloakDeployment(false);\n\n        deploySmtpSecret();\n\n        kc.getSpec().setImage(null); // checks the job args for the base, not custom image\n        kc.getSpec().setImagePullSecrets(Arrays.asList(new LocalObjectReferenceBuilder().withName(\"my-empty-secret\").build()));\n        deployKeycloak(k8sclient, kc, false);\n\n        // Act\n        k8sclient.getKubernetesSerialization().registerKubernetesResource(KeycloakRealmImport.class);\n        K8sUtils.set(k8sclient, getClass().getResourceAsStream(\"/example-realm.yaml\"), obj -> {\n            KeycloakRealmImport realmImport = (KeycloakRealmImport) obj;\n            realmImport.getSpec().getRealm().setSmtpServer(Map.of(\"port\", \"${MY_SMTP_PORT}\", \"host\", \"${MY_SMTP_SERVER}\", \"from\", \"admin@keycloak.org\"));\n            realmImport.getSpec().setPlaceholders(Map.of(\"MY_SMTP_PORT\", new Placeholder(new SecretKeySelectorBuilder().withName(\"keycloak-smtp-secret\").withKey(\"SMTP_PORT\").build()),\n                            \"MY_SMTP_SERVER\", new Placeholder(new SecretKeySelectorBuilder().withName(\"keycloak-smtp-secret\").withKey(\"SMTP_SERVER\").build())));\n            return realmImport;\n        });\n\n        // Assert\n        var envvars = assertWorkingRealmImport(kc);\n\n        assertThat(envvars.stream().filter(e -> e.getName().equals(\"MY_SMTP_PORT\")).findAny().get().getValueFrom().getSecretKeyRef().getKey()).isEqualTo(\"SMTP_PORT\");\n        assertThat(envvars.stream().filter(e -> e.getName().equals(\"MY_SMTP_SERVER\")).findAny().get().getValueFrom().getSecretKeyRef().getKey()).isEqualTo(\"SMTP_SERVER\");\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.testAllowUTF8()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    @Order(9)\n    public void testAllowUTF8() throws Exception {\n        // utf8 on from not allowed if allowutf8 not enabled\n        Response response = adminClient.realms().realm(managedRealm.getName()).testSMTPConnection(settings(\"127.0.0.1\", \"3025\", \"autoñ@keycloak.org\",\n                null, null, null, null, null));\n        assertStatus(response, 500);\n\n        // utf-8 on from but in domain part is allowed and transformed\n        response = adminClient.realms().realm(managedRealm.getName()).testSMTPConnection(settings(\"127.0.0.1\", \"3025\", \"auto@keycloakñ.org\",\n                null, null, null, null, null));\n        assertStatus(response, 204);\n        assertMailReceived(\"auto@xn--keycloak-k3a.org\");\n\n        // utf8 on from allowed if allowutf8 enabled\n        response = adminClient.realms().realm(managedRealm.getName()).testSMTPConnection(smtpMap(\"127.0.0.1\", \"3025\", \"autoñ@keycloak.org\",\n                null, null, null, null, null, null, null, \"true\"));\n        assertStatus(response, 204);\n        assertMailReceived();\n\n        // utf8 on address\n        AccessToken token = oAuthClient.parseToken(adminClient.tokenManager().getAccessToken().getToken(), AccessToken.class);\n        UserResource userRes = adminClient.realm(\"default\").users().get(token.getSubject());\n        UserRepresentation userRep = userRes.toRepresentation();\n        final String previousEmail = userRep.getEmail();\n        userRep.setEmail(\"adminñ@localhost\");\n        userRes.update(userRep);\n\n        try {\n            // not allowed on address if allowutf8 not enabled\n            response = adminClient.realms().realm(managedRealm.getName()).testSMTPConnection(settings(\"127.0.0.1\", \"3025\", \"auto@keycloak.org\",\n                    null, null, null, null, null));\n            assertStatus(response, 500);\n\n            // allowed on address if allowutf8 enabled\n            response = adminClient.realms().realm(managedRealm.getName()).testSMTPConnection(smtpMap(\"127.0.0.1\", \"3025\", \"auto@keycloak.org\",\n                    null, null, null, null, null, null, null, \"true\"));\n            assertStatus(response, 204);\n            assertMailReceived();\n        } finally {\n            userRep.setEmail(previousEmail);\n            userRes.update(userRep);\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.assertMailReceived(String...)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void assertMailReceived(String... from) {\n        if (mailServer.getReceivedMessages().length == 1) {\n            try {\n                MimeMessage message = mailServer.getReceivedMessages()[0];\n                if (from.length > 0) {\n                    assertArrayEquals(from, Arrays.stream(message.getFrom()).map(Address::toString).toArray(String[]::new));\n                }\n                assertEquals(\"[KEYCLOAK] - SMTP test message\", message.getSubject());\n                mailServer.runCleanup();\n            } catch (Exception e) {\n                e.printStackTrace();\n            }\n        } else {\n            fail(\"E-mail was not received\");\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.smtpMap(String,String,String,String,String,String,String,String,String,String,String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private Map<String, String> smtpMap(String host, String port, String from, String auth, String ssl, String starttls,\n                                        String username, String password, String replyTo, String envelopeFrom, String allowutf8) {\n        Map<String, String> config = new HashMap<>();\n        config.put(\"host\", host);\n        config.put(\"port\", port);\n        config.put(\"from\", from);\n        config.put(\"auth\", auth);\n        config.put(\"authType\", \"basic\");\n        config.put(\"ssl\", ssl);\n        config.put(\"starttls\", starttls);\n        config.put(\"user\", username);\n        config.put(\"password\", password);\n        config.put(\"replyTo\", replyTo);\n        config.put(\"envelopeFrom\", envelopeFrom);\n        if (allowutf8 != null) {\n            config.put(\"allowutf8\", allowutf8);\n        }\n        return config;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.assertMailReceived()",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private void assertMailReceived() {\n        if (mailServer.getReceivedMessages().length == 1) {\n            try {\n                MimeMessage message = mailServer.getReceivedMessages()[0];\n                assertEquals(\"[KEYCLOAK] - SMTP test message\", message.getSubject());\n                mailServer.runCleanup();\n            } catch (Exception e) {\n                e.printStackTrace();\n            }\n        } else {\n            fail(\"E-mail was not received\");\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.smtpMap(String,String,String,String,String,String,String,String,String,String)",
+        "kind": "method",
+        "change_type": "removed",
+        "description": "private Map<String, String> smtpMap(String host, String port, String from, String auth, String ssl, String starttls,\n                                        String username, String password, String replyTo, String envelopeFrom) {\n        Map<String, String> config = new HashMap<>();\n        config.put(\"host\", host);\n        config.put(\"port\", port);\n        config.put(\"from\", from);\n        config.put(\"auth\", auth);\n        config.put(\"authType\", \"basic\");\n        config.put(\"ssl\", ssl);\n        config.put(\"starttls\", starttls);\n        config.put(\"user\", username);\n        config.put(\"password\", password);\n        config.put(\"replyTo\", replyTo);\n        config.put(\"envelopeFrom\", envelopeFrom);\n        return config;\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "after_path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.settings(String,String,String,String,String,String,String,String)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private Map<String, String> settings(String host, String port, String from, String auth, String ssl, String starttls,\n                                         String username, String password) throws Exception {\n        return smtpMap(host, port, from, auth, ssl, starttls, username, password, \"\", \"\");\n    }",
+        "after_fix": "private Map<String, String> settings(String host, String port, String from, String auth, String ssl, String starttls,\n                                         String username, String password) throws Exception {\n        return smtpMap(host, port, from, auth, ssl, starttls, username, password, \"\", \"\", null);\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "before_path": "file_dataset/061_keycloak_keycloak_9f653d7e/before/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "after_path": "file_dataset/061_keycloak_keycloak_9f653d7e/after/tests/base/src/test/java/org/keycloak/tests/admin/SMTPConnectionTest.java",
+        "symbol": "SMTPConnectionTest.testAuthEnabledAndSavedCredentials()",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "@Test\n    @Order(5)\n    public void testAuthEnabledAndSavedCredentials() throws Exception {\n        String password = \"admin\";\n        RealmResource realm = adminClient.realms().realm(managedRealm.getName());\n\n        RealmRepresentation realmRep = realm.toRepresentation();\n        realmRep.setSmtpServer(smtpMap(\"127.0.0.1\", \"3025\", \"auto@keycloak.org\", \"true\", null, null,\n                \"admin@localhost\", password, null, null));\n        managedRealm.updateWithCleanup(r -> r.update(realmRep));\n\n        mailServer.credentials(\"admin@localhost\", password);\n        Response response = realm.testSMTPConnection(settings(\"127.0.0.1\", \"3025\", \"auto@keycloak.org\", \"true\", null, null,\n                \"admin@localhost\", SECRET_VALUE));\n        assertStatus(response, 204);\n\n        // no reuse password if the server is different (localhost) to the saved one (127.0.0.1)\n        mailServer.credentials(\"admin@localhost\", password);\n        response = realm.testSMTPConnection(settings(\"localhost\", \"3025\", \"auto@keycloak.org\", \"true\", null, null,\n                \"admin@localhost\", SECRET_VALUE));\n        assertStatus(response, 500);\n    }",
+        "after_fix": "@Test\n    @Order(5)\n    public void testAuthEnabledAndSavedCredentials() throws Exception {\n        String password = \"admin\";\n        RealmResource realm = adminClient.realms().realm(managedRealm.getName());\n\n        RealmRepresentation realmRep = realm.toRepresentation();\n        realmRep.setSmtpServer(smtpMap(\"127.0.0.1\", \"3025\", \"auto@keycloak.org\", \"true\", null, null,\n                \"admin@localhost\", password, null, null, null));\n        managedRealm.updateWithCleanup(r -> r.update(realmRep));\n\n        mailServer.credentials(\"admin@localhost\", password);\n        Response response = realm.testSMTPConnection(settings(\"127.0.0.1\", \"3025\", \"auto@keycloak.org\", \"true\", null, null,\n                \"admin@localhost\", SECRET_VALUE));\n        assertStatus(response, 204);\n\n        // no reuse password if the server is different (localhost) to the saved one (127.0.0.1)\n        mailServer.credentials(\"admin@localhost\", password);\n        response = realm.testSMTPConnection(settings(\"localhost\", \"3025\", \"auto@keycloak.org\", \"true\", null, null,\n                \"admin@localhost\", SECRET_VALUE));\n        assertStatus(response, 500);\n    }",
+        "source": "tree-sitter+gumtree"
+    }
+]

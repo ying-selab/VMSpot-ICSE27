@@ -1,0 +1,13 @@
+{
+  "fix_commit": "9217ed16cb2918ab1b6b9258ae97e6ede244d8a0",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "pgjdbc/src/main/java/org/postgresql/core/v3/ConnectionFactoryImpl.java"
+    },
+    {
+      "status": "A",
+      "path": "pgjdbc/src/test/java/org/postgresql/test/core/ChannelBindingRequiredTest.java"
+    }
+  ]
+}

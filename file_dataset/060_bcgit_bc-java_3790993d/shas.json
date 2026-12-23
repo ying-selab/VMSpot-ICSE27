@@ -1,0 +1,17 @@
+{
+  "fix_commit": "3790993df5d28f661a64439a8664343437ed3865",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/asn1/ASN1InputStream.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/asn1/ASN1ObjectIdentifier.java"
+    },
+    {
+      "status": "M",
+      "path": "core/src/main/java/org/bouncycastle/asn1/ASN1RelativeOID.java"
+    }
+  ]
+}

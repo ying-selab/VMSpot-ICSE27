@@ -1,0 +1,17 @@
+{
+  "fix_commit": "1af775332fc9763b3236fea147fc9db7210ef1e7",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStep.java"
+    },
+    {
+      "status": "A",
+      "path": "src/main/java/org/jenkinsci/plugins/credentialsbinding/impl/MaskedException.java"
+    },
+    {
+      "status": "M",
+      "path": "src/test/java/org/jenkinsci/plugins/credentialsbinding/impl/BindingStepTest.java"
+    }
+  ]
+}

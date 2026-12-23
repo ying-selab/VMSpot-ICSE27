@@ -1,0 +1,244 @@
+diff --git a/xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtils.java b/xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtils.java
+index 55c48f7bb121..a757d351cb2c 100644
+--- a/xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtils.java
++++ b/xwiki-platform-core/xwiki-platform-oldcore/src/main/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtils.java
+@@ -19,6 +19,7 @@
+  */
+ package com.xpn.xwiki.internal.store.hibernate.query;
+ 
++import java.util.Set;
+ import java.util.StringTokenizer;
+ import java.util.regex.Matcher;
+ import java.util.regex.Pattern;
+@@ -47,6 +48,8 @@ public final class HqlQueryUtils
+ 
+     private static final Pattern LEGACY_ORDINAL_PARAMS_PATTERN = Pattern.compile("([=\\s,\\(<>])\\?([=\\s,\\)<>]|$)");
+ 
++    private static final Set<String> VALID_ORDER = Set.of("asc", "desc");
++
+     private HqlQueryUtils()
+     {
+ 
+@@ -203,4 +206,21 @@ public static String getColumnsForSelectStatement(String whereSQL)
+ 
+         return columns.toString();
+     }
++
++    /**
++     * @param order the order
++     * @param def the default value to return if the value is not valid
++     * @return the valid value
++     * @since 17.5.0RC1
++     * @since 17.4.2
++     * @since 16.10.9
++     */
++    public static String getValidQueryOrder(String order, String def)
++    {
++        if (order == null || !VALID_ORDER.contains(order.toLowerCase())) {
++            return def;
++        }
++
++        return order;
++    }
+ }
+diff --git a/xwiki-platform-core/xwiki-platform-oldcore/src/test/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtilsTest.java b/xwiki-platform-core/xwiki-platform-oldcore/src/test/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtilsTest.java
+index 24cb781948e2..592b0aa034ee 100644
+--- a/xwiki-platform-core/xwiki-platform-oldcore/src/test/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtilsTest.java
++++ b/xwiki-platform-core/xwiki-platform-oldcore/src/test/java/com/xpn/xwiki/internal/store/hibernate/query/HqlQueryUtilsTest.java
+@@ -65,6 +65,18 @@ public void toCompleteStatement()
+             HqlQueryUtils.toCompleteStatement("order by doc.name"));
+         assertEquals("select doc.fullName from XWikiDocument doc , XWikiSpace space",
+             HqlQueryUtils.toCompleteStatement(", XWikiSpace space"));
++    }
++
++    @Test
++    public void getValidQueryOrder()
++    {
++        assertEquals("asc", HqlQueryUtils.getValidQueryOrder("asc", "desc"));
++        assertEquals("desc", HqlQueryUtils.getValidQueryOrder("desc", "asc"));
++        assertEquals("ASC", HqlQueryUtils.getValidQueryOrder("ASC", "desc"));
++        assertEquals("DESC", HqlQueryUtils.getValidQueryOrder("DESC", "asc"));
+ 
++        assertEquals("desc", HqlQueryUtils.getValidQueryOrder(null, "desc"));
++        assertEquals("desc", HqlQueryUtils.getValidQueryOrder("wrong", "desc"));
++        assertEquals("asc", HqlQueryUtils.getValidQueryOrder("wrong", "asc"));
+     }
+ }
+diff --git a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/BaseSearchResult.java b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/BaseSearchResult.java
+index 824a234c4b8a..c0d1d2b611ee 100644
+--- a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/BaseSearchResult.java
++++ b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/BaseSearchResult.java
+@@ -40,6 +40,7 @@
+ import org.xwiki.query.Query;
+ import org.xwiki.query.QueryException;
+ import org.xwiki.query.QueryFilter;
++import org.xwiki.query.QueryManager;
+ import org.xwiki.rest.Relations;
+ import org.xwiki.rest.XWikiResource;
+ import org.xwiki.rest.internal.ModelFactory;
+@@ -58,6 +59,7 @@
+ import com.xpn.xwiki.XWikiException;
+ import com.xpn.xwiki.api.Document;
+ import com.xpn.xwiki.api.XWiki;
++import com.xpn.xwiki.internal.store.hibernate.query.HqlQueryUtils;
+ 
+ /**
+  * @version $Id$
+@@ -95,6 +97,10 @@ protected enum SearchScope
+     @Inject
+     private EntityReferenceProvider defaultEntityReferenceProvider;
+ 
++    @Inject
++    @Named("secure")
++    private QueryManager secureQueryManager;
++
+     /**
+      * Search for keyword in the given scopes. See {@link SearchScope} for more information.
+      * 
+@@ -243,19 +249,14 @@ protected List<SearchResult> searchPages(List<SearchScope> searchScopes, String
+             if (StringUtils.isBlank(orderField)) {
+                 orderClause = "doc.fullName asc";
+             } else {
+-                /* Check if the order parameter is a valid "asc" or "desc" string, otherwise use "asc" */
+-                if ("asc".equals(order) || "desc".equals(order)) {
+-                    orderClause = String.format("doc.%s %s", orderField, order);
+-                } else {
+-                    orderClause = String.format("doc.%s asc", orderField);
+-                }
++                orderClause = String.format("doc.%s %s", orderField, HqlQueryUtils.getValidQueryOrder(order, "asc"));
+             }
+ 
+             // Add ordering
+             f.format(") order by %s", orderClause);
+             String queryString = f.toString();
+ 
+-            Query query = this.queryManager.createQuery(queryString, Query.HQL)
++            Query query = this.secureQueryManager.createQuery(queryString, Query.HQL)
+                     .bindValue("keywords", String.format("%%%s%%", keywords.toUpperCase()))
+                     .addFilter(Utils.getHiddenQueryFilter(this.componentManager)).setOffset(start)
+                     // Worst case scenario when making the locale aware query:
+@@ -393,7 +394,7 @@ protected List<SearchResult> searchSpaces(String keywords, String wikiName, int
+             + " or lower(space.reference) like lower(:prefix) escape '!'"
+             + " order by lower(space.reference), space.reference";
+ 
+-        List<Object> queryResult = queryManager.createQuery(query, Query.HQL)
++        List<Object> queryResult = this.secureQueryManager.createQuery(query, Query.HQL)
+             .bindValue("keywords", String.format("%%%s%%", escapedKeywords))
+             .bindValue("prefix", String.format("%s%%", escapedKeywords))
+             .setWiki(wikiName).setLimit(number).setOffset(start)
+@@ -516,12 +517,12 @@ protected List<SearchResult> searchObjects(String keywords, String wikiName, Str
+             /* This is needed because if the :space placeholder is not in the query, setting it would cause an exception */
+             if (space != null) {
+                 queryResult =
+-                    queryManager.createQuery(query, Query.XWQL)
++                    this.secureQueryManager.createQuery(query, Query.XWQL)
+                         .bindValue("keywords", String.format("%%%s%%", keywords.toUpperCase()))
+                         .bindValue("space", space).setLimit(number).execute();
+             } else {
+                 queryResult =
+-                    queryManager.createQuery(query, Query.XWQL)
++                    this.secureQueryManager.createQuery(query, Query.XWQL)
+                         .bindValue("keywords", String.format("%%%s%%", keywords.toUpperCase())).setLimit(number)
+                         .execute();
+             }
+diff --git a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/ModificationsResourceImpl.java b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/ModificationsResourceImpl.java
+index 0b52b815d4e5..7e62f258ba33 100644
+--- a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/ModificationsResourceImpl.java
++++ b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/ModificationsResourceImpl.java
+@@ -41,6 +41,7 @@
+ import org.xwiki.security.authorization.ContextualAuthorizationManager;
+ 
+ import com.xpn.xwiki.doc.rcs.XWikiRCSNodeId;
++import com.xpn.xwiki.internal.store.hibernate.query.HqlQueryUtils;
+ 
+ import static org.xwiki.security.authorization.Right.VIEW;
+ 
+@@ -62,16 +63,18 @@ public History getModifications(String wikiName, Integer start, Integer number,
+             Boolean withPrettyNames) throws XWikiRestException
+     {
+         try {
++            String validOrder = HqlQueryUtils.getValidQueryOrder(order, "desc");
++
+             History history = new History();
+ 
+             String query = String.format("select doc.space, doc.name, doc.language, rcs.id, rcs.date, rcs.author,"
+                 + " rcs.comment from XWikiRCSNodeInfo as rcs, XWikiDocument as doc where rcs.id.docId = doc.id and"
+                 + " rcs.date > :date order by rcs.date %s, rcs.id.version1 %s, rcs.id.version2 %s",
+-                    order, order, order);
++                validOrder, validOrder, validOrder);
+ 
+             List<Object> queryResult = null;
+-            queryResult = queryManager.createQuery(query, Query.XWQL).bindValue("date", new Date(ts)).setLimit(number)
+-                    .setOffset(start).setWiki(wikiName).execute();
++            queryResult = this.queryManager.createQuery(query, Query.XWQL).bindValue("date", new Date(ts))
++                .setLimit(number).setOffset(start).setWiki(wikiName).execute();
+ 
+             for (Object object : queryResult) {
+                 Object[] fields = (Object[]) object;
+diff --git a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageHistoryResourceImpl.java b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageHistoryResourceImpl.java
+index eaf8dd38ca35..339c18703b3f 100644
+--- a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageHistoryResourceImpl.java
++++ b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageHistoryResourceImpl.java
+@@ -44,6 +44,7 @@
+ import org.xwiki.security.authorization.Right;
+ 
+ import com.xpn.xwiki.doc.rcs.XWikiRCSNodeId;
++import com.xpn.xwiki.internal.store.hibernate.query.HqlQueryUtils;
+ 
+ /**
+  * @version $Id$
+@@ -73,15 +74,17 @@ public History getPageHistory(String wikiName, String spaceName, String pageName
+         History history = new History();
+ 
+         try {
++            String validOrder = HqlQueryUtils.getValidQueryOrder(order, "desc");
++
+             // Note that the query is made to work with Oracle which treats empty strings as null.
+             String query = String.format("select doc.space, doc.name, rcs.id, rcs.date, rcs.author, rcs.comment"
+                 + " from XWikiRCSNodeInfo as rcs, XWikiDocument as doc where rcs.id.docId = doc.id and"
+                 + " doc.space = :space and doc.name = :name and (doc.language = '' or doc.language is null)"
+-                + " order by rcs.date %s, rcs.id.version1 %s, rcs.id.version2 %s", order, order, order);
++                + " order by rcs.date %s, rcs.id.version1 %s, rcs.id.version2 %s", validOrder, validOrder, validOrder);
+ 
+             List<Object> queryResult = null;
+-            queryResult = queryManager.createQuery(query, Query.XWQL).bindValue("space", spaceId).bindValue("name",
+-                    pageName).setLimit(number).setOffset(start).setWiki(wikiName).execute();
++            queryResult = this.queryManager.createQuery(query, Query.XWQL).bindValue("space", spaceId)
++                .bindValue("name", pageName).setLimit(number).setOffset(start).setWiki(wikiName).execute();
+ 
+             for (Object object : queryResult) {
+                 Object[] fields = (Object[]) object;
+diff --git a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageTranslationHistoryResourceImpl.java b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageTranslationHistoryResourceImpl.java
+index 4b145c78a194..4e998fca2cf2 100644
+--- a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageTranslationHistoryResourceImpl.java
++++ b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/pages/PageTranslationHistoryResourceImpl.java
+@@ -44,6 +44,7 @@
+ import org.xwiki.security.authorization.Right;
+ 
+ import com.xpn.xwiki.doc.rcs.XWikiRCSNodeId;
++import com.xpn.xwiki.internal.store.hibernate.query.HqlQueryUtils;
+ 
+ /**
+  * @version $Id$
+@@ -73,15 +74,17 @@ public History getPageTranslationHistory(String wikiName, String spaceName, Stri
+         History history = new History();
+ 
+         try {
++            String validOrder = HqlQueryUtils.getValidQueryOrder(order, "desc");
++
+             String query = String.format("select doc.space, doc.name, rcs.id, rcs.date, rcs.author, rcs.comment"
+                 + " from XWikiRCSNodeInfo as rcs, XWikiDocument as doc where rcs.id.docId = doc.id and"
+                 + " doc.space = :space and doc.name = :name and doc.language = :language"
+-                + " order by rcs.date %s, rcs.id.version1 %s, rcs.id.version2 %s", order, order, order);
++                + " order by rcs.date %s, rcs.id.version1 %s, rcs.id.version2 %s", validOrder, validOrder, validOrder);
+             
+             List<Object> queryResult = null;
+-            queryResult = queryManager.createQuery(query, Query.XWQL).bindValue("space", spaceId).bindValue("name",
+-                    pageName).setLimit(number).bindValue("language", language).setOffset(start)
+-                        .setWiki(wikiName).execute();
++            queryResult = this.queryManager.createQuery(query, Query.XWQL).bindValue("space", spaceId)
++                .bindValue("name", pageName).setLimit(number).bindValue("language", language).setOffset(start)
++                .setWiki(wikiName).execute();
+ 
+             for (Object object : queryResult) {
+                 Object[] fields = (Object[]) object;

@@ -1,0 +1,13 @@
+{
+  "fix_commit": "3163ff8b1ea0abe09683a1a94fb5f5bb039983b3",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/app/itemimport/ItemImportServiceImpl.java"
+    },
+    {
+      "status": "M",
+      "path": "dspace-api/src/main/java/org/dspace/storage/bitstore/DSBitStoreService.java"
+    }
+  ]
+}

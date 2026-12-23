@@ -1,0 +1,21 @@
+{
+  "fix_commit": "7eda23e948312ed52c3336de70a11f4d2ab06a48",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "server/src/main/java/org/apache/seata/server/cluster/raft/serializer/CustomDeserializer.java"
+    },
+    {
+      "status": "M",
+      "path": "server/src/main/java/org/apache/seata/server/cluster/raft/snapshot/RaftSnapshotSerializer.java"
+    },
+    {
+      "status": "M",
+      "path": "server/src/main/java/org/apache/seata/server/cluster/raft/sync/RaftSyncMessageSerializer.java"
+    },
+    {
+      "status": "M",
+      "path": "server/src/test/java/org/apache/seata/server/raft/RaftSyncMessageTest.java"
+    }
+  ]
+}

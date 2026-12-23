@@ -1,0 +1,140 @@
+[
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters$FieldStringableConverter.checkSecurity(Class<?>)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void checkSecurity(Class<?> clazz) throws SecurityException {\n      List<String> trustedPackages = Arrays.asList(SERIALIZABLE_PACKAGES);\n\n      boolean trustAllPackages = trustedPackages.size() == 1 && \"*\".equals(trustedPackages.get(0));\n      if (trustAllPackages || clazz.isPrimitive()) {\n        return;\n      }\n\n      boolean found = false;\n      Package thePackage = clazz.getPackage();\n      if (thePackage != null) {\n        for (String trustedPackage : trustedPackages) {\n          if (thePackage.getName().equals(trustedPackage)\n              || thePackage.getName().startsWith(trustedPackage + \".\")) {\n            found = true;\n            break;\n          }\n        }\n        if (!found) {\n          throw new SecurityException(\"Forbidden \" + clazz\n              + \"! This class is not trusted to be included in Avro schema using java-class.\"\n              + \" Please set org.apache.parquet.avro.SERIALIZABLE_PACKAGES system property\"\n              + \" with the packages you trust.\");\n        }\n      }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters.SERIALIZABLE_PACKAGES",
+        "kind": "field",
+        "change_type": "added",
+        "description": "public static final String[] SERIALIZABLE_PACKAGES;",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "java.util.List",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.List",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "java.util.Arrays",
+        "kind": "import",
+        "change_type": "added",
+        "description": "import java.util.Arrays",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/139_apache_parquet-java_8e70eea8/before/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "after_path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/main/java/org/apache/parquet/avro/AvroConverters.java",
+        "symbol": "AvroConverters$FieldStringableConverter.FieldStringableConverter(ParentValueContainer,Class<?>)",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "public FieldStringableConverter(ParentValueContainer parent, Class<?> stringableClass) {\n      super(parent);\n      stringableName = stringableClass.getName();\n      try {\n        this.ctor = stringableClass.getConstructor(String.class);\n      } catch (NoSuchMethodException e) {\n        throw new ParquetDecodingException(\"Unable to get String constructor for \" + stringableName, e);\n      }\n    }",
+        "after_fix": "public FieldStringableConverter(ParentValueContainer parent, Class<?> stringableClass) {\n      super(parent);\n      checkSecurity(stringableClass);\n      stringableName = stringableClass.getName();\n      try {\n        this.ctor = stringableClass.getConstructor(String.class);\n      } catch (NoSuchMethodException e) {\n        throw new ParquetDecodingException(\"Unable to get String constructor for \" + stringableName, e);\n      }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/UntrustedStringableClass.java",
+        "symbol": "UntrustedStringableClass.toString()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n  public String toString() {\n    return this.value;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/UntrustedStringableClass.java",
+        "symbol": "UntrustedStringableClass.UntrustedStringableClass(String)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public UntrustedStringableClass(String value) {\n    this.value = value;\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addShort(short)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addShort(short value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.testUntrustedStringableClass()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test(expected = SecurityException.class)\n  public void testUntrustedStringableClass() {\n    new AvroConverters.FieldStringableConverter(\n        new ParentValueContainer() {\n          @Override\n          public void add(Object value) {}\n\n          @Override\n          public void addBoolean(boolean value) {}\n\n          @Override\n          public void addInt(int value) {}\n\n          @Override\n          public void addLong(long value) {}\n\n          @Override\n          public void addFloat(float value) {}\n\n          @Override\n          public void addDouble(double value) {}\n\n          @Override\n          public void addChar(char value) {}\n\n          @Override\n          public void addByte(byte value) {}\n\n          @Override\n          public void addShort(short value) {}\n        },\n        UntrustedStringableClass.class);\n  }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addLong(long)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addLong(long value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addFloat(float)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addFloat(float value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addDouble(double)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addDouble(double value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addChar(char)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addChar(char value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addInt(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addInt(int value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addBoolean(boolean)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addBoolean(boolean value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.addByte(byte)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void addByte(byte value) {}",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/139_apache_parquet-java_8e70eea8/after/parquet-avro/src/test/java/org/apache/parquet/avro/TestReflectReadWrite.java",
+        "symbol": "TestReflectReadWrite.add(Object)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n          public void add(Object value) {}",
+        "source": "tree-sitter"
+    }
+]

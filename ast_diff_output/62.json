@@ -1,0 +1,68 @@
+[
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/smtp/src/main/java/org/eclipse/angus/mail/smtp/SMTPTransport.java",
+        "symbol": "SMTPTransport.validateCommand(byte[])",
+        "kind": "method",
+        "change_type": "added",
+        "description": "private void validateCommand(byte[] cmdBytes) throws MessagingException {\n        final byte CR = '\\r';\n        final byte LF = '\\n';\n        for (byte b : cmdBytes) {\n            if (b == LF || b == CR) {\n                throw new IllegalArgumentException(\"Command contains illegal character: \" + String.format(\"0x%02x\",b));\n            }\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "before_path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/before/providers/smtp/src/main/java/org/eclipse/angus/mail/smtp/SMTPTransport.java",
+        "after_path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/smtp/src/main/java/org/eclipse/angus/mail/smtp/SMTPTransport.java",
+        "symbol": "SMTPTransport.sendCommand(byte[])",
+        "kind": "method",
+        "change_type": "modified",
+        "before_fix": "private void sendCommand(byte[] cmdBytes) throws MessagingException {\n        assert Thread.holdsLock(this);\n        //if (logger.isLoggable(Level.FINE))\n        //logger.fine(\"SENT: \" + new String(cmdBytes, 0));\n\n        try {\n            serverOutput.write(cmdBytes);\n            serverOutput.write(CRLF);\n            serverOutput.flush();\n        } catch (IOException ex) {\n            throw new MessagingException(\"Can't send command to SMTP host\", ex);\n        }\n    }",
+        "after_fix": "private void sendCommand(byte[] cmdBytes) throws MessagingException {\n        assert Thread.holdsLock(this);\n        //if (logger.isLoggable(Level.FINE))\n        //logger.fine(\"SENT: \" + new String(cmdBytes, 0));\n\n        try {\n            validateCommand(cmdBytes);\n            serverOutput.write(cmdBytes);\n            serverOutput.write(CRLF);\n            serverOutput.flush();\n        } catch (IOException | RuntimeException ex) {\n            throw new MessagingException(\"Can't send command to SMTP host\", ex);\n        }\n    }",
+        "source": "tree-sitter+gumtree"
+    },
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/angus-mail/src/test/java/org/eclipse/angus/mail/test/FakeSMTPServer.java",
+        "symbol": "FakeSMTPServer.start(int)",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void start(int port) {\n        try (ServerSocket serverSocket = new ServerSocket(port)) {\n            System.out.println(\"Fake SMTP server is running on port \" + port);\n\n            while (running) {\n                // 等待客户端连接\n                Socket clientSocket = serverSocket.accept();\n                System.out.println(\"New client connected: \" + clientSocket.getInetAddress());\n\n                // 获取客户端输入流，用于接收 SMTP 请求\n                BufferedReader reader = new BufferedReader(new InputStreamReader(clientSocket.getInputStream()));\n                PrintWriter writer = new PrintWriter(clientSocket.getOutputStream(), true);\n\n                // 发送欢迎消息，模拟服务器响应\n                writer.println(\"220 Fake SMTP Server Ready\");\n\n                // 读取客户端的输入并打印\n                String line;\n                while ((line = reader.readLine()) != null) {\n                    // 打印收到的每一行 SMTP 报文\n                    System.out.println(\"Received: \" + line);\n\n                    // 模拟 SMTP 交互\n                    if (line.startsWith(\"HELO\") || line.startsWith(\"EHLO\")) {\n                        writer.println(\"250 Hello \" + clientSocket.getInetAddress().getHostName());\n                    } else if (line.startsWith(\"MAIL FROM\")) {\n                        writer.println(\"250 OK\");\n                    } else if (line.startsWith(\"RCPT TO\")) {\n                        writer.println(\"250 OK\");\n                    } else if (line.equals(\"DATA\")) {\n                        writer.println(\"354 Start mail input; end with <CRLF>.<CRLF>\");\n                    } else if (line.equals(\".\")) {\n                        writer.println(\"250 OK: Message received\");\n                    } else if (line.equals(\"QUIT\")) {\n                        writer.println(\"221 Bye\");\n                        break;\n                    }\n\n                    // 如果客户端发送了 \"QUIT\"，则退出当前会话\n                    if (line.equals(\"QUIT\")) {\n                        break;\n                    }\n                }\n\n                // 关闭当前客户端连接\n                clientSocket.close();\n                System.out.println(\"Client disconnected\");\n            }\n        } catch (IOException e) {\n            e.printStackTrace();\n        }\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/angus-mail/src/test/java/org/eclipse/angus/mail/test/FakeSMTPServer.java",
+        "symbol": "FakeSMTPServer.stop()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public void stop() {\n        running = false;\n        System.out.println(\"Fake SMTP server is stopping...\");\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/angus-mail/src/test/java/org/eclipse/angus/mail/test/Issue299Test.java",
+        "symbol": "Issue299Test.getPasswordAuthentication()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Override\n            protected PasswordAuthentication getPasswordAuthentication() {\n                return new PasswordAuthentication(USER, PASSWD);\n            }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/angus-mail/src/test/java/org/eclipse/angus/mail/test/Issue299Test.java",
+        "symbol": "Issue299Test.initProp()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static void initProp(){\n        properties.setProperty(\"mail.host\",\"127.0.0.1\");\n        properties.put(\"mail.debug\", \"true\");\n        properties.setProperty(\"mail.transport.protocol\",\"smtp\");\n        properties.setProperty(\"mail.smtp.auth\",\"true\");\n        properties.setProperty(\"mail.smtp.timeout\", \"1000\");\n        properties.setProperty(\"mail.smtp.port\", Integer.toString(PORT));\n        authenticator = new Authenticator() {\n            @Override\n            protected PasswordAuthentication getPasswordAuthentication() {\n                return new PasswordAuthentication(USER, PASSWD);\n            }\n        };\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/angus-mail/src/test/java/org/eclipse/angus/mail/test/Issue299Test.java",
+        "symbol": "Issue299Test.getSession()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "public static Session getSession(){\n        return Session.getInstance(properties, authenticator);\n    }",
+        "source": "tree-sitter"
+    },
+    {
+        "path": "file_dataset/062_eclipse-ee4j_angus-mail_269099b6/after/providers/angus-mail/src/test/java/org/eclipse/angus/mail/test/Issue299Test.java",
+        "symbol": "Issue299Test.test()",
+        "kind": "method",
+        "change_type": "added",
+        "description": "@Test\n    public void test() throws Exception {\n        FakeSMTPServer server =  new FakeSMTPServer();\n        ExecutorService service = Executors.newFixedThreadPool(1);\n        try {\n            service.execute(() -> {\n                try {\n                    server.start(PORT);\n                    Thread.sleep(1000);\n                } catch (Exception e) {\n                    e.printStackTrace();\n                }\n            });\n    \n            initProp();\n    \n            Session session = getSession();\n            MimeMessage msg = new MimeMessage(session);\n            msg.setRecipient(MimeMessage.RecipientType.TO, new InternetAddress(toMail));\n            msg.setSubject(SUBJECT);\n            msg.setContent(TEXT, \"text/html;charset=utf-8\");\n            msg.saveChanges();\n            Transport.send(msg);\n            fail(\"It is expected an IllegalArgumentException because there are illegal characters in the command\");\n        } catch (Exception e) {\n            if (e.getCause() == null || e.getCause().getClass() != IllegalArgumentException.class) {\n                fail(\"It is expected an IllegalArgumentException because there are illegal characters in the command. Exception was: \" + e);\n            }\n        } finally {\n            server.stop();\n            service.shutdown();\n            service.awaitTermination(5, TimeUnit.SECONDS);\n        }\n    }",
+        "source": "tree-sitter"
+    }
+]

@@ -1,0 +1,21 @@
+{
+  "fix_commit": "72d7e1502f264d9b477f2ed4fd3004e20564ad90",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/SpringVaultClientConfiguration.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-config-server/src/main/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManager.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/StatelessSessionManagerTests.java"
+    },
+    {
+      "status": "A",
+      "path": "spring-cloud-config-server/src/test/java/org/springframework/cloud/config/server/environment/vault/VaultIntegrationTests.java"
+    }
+  ]
+}

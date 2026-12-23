@@ -1,0 +1,13 @@
+{
+  "fix_commit": "b957599edcb26107d0e16d2675f7139a2be4d996",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/main/java/org/springframework/cloud/gateway/support/ShortcutConfigurable.java"
+    },
+    {
+      "status": "M",
+      "path": "spring-cloud-gateway-server/src/test/java/org/springframework/cloud/gateway/support/ShortcutConfigurableTests.java"
+    }
+  ]
+}

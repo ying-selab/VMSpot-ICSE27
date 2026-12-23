@@ -1,0 +1,45 @@
+{
+  "fix_commit": "05ba74e5f8043601b7af530429ceaf828d7bb329",
+  "changed_files": [
+    {
+      "status": "M",
+      "path": "common/network-common/src/main/java/org/apache/spark/network/crypto/AuthEngine.java"
+    },
+    {
+      "status": "A",
+      "path": "common/network-common/src/main/java/org/apache/spark/network/crypto/CtrTransportCipher.java"
+    },
+    {
+      "status": "A",
+      "path": "common/network-common/src/main/java/org/apache/spark/network/crypto/GcmTransportCipher.java"
+    },
+    {
+      "status": "M",
+      "path": "common/network-common/src/main/java/org/apache/spark/network/crypto/TransportCipher.java"
+    },
+    {
+      "status": "A",
+      "path": "common/network-common/src/main/java/org/apache/spark/network/util/ByteBufferWriteableChannel.java"
+    },
+    {
+      "status": "M",
+      "path": "common/network-common/src/test/java/org/apache/spark/network/crypto/AuthEngineSuite.java"
+    },
+    {
+      "status": "M",
+      "path": "common/network-common/src/test/java/org/apache/spark/network/crypto/AuthIntegrationSuite.java"
+    },
+    {
+      "status": "A",
+      "path": "common/network-common/src/test/java/org/apache/spark/network/crypto/CtrAuthEngineSuite.java"
+    },
+    {
+      "status": "A",
+      "path": "common/network-common/src/test/java/org/apache/spark/network/crypto/GcmAuthEngineSuite.java"
+    },
+    {
+      "status": "M",
+      "path": "common/network-common/src/test/java/org/apache/spark/network/crypto/TransportCipherSuite.java"
+    }
+  ]
+}

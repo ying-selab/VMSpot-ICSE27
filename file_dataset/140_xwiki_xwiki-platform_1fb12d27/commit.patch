@@ -1,0 +1,27 @@
+diff --git a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImpl.java b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImpl.java
+index 62f46f68669c..6e021e0df618 100644
+--- a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImpl.java
++++ b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/main/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImpl.java
+@@ -68,9 +68,6 @@ public Pages getPages(String wikiName, Integer start, String name, String space,
+         XWikiContext context = Utils.getXWikiContext(componentManager);
+         WikiReference wikiReference = context.getWikiReference();
+         context.setWikiReference(new WikiReference(wikiName));
+-        if (!this.contextualAuthorizationManager.hasAccess(Right.VIEW, new WikiReference(wikiName))) {
+-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+-        }
+ 
+         Pages pages = objectFactory.createPages();
+         try {
+diff --git a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/test/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImplTest.java b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/test/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImplTest.java
+index 5b8a0e3dddec..ab9f8d73b81f 100644
+--- a/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/test/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImplTest.java
++++ b/xwiki-platform-core/xwiki-platform-rest/xwiki-platform-rest-server/src/test/java/org/xwiki/rest/internal/resources/wikis/WikiPagesResourceImplTest.java
+@@ -132,8 +132,6 @@ void getPages() throws QueryException, MalformedURLException, XWikiRestException
+         String author = "buz";
+         int number = 3;
+ 
+-        when(this.contextualAuthorizationManager.hasAccess(Right.VIEW, new WikiReference(wikiName))).thenReturn(true);
+-
+         Query mockQuery = mock(Query.class);
+         when(queryManager.createQuery(any(), eq(Query.XWQL))).thenReturn(mockQuery);
+         when(mockQuery.setOffset(anyInt())).thenReturn(mockQuery);
