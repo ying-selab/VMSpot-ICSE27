@@ -446,7 +446,7 @@ if __name__ == '__main__':
     p.add_argument('--model-name', default=None, help="Specific model name (e.g., 'gemini-2.5-pro' for Gemini, 'gpt-oss:120b' for Ollama, 'gpt-5.1' for OpenAI, 'claude-opus-4-5-20251101' for Claude)")
     p.add_argument('--enable-tracing', action='store_true', help="Enable Phoenix AI tracing (default: disabled)")
     p.add_argument('--sheet-name', default='', help="google sheet name to use")
-    p.add_argument('--missing-step', default=0, help="the step should be excluded in the system prompt")
+    p.add_argument('--missing-step', default='0', help="the step should be excluded in the system prompt")
     p.add_argument('--row-number', default=0, help="row number")
     p.add_argument('--think', required=False, help="think level")
 
